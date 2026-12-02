@@ -2,11 +2,40 @@
   "name": "zktool",
   "private": true,
   "version": "1.0.0",
+  "description": "Privacy-first, browser-only developer toolbox with 44+ local utilities in Chinese and English (tools.zktww.cn).",
+  "homepage": "https://tools.zktww.cn/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zktww/zktool.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zktww/zktool/issues"
+  },
+  "license": "MIT",
+  "author": "zktww",
   "type": "module",
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "keywords": [
+    "developer-tools",
+    "toolbox",
+    "online-tools",
+    "astro",
+    "static-site",
+    "privacy",
+    "offline-first",
+    "pwa",
+    "i18n"
+  ],
   "scripts": {
     "dev": "pnpm generate:i18n && astro dev",
     "generate:i18n": "node scripts/generate-en-tools.mjs",
     "generate:brand": "node scripts/generate-brand.mjs",
+    "docs:tools": "node scripts/generate-readme-tools.mjs",
+    "docs:check": "node scripts/generate-readme-tools.mjs --check",
     "build": "pnpm generate:i18n && astro build && node scripts/postbuild.mjs && node scripts/verify-dist.mjs",
     "preview": "astro preview",
     "check": "astro check",

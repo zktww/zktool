@@ -1,0 +1,26 @@
+name: 新工具或功能建议 / Tool & Feature Request
+description: 建议新增纯浏览器本地运行的开发者工具，或改进现有工具体验
+title: "[Feat] "
+labels: ["enhancement"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: 工具名称 / 改进目标
+      placeholder: "例如：Crontab 反推生成器 / JSON Schema 校验"
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景与痛点
+      description: 你在什么开发/运维场景下需要这个能力？
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 期望的输入、输出与交互设计
+      description: 请确认该功能可在纯浏览器本地完成（无需后端接口）
+    validations:
+      required: false

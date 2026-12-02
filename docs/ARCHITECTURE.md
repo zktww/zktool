@@ -1,0 +1,99 @@
+# zktool 架构说明（Architecture）
+
+本文档说明 **zktool** 的目录职责、单一数据源约定、四阶段静态构建管线、隐私隔离机制与缓存策略，方便维护者与贡献者快速理解全站运行原理。
+
+---
+
+## 1. 核心设计取舍
+
+1. **纯静态产物（Zero Backend）**：整站最终编译为纯静态 `dist/` 目录，无服务端 API、无数据库、无会话登录，可部署到任意静态托管平台。
+2. **渐进增强的工具微页面架构**：
+   - 首页（`/`、`/en/`）、404 与 Mermaid 实战模板由 Astro 组件直接渲染；Vue 仅在语言切换器等极小交互岛（Island）按需水合。
+   - 44 款工具的交互源码维护在 `src/tools/<slug>/index.html`，通过 `src/lib/legacy.ts` 与 `src/components/LegacyDocument.astro` 注入统一的 SEO 头、面包屑、双语互链、`data-layout` 宽度档位与底部相关工具内链网格。
+   - 这样既保留了每款工具「单文件原生 JS 零框架包体积」的轻量优势，又在构建期统一了全站外壳、结构化数据（JSON-LD）与静态内链。
+
+---
+
+## 2. 单一数据源（Single Source of Truth）
+
+| 数据源 | 作用 | 自动派生产物（勿手改） |
+| --- | --- | --- |
+| `src/data/registry.js` | 全站工具唯一注册表：名称、路径、分组 `group`、宽度档位 `layout`、搜索词 `kw`、渐变图标 | `public/assets/registry.js`、`README.md` 工具表、`sitemap.*`、`llms.txt` |
+| `src/data/i18n.js` | 英文版分组名、工具三元组 `[name, desc, tag]` 与公共导航文案 | `public/assets/i18n.js`、`README.en.md` 工具表、`dist/en/manifest.webmanifest` |
+| `src/tools/<slug>/index.html` | 手写维护的中文工具交互源码 | `src/locales/en/tools/<slug>/index.html`、`dist/tools/**`、`dist/en/tools/**` |
+| `src/data/i18n/common-en.mjs`<br>`src/data/tool-ui-en.mjs`<br>`src/data/tool-help-en.mjs` | 英文公共词典、按工具隔离的界面/脚本词条、英文 SEO 导语与 FAQ | 构建期注入 `/en/tools/<slug>/` 页面与 `FAQPage` JSON-LD |
+| `public/tools/emoji-tool/data/` | Emoji 分组与中文注释 JSON 数据集 | 构建期同时供 `/tools/emoji-tool/` 与 `/en/tools/emoji-tool/` 复用 |
+
+> 补充说明：`public/1616e4c59b55631950327bac4c0f66e6.txt` 为线上站点的站长平台域名验证文件，构建时原样拷贝至根目录，请勿删除。
+
+---
+
+## 3. 四阶段构建流水线（`pnpm build`）
+
+```mermaid
+sequenceDiagram
+    participant Src as src/tools + src/data
+    participant Gen as 1. generate-en-tools.mjs
+    participant Astro as 2. astro build
+    participant Post as 3. postbuild.mjs + version-assets.mjs
+    participant Verify as 4. verify-dist.mjs
+
+    Src->>Gen: 读取中文工具页 + registry.js + 英文词典
+    Gen->>Gen: 同步 registry.js/i18n.js 至 public/assets/
+    Gen->>Astro: 生成 src/locales/en/tools/*/index.html
+    Astro->>Post: 输出中英双语静态 HTML 至 dist/ (共 98 页)
+    Post->>Post: 递归计算 CSS/JS/图标 SHA-256 (12位) 并重写 ?v=hash
+    Post->>Verify: 生成 sitemap.txt / sitemap.xml / llms.txt / en manifest
+    Verify->>Verify: 校验路由覆盖、canonical/hreflang、英文页零残留中文、内联脚本语法与资源哈希
+```
+
+### 各阶段职责
+
+1. **`scripts/generate-en-tools.mjs`（`pnpm generate:i18n`）**
+   - 校验所有注册工具是否具备完整英文标题、简介、标签与 `toolHelpEn` FAQ。
+   - 将 `src/data/registry.js` 与 `src/data/i18n.js` 同步到 `public/assets/`（供浏览器端命令面板与运行时读取）。
+   - 将每份 `src/tools/<slug>/index.html` 转换为 `src/locales/en/tools/<slug>/index.html`：替换可见文案、属性文案（`placeholder`/`aria-label`/`title`）、单遍最长优先替换 `<script>` 运行时提示词，并重写英文 `WebApplication + BreadcrumbList + FAQPage` JSON-LD。
+2. **`astro build`**
+   - 基于 `LegacyDocument.astro` 统一装配所有中英文页面，注入 Google Analytics、PWA 图标头、静态面包屑与同分组相关工具卡片。
+3. **`scripts/postbuild.mjs` + `scripts/version-assets.mjs`**
+   - 对 `dist/assets/` 下所有资源执行拓扑序内容哈希（含 CSS `url(...)` 传递依赖），将 HTML 与 CSS 引用重写为 `?v=<12位sha256>`，源文件本身保持干净无冗余哈希噪音。
+   - 生成 `/sitemap.txt`（`robots.txt` 主声明，每行一个完整 URL）、`/sitemap.xml` 与 `/sitemap-v2.xml`（带中英 `xhtml:link` `hreflang` 对照）、`/llms.txt` 以及 `/en/manifest.webmanifest`。
+4. **`scripts/verify-dist.mjs`**
+   - 门禁式静态检查：验证 98 个页面的路由存在性、唯一 `canonical`、三向 `hreflang`（`zh-CN` / `en` / `x-default`）、英文工具页可见文本与属性**零中文字符残留**、全部内联 `<script>` 与 `application/ld+json` 通过 `vm.Script` / `JSON.parse` 语法检查，以及所有 `/assets/` 链接 `?v=` 参数与文件真实 SHA-256 一致。
+
+---
+
+## 4. Craft Bento 布局体系与公共运行时
+
+- **三档自适应工作区宽度**（在 `src/data/registry.js` 通过 `layout` 字段声明，由 `public/assets/tool-shell.css` 生效）：
+  - `compact`（`960px`）：适合单列计算器与速查小工具（如 Cron、进制转换、身份证校验、日期计算）。
+  - `standard`（`1120px`，默认）：标准双栏转换与解析工具。
+  - `workbench`（`1220px`，支持顶栏一键切换 `.zk-wide` `1640px` 宽屏模式）：高信息密度双栏编辑器与多列矩阵（如 JSON 格式化、Mermaid 编辑器、Markdown 排版、Diff 对比、时区会议规划）。
+- **`public/assets/toolkit.js` 公共能力**：
+  - **统一顶栏与导航抽屉**：自动注入分类菜单、全局搜索触发器（`⌘K` / `Ctrl+K`，联动 `palette.js`）、宽屏切换、主题切换与语言切换。
+  - **自定义可搜索下拉框（`.zk-select`）**：渐进增强原生 `<select>`，当选项数 `>= 8` 时自动启用内置过滤搜索框，并通过属性拦截与 `MutationObserver` 与业务脚本保持双向同步。
+  - **跨工具管道（`zkPipe`）**：通过一次性 `sessionStorage` 通道将当前工具输出一键送往另一款工具输入区（如 Base64 解码后直接送往 JSON 格式化）。
+
+---
+
+## 5. 隐私保护与草稿隔离机制
+
+`toolkit.js` 根据路径自动区分**普通工具**与**敏感工具**：
+
+- **普通工具**：输入内容防抖写入本机 `localStorage`（键名前缀 `zktool.draft:<path>:<id>`），刷新不丢失，并支持将非空字段编码进 URL `#zk=` 片段生成分享链接。
+- **敏感工具隔离名单**（`jwt-decoder`、`aes-tool`、`curl-parser`、`docker-compose-converter`、`id-card-checker`）：
+  1. 默认**不读取、不写入**任何 `localStorage` 草稿，也不静默生成带参分享链接；
+  2. 页面顶部展示隐私提示条，仅在用户主动勾选「本次访问允许保存输入到本机」后才在当前访问期间启用草稿，并支持一键清除中英文双语草稿；
+  3. 标记了 `data-zk-off` 的密码框、验签密钥框与只读输出框永久排除在草稿与 `#zk=` 分享数据之外；
+  4. 以上全部不变量由 `tests/platform.test.mjs` 逐路由（含 `/en/`）回归测试保护。
+
+---
+
+## 6. 缓存与离线策略（CDN + Service Worker）
+
+- **HTTP 缓存头（`vercel.json`）**：
+  - `/_astro/*`：`public, max-age=31536000, immutable`
+  - `/assets/*` 与 `/sw.js`：`public, max-age=0, must-revalidate`
+- **Service Worker（`public/sw.js`）**：
+  - HTML 导航请求采用 `Network-First`，在线时始终获取最新页面与最新 `?v=` 资源引用，离线时回退本地缓存；
+  - 带 `?v=` 内容哈希的 `/assets/*` 与 `/_astro/*` 采用 `Cache-First`，兼顾秒开体验与发版零旧缓存残留。

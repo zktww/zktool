@@ -19,42 +19,15 @@ const language = isEn ? "中文" : "EN";
 const languageCode = isEn ? "zh-CN" : "en";
 const homeHref = isEn ? "/en/" : "/";
 
-const COMPACT_TOOLS = new Set([
-    "id-card-checker",
-    "rmb-uppercase",
-    "radix-converter",
-    "cidr-calculator",
-    "date-calculator",
-    "cron-tool",
-    "random-generator",
-    "keypair-generator",
-    "color-tool",
-    "http-reference",
-    "qr-scanner",
-    "exif-viewer",
-]);
-const WORKBENCH_TOOLS = new Set([
-    "json-formatter",
-    "mermaid-editor",
-    "markdown-preview",
-    "text-diff",
-    "json-diff",
-    "timezone-planner",
-]);
-const layoutTier = COMPACT_TOOLS.has(slug)
-    ? "compact"
-    : WORKBENCH_TOOLS.has(slug)
-        ? "workbench"
-        : "standard";
-const bodyAttrs = {
-    "data-layout": layoutTier,
-    ...document.bodyAttrs,
-};
-
 const sourceTool = tools.find((item) => item.type === "tool" && toolSlug(item) === slug);
 const currentTool = sourceTool ? localizedTool(sourceTool, locale) : null;
 const sourceGroup = sourceTool ? groups.find((g) => g.key === sourceTool.group) : null;
 const currentGroup = sourceGroup ? localizedGroup(sourceGroup, locale) : null;
+const layoutTier = sourceTool?.layout ?? "standard";
+const bodyAttrs = {
+    "data-layout": layoutTier,
+    ...document.bodyAttrs,
+};
 
 const escapeAttr = (value: string) => value
     .replaceAll("&", "&amp;")

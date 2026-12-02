@@ -12,12 +12,14 @@ const registry = loadLegacyData("src/data/registry.js");
 const localeData = loadLegacyData("src/data/i18n.js");
 
 export type Locale = "zh-CN" | "en";
+export type ToolLayout = "compact" | "standard" | "workbench";
 
 export type Tool = {
     name: string;
     path: string;
     group: string;
     type: "tool" | "external";
+    layout?: ToolLayout;
     tag: string;
     desc: string;
     kw: string;

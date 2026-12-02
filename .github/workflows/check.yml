@@ -11,13 +11,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
-        with:
-          version: 11
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm docs:check
       - run: pnpm check
       - run: pnpm test
       - run: pnpm build
@@ -25,8 +24,10 @@ jobs:
         run: |
           test -f dist/index.html
           test -f dist/en/index.html
+          test -f dist/sitemap.txt
           test -f dist/sitemap.xml
+          test -f dist/llms.txt
           test -f dist/sw.js
           test ! -e dist/demos
           test ! -e dist/en/demos
-          # Route coverage is checked against the registry by verify-dist.mjs.
+          # Full route, hreflang, CJK, and asset-hash coverage is enforced by scripts/verify-dist.mjs.

@@ -134,7 +134,7 @@ test('ordinary tools retain automatic drafts', async () => {
 });
 
 test('scoped translation dictionaries have no duplicate keys', async () => {
-  for (const file of ['tool-ui-en.mjs', 'tool-help-en.mjs']) {
+  for (const file of ['i18n/common-en.mjs', 'tool-ui-en.mjs', 'tool-help-en.mjs']) {
     const source = ts.createSourceFile(file, await readFile(new URL('../src/data/' + file, import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true);
     function visit(node) {
       if (ts.isObjectLiteralExpression(node)) {
@@ -144,6 +144,27 @@ test('scoped translation dictionaries have no duplicate keys', async () => {
       ts.forEachChild(node, visit);
     }
     visit(source);
+  }
+});
+
+test('registry entries reference valid groups, layout tiers, and source files', async () => {
+  const sandbox = {};
+  vm.runInNewContext(await readFile(new URL('../src/data/registry.js', import.meta.url), 'utf8'), sandbox);
+  const groupKeys = new Set(sandbox.ZKTOOL_GROUPS.map((g) => g.key));
+  const seenPaths = new Set();
+  const validLayouts = new Set(['compact', 'standard', 'workbench']);
+
+  for (const item of sandbox.ZKTOOL_REGISTRY) {
+    assert.ok(!seenPaths.has(item.path), `duplicate registry path: ${item.path}`);
+    seenPaths.add(item.path);
+    assert.ok(groupKeys.has(item.group), `unknown group ${item.group} on ${item.path}`);
+    if (item.layout !== undefined) {
+      assert.ok(validLayouts.has(item.layout), `invalid layout "${item.layout}" on ${item.path}`);
+    }
+    if (item.type === 'tool') {
+      const html = await readFile(new URL(`../src/${item.path}index.html`, import.meta.url), 'utf8');
+      assert.match(html, /<!DOCTYPE html>/i);
+    }
   }
 });
 

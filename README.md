@@ -1,56 +1,221 @@
-# zktool
+<div align="center">
+  <img src="public/assets/icon.svg" width="76" height="76" alt="zktool logo" />
 
-浏览器本地运行的开发者工具站。项目使用 Astro 静态生成，Vue 仅用于需要客户端交互的公共组件；部署产物是纯静态 `dist/` 目录，不需要后端服务。
+  <h1>zktool</h1>
 
-## 开发
+  <p><strong>把复杂留给工具——纯浏览器本地运行、零数据上传的中英双语开发者工具箱。</strong></p>
+
+  <p>
+    <a href="https://tools.zktww.cn/"><strong>🌐 在线使用 tools.zktww.cn</strong></a> ·
+    <a href="https://tools.zktww.cn/en/">English Site</a> ·
+    <a href="./README.en.md">English README</a> ·
+    <a href="./docs/ARCHITECTURE.md">架构文档</a> ·
+    <a href="https://github.com/zktww/zktool/issues">反馈与建议</a>
+  </p>
+
+  <p>
+    <a href="https://github.com/zktww/zktool/actions/workflows/check.yml"><img src="https://github.com/zktww/zktool/actions/workflows/check.yml/badge.svg" alt="CI Status" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
+    <a href="https://astro.build"><img src="https://img.shields.io/badge/Astro-4.x_Static-ff5d01.svg" alt="Astro Static" /></a>
+    <a href="https://tools.zktww.cn/"><img src="https://img.shields.io/badge/privacy-100%25_client--side-10b981.svg" alt="100% Client-Side" /></a>
+  </p>
+</div>
+
+---
+
+## ✨ 为什么做 zktool
+
+日常排查接口、核对证书、转换时区或处理格式时，许多在线工具站充斥广告弹窗，甚至会把输入的 JSON、JWT、cURL 或照片上传到后端服务器。**zktool** 采用纯静态架构（`Astro` + 原生 Web API），所有计算 100% 在本地浏览器内完成，断网可用、打开即用。
+
+- 🔒 **隐私优先，零后端上传**：基于原生 `Web Crypto API`、`Intl`、`Canvas`、`BigInt` 等浏览器能力本地运行；涉及凭证/密钥/证件校验的敏感工具默认关闭本地草稿落盘与一键分享，密码与验签密钥字段永久隔离（`data-zk-off`）。
+- 🍱 **统一 Craft Bento 体验**：全站 44+ 款工具共享温润便当盒视觉体系、三档自适应工作台宽度（`960px` / `1120px` / `1220px` + `1640px` 宽屏切换）、深浅色主题与可搜索下拉框。
+- ⌨️ **高效键盘流与工具联动**：全局 `⌘K` / `Ctrl+K` 命令面板支持名称、标签与拼音缩写速查；支持工具间一键管道传递结果（`zkPipe`）与 `#zk=` 状态分享链接。
+- 🌐 **完整中英双语与 SEO / AI 友好**：一份中文源页自动生成 `/en/` 英文镜像站，构建期自动产出 `hreflang` 双向标注、`/sitemap.txt`、`/sitemap.xml` 与 `/llms.txt`。
+- 📴 **PWA 离线就绪**：内置版本化静态资源缓存与 Service Worker，支持安装到桌面离线使用。
+
+## 🖼️ 界面预览
+
+| 首页工具导航（分类检索 + 拼音/关键词即时过滤） | 工作台详情页（太平洋时间 / 跨时区会议规划） |
+| --- | --- |
+| ![zktool 首页预览](docs/screenshots/home.png) | ![zktool 工具工作台预览](docs/screenshots/tool-workbench.png) |
+
+## 🧰 工具一览
+
+<!-- TOOLS:START -->
+当前共收录 **44** 款纯浏览器本地工具（另附 1 个独立配套服务），按 **8** 个研发领域分组：
+
+### 格式化与数据 (7)
+
+| 工具 | 标签 | 功能简介 |
+| :--- | :--- | :--- |
+| [JSON 格式化与校验](https://tools.zktww.cn/tools/json-formatter/) | `JSON` | 校验、美化、压缩 JSON，语法高亮、树形视图、错误定位、转义与统计信息。 |
+| [JSON 格式互转](https://tools.zktww.cn/tools/json-converter/) | `转换` | JSON 转 YAML、TypeScript interface、Go struct 与 CSV，写配置定类型一步到位。 |
+| [SQL 格式化](https://tools.zktww.cn/tools/sql-formatter/) | `SQL` | 格式化或压缩 SQL，支持 MySQL、PostgreSQL 等常见方言与关键字风格。 |
+| [YAML 转换与校验](https://tools.zktww.cn/tools/yaml-converter/) | `YAML` | YAML 与 JSON 双向转换、语法校验与错误定位，写配置排查缩进问题。 |
+| [cURL 命令解析](https://tools.zktww.cn/tools/curl-parser/) | `HTTP` | 解析 cURL 命令为结构化请求，生成 fetch 与 Python requests 代码。 |
+| [Docker Run 转 Compose](https://tools.zktww.cn/tools/docker-compose-converter/) | `Docker` | 将 docker run 命令解析为 Docker Compose YAML，覆盖常用端口、卷、环境与运行参数。 |
+| [JSON Diff 对比](https://tools.zktww.cn/tools/json-diff/) | `Diff` | 两段 JSON 结构化对比：新增/删除/修改逐路径列出，不受键序影响。 |
+
+### 编码与字符 (6)
+
+| 工具 | 标签 | 功能简介 |
+| :--- | :--- | :--- |
+| [URL 编码与参数解析](https://tools.zktww.cn/tools/url-codec/) | `URL` | URL encode/decode、查询参数解析、参数对象互转，适合排查接口与分享链接。 |
+| [Base64 编码转换](https://tools.zktww.cn/tools/base64-converter/) | `编码` | UTF-8 文本 Base64 编码/解码，并支持 Hex、Unicode escape 与字节统计。 |
+| [Unicode 字符检查器](https://tools.zktww.cn/tools/unicode-inspector/) | `Unicode` | 逐字符查看码点与编码，揪出零宽字符、同形字等看不见的坑。 |
+| [HTML 实体编解码](https://tools.zktww.cn/tools/html-entities/) | `HTML` | HTML 特殊字符与命名/十进制/十六进制实体互转，附常用实体速查表。 |
+| [人民币大写转换](https://tools.zktww.cn/tools/rmb-uppercase/) | `金额` | 人民币数字金额与中文大写实时互转，精确到分并提供票据规范写法。 |
+| [进制转换器](https://tools.zktww.cn/tools/radix-converter/) | `进制` | 二/八/十/十六与自定义进制互转，BigInt 大数支持，实时联动。 |
+
+### 文本处理 (4)
+
+| 工具 | 标签 | 功能简介 |
+| :--- | :--- | :--- |
+| [正则表达式测试](https://tools.zktww.cn/tools/regex-tester/) | `Regex` | 实时测试 JavaScript 正则，展示匹配高亮、捕获组和替换结果。 |
+| [文本差异比较](https://tools.zktww.cn/tools/text-diff/) | `Diff` | 左右文本行级对比，高亮新增、删除与未变内容，适合配置和日志片段。 |
+| [文本命名与行处理](https://tools.zktww.cn/tools/text-case/) | `文本` | camelCase / snake_case 等命名互转，行去重、排序、去空行与统计。 |
+| [Markdown 排版预览](https://tools.zktww.cn/tools/markdown-preview/) | `MD` | Markdown 实时渲染，多套公众号主题与自定义主色，全屏编辑，一键复制到公众号。 |
+
+### 时间与调度 (4)
+
+| 工具 | 标签 | 功能简介 |
+| :--- | :--- | :--- |
+| [时间转换](https://tools.zktww.cn/tools/timestamp-converter/) | `时间` | Unix 时间与日期互转，秒/毫秒自动识别、批量转换、多格式输出与时区对照。 |
+| [Cron 表达式解析](https://tools.zktww.cn/tools/cron-tool/) | `Cron` | 解析 5 字段 Cron，展示字段含义，并预览未来 10 次执行时间。 |
+| [时区会议规划](https://tools.zktww.cn/tools/timezone-planner/) | `时区` | 支持太平洋时间（PT）、北京、美东、UTC 等多时区互转与工作时段对照，跨时区约会看发布会不再算错。 |
+| [日期间隔计算器](https://tools.zktww.cn/tools/date-calculator/) | `日期` | 计算两个日期的自然日、工作日和年月日间隔，并支持按天、周、月、年推算日期。 |
+
+### 生成与凭证 (8)
+
+| 工具 | 标签 | 功能简介 |
+| :--- | :--- | :--- |
+| [随机 ID 生成器](https://tools.zktww.cn/tools/random-generator/) | `随机` | 生成 UUID v4、随机密码、Token、数字串与批量自定义随机字符串。 |
+| [Hash 计算器](https://tools.zktww.cn/tools/hash-tool/) | `摘要` | 计算文本或文件的 MD5 / SHA-1 / SHA-256 / SHA-512，支持拖拽文件。 |
+| [JWT 解析器](https://tools.zktww.cn/tools/jwt-decoder/) | `Token` | 本地解码 JWT 的 Header 与 Payload，标注过期状态，支持 HS / RS / ES 验签。 |
+| [二维码生成器](https://qc.zktww.cn/) | `外部` | 快速生成二维码，支持跳转到独立二维码生成服务，适合链接、文本和分享场景。 |
+| [密钥对生成器](https://tools.zktww.cn/tools/keypair-generator/) | `密钥` | 浏览器本地生成 RSA / ECDSA / Ed25519 密钥对，导出 PEM 与 JWK。 |
+| [AES 加解密](https://tools.zktww.cn/tools/aes-tool/) | `加密` | AES-256-GCM 文本加解密，PBKDF2 密码派生，全程本地不上传。 |
+| [X.509 证书解析](https://tools.zktww.cn/tools/cert-decoder/) | `证书` | 解析 SSL/TLS 证书 PEM：有效期、SAN、公钥与指纹，本地不上传。 |
+| [美国地址生成器](https://tools.zktww.cn/tools/us-address-generator/) | `地址` | 本地生成全美 50 州与五大免税州真实街区地址、ZIP 邮编与对应区号电话，支持一键复制与批量导出。 |
+
+### 图表与图像 (6)
+
+| 工具 | 标签 | 功能简介 |
+| :--- | :--- | :--- |
+| [Mermaid 图表编辑器](https://tools.zktww.cn/tools/mermaid-editor/) | `图表` | 实时编辑渲染流程图、时序图等，模板库、缩放平移、分享链接与导出 PNG / SVG。 |
+| [颜色转换与对比度](https://tools.zktww.cn/tools/color-tool/) | `Color` | HEX / RGB / HSL 互转，生成色阶，并检查前景与背景的 WCAG 对比度。 |
+| [图片压缩与转换](https://tools.zktww.cn/tools/image-compressor/) | `图片` | 本地压缩并转换 WebP / JPEG / PNG，调质量看体积对比，不上传服务器。 |
+| [SVG 优化与预览](https://tools.zktww.cn/tools/svg-optimizer/) | `SVG` | SVG 本地优化压缩、预览与转 data URI，看体积对比。 |
+| [CSS 长度单位探索器](https://tools.zktww.cn/tools/css-length-unit/) | `CSS` | 交互对照 px、rem、vw 等 CSS 长度单位，支持基准调节、可视化示例与单位速查。 |
+| [HTML 拖拽交互测试器](https://tools.zktww.cn/tools/drag-and-drop-playground/) | `DnD` | 测试 HTML5 拖放、列表排序和文件拖入事件，附实时事件日志便于调试交互。 |
+
+### 设备与移动 (5)
+
+| 工具 | 标签 | 功能简介 |
+| :--- | :--- | :--- |
+| [二维码扫描器](https://tools.zktww.cn/tools/qr-scanner/) | `扫码` | 摄像头实时扫码或识别图片中的二维码，本地解码不上传。 |
+| [图片 EXIF 查看清除](https://tools.zktww.cn/tools/exif-viewer/) | `隐私` | 查看照片拍摄时间、设备与 GPS 定位等元数据，一键抹除保护隐私。 |
+| [设备信息面板](https://tools.zktww.cn/tools/device-info/) | `调试` | 屏幕分辨率、DPR、视口、safe-area、UA 与网络状态一屏速查。 |
+| [触摸事件测试板](https://tools.zktww.cn/tools/touch-tester/) | `触屏` | 多指触点可视化、滑动轨迹与事件日志，调试触屏交互。 |
+| [传感器查看器](https://tools.zktww.cn/tools/sensor-viewer/) | `传感器` | 陀螺仪、加速度计与指南针实时数值可视化，需手机访问。 |
+
+### 速查参考 (5)
+
+| 工具 | 标签 | 功能简介 |
+| :--- | :--- | :--- |
+| [Emoji 符号库](https://tools.zktww.cn/tools/emoji-tool/) | `Unicode` | 分类浏览与中英文搜索，收藏、最近使用、肤色切换与一键复制。 |
+| [HTTP 状态码与 MIME 速查](https://tools.zktww.cn/tools/http-reference/) | `速查` | 常用状态码含义与 MIME 类型对照，搜索过滤、点击复制。 |
+| [chmod 权限计算器](https://tools.zktww.cn/tools/chmod-calculator/) | `Linux` | 换算 chmod 权限，或用 umask 模拟新建文件和目录的权限。 |
+| [CIDR 子网计算器](https://tools.zktww.cn/tools/cidr-calculator/) | `网络` | IPv4 CIDR 计算：网络/广播/掩码/可用范围，IP 归属判断与子网划分。 |
+| [身份证校验码计算器](https://tools.zktww.cn/tools/id-card-checker/) | `证件` | 按 GB 11643-1999 计算或校验居民身份证号码末位校验码，全程本地处理，不保存输入。 |
+<!-- TOOLS:END -->
+
+> 工具表格由 `pnpm docs:tools` 从 [`src/data/registry.js`](./src/data/registry.js) 自动生成，CI 会自动校验同步状态。
+
+## 🚀 快速开始
+
+环境要求：**Node.js >= 22**（见 [`.nvmrc`](./.nvmrc)）、**pnpm >= 9**。
 
 ```bash
+# 1. 克隆仓库并安装依赖
+git clone https://github.com/zktww/zktool.git
+cd zktool
 pnpm install
+
+# 2. 启动本地开发服务器（自动生成双语中间页并监听热更新）
 pnpm dev
+
+# 3. 类型检查、单元测试与生产构建
+pnpm check
+pnpm test
 pnpm build
+
+# 4. 本地预览生产静态产物 dist/
+pnpm preview
 ```
 
-`pnpm build` 会生成中文与英文静态页面、站点地图、llms.txt、双语 Manifest 和 Service Worker。发布时仅上传 `dist/`。
-主站点地图为 `/sitemap.txt`，每行一个完整网址，也是 `robots.txt` 唯一声明的站点地图。原有 `/sitemap.xml` 和 `/sitemap-v2.xml` 继续从同一份网址清单生成，保留中英文页面的对应关系。
+部署说明：`pnpm build` 的输出是纯静态目录 `dist/`，可直接托管在 Vercel、Cloudflare Pages、Netlify、GitHub Pages 或任意 Nginx/CDN 静态服务器，无需任何服务端运行时。
 
-## 目录
+## 🏗️ 项目结构与构建流水线
+
+```mermaid
+flowchart LR
+    A["src/data/registry.js + i18n"] --> B["scripts/generate-en-tools.mjs"]
+    C["src/tools/&lt;slug&gt;/index.html"] --> B
+    B --> D["src/locales/en/tools/ (构建中间态)"]
+    A --> E["astro build"]
+    C --> E
+    D --> E
+    E --> F["scripts/postbuild.mjs (资源哈希 + Sitemap + llms.txt)"]
+    F --> G["scripts/verify-dist.mjs (98 页完整性与双语零漏翻校验)"]
+```
 
 ```text
-src/
-  pages/                 Astro 路由：首页、工具页、英文路由和 404
-  components/            可复用页面组件，Vue 组件按需 hydration
-  layouts/               站点公共布局、SEO、语言切换
-  data/                  工具注册表和国际化文案
-  tools/                 中文工具交互源，按工具目录维护
-  locales/en/tools/      英文构建中间产物（自动生成，不纳入版本控制）
-public/
-  assets/                浏览器运行时资源和本地第三方库
-  tools/                 工具运行时数据文件
-scripts/
-  generate-en-tools.mjs  根据中文工具源码与翻译文案生成英文页面
-  postbuild.mjs          生成 sitemap、llms 和英文 Manifest
+zktool/
+├── src/
+│   ├── components/          Astro 公共外壳、首页视图与按需水合的语言切换组件
+│   ├── layouts/             站点基础布局、SEO 元信息与主题初始化
+│   ├── pages/               中英文静态路由（/、/tools/[slug]/、/en/...、404）
+│   ├── data/
+│   │   ├── registry.js      全站工具唯一注册表（分组、路径、图标、搜索词、宽度档位）
+│   │   ├── i18n.js          英文卡片标题、简介、标签与界面基础词条
+│   │   ├── tool-ui-en.mjs   按工具作用域隔离的英文界面与脚本词典
+│   │   ├── tool-help-en.mjs 英文版 SEO 导语与 FAQ 问答定义
+│   │   └── i18n/            跨工具复用的英文公共词典 (common-en.mjs)
+│   ├── lib/                 传统 HTML 工具页解析器 (legacy.ts)
+│   └── tools/               手写维护的 44 款中文工具源码（每个工具独立目录）
+├── public/
+│   ├── assets/              Craft Bento 样式体系、命令面板、工具栏与本地运行时脚本
+│   ├── tools/               工具按需读取的纯静态数据集（如 Emoji 分组与中文注释）
+│   └── sw.js                PWA 离线缓存策略（版本化资源 Cache-First）
+├── scripts/                 双语生成、README 同步、资源 SHA-256 版本化与产物校验脚本
+├── tests/                   基于 node:test 的隐私草稿、自定义控件、词典去重与注册表测试
+└── docs/                    架构设计说明 (ARCHITECTURE.md) 与界面截图
 ```
 
-## 路由与国际化
+更完整的双语构建机制、缓存策略与隐私防护细节请参阅 **[`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)**。
 
-- 中文工具：`/tools/<slug>/`
-- 英文工具：`/en/tools/<slug>/`
-- 每个工具都由 Astro 在构建时输出两份静态路由。
-- 首页提供手动语言切换；工具页保留对应语言入口。
-- `hreflang`、canonical、sitemap 和英文 Manifest 均随构建生成。
+## ➕ 新增或维护工具
 
-## 工具维护
+1. 在 `src/tools/<slug>/index.html` 编写工具交互（唯一手写源，切勿直接编辑 `src/locales/en/tools/`）。
+2. 在 [`src/data/registry.js`](./src/data/registry.js) 注册工具元数据（可选设置 `layout: "compact" | "workbench"`）。
+3. 在 [`src/data/i18n.js`](./src/data/i18n.js)、[`src/data/tool-help-en.mjs`](./src/data/tool-help-en.mjs) 与 [`src/data/tool-ui-en.mjs`](./src/data/tool-ui-en.mjs) 补充英文文案。
+4. 运行 `pnpm docs:tools && pnpm check && pnpm test && pnpm build` 完成文档同步与全量构建校验。
 
-Mermaid 实战模板的双语文案和图表定义在 `src/data/mermaid-templates.mjs`。每个模板生成中英文静态页，并自动加入站点地图。模板交互仅在正式站发出 GTM dataLayer 事件：`template_open_editor`、`template_copy_source`、`template_share`；参数仅含模板标识和语言，不发送图表内容。需在 GTM 配置对应的 GA4 事件标签后才能在报告中查看。
+详细规范请阅读 **[`CONTRIBUTING.md`](./CONTRIBUTING.md)**。
 
-工具元数据维护在 `src/data/registry.js`，英文名称、简介和标签维护在 `src/data/i18n.js`。
-构建会将这两份数据同步到 `public/assets/`，供传统工具页的命令面板和语言运行时使用。
+## 🔒 隐私与安全承诺
 
-新增工具时：
+- **零内容上报**：所有转换、解析、压缩与加解密均在本地浏览器完成；站内分析事件仅记录页面访问与模板标识，绝不包含任何用户输入内容。
+- **敏感工具二次确认**：`jwt-decoder`、`aes-tool`、`curl-parser`、`docker-compose-converter`、`id-card-checker` 默认禁止写入 `localStorage` 草稿与生成带参分享链接，由单元测试逐路由强制守护。
+- 如发现安全隐患，请参阅 **[`SECURITY.md`](./SECURITY.md)** 私密反馈。
 
-1. 在 `src/tools/<slug>/` 创建工具页面或组件；
-2. 在 `src/data/registry.js` 注册工具并指定分组；
-3. 在 `src/data/i18n.js` 补充英文卡片与 SEO 文案；
-4. 运行 `pnpm build`。构建会先自动生成英文工具页，再输出 `dist/tools/<slug>/` 和 `dist/en/tools/<slug>/`。
+## 🤝 贡献与许可
 
-当前工具站不再包含 Demo 分类。CSS 长度单位探索器已归入图表与图像工具，HTML 拖拽交互测试器已归入图表与图像工具；展示型 `presentation` 和 `elephant-alpha` 已删除。
+欢迎提交 Issue 反馈问题或建议新工具，也欢迎直接发起 Pull Request：
+
+- [贡献指南 (`CONTRIBUTING.md`)](./CONTRIBUTING.md)
+- [变更记录 (`CHANGELOG.md`)](./CHANGELOG.md)
+- [安全策略 (`SECURITY.md`)](./SECURITY.md)
+
+本项目基于 **[MIT License](./LICENSE)** 开源。

@@ -1,0 +1,194 @@
+<div align="center">
+  <img src="public/assets/icon.svg" width="76" height="76" alt="zktool logo" />
+
+  <h1>zktool</h1>
+
+  <p><strong>A fast, privacy-first developer toolbox that runs 100% locally in your browser — bilingual in English and Chinese.</strong></p>
+
+  <p>
+    <a href="https://tools.zktww.cn/en/"><strong>🌐 Live Site (English)</strong></a> ·
+    <a href="https://tools.zktww.cn/">中文站点</a> ·
+    <a href="./README.md">中文文档</a> ·
+    <a href="./docs/ARCHITECTURE.md">Architecture</a> ·
+    <a href="https://github.com/zktww/zktool/issues">Issues &amp; Ideas</a>
+  </p>
+
+  <p>
+    <a href="https://github.com/zktww/zktool/actions/workflows/check.yml"><img src="https://github.com/zktww/zktool/actions/workflows/check.yml/badge.svg" alt="CI Status" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
+    <a href="https://astro.build"><img src="https://img.shields.io/badge/Astro-4.x_Static-ff5d01.svg" alt="Astro Static" /></a>
+    <a href="https://tools.zktww.cn/en/"><img src="https://img.shields.io/badge/privacy-100%25_client--side-10b981.svg" alt="100% Client-Side" /></a>
+  </p>
+</div>
+
+---
+
+## ✨ Highlights
+
+Most online utility sites are cluttered with ads or send your payloads, tokens, and files to a remote backend. **zktool** compiles to a pure static `dist/` bundle (`Astro` + native Web APIs) so every calculation stays inside your browser tab — offline-capable, zero login, zero server uploads.
+
+- 🔒 **100% Client-Side & Privacy-Hardened**: Powered by native `Web Crypto API`, `Intl`, `Canvas`, and `BigInt`. Credential-sensitive tools (`jwt-decoder`, `aes-tool`, `curl-parser`, `docker-compose-converter`, `id-card-checker`) disable automatic `localStorage` drafts and share links by default, and secret fields (`data-zk-off`) are permanently excluded.
+- 🍱 **Unified Craft Bento Design**: Consistent warm Bento layout across all 44+ utilities, 3-tier adaptive workspace widths (`960px` / `1120px` / `1220px` + `1640px` wide workbench toggle), light/dark themes, and searchable custom `<select>` controls.
+- ⌨️ **Keyboard-First & Composable**: Press `⌘K` / `Ctrl+K` anywhere to jump between tools, pipe output from one tool directly into another (`zkPipe`), or share reproducible non-sensitive states via `#zk=` URL hashes.
+- 🌐 **Verified Bilingual Static Build**: Hand-maintained source pages compile into parallel Chinese (`/tools/<slug>/`) and English (`/en/tools/<slug>/`) static routes with `hreflang`, `/sitemap.txt`, `/sitemap.xml`, and `/llms.txt`, verified at build time for zero untranslated CJK residue.
+- 📴 **Installable PWA**: Content-hashed assets paired with a Service Worker for instant repeat loads and offline use.
+
+## 🖼️ Screenshots
+
+| Tool Directory & Instant Search | Adaptive Workbench (Time Zone Meeting Planner) |
+| --- | --- |
+| ![zktool Home](docs/screenshots/home.png) | ![zktool Workbench](docs/screenshots/tool-workbench.png) |
+
+## 🧰 Tool Catalog
+
+<!-- TOOLS:START -->
+Currently **44** built-in browser-only tools (+ 1 companion service) across **8** categories:
+
+### Formatting & Data (7)
+
+| Tool | Tag | Description |
+| :--- | :--- | :--- |
+| [JSON Formatter & Validator](https://tools.zktww.cn/en/tools/json-formatter/) | `JSON` | Validate, format, minify, escape, and inspect JSON with syntax highlighting, tree view, precise errors, and statistics. |
+| [JSON Format Converter](https://tools.zktww.cn/en/tools/json-converter/) | `Convert` | Convert JSON to YAML, TypeScript interfaces, Go structs, or CSV. |
+| [SQL Formatter](https://tools.zktww.cn/en/tools/sql-formatter/) | `SQL` | Format or minify SQL for common dialects and choose a keyword case style. |
+| [YAML Converter & Validator](https://tools.zktww.cn/en/tools/yaml-converter/) | `YAML` | Convert YAML and JSON in both directions with live syntax validation and line/column errors. |
+| [cURL Command Parser](https://tools.zktww.cn/en/tools/curl-parser/) | `HTTP` | Parse cURL commands into structured requests and generate fetch and Python requests code. |
+| [Docker Run to Compose](https://tools.zktww.cn/en/tools/docker-compose-converter/) | `Docker` | Parse a docker run command and generate modern Docker Compose YAML for common runtime options. |
+| [JSON Diff](https://tools.zktww.cn/en/tools/json-diff/) | `Diff` | Compare two JSON structures by path and list added, removed, modified, and type-changed values. |
+
+### Encoding & Characters (6)
+
+| Tool | Tag | Description |
+| :--- | :--- | :--- |
+| [URL Encoder & Query Parser](https://tools.zktww.cn/en/tools/url-codec/) | `URL` | Encode and decode URLs, inspect query parameters, and convert between query strings and objects. |
+| [Base64 Converter](https://tools.zktww.cn/en/tools/base64-converter/) | `Encoding` | Encode and decode UTF-8 Base64, Hex, and Unicode escapes with byte statistics. |
+| [Unicode Character Inspector](https://tools.zktww.cn/en/tools/unicode-inspector/) | `Unicode` | Inspect code points and encodings character by character, including zero-width and invisible characters. |
+| [HTML Entity Encoder & Decoder](https://tools.zktww.cn/en/tools/html-entities/) | `HTML` | Encode special characters as named, decimal, or hexadecimal HTML entities and decode them again. |
+| [Chinese RMB Uppercase Converter](https://tools.zktww.cn/en/tools/rmb-uppercase/) | `Currency` | Convert numeric RMB amounts to formal Chinese uppercase notation and convert them back to numbers. |
+| [Number Base Converter](https://tools.zktww.cn/en/tools/radix-converter/) | `Radix` | Convert binary, octal, decimal, hexadecimal, and custom bases from 2 to 36 with BigInt precision. |
+
+### Text Processing (4)
+
+| Tool | Tag | Description |
+| :--- | :--- | :--- |
+| [Regular Expression Tester](https://tools.zktww.cn/en/tools/regex-tester/) | `Regex` | Test JavaScript regular expressions with live highlights, capture groups, flags, and replacement previews. |
+| [Text Diff](https://tools.zktww.cn/en/tools/text-diff/) | `Diff` | Compare two texts line by line and highlight additions, removals, and unchanged lines. |
+| [Text Case & Line Tools](https://tools.zktww.cn/en/tools/text-case/) | `Text` | Convert camelCase, snake_case, and other naming styles, or deduplicate, sort, and clean lines. |
+| [Markdown Preview & Publisher](https://tools.zktww.cn/en/tools/markdown-preview/) | `Markdown` | Render Markdown live, apply publishing themes, customize colors, and copy styled rich text or HTML. |
+
+### Time & Scheduling (4)
+
+| Tool | Tag | Description |
+| :--- | :--- | :--- |
+| [Timestamp Converter](https://tools.zktww.cn/en/tools/timestamp-converter/) | `Time` | Convert Unix timestamps and dates with automatic seconds/milliseconds detection, batch conversion, multiple formats, and time-zone comparison. |
+| [Cron Expression Parser](https://tools.zktww.cn/en/tools/cron-tool/) | `Cron` | Parse five-field Cron expressions, explain each field, and preview the next ten run times. |
+| [Time Zone Meeting Planner](https://tools.zktww.cn/en/tools/timezone-planner/) | `Time zones` | Convert Pacific Time (PT), Eastern Time (ET), UTC, Beijing, and global cities as the base zone with live DST and working-hour overlap. |
+| [Date Difference Calculator](https://tools.zktww.cn/en/tools/date-calculator/) | `Dates` | Calculate calendar days, business days, and calendar-unit differences, or add and subtract dates. |
+
+### Generators & Credentials (8)
+
+| Tool | Tag | Description |
+| :--- | :--- | :--- |
+| [Random ID Generator](https://tools.zktww.cn/en/tools/random-generator/) | `Random` | Generate UUID v4 values, passwords, tokens, numeric codes, and custom random strings in batches. |
+| [Hash Calculator](https://tools.zktww.cn/en/tools/hash-tool/) | `Hash` | Calculate MD5, SHA-1, SHA-256, and SHA-512 hashes for text or files locally in your browser. |
+| [JWT Decoder & Verifier](https://tools.zktww.cn/en/tools/jwt-decoder/) | `Token` | Decode JWT headers and payloads, inspect expiration, and verify HS, RS, and ES signatures locally. |
+| [QR Code Generator](https://qc.zktww.cn/) | `External` | Generate QR codes for links, text, and sharing in a separate service. |
+| [Key Pair Generator](https://tools.zktww.cn/en/tools/keypair-generator/) | `Keys` | Generate RSA, ECDSA, and Ed25519 key pairs locally and export PEM or JWK. |
+| [AES Encrypt & Decrypt](https://tools.zktww.cn/en/tools/aes-tool/) | `Encryption` | Encrypt and decrypt text with AES-256-GCM and PBKDF2 password derivation entirely in your browser. |
+| [X.509 Certificate Decoder](https://tools.zktww.cn/en/tools/cert-decoder/) | `Certificates` | Decode PEM certificates and inspect validity, SANs, public keys, fingerprints, and certificate chains. |
+| [US Address Generator](https://tools.zktww.cn/en/tools/us-address-generator/) | `Address` | Generate realistic US street addresses across all 50 states and tax-free states with matched cities, counties, ZIP codes, area-code phone numbers, and JSON/CSV batch export. |
+
+### Charts & Images (6)
+
+| Tool | Tag | Description |
+| :--- | :--- | :--- |
+| [Mermaid Diagram Editor](https://tools.zktww.cn/en/tools/mermaid-editor/) | `Diagrams` | Edit and render Mermaid flowcharts, sequence diagrams, and more with templates, pan and zoom, share links, and PNG/SVG export. |
+| [Color Converter & Contrast Checker](https://tools.zktww.cn/en/tools/color-tool/) | `Color` | Convert HEX, RGB, and HSL colors, generate shades, and check WCAG foreground/background contrast. |
+| [Image Compressor & Converter](https://tools.zktww.cn/en/tools/image-compressor/) | `Images` | Compress and convert images to WebP, JPEG, or PNG locally with adjustable quality and size. |
+| [SVG Optimizer & Preview](https://tools.zktww.cn/en/tools/svg-optimizer/) | `SVG` | Optimize SVG markup locally, preview the result, and generate encoded or Base64 data URIs. |
+| [CSS Length Unit Explorer](https://tools.zktww.cn/en/tools/css-length-unit/) | `CSS` | Compare px, rem, vw, and other CSS length units with adjustable visual examples. |
+| [HTML Drag and Drop Playground](https://tools.zktww.cn/en/tools/drag-and-drop-playground/) | `DnD` | Test native HTML drag and drop, list sorting, file drops, and live event logs. |
+
+### Devices & Mobile (5)
+
+| Tool | Tag | Description |
+| :--- | :--- | :--- |
+| [QR Code Scanner](https://tools.zktww.cn/en/tools/qr-scanner/) | `Scanner` | Scan QR codes with a camera or image file entirely in your browser. |
+| [EXIF Viewer & Remover](https://tools.zktww.cn/en/tools/exif-viewer/) | `EXIF` | Inspect photo metadata such as capture time, device, exposure, and GPS, then export a clean copy. |
+| [Device Information](https://tools.zktww.cn/en/tools/device-info/) | `Device` | Inspect screen size, DPR, viewport, safe areas, browser capabilities, and network state. |
+| [Touch Event Tester](https://tools.zktww.cn/en/tools/touch-tester/) | `Touch` | Visualize multiple touch points, movement trails, pressure, dimensions, and pointer-event logs. |
+| [Sensor Viewer](https://tools.zktww.cn/en/tools/sensor-viewer/) | `Sensors` | Visualize gyroscope, accelerometer, and compass readings on supported mobile devices. |
+
+### Quick Reference (5)
+
+| Tool | Tag | Description |
+| :--- | :--- | :--- |
+| [Emoji Library](https://tools.zktww.cn/en/tools/emoji-tool/) | `Unicode` | Browse and search Emoji by category, keep favorites and recents, switch skin tones, and copy with one click. |
+| [HTTP Status & MIME Reference](https://tools.zktww.cn/en/tools/http-reference/) | `Reference` | Search common HTTP status codes and MIME types, then click any entry to copy it. |
+| [chmod Permission Calculator](https://tools.zktww.cn/en/tools/chmod-calculator/) | `Linux` | Convert Linux file permissions between octal and rwx modes, or simulate a umask for new files and directories. |
+| [CIDR Subnet Calculator](https://tools.zktww.cn/en/tools/cidr-calculator/) | `Networking` | Calculate IPv4 networks, broadcasts, masks, host ranges, membership, and subnet splits. |
+| [Chinese ID Checksum Calculator](https://tools.zktww.cn/en/tools/id-card-checker/) | `Identity` | Calculate or verify the final checksum character of a mainland Chinese resident ID locally using GB 11643-1999. Input is not stored. |
+<!-- TOOLS:END -->
+
+> This catalog is generated automatically from [`src/data/registry.js`](./src/data/registry.js) and [`src/data/i18n.js`](./src/data/i18n.js) via `pnpm docs:tools` and verified in CI.
+
+## 🚀 Getting Started
+
+Prerequisites: **Node.js >= 22** (see [`.nvmrc`](./.nvmrc)) and **pnpm >= 9**.
+
+```bash
+# 1. Clone & install dependencies
+git clone https://github.com/zktww/zktool.git
+cd zktool
+pnpm install
+
+# 2. Start local dev server (generates localized pages + starts Astro HMR)
+pnpm dev
+
+# 3. Run type checks, unit tests, and production static build
+pnpm check
+pnpm test
+pnpm build
+
+# 4. Preview the static dist/ bundle locally
+pnpm preview
+```
+
+Deployment: `pnpm build` outputs a standalone static `dist/` folder ready for Vercel, Cloudflare Pages, Netlify, GitHub Pages, or any static CDN/Nginx host with zero backend runtime.
+
+## 🏗️ Project Layout
+
+```text
+zktool/
+├── src/
+│   ├── components/          Astro shell, home directory, and hydrated language switch
+│   ├── layouts/             Base HTML layout, SEO metadata, and theme bootstrap
+│   ├── pages/               Static routes for Chinese (/) and English (/en/) pages
+│   ├── data/
+│   │   ├── registry.js      Single source of truth for tool metadata, groups & layout tiers
+│   │   ├── i18n.js          English tool titles, descriptions, tags, and shell UI strings
+│   │   ├── tool-ui-en.mjs   Per-tool English UI & inline-script translation dictionaries
+│   │   ├── tool-help-en.mjs English SEO introductions and structured FAQs
+│   │   └── i18n/            Shared English dictionary (common-en.mjs)
+│   ├── lib/                 Legacy HTML tool loader (legacy.ts)
+│   └── tools/               44 hand-maintained source tools (one directory per tool)
+├── public/
+│   ├── assets/              Craft Bento CSS tokens, command palette, and runtime toolkit
+│   ├── tools/               Static runtime datasets (e.g., Emoji groups & annotations)
+│   └── sw.js                PWA Service Worker
+├── scripts/                 i18n generator, README table sync, asset hashing & dist verifier
+├── tests/                   Node test suite (privacy drafts, custom selects, dictionary checks)
+└── docs/                    Architecture deep dive (ARCHITECTURE.md) & screenshots
+```
+
+See **[`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md)** for a full walkthrough of the build pipeline, asset hashing, and privacy architecture.
+
+## 🤝 Contributing & License
+
+Contributions, bug reports, and new browser-local tool ideas are welcome!
+
+- [Contributing Guide (`CONTRIBUTING.md`)](./CONTRIBUTING.md)
+- [Changelog (`CHANGELOG.md`)](./CHANGELOG.md)
+- [Security Policy (`SECURITY.md`)](./SECURITY.md)
+
+Licensed under the **[MIT License](./LICENSE)**.

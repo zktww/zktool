@@ -40,7 +40,7 @@
         "tools/html-entities/": ["HTML Entity Encoder & Decoder", "Encode special characters as named, decimal, or hexadecimal HTML entities and decode them again.", "HTML"],
         "tools/keypair-generator/": ["Key Pair Generator", "Generate RSA, ECDSA, and Ed25519 key pairs locally and export PEM or JWK.", "Keys"],
         "tools/markdown-preview/": ["Markdown Preview & Publisher", "Render Markdown live, apply publishing themes, customize colors, and copy styled rich text or HTML.", "Markdown"],
-        "tools/timezone-planner/": ["Time Zone Meeting Planner", "Compare local times and working hours across cities to find practical international meeting times.", "Time zones"],
+        "tools/timezone-planner/": ["Time Zone Meeting Planner", "Convert Pacific Time (PT), Eastern Time (ET), UTC, Beijing, and global cities as the base zone with live DST and working-hour overlap.", "Time zones"],
         "tools/date-calculator/": ["Date Difference Calculator", "Calculate calendar days, business days, and calendar-unit differences, or add and subtract dates.", "Dates"],
         "tools/docker-compose-converter/": ["Docker Run to Compose", "Parse a docker run command and generate modern Docker Compose YAML for common runtime options.", "Docker"],
         "tools/rmb-uppercase/": ["Chinese RMB Uppercase Converter", "Convert numeric RMB amounts to formal Chinese uppercase notation and convert them back to numbers.", "Currency"],

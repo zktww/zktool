@@ -217,12 +217,12 @@ export const toolHelpEn = {
     ]
   },
   'timezone-planner': {
-    title: 'Time Zone Meeting Planner - World Clock & Working Hours Overlap | zktool',
-    intro: 'Plan international meetings across multiple global cities with a visual 24-hour overlap timeline that highlights business hours (09:00–18:00), shoulder hours, and off-hours while automatically accounting for Daylight Saving Time via the browser Intl API.',
+    title: 'Time Zone Converter & Meeting Planner - PT, ET, UTC & World Clock | zktool',
+    intro: 'Convert times and plan international meetings across Pacific Time (PT — PST/PDT), Eastern Time (ET), UTC, Beijing, London, Tokyo, and 19 global time zones. Switch any zone to be the base with one click, inspect live UTC offsets and DST status via the browser Intl API, and click cells on the 24-hour overlap timeline to pick a meeting slot.',
     faqs: [
-      ['Does the planner adjust automatically for Daylight Saving Time (DST)?', 'Yes. Offset calculations use the exact meeting date you select against IANA time-zone rules in Intl.DateTimeFormat, so US, UK, EU, and Southern Hemisphere DST shifts are always accurate.'],
-      ['How do I find the best meeting slot for US, Europe, and Asia?', 'Add your team cities and scan the 24-hour matrix for columns where every row shows green (working hours) or amber (early/evening edge hours) with zero red overnight slots.'],
-      ['Are my selected cities remembered next time?', 'Yes. Your custom city list is stored locally in your browser so your team locations load automatically on future visits.']
+      ['Does Pacific Time (PT) automatically switch between PST (UTC-8) and PDT (UTC-7)?', 'Yes. Pacific Time uses IANA zone America/Los_Angeles via Intl.DateTimeFormat, automatically applying PST (UTC-8) in winter and PDT (UTC-7) during Daylight Saving Time for the exact date you select.'],
+      ['How do I convert a Pacific Time event or meeting into other time zones?', 'Click the Pacific Time (PT) quick-base button (or choose Pacific Time in Base time zone) and enter the date and time. Every other row updates immediately with local date, weekday, hour difference, and working-hours status.'],
+      ['How do I find the best meeting slot across US, Europe, and Asia?', 'Scan the 24-hour comparison grid for columns where all rows show green (09:00–18:00 working hours) or amber (edge hours), then click any cell to jump directly to that hour.']
     ]
   },
   'date-calculator': {

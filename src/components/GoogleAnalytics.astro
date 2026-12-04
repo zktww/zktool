@@ -14,9 +14,23 @@
             allow_ad_personalization_signals: false
         });
         window.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
-        const tag = document.createElement("script");
-        tag.async = true;
-        tag.src = "https://www.googletagmanager.com/gtm.js?id=GTM-NFNSKXQK";
-        document.head.appendChild(tag);
+
+        const injectGtm = () => {
+            const run = () => {
+                const tag = document.createElement("script");
+                tag.async = true;
+                tag.src = "https://www.googletagmanager.com/gtm.js?id=GTM-NFNSKXQK";
+                tag.onerror = () => { tag.remove(); };
+                document.head.appendChild(tag);
+            };
+            if ("requestIdleCallback" in window) {
+                window.requestIdleCallback(run, { timeout: 2500 });
+            } else {
+                setTimeout(run, 1500);
+            }
+        };
+
+        if (document.readyState === "complete") injectGtm();
+        else window.addEventListener("load", injectGtm, { once: true });
     }
 </script>

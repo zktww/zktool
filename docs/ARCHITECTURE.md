@@ -92,8 +92,9 @@ sequenceDiagram
 ## 6. 缓存与离线策略（CDN + Service Worker）
 
 - **HTTP 缓存头（`vercel.json`）**：
-  - `/_astro/*`：`public, max-age=31536000, immutable`
-  - `/assets/*` 与 `/sw.js`：`public, max-age=0, must-revalidate`
+  - `/_astro/*` 与带 `?v=<sha256>` 内容哈希的 `/assets/*`：`public, max-age=31536000, immutable`（发版时哈希自动变更，零旧缓存残留且省去跨页 `304` 往返）
+  - 未带 `?v` 参数的 `/assets/*`（如 `og-card.jpg`、Manifest 图标）与 Emoji 静态数据集：`public, max-age=86400, stale-while-revalidate=604800`
+  - `/sw.js`：`public, max-age=0, must-revalidate`
 - **Service Worker（`public/sw.js`）**：
   - HTML 导航请求采用 `Network-First`，在线时始终获取最新页面与最新 `?v=` 资源引用，离线时回退本地缓存；
   - 带 `?v=` 内容哈希的 `/assets/*` 与 `/_astro/*` 采用 `Cache-First`，兼顾秒开体验与发版零旧缓存残留。

@@ -67,6 +67,11 @@ for (const page of pages) {
         if (!/"WebApplication"/.test(html)) checks.push(`Missing WebApplication JSON-LD: ${rel}`);
         if (!/"BreadcrumbList"/.test(html)) checks.push(`Missing BreadcrumbList JSON-LD: ${rel}`);
         if (/class="seo-notes"/.test(html) && !/class="zk-related"/.test(html)) checks.push(`Missing static related tools mesh: ${rel}`);
+        for (const match of html.matchAll(/<script\b([^>]*\bsrc=["']([^"']+)["'][^>]*)>/gi)) {
+            if (!/\b(?:defer|async|type=["']module["'])\b/i.test(match[1]) && !/\/theme\.js(?:\?|$)/.test(match[2])) {
+                checks.push(`Render-blocking external script on ${rel}: ${match[2]}`);
+            }
+        }
     }
     if (relative(DIST, page).startsWith('en/tools/')) {
         const ui = html.replace(/<(script|style|textarea)\b[\s\S]*?<\/\1>/gi, '').replace(/<a\b[^>]*lang="zh-CN"[^>]*>[\s\S]*?<\/a>/g, '');

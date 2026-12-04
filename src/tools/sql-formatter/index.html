@@ -20,7 +20,7 @@
     <script src="../../assets/analytics.js?v=3b95695b"></script>
     <script src="../../assets/theme.js?v=a8b19431"></script>
     <script src="../../assets/clipboard.js?v=51b0c84d"></script>
-    <script src="../../assets/vendor/sql-formatter.min.js?v=e3123498"></script>
+    <script defer src="../../assets/vendor/sql-formatter.min.js?v=e3123498"></script>
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
     <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
     <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
@@ -143,7 +143,8 @@
         copyText(output.textContent || "").then(function () { msg("结果已复制", "ok"); },
             function () { msg("复制失败，请手动选择复制", "bad"); });
     };
-    fmt();
+    if (window.sqlFormatter) fmt();
+    else document.addEventListener("DOMContentLoaded", fmt);
 })();
 </script>
 </body>

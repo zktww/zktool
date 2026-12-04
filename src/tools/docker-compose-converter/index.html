@@ -11,7 +11,7 @@
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" /><meta name="twitter:card" content="summary_large_image" />
     <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" /><meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" /><meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
     <link rel="stylesheet" href="../../assets/tool-page.css?v=cf7be6b7" />
-    <script src="../../assets/analytics.js?v=3b95695b"></script><script src="../../assets/theme.js?v=a8b19431"></script><script src="../../assets/clipboard.js?v=51b0c84d"></script><script src="../../assets/vendor/js-yaml.min.js?v=45dc3dd0"></script>
+    <script src="../../assets/analytics.js?v=3b95695b"></script><script src="../../assets/theme.js?v=a8b19431"></script><script src="../../assets/clipboard.js?v=51b0c84d"></script><script defer src="../../assets/vendor/js-yaml.min.js?v=45dc3dd0"></script>
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script><script defer src="../../assets/palette.js?v=1f6efcdf"></script><script defer src="../../assets/toolkit.js?v=21692c6f"></script>
     <style>.output{min-height:11rem}.summary{margin-bottom:.75rem}.summary .chip{font-family:var(--font)}@media(max-width:860px){.output{min-height:10rem}}</style>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"格式化与数据","item":"https://tools.zktww.cn/#domain-data"},{"@type":"ListItem","position":3,"name":"Docker Run 转 Compose","item":"https://tools.zktww.cn/tools/docker-compose-converter/"}]}</script>
@@ -114,7 +114,8 @@
     document.getElementById("convert").onclick=run;document.getElementById("example").onclick=example;document.getElementById("clear").onclick=function(){input.value="";run();input.focus();};
     document.getElementById("copy").onclick=function(){if(!output.textContent){status.textContent="没有可复制的 YAML。";status.className="hint bad";return;}copyText(output.textContent).then(function(){status.textContent="Compose YAML 已复制。";status.className="hint ok";},function(){status.textContent="复制失败，请手动选择复制。";status.className="hint bad";});};
     document.getElementById("download").onclick=function(){if(!output.textContent)return;var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([output.textContent],{type:"text/yaml;charset=utf-8"}));a.download="compose.yaml";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},0);};
-    input.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(run,250);});example();
+    input.addEventListener("input",function(){clearTimeout(timer);timer=setTimeout(run,250);});
+    if(window.jsyaml)example();else document.addEventListener("DOMContentLoaded",example);
 })();
 </script>
 </body>

@@ -33,7 +33,7 @@ const editUrl = editor + '#code=' + Buffer.from(code, 'utf8').toString('base64ur
       {mermaidTemplates.filter(t => t.slug !== template.slug).map(t => <a href={root + 'templates/mermaid/' + t.slug + '/'}>{t[locale][0]} →</a>)}
     </nav>
   </main>
-  <script is:inline src="/assets/clipboard.js"></script>
+  <script is:inline defer src="/assets/clipboard.js"></script>
   <script is:inline defer src="/assets/vendor/mermaid.min.js"></script>
   <script is:inline>
     (() => {

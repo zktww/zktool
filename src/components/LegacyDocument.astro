@@ -39,11 +39,18 @@ const zhUrl = `${ORIGIN}/tools/${slug}/`;
 const enUrl = `${ORIGIN}/en/tools/${slug}/`;
 const canonicalUrl = isEn ? enUrl : zhUrl;
 
-// 1. Normalize <head>: authoritative canonical, bidirectional hreflang, OpenGraph/Twitter tags, and fallback JSON-LD
+// 1. Normalize <head>: authoritative canonical, bidirectional hreflang, parallel CSS preloading, deferred non-critical scripts, and fallback JSON-LD
 let head = document.head
     .replace(/<link\s+rel=["'](?:icon|apple-touch-icon)["'][^>]*>\s*/gi, "")
     .replace(/<link\s+rel=["']canonical["'][^>]*>\s*/gi, "")
-    .replace(/<link\s+rel=["']alternate["']\s+hreflang=["'][^"']+["'][^>]*>\s*/gi, "");
+    .replace(/<link\s+rel=["']alternate["']\s+hreflang=["'][^"']+["'][^>]*>\s*/gi, "")
+    .replace(/<script\s+src=(["'])([^"']*\/assets\/(?:analytics|clipboard)\.js(?:\?[^"']*)?)\1\s*><\/script>/gi, '<script defer src=$1$2$1></script>')
+    .replace(
+        /<link\s+rel=["']stylesheet["']\s+href=(["'])([^"']*\/assets\/)(tool-(?:page|shell)\.css)(?:\?[^"']*)?\1[^>]*>/i,
+        (match, _quote, assetDir, file) => file.toLowerCase() === "tool-page.css"
+            ? `<link rel="stylesheet" href="${assetDir}tokens.css" />\n    <link rel="stylesheet" href="${assetDir}tool-shell.css" />\n    ${match}`
+            : `<link rel="stylesheet" href="${assetDir}tokens.css" />\n    ${match}`
+    );
 
 const pageTitle = (/<title>([\s\S]*?)<\/title>/i.exec(head)?.[1] || currentTool?.name || "zktool").trim();
 const pageDesc = (/<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i.exec(head)?.[1] || currentTool?.desc || "").trim();

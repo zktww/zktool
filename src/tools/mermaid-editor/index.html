@@ -576,18 +576,7 @@
             .divider { display: none; }
         }
     </style>
-    <script src="../../assets/vendor/mermaid.min.js?v=74d7c46d"></script>
-    <script>
-        /* 本地 vendor 加载失败（如被单独裁剪部署）时回退 CDN */
-        if (typeof mermaid === 'undefined') {
-            document.write('<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"><\/script>');
-        }
-        if (typeof mermaid === 'undefined') {
-            var s = document.createElement('script');
-            s.src = 'https://unpkg.com/mermaid@11/dist/mermaid.min.js';
-            document.head.appendChild(s);
-        }
-    </script>
+    <script defer src="../../assets/vendor/mermaid.min.js?v=74d7c46d" onerror="(function(){var c=['https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js','https://unpkg.com/mermaid@11/dist/mermaid.min.js'],i=0;(function next(){if(i>=c.length)return;var s=document.createElement('script');s.src=c[i++];s.async=true;s.onerror=next;document.head.appendChild(s);})();})()"></script>
     <script src="../../assets/analytics.js?v=3b95695b"></script>
     <script src="../../assets/theme.js?v=a8b19431"></script>
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
@@ -1305,8 +1294,7 @@
 
         /* ================= 初始化 ================= */
 
-        function boot() {
-            initMermaid(currentTheme);
+        function initEditorContent() {
             previewBox.classList.toggle("light-bg", !!LIGHT_THEMES[currentTheme]);
 
             // 内容来源优先级：URL hash > localStorage > 默认模板
@@ -1325,6 +1313,10 @@
 
             updateCharCount();
             updateGutter();
+        }
+
+        function boot() {
+            initMermaid(currentTheme);
             renderNow();
 
             // 用户在别处修改 hash 后回车/浏览器前进后退时同步
@@ -1339,18 +1331,28 @@
             });
         }
 
-        // mermaid 主 CDN 失败时等待备用 CDN 加载完成（最多约 10 秒）
+        // 首屏先立即填充源码与行号，不等待 3.4MB mermaid 渲染引擎下载
+        initEditorContent();
+
+        // 等待 defer 的本地 mermaid.min.js（或备用 CDN）就绪后立即渲染图表
         var bootTries = 0;
-        (function waitMermaid() {
-            if (typeof mermaid !== "undefined") {
-                boot();
-            } else if (bootTries++ < 40) {
-                setTimeout(waitMermaid, 250);
-            } else {
-                placeholder.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--danger)" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Mermaid 库加载失败，请检查网络连接后刷新页面</span>';
-                setStatus("err", "库加载失败");
-            }
-        })();
+        if (typeof mermaid !== "undefined") {
+            boot();
+        } else {
+            document.addEventListener("DOMContentLoaded", function onReady() {
+                if (typeof mermaid !== "undefined") { boot(); return; }
+                (function waitMermaid() {
+                    if (typeof mermaid !== "undefined") {
+                        boot();
+                    } else if (bootTries++ < 40) {
+                        setTimeout(waitMermaid, 250);
+                    } else {
+                        placeholder.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--danger)" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Mermaid 库加载失败，请检查网络连接后刷新页面</span>';
+                        setStatus("err", "库加载失败");
+                    }
+                })();
+            });
+        }
     })();
 </script>
 

@@ -2,6 +2,7 @@
 import { groups, localizedGroup, localizedTool, tools } from "../data/catalog";
 import DevCacheReset from "../components/DevCacheReset.astro";
 import GoogleAnalytics from "../components/GoogleAnalytics.astro";
+import VercelAnalytics from "../components/VercelAnalytics.astro";
 import BrandHead from "../components/BrandHead.astro";
 
 interface Props {
@@ -61,6 +62,7 @@ const siteJsonLd = isHome
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <DevCacheReset />
     {!noindex && <GoogleAnalytics />}
+    {!noindex && <VercelAnalytics />}
     <meta name="google-site-verification" content="8a07Jc9svEOEYoohcRj644GSddCeBBikeKA0P9EmEXk" />
     <title>{title}</title>
     <meta name="description" content={description} />

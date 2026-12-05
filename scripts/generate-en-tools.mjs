@@ -122,16 +122,28 @@ ${detailsHtml}
     </section>`;
 }
 
+function englishMetaDesc(item, help) {
+    if (item.desc.length >= 120) return item.desc;
+    const base = help.intro.trim();
+    if (base.length <= 160) return base;
+    const cut = base.slice(0, 157);
+    const sentenceEnd = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("; "));
+    if (sentenceEnd >= 110) return cut.slice(0, sentenceEnd + 1);
+    const wordEnd = cut.lastIndexOf(" ");
+    return (wordEnd > 100 ? cut.slice(0, wordEnd) : cut).replace(/[,;:\s-]+$/, "") + "...";
+}
+
 function localizeEnglishPage(html, tool, path) {
     const item = localizedItem(tool, "en");
     const help = getToolHelp(tool);
+    const metaDesc = englishMetaDesc(item, help);
     const groupTitle = i18n.groups[tool.group] || tool.group;
     html = `<!-- Generated from /${path}; edit the Chinese source page and src/data/i18n.js instead. -->\n` + html;
     html = html.replace(/<html lang="[^"]+">/, '<html lang="en">');
     html = html.replace(/<title>[\s\S]*?<\/title>/, () => `<title>${escapeHtml(help.title)}</title>`);
-    html = setMetaContent(html, 'name="description"', escapeHtml(item.desc));
+    html = setMetaContent(html, 'name="description"', escapeHtml(metaDesc));
     html = setMetaContent(html, 'property="og:title"', escapeHtml(help.title));
-    html = setMetaContent(html, 'property="og:description"', escapeHtml(item.desc));
+    html = setMetaContent(html, 'property="og:description"', escapeHtml(metaDesc));
     html = setMetaContent(html, 'property="og:url"', localeUrl(tool.path, "en"));
     html = html.replace(/<link rel="canonical" href="[^"]*"\s*\/>/, () => `<link rel="canonical" href="${localeUrl(tool.path, "en")}" />`);
     html = html.replace(/(<h1[^>]*>[\s\S]*?<span class="(?:title|grad)">)[\s\S]*?(<\/span>[\s\S]*?<\/h1>)/, (_, p1, p2) => `${p1}${escapeHtml(item.name)}${p2}`);

@@ -1,0 +1,17 @@
+<script is:inline>
+    if (location.origin === "https://tools.zktww.cn" || /\.vercel\.app$/.test(location.hostname)) {
+        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+        const injectVa = () => {
+            const s = document.createElement("script");
+            s.defer = true;
+            s.src = "/_vercel/insights/script.js";
+            s.onerror = () => { s.remove(); };
+            document.head.appendChild(s);
+        };
+        if (document.readyState === "loading") {
+            document.addEventListener("DOMContentLoaded", injectVa, { once: true });
+        } else {
+            injectVa();
+        }
+    }
+</script>

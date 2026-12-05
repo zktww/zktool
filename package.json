@@ -36,6 +36,7 @@
     "generate:brand": "node scripts/generate-brand.mjs",
     "docs:tools": "node scripts/generate-readme-tools.mjs",
     "docs:check": "node scripts/generate-readme-tools.mjs --check",
+    "indexnow": "node scripts/submit-indexnow.mjs",
     "build": "pnpm generate:i18n && astro build && node scripts/postbuild.mjs && node scripts/verify-dist.mjs",
     "preview": "astro preview",
     "check": "astro check",

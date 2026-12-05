@@ -44,13 +44,13 @@
   },
   "dependencies": {
     "@astrojs/vue": "4.5.3",
-    "astro": "4.16.18",
-    "vue": "3.4.38"
+    "astro": "4.16.19",
+    "vue": "3.5.46"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@types/node": "^22.20.1",
-    "sharp": "0.33.5",
-    "typescript": "^5.6.3"
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^22.20.7",
+    "sharp": "0.35.6",
+    "typescript": "^5.9.3"
   }
 }

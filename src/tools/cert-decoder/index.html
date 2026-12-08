@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>SSL证书解析 - 在线X.509证书查看器（有效期/SAN/指纹） | zktool</title>
-    <meta name="description" content="免费在线 SSL/X.509 证书解析工具：粘贴 PEM 即可查看主体、签发者、有效期与剩余天数、SAN 域名、公钥算法、序列号与 SHA-1/SHA-256 指纹，支持证书链，纯本地解析不上传。" />
+    <title>SSL/X.509 证书解析 - 在线 PEM 证书查看器（有效期/SAN/指纹/提取公钥） | zktool</title>
+    <meta name="description" content="免费在线 SSL/TLS 与 X.509 证书解析查看器：粘贴 PEM 证书或证书链，一键查看主体、签发者、有效期剩余天数、SAN 备用域名、SHA-1/SHA-256 指纹并提取复制公钥 PEM，纯浏览器本地解析不上传。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="SSL证书解析 - 在线X.509证书查看器（有效期/SAN/指纹） | zktool" />
-    <meta property="og:description" content="免费在线 SSL/X.509 证书解析工具：粘贴 PEM 即可查看主体、签发者、有效期与剩余天数、SAN 域名、公钥算法、序列号与 SHA-1/SHA-256 指纹，支持证书链，纯本地解析不上传。" />
+    <meta property="og:title" content="SSL/X.509 证书解析 - 在线 PEM 证书查看器（有效期/SAN/指纹/提取公钥） | zktool" />
+    <meta property="og:description" content="免费在线 SSL/TLS 与 X.509 证书解析查看器：粘贴 PEM 证书或证书链，一键查看主体、签发者、有效期剩余天数、SAN 备用域名、SHA-1/SHA-256 指纹并提取复制公钥 PEM，纯浏览器本地解析不上传。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/cert-decoder/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/cert-decoder/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -26,11 +26,13 @@
         .cert-field .mono { word-break: break-all; }
         .cert-head { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
         .cert-head .idx { color: var(--text-3); font-size: .78rem; }
+        .cert-pk-row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap; }
+        .cert-copy-pk { min-height: 1.85rem; padding: .2rem .6rem; font-size: .76rem; }
     </style>
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
     <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
     <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"生成与凭证","item":"https://tools.zktww.cn/#domain-gen"},{"@type":"ListItem","position":3,"name":"X.509 证书解析","item":"https://tools.zktww.cn/tools/cert-decoder/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"生成与凭证","item":"https://tools.zktww.cn/#group-gen"},{"@type":"ListItem","position":3,"name":"X.509 证书解析","item":"https://tools.zktww.cn/tools/cert-decoder/"}]}</script>
     <link rel="alternate" hreflang="zh-CN" href="https://tools.zktww.cn/tools/cert-decoder/" /><link rel="alternate" hreflang="en" href="https://tools.zktww.cn/en/tools/cert-decoder/" /><link rel="alternate" hreflang="x-default" href="https://tools.zktww.cn/tools/cert-decoder/" />
 </head>
 <body>
@@ -38,7 +40,7 @@
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">X.509 / SSL</p></div>
     <h1><span class="title">X.509 证书解析</span></h1>
-    <p class="lead">粘贴 PEM 格式证书，本地解析主体、签发者、有效期、SAN 域名、公钥信息与 SHA-1/SHA-256 指纹，支持整条证书链。证书不会离开浏览器。</p>
+    <p class="lead">粘贴 PEM 格式证书，本地解析主体、签发者、有效期、SAN 域名、SHA-1/SHA-256 指纹，支持一键提取复制公钥 PEM 与整条证书链逐张查看。证书不会离开浏览器。</p>
     <div class="tool-grid">
         <section class="panel">
             <h2>证书输入</h2>
@@ -95,6 +97,12 @@
         for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
         return arr;
     }
+    function derToPem(bytes, label) {
+        var bin = "";
+        for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        var b64 = btoa(bin).replace(/(.{64})/g, "$1\n").replace(/\n$/, "");
+        return "-----BEGIN " + label + "-----\n" + b64 + "\n-----END " + label + "-----";
+    }
     function toHex(arr, sep) {
         var out = [];
         for (var i = 0; i < arr.length; i++) out.push(arr[i].toString(16).padStart(2, "0").toUpperCase());
@@ -118,6 +126,7 @@
         return nodes;
     }
     function asn1Read(bytes, pos, end) {
+        var rawStart = pos;
         if (pos + 2 > end) throw new Error("DER 数据不完整（偏移 " + pos + "）");
         var tagByte = bytes[pos];
         var cls = tagByte >> 6;                 // 0=universal 1=application 2=context 3=private
@@ -135,7 +144,7 @@
         if (pos + len > end) throw new Error("长度越界：声明 " + len + " 字节超出数据范围");
         var node = {
             cls: cls, tag: tag, constructed: constructed,
-            start: pos, length: len, next: pos + len,
+            rawStart: rawStart, start: pos, length: len, next: pos + len,
             bytes: bytes
         };
         if (constructed) node.children = asn1Parse(bytes, pos, pos + len);
@@ -252,7 +261,7 @@
     function parsePublicKey(spki) {
         // SubjectPublicKeyInfo = SEQUENCE { algorithm AlgorithmIdentifier, subjectPublicKey BIT STRING }
         var alg = parseAlgorithm(spki.children[0]);
-        var info = { algorithm: alg.name, detail: "" };
+        var info = { algorithm: alg.name, detail: "", pem: derToPem(spki.bytes.subarray(spki.rawStart, spki.next), "PUBLIC KEY") };
         var bits = content(spki.children[1]);             // BIT STRING：首字节为未用位数
         var keyBytes = bits.subarray(1);
         if (alg.oid === "1.2.840.113549.1.1.1") {         // RSA: RSAPublicKey = SEQUENCE { modulus, exponent }
@@ -332,7 +341,8 @@
         } else {
             html += field("SAN 备用名称", "<span class='hint'>未包含 subjectAltName 扩展</span>");
         }
-        html += field("公钥", "<span class='mono'>" + esc(cert.publicKey.algorithm + (cert.publicKey.detail ? "，" + cert.publicKey.detail : "")) + "</span>");
+        html += field("公钥", "<div class='cert-pk-row'><span class='mono'>" + esc(cert.publicKey.algorithm + (cert.publicKey.detail ? "，" + cert.publicKey.detail : "")) + "</span>" +
+            "<button type='button' class='btn cert-copy-pk' data-pk-idx='" + idx + "'>复制公钥 PEM</button></div>");
         html += field("签名算法", "<span class='mono'>" + esc(cert.signatureAlgorithm.name) + "</span>（版本 v" + cert.version + "）");
         html += field("序列号", "<span class='mono'>" + esc(cert.serialNumber) + "</span>");
         html += field("SHA-1 指纹", "<span class='mono' id='fp1-" + idx + "'>计算中...</span>");
@@ -380,6 +390,22 @@
             }
         });
         result.innerHTML = html;
+        result.querySelectorAll("[data-pk-idx]").forEach(function (btn) {
+            btn.onclick = function () {
+                var idxAttr = btn.getAttribute("data-pk-idx");
+                var found = certs.filter(function (c) { return String(c.idx) === idxAttr; })[0];
+                if (!found || !found.cert.publicKey.pem) return;
+                copyText(found.cert.publicKey.pem).then(function () {
+                    btn.textContent = "已复制 PEM";
+                    status.textContent = "公钥 PEM 已复制到剪贴板";
+                    status.className = "hint ok";
+                    setTimeout(function () { btn.textContent = "复制公钥 PEM"; }, 1600);
+                }, function () {
+                    status.textContent = "复制失败，请手动选择复制";
+                    status.className = "hint bad";
+                });
+            };
+        });
         certs.forEach(function (c) { fillFingerprints(c.cert, c.idx); });
         if (errors === 0) { status.textContent = "解析成功：共 " + blocks.length + " 张证书"; status.className = "hint ok"; }
         else { status.textContent = "解析完成：" + (blocks.length - errors) + " 张成功，" + errors + " 张失败"; status.className = "hint warn"; }

@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>手机传感器测试 - 陀螺仪加速度计指南针在线查看 | zktool</title>
-    <meta name="description" content="免费在线手机传感器测试工具：实时查看陀螺仪方向 alpha/beta/gamma、加速度计 x/y/z、旋转速率与指南针朝向，3D 手机姿态与条形图可视化，本地读取不上传。" />
+    <title>手机传感器测试 - 陀螺仪、加速度计与指南针在线检测 | zktool</title>
+    <meta name="description" content="免费在线手机传感器测试工具：实时检测手机陀螺仪方向角 alpha/beta/gamma、加速度计（含重力与不含重力 x/y/z）、旋转速率与指南针罗盘朝向，支持 3D 手机姿态模型与动态条形图，纯本地读取不上传。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="手机传感器测试 - 陀螺仪加速度计指南针在线查看 | zktool" />
-    <meta property="og:description" content="免费在线手机传感器测试工具：实时查看陀螺仪方向 alpha/beta/gamma、加速度计 x/y/z、旋转速率与指南针朝向，3D 手机姿态与条形图可视化，本地读取不上传。" />
+    <meta property="og:title" content="手机传感器测试 - 陀螺仪、加速度计与指南针在线检测 | zktool" />
+    <meta property="og:description" content="免费在线手机传感器测试工具：实时检测手机陀螺仪方向角 alpha/beta/gamma、加速度计（含重力与不含重力 x/y/z）、旋转速率与指南针罗盘朝向，支持 3D 手机姿态模型与动态条形图，纯本地读取不上传。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/sensor-viewer/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/sensor-viewer/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -118,15 +118,15 @@
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
     <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
     <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#domain-device"},{"@type":"ListItem","position":3,"name":"传感器查看器","item":"https://tools.zktww.cn/tools/sensor-viewer/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"手机传感器测试","item":"https://tools.zktww.cn/tools/sensor-viewer/"}]}</script>
     <link rel="alternate" hreflang="zh-CN" href="https://tools.zktww.cn/tools/sensor-viewer/" /><link rel="alternate" hreflang="en" href="https://tools.zktww.cn/en/tools/sensor-viewer/" /><link rel="alternate" hreflang="x-default" href="https://tools.zktww.cn/tools/sensor-viewer/" />
 </head>
 <body data-zk-manual>
 <div class="bg-fx" aria-hidden="true"></div>
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">设备 / 传感器</p></div>
-    <h1><span class="title">传感器查看器</span></h1>
-    <p class="lead">实时读取手机陀螺仪、加速度计与指南针数据，3D 姿态与条形图可视化，全部本地处理不上传。</p>
+    <h1><span class="title">手机传感器测试</span></h1>
+    <p class="lead">在线测试手机陀螺仪、加速度计（重力感应）与指南针罗盘实时数值，3D 姿态与条形图可视化，全部本地处理不上传。</p>
     <section class="panel" id="ctrlPanel">
         <div class="row">
             <button class="btn primary sv-start" id="start">开始读取传感器</button>
@@ -195,14 +195,14 @@
     </section>
 
 <section class="seo-notes">
-    <h2>关于传感器查看器</h2>
-    <p>传感器查看器是一个在浏览器里直接测试手机运动传感器的在线工具：通过 DeviceOrientation 事件实时展示陀螺仪方向角 alpha/beta/gamma，并用 CSS 3D 手机模型直观还原设备姿态；通过 DeviceMotion 事件读取加速度计的含重力/不含重力 x/y/z 分量与旋转速率，配合条形图和合加速度模长展示；指南针面板在 iOS 上优先使用系统罗盘朝向。所有数据仅在本地读取与渲染，不会上传到任何服务器，适合排查设备传感器故障、学习 Web 传感器 API 或做体感交互调试。</p>
+    <h2>关于手机传感器测试</h2>
+    <p>手机传感器测试是一个在浏览器里直接检测手机运动与方向传感器的在线工具：通过 DeviceOrientation 事件实时展示陀螺仪方向角 alpha/beta/gamma，并用 CSS 3D 手机模型直观还原设备姿态；通过 DeviceMotion 事件读取手机加速度计的含重力/不含重力 x/y/z 分量、重力模长与角速度旋转速率，配合条形图实时刷新；指南针面板在 iOS 上优先使用系统罗盘朝向。所有数据仅在本地读取与渲染，不会上传到任何服务器，适合排查手机陀螺仪或重力感应失灵、学习 Web 传感器 API 或做体感交互调试。</p>
     <h2>常见问题</h2>
     <details><summary>为什么点击按钮后没有任何数据？</summary><p>台式机和大部分笔记本没有陀螺仪与加速度计，桌面浏览器虽然有 API 但不会产生事件，请扫码用手机打开本页。另外传感器 API 要求 HTTPS 安全上下文，通过 file:// 或 http 打开页面时无法读取。</p></details>
     <details><summary>iOS 上提示权限被拒绝怎么办？</summary><p>iOS 13 及以上要求用户手势内授权，若之前点了"不允许"，Safari 会记住该选择。请到 设置 → Safari → 动作与方向访问 打开开关后刷新本页，再点击开始按钮重新授权。</p></details>
     <details><summary>alpha、beta、gamma 分别代表什么？</summary><p>alpha 是设备绕垂直 Z 轴的偏航角（0~360°），beta 是绕横向 X 轴的俯仰角（-180~180°，前后倾斜），gamma 是绕纵向 Y 轴的横滚角（-90~90°，左右翻转）。指南针朝向在 iOS 上取 webkitCompassHeading，其他平台以 360-alpha 近似，可能存在偏差。</p></details>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"传感器查看器","url":"https://tools.zktww.cn/tools/sensor-viewer/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线手机传感器测试工具：实时查看陀螺仪方向 alpha/beta/gamma、加速度计 x/y/z、旋转速率与指南针朝向，3D 手机姿态与条形图可视化，本地读取不上传。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么点击按钮后没有任何数据？","acceptedAnswer":{"@type":"Answer","text":"台式机和大部分笔记本没有陀螺仪与加速度计，桌面浏览器虽然有 API 但不会产生事件，请扫码用手机打开本页。另外传感器 API 要求 HTTPS 安全上下文，通过 file:// 或 http 打开页面时无法读取。"}},{"@type":"Question","name":"iOS 上提示权限被拒绝怎么办？","acceptedAnswer":{"@type":"Answer","text":"iOS 13 及以上要求用户手势内授权，若之前点了\"不允许\"，Safari 会记住该选择。请到 设置 → Safari → 动作与方向访问 打开开关后刷新本页，再点击开始按钮重新授权。"}},{"@type":"Question","name":"alpha、beta、gamma 分别代表什么？","acceptedAnswer":{"@type":"Answer","text":"alpha 是设备绕垂直 Z 轴的偏航角（0~360°），beta 是绕横向 X 轴的俯仰角（-180~180°，前后倾斜），gamma 是绕纵向 Y 轴的横滚角（-90~90°，左右翻转）。指南针朝向在 iOS 上取 webkitCompassHeading，其他平台以 360-alpha 近似，可能存在偏差。"}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"手机传感器测试","url":"https://tools.zktww.cn/tools/sensor-viewer/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线手机传感器测试工具：实时检测手机陀螺仪方向角 alpha/beta/gamma、加速度计（含重力与不含重力 x/y/z）、旋转速率与指南针罗盘朝向，支持 3D 手机姿态模型与动态条形图，纯本地读取不上传。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么点击按钮后没有任何数据？","acceptedAnswer":{"@type":"Answer","text":"台式机和大部分笔记本没有陀螺仪与加速度计，桌面浏览器虽然有 API 但不会产生事件，请扫码用手机打开本页。另外传感器 API 要求 HTTPS 安全上下文，通过 file:// 或 http 打开页面时无法读取。"}},{"@type":"Question","name":"iOS 上提示权限被拒绝怎么办？","acceptedAnswer":{"@type":"Answer","text":"iOS 13 及以上要求用户手势内授权，若之前点了\"不允许\"，Safari 会记住该选择。请到 设置 → Safari → 动作与方向访问 打开开关后刷新本页，再点击开始按钮重新授权。"}},{"@type":"Question","name":"alpha、beta、gamma 分别代表什么？","acceptedAnswer":{"@type":"Answer","text":"alpha 是设备绕垂直 Z 轴的偏航角（0~360°），beta 是绕横向 X 轴的俯仰角（-180~180°，前后倾斜），gamma 是绕纵向 Y 轴的横滚角（-90~90°，左右翻转）。指南针朝向在 iOS 上取 webkitCompassHeading，其他平台以 360-alpha 近似，可能存在偏差。"}}]}]}</script>
 </main>
 <script>
 (function () {

@@ -62,7 +62,7 @@ Currently **44** built-in browser-only tools (+ 1 companion service) across **8*
 | :--- | :--- | :--- |
 | [URL Encoder & Query Parser](https://tools.zktww.cn/en/tools/url-codec/) | `URL` | Encode and decode URLs, inspect query parameters, and convert between query strings and objects. |
 | [Base64 Converter](https://tools.zktww.cn/en/tools/base64-converter/) | `Encoding` | Encode and decode UTF-8 Base64, Hex, and Unicode escapes with byte statistics. |
-| [Unicode Character Inspector](https://tools.zktww.cn/en/tools/unicode-inspector/) | `Unicode` | Inspect code points and encodings character by character, including zero-width and invisible characters. |
+| [Zero-Width Character Decoder & Inspector](https://tools.zktww.cn/en/tools/unicode-inspector/) | `Unicode` | Decode hidden zero-width steganography (330k, zero-width-lib, variation selectors, Unicode tags), inspect code points, clean invisible chars, or hide messages. |
 | [HTML Entity Encoder & Decoder](https://tools.zktww.cn/en/tools/html-entities/) | `HTML` | Encode special characters as named, decimal, or hexadecimal HTML entities and decode them again. |
 | [Chinese RMB Uppercase Converter](https://tools.zktww.cn/en/tools/rmb-uppercase/) | `Currency` | Convert numeric RMB amounts to formal Chinese uppercase notation and convert them back to numbers. |
 | [Number Base Converter](https://tools.zktww.cn/en/tools/radix-converter/) | `Radix` | Convert binary, octal, decimal, hexadecimal, and custom bases from 2 to 36 with BigInt precision. |
@@ -95,7 +95,7 @@ Currently **44** built-in browser-only tools (+ 1 companion service) across **8*
 | [QR Code Generator](https://qc.zktww.cn/) | `External` | Generate QR codes for links, text, and sharing in a separate service. |
 | [Key Pair Generator](https://tools.zktww.cn/en/tools/keypair-generator/) | `Keys` | Generate RSA, ECDSA, and Ed25519 key pairs locally and export PEM or JWK. |
 | [AES Encrypt & Decrypt](https://tools.zktww.cn/en/tools/aes-tool/) | `Encryption` | Encrypt and decrypt text with AES-256-GCM and PBKDF2 password derivation entirely in your browser. |
-| [X.509 Certificate Decoder](https://tools.zktww.cn/en/tools/cert-decoder/) | `Certificates` | Decode PEM certificates and inspect validity, SANs, public keys, fingerprints, and certificate chains. |
+| [X.509 Certificate Decoder](https://tools.zktww.cn/en/tools/cert-decoder/) | `Certificates` | Decode PEM SSL/TLS certificates and chains locally to inspect validity, SANs, fingerprints, and Subject/Issuer DNs, or copy public key PEM. |
 | [US Address Generator](https://tools.zktww.cn/en/tools/us-address-generator/) | `Address` | Generate realistic US street addresses across all 50 states and tax-free states with matched cities, counties, ZIP codes, area-code phone numbers, and JSON/CSV batch export. |
 
 ### Charts & Images (6)
@@ -113,11 +113,11 @@ Currently **44** built-in browser-only tools (+ 1 companion service) across **8*
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
-| [QR Code Scanner](https://tools.zktww.cn/en/tools/qr-scanner/) | `Scanner` | Scan QR codes with a camera or image file entirely in your browser. |
+| [QR Code Scanner](https://tools.zktww.cn/en/tools/qr-scanner/) | `Scanner` | Scan QR codes online from a live camera or by dropping and pasting screenshots locally in your browser without uploading images. |
 | [EXIF Viewer & Remover](https://tools.zktww.cn/en/tools/exif-viewer/) | `EXIF` | Inspect photo metadata such as capture time, device, exposure, and GPS, then export a clean copy. |
 | [Device Information](https://tools.zktww.cn/en/tools/device-info/) | `Device` | Inspect screen size, DPR, viewport, safe areas, browser capabilities, and network state. |
 | [Touch Event Tester](https://tools.zktww.cn/en/tools/touch-tester/) | `Touch` | Visualize multiple touch points, movement trails, pressure, dimensions, and pointer-event logs. |
-| [Sensor Viewer](https://tools.zktww.cn/en/tools/sensor-viewer/) | `Sensors` | Visualize gyroscope, accelerometer, and compass readings on supported mobile devices. |
+| [Mobile Sensor Tester](https://tools.zktww.cn/en/tools/sensor-viewer/) | `Sensors` | Test mobile gyroscope, accelerometer (with and without gravity), rotation rate, and compass live in your browser with 3D orientation. |
 
 ### Quick Reference (5)
 
@@ -127,7 +127,7 @@ Currently **44** built-in browser-only tools (+ 1 companion service) across **8*
 | [HTTP Status & MIME Reference](https://tools.zktww.cn/en/tools/http-reference/) | `Reference` | Search common HTTP status codes and MIME types, then click any entry to copy it. |
 | [chmod Permission Calculator](https://tools.zktww.cn/en/tools/chmod-calculator/) | `Linux` | Convert Linux file permissions between octal and rwx modes, or simulate a umask for new files and directories. |
 | [CIDR Subnet Calculator](https://tools.zktww.cn/en/tools/cidr-calculator/) | `Networking` | Calculate IPv4 networks, broadcasts, masks, host ranges, membership, and subnet splits. |
-| [Chinese ID Checksum Calculator](https://tools.zktww.cn/en/tools/id-card-checker/) | `Identity` | Calculate or verify the final checksum character of a mainland Chinese resident ID locally using GB 11643-1999. Input is not stored. |
+| [Chinese ID Checksum Calculator](https://tools.zktww.cn/en/tools/id-card-checker/) | `Identity` | Calculate or verify the 18th checksum character of a mainland Chinese ID using GB 11643-1999 with step-by-step weights and modulo-11 tables. Input is never stored. |
 <!-- TOOLS:END -->
 
 > This catalog is generated automatically from [`src/data/registry.js`](./src/data/registry.js) and [`src/data/i18n.js`](./src/data/i18n.js) via `pnpm docs:tools` and verified in CI.

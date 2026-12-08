@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>零宽字符检测 - Unicode字符查看与不可见字符清除 | zktool</title>
-    <meta name="description" content="免费在线零宽字符检测工具：逐字符查看 Unicode 码点和 UTF-8 编码，高亮零宽空格、BOM 等不可见字符并一键清除，排查文本诡异问题。" />
+    <title>零宽字符解码与检测 - 在线零宽字符隐写解密、不可见字符查看清除 | zktool</title>
+    <meta name="description" content="免费在线零宽字符解码工具：粘贴文本自动还原零宽字符隐写藏起来的信息（兼容 330k、zero-width-lib、变体选择符与 Unicode Tag），并逐字符检测零宽空格、BOM 等不可见字符，一键清除，也能把秘密信息隐藏进普通文本，全程本地处理。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="零宽字符检测 - Unicode字符查看与不可见字符清除 | zktool" />
-    <meta property="og:description" content="免费在线零宽字符检测工具：逐字符查看 Unicode 码点和 UTF-8 编码，高亮零宽空格、BOM 等不可见字符并一键清除，排查文本诡异问题。" />
+    <meta property="og:title" content="零宽字符解码与检测 - 在线零宽字符隐写解密、不可见字符查看清除 | zktool" />
+    <meta property="og:description" content="免费在线零宽字符解码工具：粘贴文本自动还原零宽字符隐写藏起来的信息（兼容 330k、zero-width-lib、变体选择符与 Unicode Tag），并逐字符检测零宽空格、BOM 等不可见字符，一键清除，也能把秘密信息隐藏进普通文本，全程本地处理。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/unicode-inspector/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/unicode-inspector/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -27,32 +27,48 @@
         .char-row .info { color:var(--text-2); min-width:0; word-break:break-all; }
         .char-row.invisible-char { border-color: var(--danger-border); background: var(--danger-soft); }
         .char-row.invisible-char .cp { color: var(--danger); font-weight:700; }
-        #list { flex: 1; max-height: 62vh; overflow-y: auto; }
+        #list { max-height: 52vh; overflow-y: auto; }
+        .zw-hit { border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); padding:.6rem .7rem; margin-bottom:.55rem; }
+        .zw-hit.best { border-color: var(--brand-ring-soft); background: var(--brand-soft); }
+        .zw-hit-head { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin-bottom:.45rem; }
+        .zw-scheme { color:var(--text-2); font-size:.76rem; font-weight:600; }
+        .zw-best { padding:.08rem .45rem; border-radius:999px; background:color-mix(in srgb, var(--brand) 14%, transparent); color:var(--brand); font-size:.7rem; font-weight:700; }
+        .zw-copy { margin-left:auto; min-height:1.9rem; padding:.2rem .65rem; font-size:.76rem; }
+        .zw-text { margin:0; padding:.55rem .65rem; border-radius:8px; background:var(--surface); color:var(--text); font-family:var(--mono); font-size:.9rem; line-height:1.6; white-space:pre-wrap; word-break:break-word; max-height:14rem; overflow:auto; }
+        .zw-empty { color:var(--text-3); font-size:.84rem; line-height:1.6; }
+        .zw-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.8rem; margin-bottom:.8rem; }
+        .zw-grid label { display:flex; flex-direction:column; }
+        @media (max-width: 760px) { .zw-grid { grid-template-columns: minmax(0, 1fr); } }
     </style>
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
     <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
     <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"编码与字符","item":"https://tools.zktww.cn/#domain-codec"},{"@type":"ListItem","position":3,"name":"Unicode 字符检查器","item":"https://tools.zktww.cn/tools/unicode-inspector/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"编码与字符","item":"https://tools.zktww.cn/#group-codec"},{"@type":"ListItem","position":3,"name":"零宽字符解码与检测","item":"https://tools.zktww.cn/tools/unicode-inspector/"}]}</script>
     <link rel="alternate" hreflang="zh-CN" href="https://tools.zktww.cn/tools/unicode-inspector/" /><link rel="alternate" hreflang="en" href="https://tools.zktww.cn/en/tools/unicode-inspector/" /><link rel="alternate" hreflang="x-default" href="https://tools.zktww.cn/tools/unicode-inspector/" />
 </head>
 <body>
 <div class="bg-fx" aria-hidden="true"></div>
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Unicode</p></div>
-    <h1><span class="title">Unicode 字符检查器</span></h1>
-    <p class="lead">逐字符展示码点与编码，高亮零宽字符、控制字符等「看不见的坑」；排查"看起来一样但比对不过"的文本问题。</p>
+    <h1><span class="title">零宽字符解码与检测</span></h1>
+    <p class="lead">粘贴文本即可自动还原零宽字符隐写藏起来的信息，并逐字符高亮零宽空格、BOM 等「看不见的坑」；也能把秘密信息藏进普通文本。</p>
     <div class="tool-grid">
         <section class="panel">
             <h2>输入</h2>
-            <textarea id="input" spellcheck="false" aria-label="粘贴要检查的文本" placeholder="粘贴要检查的文本...">zk​tool（这段里藏了一个零宽空格）</textarea>
+            <textarea id="input" spellcheck="false" aria-label="粘贴要检查或解码的文本" placeholder="粘贴要检查或解码的文本...">zk​tool（这段里藏了一个零宽空格）</textarea>
             <div class="row">
-                <button class="btn primary" id="cleanBtn">清除不可见字符</button>
-                <button class="btn danger" id="clear">清空</button>
+                <button class="btn primary" id="cleanBtn" type="button">清除不可见字符</button>
+                <button class="btn" id="sampleBtn" type="button">载入隐写示例</button>
+                <button class="btn danger" id="clear" type="button">清空</button>
             </div>
             <p class="hint" id="status" aria-live="polite"></p>
             <div class="chips" id="stats"></div>
         </section>
         <aside>
+            <section class="panel">
+                <h2>隐藏信息解码</h2>
+                <div id="decoded" aria-live="polite"></div>
+            </section>
             <section class="panel">
                 <h2>字符明细</h2>
                 <div id="list"></div>
@@ -60,35 +76,310 @@
             </section>
         </aside>
     </div>
+    <section class="panel" style="margin-top: 1rem;">
+        <h2>零宽字符隐写 · 编码</h2>
+        <div class="zw-grid">
+            <label>载体文本（别人看到的内容）<textarea id="cover" class="min-h-5" spellcheck="false" aria-label="载体文本">今天天气不错，一起去散步吧。</textarea></label>
+            <label>要隐藏的信息<textarea id="secret" class="min-h-5" spellcheck="false" aria-label="要隐藏的信息">晚上八点老地方见</textarea></label>
+        </div>
+        <div class="row">
+            <label class="grow">编码方式<select id="scheme" aria-label="隐写编码方式">
+                <option value="330k">330k 兼容（U+200C/200D/202C/FEFF，推荐）</option>
+                <option value="zwl">zero-width-lib 兼容（五进制，U+200B 分隔）</option>
+                <option value="vs">变体选择符（藏在第一个字符后面，适合 emoji）</option>
+                <option value="tag">Unicode Tag 字符（仅支持英文 ASCII）</option>
+            </select></label>
+        </div>
+        <div class="row">
+            <button class="btn primary" id="encodeBtn" type="button">生成隐写文本</button>
+            <button class="btn" id="copyEncoded" type="button">复制结果</button>
+            <button class="btn" id="verifyEncoded" type="button">放到上方解码验证</button>
+        </div>
+        <textarea id="encoded" class="min-h-5" readonly data-zk-off aria-label="隐写结果" placeholder="生成的文本看起来和载体文本一样，但里面藏着信息"></textarea>
+        <p class="hint" id="encodeStatus" aria-live="polite">复制到微信、邮件或文档后，对方把文本粘贴到本页即可解码。部分平台会过滤零宽字符，发送前建议先自测。</p>
+    </section>
 
 <section class="seo-notes">
-    <h2>关于零宽字符检测</h2>
-    <p>两段文本"看起来一模一样"却比对不过？多半是藏了零宽空格、BOM、不间断空格、全角空格这类不可见字符——从网页、Word、聊天工具复制文本时很容易带入。本工具逐字符展示码点（U+XXXX）、UTF-8/UTF-16 编码和字符类别，自动高亮所有不可见字符并支持一键清除（保留正常的换行和制表符），也能识别西里尔同形字母这类"钓鱼字符"。</p>
+    <h2>关于零宽字符解码与检测</h2>
+    <p>零宽字符（如零宽空格 U+200B、零宽不连字 U+200C、零宽连字 U+200D、BOM U+FEFF）在屏幕上完全不可见，却真实存在于文本中。它们一方面会造成「看起来一样却比对不过」的诡异问题，另一方面也常被用来做零宽字符隐写：把一段秘密信息编码成零宽字符序列，藏进一句普通的话里。本工具粘贴即解：自动尝试 330k、zero-width-lib、二进制零宽编码、emoji 变体选择符和 Unicode Tag 字符等常见隐写方式，把能还原的隐藏信息按可信度列出；同时逐字符展示码点（U+XXXX）与 UTF-8/UTF-16 编码，高亮所有不可见字符并支持一键清除（保留正常换行和制表符）。你也可以在下方把自己的信息藏进普通文本。全部计算在浏览器本地完成，文本不会上传。</p>
     <h2>常见问题</h2>
-    <details><summary>零宽字符是从哪来的？</summary><p>常见来源：网页复制（有些站点故意嵌入零宽字符做防复制水印）、Word/富文本编辑器、Windows 记事本保存的 UTF-8 BOM 文件头，以及聊天软件的格式转换。</p></details>
-    <details><summary>零宽字符会造成什么问题？</summary><p>典型症状：字符串比对失败、数据库查不到"明明存在"的记录、JSON/代码解析报错、用户名重复注册检测被绕过。因为肉眼不可见，不借助工具很难定位。</p></details>
-    <details><summary>UTF-8 和 UTF-16 有什么区别？</summary><p>都是 Unicode 的编码方式：UTF-8 变长（英文 1 字节、中文 3 字节），是网络传输和文件的事实标准；UTF-16 以 2 字节为单位，是 JavaScript/Java 字符串的内存表示。同一字符两种编码的字节序列不同，本工具都会展示。</p></details>
+    <details><summary>零宽字符隐写是什么原理？怎么解码？</summary><p>隐写工具先把秘密信息的每个字符转成数字，再用几种零宽字符分别代表不同的数字位（例如 330k 用 U+200C、U+200D、U+202C、U+FEFF 表示四进制），插入到普通文本中。解码时只要按顺序提取这些零宽字符、按同样的规则换算回字符即可。把文本粘贴到本页，工具会自动尝试各种常见规则并显示还原结果。</p></details>
+    <details><summary>为什么检测到了零宽字符，却解不出信息？</summary><p>零宽字符不一定都是隐写：网页防复制水印、Word 排版、emoji 组合（如家庭 emoji 里的 U+200D）都会带入零宽字符。另外有些工具使用自定义字符表或加密后再编码，无法通用还原；文本经过聊天软件转发时，部分零宽字符也可能被过滤，导致信息残缺。</p></details>
+    <details><summary>零宽字符会造成什么问题？</summary><p>典型症状：字符串比对失败、数据库查不到"明明存在"的记录、JSON/代码解析报错、用户名重复注册检测被绕过，以及在 AI 提示词中夹带肉眼看不见的指令。因为肉眼不可见，不借助工具很难定位，可以用本页一键清除。</p></details>
+    <details><summary>零宽字符是从哪来的？</summary><p>常见来源：网页复制（有些站点故意嵌入零宽字符做防复制水印或追踪）、Word/富文本编辑器、Windows 记事本保存的 UTF-8 BOM 文件头、聊天软件的格式转换，以及专门的零宽字符隐写工具。</p></details>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"零宽字符检测","url":"https://tools.zktww.cn/tools/unicode-inspector/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线零宽字符检测工具：逐字符查看 Unicode 码点和 UTF-8 编码，高亮零宽空格、BOM 等不可见字符并一键清除，排查文本诡异问题。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"零宽字符是从哪来的？","acceptedAnswer":{"@type":"Answer","text":"常见来源：网页复制（有些站点故意嵌入零宽字符做防复制水印）、Word/富文本编辑器、Windows 记事本保存的 UTF-8 BOM 文件头，以及聊天软件的格式转换。"}},{"@type":"Question","name":"零宽字符会造成什么问题？","acceptedAnswer":{"@type":"Answer","text":"典型症状：字符串比对失败、数据库查不到\"明明存在\"的记录、JSON/代码解析报错、用户名重复注册检测被绕过。因为肉眼不可见，不借助工具很难定位。"}},{"@type":"Question","name":"UTF-8 和 UTF-16 有什么区别？","acceptedAnswer":{"@type":"Answer","text":"都是 Unicode 的编码方式：UTF-8 变长（英文 1 字节、中文 3 字节），是网络传输和文件的事实标准；UTF-16 以 2 字节为单位，是 JavaScript/Java 字符串的内存表示。同一字符两种编码的字节序列不同，本工具都会展示。"}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"零宽字符解码与检测","url":"https://tools.zktww.cn/tools/unicode-inspector/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线零宽字符解码工具：粘贴文本自动还原零宽字符隐写藏起来的信息（兼容 330k、zero-width-lib、变体选择符与 Unicode Tag），并逐字符检测零宽空格、BOM 等不可见字符，一键清除，也能把秘密信息隐藏进普通文本，全程本地处理。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"零宽字符隐写是什么原理？怎么解码？","acceptedAnswer":{"@type":"Answer","text":"隐写工具先把秘密信息的每个字符转成数字，再用几种零宽字符分别代表不同的数字位（例如 330k 用 U+200C、U+200D、U+202C、U+FEFF 表示四进制），插入到普通文本中。解码时只要按顺序提取这些零宽字符、按同样的规则换算回字符即可。把文本粘贴到本页，工具会自动尝试各种常见规则并显示还原结果。"}},{"@type":"Question","name":"为什么检测到了零宽字符，却解不出信息？","acceptedAnswer":{"@type":"Answer","text":"零宽字符不一定都是隐写：网页防复制水印、Word 排版、emoji 组合（如家庭 emoji 里的 U+200D）都会带入零宽字符。另外有些工具使用自定义字符表或加密后再编码，无法通用还原；文本经过聊天软件转发时，部分零宽字符也可能被过滤，导致信息残缺。"}},{"@type":"Question","name":"零宽字符会造成什么问题？","acceptedAnswer":{"@type":"Answer","text":"典型症状：字符串比对失败、数据库查不到\"明明存在\"的记录、JSON/代码解析报错、用户名重复注册检测被绕过，以及在 AI 提示词中夹带肉眼看不见的指令。因为肉眼不可见，不借助工具很难定位，可以用本页一键清除。"}},{"@type":"Question","name":"零宽字符是从哪来的？","acceptedAnswer":{"@type":"Answer","text":"常见来源：网页复制（有些站点故意嵌入零宽字符做防复制水印或追踪）、Word/富文本编辑器、Windows 记事本保存的 UTF-8 BOM 文件头、聊天软件的格式转换，以及专门的零宽字符隐写工具。"}}]}]}</script>
 </main>
 <script>
+/* zw-codec:start */
+var ZW = (function () {
+    "use strict";
+    /* 330k Unicode Steganography：可选字符表按码点升序，默认四个字符（四进制、每个 UTF-16 单元 8 位） */
+    var SET_330K = [0x200B, 0x200C, 0x200D, 0x200E, 0x202A, 0x202C, 0x202D, 0x2062, 0x2063, 0xFEFF];
+    var DEFAULT_330K = [0x200C, 0x200D, 0x202C, 0xFEFF];
+    /* zero-width-lib（zero-width-web）：五进制数字位 + U+200B 字符分隔 */
+    var ZWL_DIGITS = [0x200E, 0x200F, 0x200C, 0x200D, 0xFEFF];
+    var ZWL_SEP = 0x200B;
+    var BIT_CHARS = [0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF, 0x200E, 0x200F];
+    var BONUS = { zwl: 30, umpox: 30, tag: 30, "330k": 25, vs: 20, "330k-custom": 10, binary: 0 };
+
+    function cpsOf(s) { var out = []; for (var ch of s) out.push(ch.codePointAt(0)); return out; }
+    function chr(v) { return v > 0xFFFF ? String.fromCodePoint(v) : String.fromCharCode(v); }
+    function fromUnits(units) {
+        var s = "";
+        for (var i = 0; i < units.length; i += 4096) s += String.fromCharCode.apply(null, units.slice(i, i + 4096));
+        return s;
+    }
+    function utf8(bytes) {
+        try { return new TextDecoder("utf-8", { fatal: true }).decode(new Uint8Array(bytes)); } catch (e) { return null; }
+    }
+    function isHiddenCp(cp) {
+        return (cp >= 0x200B && cp <= 0x200F) || (cp >= 0x202A && cp <= 0x202E) || (cp >= 0x2060 && cp <= 0x2064) ||
+            cp === 0xFEFF || (cp >= 0xFE00 && cp <= 0xFE0F) || (cp >= 0xE0000 && cp <= 0xE01EF);
+    }
+    function isCommon(cp) {
+        return (cp >= 0x20 && cp <= 0x7E) || cp === 0x09 || cp === 0x0A || cp === 0x0D ||
+            (cp >= 0xA0 && cp <= 0x24F) || (cp >= 0x370 && cp <= 0x4FF) || (cp >= 0x2010 && cp <= 0x205F) ||
+            (cp >= 0x2100 && cp <= 0x27BF) || (cp >= 0x3000 && cp <= 0x30FF) || (cp >= 0x4E00 && cp <= 0x9FFF) ||
+            (cp >= 0xAC00 && cp <= 0xD7AF) || (cp >= 0xFF00 && cp <= 0xFFEF) || (cp >= 0x1F300 && cp <= 0x1FAFF);
+    }
+    /* 可读性评分：出现控制字符、乱码、孤立代理项或不可见字符直接淘汰；常见字符占比不足 85% 也淘汰 */
+    function score(s) {
+        if (!s) return -1;
+        var total = 0, ok = 0;
+        for (var ch of s) {
+            var cp = ch.codePointAt(0);
+            total++;
+            if (cp === 0xFFFD || (cp >= 0xD800 && cp <= 0xDFFF) || (cp < 0x20 && cp !== 9 && cp !== 10 && cp !== 13) ||
+                (cp >= 0x7F && cp <= 0x9F) || isHiddenCp(cp)) return -1;
+            if (isCommon(cp)) ok++;
+        }
+        var ratio = ok / total;
+        return ratio >= 0.85 ? ratio * 100 + Math.min(total, 50) : -1;
+    }
+    function decodeRadix(cps, set) {
+        var radix = set.length;
+        if (radix < 2) return null;
+        var idx = {};
+        set.forEach(function (c, i) { idx[c] = i; });
+        var digits = [];
+        cps.forEach(function (c) { if (Object.prototype.hasOwnProperty.call(idx, c)) digits.push(idx[c]); });
+        var len = Math.ceil(Math.log(65536) / Math.log(radix));
+        if (!digits.length || digits.length % len) return null;
+        var units = [];
+        for (var i = 0; i < digits.length; i += len) {
+            var v = 0;
+            for (var j = 0; j < len; j++) v = v * radix + digits[i + j];
+            if (v > 0xFFFF) return null;
+            units.push(v);
+        }
+        return fromUnits(units);
+    }
+    function decodeZwl(cps) {
+        var groups = [[]], seen = false;
+        cps.forEach(function (c) {
+            if (c === ZWL_SEP) groups.push([]);
+            else {
+                var d = ZWL_DIGITS.indexOf(c);
+                if (d >= 0) { groups[groups.length - 1].push(d); seen = true; }
+            }
+        });
+        if (!seen) return null;
+        var out = "";
+        for (var g of groups) {
+            if (!g.length) return null;
+            var v = 0;
+            for (var d of g) v = v * 5 + d;
+            if (v > 0x10FFFF) return null;
+            out += chr(v);
+        }
+        return out;
+    }
+    function decodeUmpox(cps) {
+        var bits = "", has = false;
+        cps.forEach(function (c) {
+            if (c === 0x200B) { bits += "1"; has = true; }
+            else if (c === 0x200C) { bits += "0"; has = true; }
+            else if (c === 0x200D) bits += " ";
+        });
+        if (!has || bits.indexOf(" ") < 0) return null;
+        var out = "";
+        for (var g of bits.split(" ")) {
+            if (!g) continue;
+            var v = parseInt(g, 2);
+            if (v > 0x10FFFF) return null;
+            out += chr(v);
+        }
+        return out;
+    }
+    function decodeBinary(cps) {
+        var present = BIT_CHARS.filter(function (c) { return cps.indexOf(c) >= 0; });
+        var found = [];
+        present.forEach(function (zero) {
+            present.forEach(function (one) {
+                if (zero === one) return;
+                var bits = "";
+                cps.forEach(function (c) { if (c === zero) bits += "0"; else if (c === one) bits += "1"; });
+                if (bits.length < 8 || bits.length % 8) return;
+                var bytes = [];
+                for (var i = 0; i < bits.length; i += 8) bytes.push(parseInt(bits.slice(i, i + 8), 2));
+                var s = utf8(bytes);
+                if (s) found.push({ text: s, zero: zero, one: one });
+            });
+        });
+        return found;
+    }
+    function decodeVs(cps) {
+        var bytes = [];
+        cps.forEach(function (c) {
+            if (c >= 0xFE00 && c <= 0xFE0F) bytes.push(c - 0xFE00);
+            else if (c >= 0xE0100 && c <= 0xE01EF) bytes.push(c - 0xE0100 + 16);
+        });
+        return bytes.length >= 2 ? utf8(bytes) : null;
+    }
+    function decodeTag(cps) {
+        var out = "";
+        cps.forEach(function (c) { if (c >= 0xE0020 && c <= 0xE007E) out += String.fromCharCode(c - 0xE0000); });
+        return out.length >= 2 ? out : null;
+    }
+    /* 依次尝试各种常见隐写规则，返回按可信度排序的候选结果 */
+    function decodeAll(text) {
+        var cps = cpsOf(text || ""), found = [], seen = {};
+        function add(id, s, meta) {
+            if (s == null) return;
+            var sc = score(s);
+            if (sc < 0 || seen[s]) return;
+            seen[s] = true;
+            found.push({ id: id, text: s, score: sc + (BONUS[id] || 0), meta: meta || null });
+        }
+        add("zwl", decodeZwl(cps));
+        add("umpox", decodeUmpox(cps));
+        add("330k", decodeRadix(cps, DEFAULT_330K));
+        var present = SET_330K.filter(function (c) { return cps.indexOf(c) >= 0; });
+        if (present.join() !== DEFAULT_330K.join()) add("330k-custom", decodeRadix(cps, present), { chars: present });
+        add("tag", decodeTag(cps));
+        add("vs", decodeVs(cps));
+        decodeBinary(cps).forEach(function (r) { add("binary", r.text, { zero: r.zero, one: r.one }); });
+        found.sort(function (a, b) { return b.score - a.score; });
+        return found;
+    }
+    function insertAfterFirst(cover, hidden) {
+        var chars = Array.from(cover || "");
+        return chars.length ? chars[0] + hidden + chars.slice(1).join("") : hidden;
+    }
+    function encode(scheme, cover, secret) {
+        var hidden = "", i, k;
+        if (scheme === "330k") {
+            for (i = 0; i < secret.length; i++) {
+                var d = secret.charCodeAt(i).toString(4).padStart(8, "0");
+                for (k = 0; k < 8; k++) hidden += String.fromCharCode(DEFAULT_330K[+d[k]]);
+            }
+        } else if (scheme === "zwl") {
+            var parts = [];
+            for (var ch of secret) {
+                var s5 = ch.codePointAt(0).toString(5), p = "";
+                for (k = 0; k < s5.length; k++) p += String.fromCharCode(ZWL_DIGITS[+s5[k]]);
+                parts.push(p);
+            }
+            hidden = parts.join(String.fromCharCode(ZWL_SEP));
+        } else if (scheme === "tag") {
+            for (i = 0; i < secret.length; i++) {
+                var c = secret.charCodeAt(i);
+                if (c < 0x20 || c > 0x7E) throw new Error("ascii-only");
+                hidden += String.fromCodePoint(0xE0000 + c);
+            }
+        } else if (scheme === "vs") {
+            new TextEncoder().encode(secret).forEach(function (b) {
+                hidden += String.fromCodePoint(b < 16 ? 0xFE00 + b : 0xE0100 + b - 16);
+            });
+        } else {
+            throw new Error("unknown-scheme");
+        }
+        return insertAfterFirst(cover, hidden);
+    }
+    return { decodeAll: decodeAll, encode: encode, score: score };
+})();
+/* zw-codec:end */
+
 (function () {
     "use strict";
-    var input = document.getElementById("input"), list = document.getElementById("list"), stats = document.getElementById("stats"), status = document.getElementById("status"), more = document.getElementById("more");
-    var MAX_ROWS = 300;
-    var NAMES = {
-        0x0009:"TAB 制表符",0x000A:"LF 换行",0x000D:"CR 回车",0x0020:"空格",
-        0x00A0:"不间断空格 NBSP",0x00AD:"软连字符 SHY",
-        0x200B:"零宽空格 ZWSP",0x200C:"零宽不连字 ZWNJ",0x200D:"零宽连字 ZWJ",
-        0x200E:"从左到右标记 LRM",0x200F:"从右到左标记 RLM",
-        0x2028:"行分隔符 LS",0x2029:"段分隔符 PS",0x202A:"LRE",0x202B:"RLE",0x202C:"PDF",0x202D:"LRO",0x202E:"RLO（方向覆盖，常用于伪装文件名）",
-        0x2060:"词连接符 WJ",0x3000:"全角空格",0xFEFF:"BOM / 零宽不间断空格",0xFE0F:"变体选择符 VS16（emoji 化）",0xFE0E:"变体选择符 VS15（文本化）",
+    var EN = document.documentElement.lang === "en";
+    var L = EN ? {
+        tab: "TAB", lf: "LF line feed", cr: "CR carriage return", space: "Space", control: "Control character",
+        cjk: "CJK unified ideograph", kana: "Japanese kana", hangul: "Hangul syllable", cyrillic: "Cyrillic letter (looks like Latin)",
+        emoji: "Emoji / supplementary symbol", surrogate: "Lone surrogate (broken encoding)", empty: "No content yet",
+        onlyFirst: function (max, total) { return "Showing the first " + max + " of " + total + " characters"; },
+        codePoints: "Code points", units: "UTF-16 units", bytes: "UTF-8 bytes", invisible: "Invisible", noneInvisible: "No invisible characters",
+        found: function (n) { return n + " invisible or zero-width characters found and highlighted"; },
+        clean: "No invisible characters found",
+        removed: function (n) { return "Removed " + n + " invisible characters (line breaks and tabs kept)"; },
+        nothingRemoved: "Nothing to remove", cleared: "Cleared",
+        schemes: {
+            zwl: "zero-width-lib (base 5, U+200B separator)",
+            umpox: "Binary zero-width (U+200B = 1, U+200C = 0, U+200D separator)",
+            "330k": "330k Unicode Steganography (U+200C/200D/202C/FEFF)",
+            "330k-custom": "330k Unicode Steganography (custom character set)",
+            tag: "Unicode tag characters (ASCII smuggling)",
+            vs: "Variation selectors (emoji smuggling)",
+            binary: "Binary UTF-8"
+        },
+        best: "Most likely", copy: "Copy", copied: "Copied", copyFailed: "Copy failed",
+        noHidden: "No hidden message found. Paste text that contains zero-width characters, or click “Load steganography example”.",
+        noDecode: function (n) { return n + " invisible characters were detected, but they do not match any common steganography encoding. They may be formatting characters, emoji joiners, or a watermark."; },
+        sampleCover: "This looks like an ordinary sentence.", sampleSecret: "Hidden message: meet at 8 PM 💡",
+        encoded: function (n) { return "Done: " + n + " invisible characters were hidden. Copy it and paste it back here to decode."; },
+        needSecret: "Enter the message you want to hide.", asciiOnly: "Unicode tag characters only support English ASCII text.",
+        encodedCopied: "Steganography text copied", nothingToCopy: "Generate the text first"
+    } : {
+        tab: "TAB 制表符", lf: "LF 换行", cr: "CR 回车", space: "空格", control: "控制字符",
+        cjk: "CJK 统一汉字", kana: "日文假名", hangul: "谚文音节", cyrillic: "西里尔字母（注意与拉丁字母同形）",
+        emoji: "Emoji / 符号补充区", surrogate: "孤立代理项（损坏的编码）", empty: "暂无内容",
+        onlyFirst: function (max, total) { return "仅展示前 " + max + " 个字符（共 " + total + " 个）"; },
+        codePoints: "码点", units: "UTF-16 单元", bytes: "UTF-8 字节", invisible: "不可见字符", noneInvisible: "无不可见字符",
+        found: function (n) { return "发现 " + n + " 个不可见/零宽字符，已在右侧高亮"; },
+        clean: "未发现不可见字符",
+        removed: function (n) { return "已移除 " + n + " 个不可见字符（保留换行和制表符）"; },
+        nothingRemoved: "没有需要移除的字符", cleared: "已清空",
+        schemes: {
+            zwl: "zero-width-lib（五进制，U+200B 分隔）",
+            umpox: "二进制零宽编码（U+200B=1，U+200C=0，U+200D 分隔）",
+            "330k": "330k 零宽隐写（U+200C/200D/202C/FEFF）",
+            "330k-custom": "330k 零宽隐写（自定义字符表）",
+            tag: "Unicode Tag 字符（ASCII 走私）",
+            vs: "变体选择符（emoji 藏数据）",
+            binary: "二进制 UTF-8"
+        },
+        best: "最可能", copy: "复制", copied: "已复制", copyFailed: "复制失败",
+        noHidden: "未发现隐藏信息。粘贴含零宽字符的文本，或点击「载入隐写示例」试试。",
+        noDecode: function (n) { return "检测到 " + n + " 个不可见字符，但不符合常见的零宽隐写编码，可能只是排版字符、emoji 连接符或防复制水印。"; },
+        sampleCover: "这是一段看起来很普通的文字。", sampleSecret: "隐藏的信息：晚上八点老地方见 💡",
+        encoded: function (n) { return "已生成：藏入 " + n + " 个不可见字符。复制后粘贴回本页即可解码。"; },
+        needSecret: "请先输入要隐藏的信息。", asciiOnly: "Unicode Tag 字符只支持英文 ASCII，请改用其他编码方式。",
+        encodedCopied: "隐写文本已复制", nothingToCopy: "请先生成隐写文本"
     };
+    var NAMES = {
+        0x00A0: ["不间断空格 NBSP", "No-break space NBSP"], 0x00AD: ["软连字符 SHY", "Soft hyphen SHY"],
+        0x200B: ["零宽空格 ZWSP", "Zero width space ZWSP"], 0x200C: ["零宽不连字 ZWNJ", "Zero width non-joiner ZWNJ"], 0x200D: ["零宽连字 ZWJ", "Zero width joiner ZWJ"],
+        0x200E: ["从左到右标记 LRM", "Left-to-right mark LRM"], 0x200F: ["从右到左标记 RLM", "Right-to-left mark RLM"],
+        0x2028: ["行分隔符 LS", "Line separator LS"], 0x2029: ["段分隔符 PS", "Paragraph separator PS"],
+        0x202A: ["从左到右嵌入 LRE", "Left-to-right embedding LRE"], 0x202B: ["从右到左嵌入 RLE", "Right-to-left embedding RLE"],
+        0x202C: ["方向格式结束 PDF", "Pop directional formatting PDF"], 0x202D: ["从左到右覆盖 LRO", "Left-to-right override LRO"],
+        0x202E: ["从右到左覆盖 RLO（常用于伪装文件名）", "Right-to-left override RLO (used to disguise file names)"],
+        0x2060: ["词连接符 WJ", "Word joiner WJ"], 0x2062: ["不可见乘号", "Invisible times"], 0x2063: ["不可见分隔符", "Invisible separator"],
+        0x3000: ["全角空格", "Ideographic space"], 0xFEFF: ["BOM / 零宽不间断空格", "BOM / zero width no-break space"],
+        0xFE0F: ["变体选择符 VS16（emoji 化）", "Variation selector VS16 (emoji style)"], 0xFE0E: ["变体选择符 VS15（文本化）", "Variation selector VS15 (text style)"]
+    };
+    var input = document.getElementById("input"), list = document.getElementById("list"), stats = document.getElementById("stats");
+    var status = document.getElementById("status"), more = document.getElementById("more"), decoded = document.getElementById("decoded");
+    var MAX_ROWS = 300;
     function isInvisible(cp) {
-        if (NAMES[cp] && cp !== 0x0020) return cp !== 0x0009 && cp !== 0x000A && cp !== 0x000D ? true : false;
+        if (cp === 0x09 || cp === 0x0A || cp === 0x0D || cp === 0x20) return false;
+        if (NAMES[cp]) return true;
         if (cp < 0x20 || (cp >= 0x7F && cp <= 0x9F)) return true;
-        if (cp >= 0x2000 && cp <= 0x200A) return true;   /* 各种宽度空格 */
-        if (cp >= 0xE0000 && cp <= 0xE007F) return true; /* tag 字符 */
+        if (cp >= 0x2000 && cp <= 0x200A) return true;
+        if (cp >= 0x2061 && cp <= 0x2064) return true;
+        if (cp >= 0xFE00 && cp <= 0xFE0F) return true;
+        if (cp >= 0xE0000 && cp <= 0xE01EF) return true;
         return false;
     }
     function utf8Hex(ch) {
@@ -100,15 +391,72 @@
         return out.join(" ");
     }
     function describe(cp) {
-        if (NAMES[cp]) return NAMES[cp];
-        if (cp < 0x20) return "控制字符";
-        if (cp >= 0x4E00 && cp <= 0x9FFF) return "CJK 统一汉字";
-        if (cp >= 0x3040 && cp <= 0x30FF) return "日文假名";
-        if (cp >= 0xAC00 && cp <= 0xD7AF) return "谚文音节";
-        if (cp >= 0x0400 && cp <= 0x04FF) return "西里尔字母（注意与拉丁字母同形）";
-        if (cp >= 0x1F000) return "Emoji / 符号补充区";
-        if (cp >= 0xD800 && cp <= 0xDFFF) return "孤立代理项（损坏的编码）";
+        if (NAMES[cp]) return NAMES[cp][EN ? 1 : 0];
+        if (cp === 0x09) return L.tab;
+        if (cp === 0x0A) return L.lf;
+        if (cp === 0x0D) return L.cr;
+        if (cp === 0x20) return L.space;
+        if (cp < 0x20) return L.control;
+        if (cp >= 0x4E00 && cp <= 0x9FFF) return L.cjk;
+        if (cp >= 0x3040 && cp <= 0x30FF) return L.kana;
+        if (cp >= 0xAC00 && cp <= 0xD7AF) return L.hangul;
+        if (cp >= 0x0400 && cp <= 0x04FF) return L.cyrillic;
+        if (cp >= 0xE0000 && cp <= 0xE007F) return "Tag U+" + cp.toString(16).toUpperCase();
+        if (cp >= 0xE0100 && cp <= 0xE01EF) return "VS" + (cp - 0xE0100 + 17);
+        if (cp >= 0x1F000) return L.emoji;
+        if (cp >= 0xD800 && cp <= 0xDFFF) return L.surrogate;
         return "";
+    }
+    function esc(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function schemeLabel(hit) {
+        var label = L.schemes[hit.id] || hit.id;
+        if (hit.id === "binary" && hit.meta) {
+            label += "（U+" + hit.meta.one.toString(16).toUpperCase() + "=1, U+" + hit.meta.zero.toString(16).toUpperCase() + "=0）";
+            if (EN) label = label.replace("（", " (").replace("）", ")");
+        }
+        return label;
+    }
+    function renderDecoded(invisibleCount) {
+        var hits = ZW.decodeAll(input.value);
+        decoded.textContent = "";
+        if (!hits.length) {
+            var p = document.createElement("p");
+            p.className = "zw-empty";
+            p.textContent = invisibleCount ? L.noDecode(invisibleCount) : L.noHidden;
+            decoded.appendChild(p);
+            return;
+        }
+        hits.slice(0, 5).forEach(function (hit, i) {
+            var box = document.createElement("div");
+            box.className = "zw-hit" + (i === 0 ? " best" : "");
+            var head = document.createElement("div");
+            head.className = "zw-hit-head";
+            var scheme = document.createElement("span");
+            scheme.className = "zw-scheme";
+            scheme.textContent = schemeLabel(hit);
+            head.appendChild(scheme);
+            if (i === 0) {
+                var best = document.createElement("span");
+                best.className = "zw-best";
+                best.textContent = L.best;
+                head.appendChild(best);
+            }
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn zw-copy";
+            btn.textContent = L.copy;
+            btn.addEventListener("click", function () {
+                copyText(hit.text).then(function () { btn.textContent = L.copied; }, function () { btn.textContent = L.copyFailed; });
+                setTimeout(function () { btn.textContent = L.copy; }, 1500);
+            });
+            head.appendChild(btn);
+            var pre = document.createElement("pre");
+            pre.className = "zw-text";
+            pre.textContent = hit.text;
+            box.appendChild(head);
+            box.appendChild(pre);
+            decoded.appendChild(box);
+        });
     }
     function render() {
         var chars = Array.from(input.value);
@@ -119,32 +467,61 @@
             if (inv) invisibleCount++;
             var glyph = inv ? "·" : ch === "\n" ? "⏎" : ch === "\t" ? "⇥" : ch;
             html += "<div class='char-row" + (inv ? " invisible-char" : "") + "'>" +
-                "<span class='glyph'>" + (glyph === "<" ? "&lt;" : glyph === "&" ? "&amp;" : glyph) + "</span>" +
+                "<span class='glyph'>" + esc(glyph) + "</span>" +
                 "<span class='cp'>U+" + cp.toString(16).toUpperCase().padStart(4, "0") + "</span>" +
-                "<span class='info'>" + (describe(cp) || "#" + (i + 1)) + " · UTF-8: " + utf8Hex(ch) + " · UTF-16: " + utf16Hex(ch) + "</span></div>";
+                "<span class='info'>" + esc(describe(cp) || "#" + (i + 1)) + " · UTF-8: " + utf8Hex(ch) + " · UTF-16: " + utf16Hex(ch) + "</span></div>";
         });
-        /* 超出展示上限的部分也要统计不可见字符 */
         chars.slice(MAX_ROWS).forEach(function (ch) { if (isInvisible(ch.codePointAt(0))) invisibleCount++; });
-        list.innerHTML = html || "<p class='hint'>暂无内容</p>";
-        more.textContent = chars.length > MAX_ROWS ? "仅展示前 " + MAX_ROWS + " 个字符（共 " + chars.length + " 个）" : "";
+        list.innerHTML = html || "<p class='hint'>" + esc(L.empty) + "</p>";
+        more.textContent = chars.length > MAX_ROWS ? L.onlyFirst(MAX_ROWS, chars.length) : "";
         var bytes = new TextEncoder().encode(input.value).length;
-        stats.innerHTML = "<span class='chip'>码点 " + chars.length + "</span><span class='chip'>UTF-16 单元 " + input.value.length + "</span><span class='chip'>UTF-8 字节 " + bytes + "</span>" +
-            (invisibleCount ? "<span class='chip' style='color:var(--danger)'>不可见字符 " + invisibleCount + "</span>" : "<span class='chip'>无不可见字符</span>");
-        if (invisibleCount) { status.textContent = "发现 " + invisibleCount + " 个不可见/零宽字符，已在右侧高亮"; status.className = "hint warn"; }
-        else { status.textContent = "未发现不可见字符"; status.className = "hint ok"; }
+        stats.innerHTML = "<span class='chip'>" + L.codePoints + " " + chars.length + "</span><span class='chip'>" + L.units + " " + input.value.length + "</span><span class='chip'>" + L.bytes + " " + bytes + "</span>" +
+            (invisibleCount ? "<span class='chip' style='color:var(--danger)'>" + L.invisible + " " + invisibleCount + "</span>" : "<span class='chip'>" + L.noneInvisible + "</span>");
+        if (invisibleCount) { status.textContent = L.found(invisibleCount); status.className = "hint warn"; }
+        else { status.textContent = L.clean; status.className = "hint ok"; }
+        renderDecoded(invisibleCount);
     }
-    var t; input.addEventListener("input", function () { clearTimeout(t); t = setTimeout(render, 200); });
+    var t;
+    input.addEventListener("input", function () { clearTimeout(t); t = setTimeout(render, 200); });
     document.getElementById("cleanBtn").onclick = function () {
-        var cleaned = Array.from(input.value).filter(function (ch) {
-            var cp = ch.codePointAt(0);
-            return !isInvisible(cp) || cp === 0x0009 || cp === 0x000A || cp === 0x000D;
-        }).join("");
+        var cleaned = Array.from(input.value).filter(function (ch) { return !isInvisible(ch.codePointAt(0)); }).join("");
         var removed = Array.from(input.value).length - Array.from(cleaned).length;
-        input.value = cleaned; render();
-        status.textContent = removed ? "已移除 " + removed + " 个不可见字符（保留换行和制表符）" : "没有需要移除的字符";
+        input.value = cleaned;
+        render();
+        status.textContent = removed ? L.removed(removed) : L.nothingRemoved;
         status.className = "hint ok";
     };
-    document.getElementById("clear").onclick = function () { input.value = ""; render(); status.textContent = "已清空"; status.className = "hint"; };
+    document.getElementById("sampleBtn").onclick = function () {
+        input.value = ZW.encode("330k", L.sampleCover, L.sampleSecret);
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        render();
+    };
+    document.getElementById("clear").onclick = function () { input.value = ""; render(); status.textContent = L.cleared; status.className = "hint"; };
+
+    var cover = document.getElementById("cover"), secret = document.getElementById("secret"), scheme = document.getElementById("scheme");
+    var encoded = document.getElementById("encoded"), encodeStatus = document.getElementById("encodeStatus");
+    function setEncodeStatus(text, cls) { encodeStatus.textContent = text; encodeStatus.className = "hint " + (cls || ""); }
+    document.getElementById("encodeBtn").onclick = function () {
+        if (!secret.value) { setEncodeStatus(L.needSecret, "bad"); return; }
+        try {
+            encoded.value = ZW.encode(scheme.value, cover.value, secret.value);
+            setEncodeStatus(L.encoded(Array.from(encoded.value).length - Array.from(cover.value).length), "ok");
+        } catch (e) {
+            encoded.value = "";
+            setEncodeStatus(e.message === "ascii-only" ? L.asciiOnly : String(e.message), "bad");
+        }
+    };
+    document.getElementById("copyEncoded").onclick = function () {
+        if (!encoded.value) { setEncodeStatus(L.nothingToCopy, "bad"); return; }
+        copyText(encoded.value).then(function () { setEncodeStatus(L.encodedCopied, "ok"); }, function () { setEncodeStatus(L.copyFailed, "bad"); });
+    };
+    document.getElementById("verifyEncoded").onclick = function () {
+        if (!encoded.value) { setEncodeStatus(L.nothingToCopy, "bad"); return; }
+        input.value = encoded.value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        render();
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
     render();
 })();
 </script>

@@ -62,7 +62,7 @@
 | :--- | :--- | :--- |
 | [URL 编码与参数解析](https://tools.zktww.cn/tools/url-codec/) | `URL` | URL encode/decode、查询参数解析、参数对象互转，适合排查接口与分享链接。 |
 | [Base64 编码转换](https://tools.zktww.cn/tools/base64-converter/) | `编码` | UTF-8 文本 Base64 编码/解码，并支持 Hex、Unicode escape 与字节统计。 |
-| [Unicode 字符检查器](https://tools.zktww.cn/tools/unicode-inspector/) | `Unicode` | 逐字符查看码点与编码，揪出零宽字符、同形字等看不见的坑。 |
+| [零宽字符解码与检测](https://tools.zktww.cn/tools/unicode-inspector/) | `Unicode` | 粘贴即解零宽字符隐写（兼容 330k、zero-width-lib、变体选择符与 Tag），逐字符查看码点、清除不可见字符并支持隐写编码。 |
 | [HTML 实体编解码](https://tools.zktww.cn/tools/html-entities/) | `HTML` | HTML 特殊字符与命名/十进制/十六进制实体互转，附常用实体速查表。 |
 | [人民币大写转换](https://tools.zktww.cn/tools/rmb-uppercase/) | `金额` | 人民币数字金额与中文大写实时互转，精确到分并提供票据规范写法。 |
 | [进制转换器](https://tools.zktww.cn/tools/radix-converter/) | `进制` | 二/八/十/十六与自定义进制互转，BigInt 大数支持，实时联动。 |
@@ -95,7 +95,7 @@
 | [二维码生成器](https://qc.zktww.cn/) | `外部` | 快速生成二维码，支持跳转到独立二维码生成服务，适合链接、文本和分享场景。 |
 | [密钥对生成器](https://tools.zktww.cn/tools/keypair-generator/) | `密钥` | 浏览器本地生成 RSA / ECDSA / Ed25519 密钥对，导出 PEM 与 JWK。 |
 | [AES 加解密](https://tools.zktww.cn/tools/aes-tool/) | `加密` | AES-256-GCM 文本加解密，PBKDF2 密码派生，全程本地不上传。 |
-| [X.509 证书解析](https://tools.zktww.cn/tools/cert-decoder/) | `证书` | 解析 SSL/TLS 证书 PEM：有效期、SAN、公钥与指纹，本地不上传。 |
+| [X.509 证书解析](https://tools.zktww.cn/tools/cert-decoder/) | `证书` | 在线解析 SSL/TLS 证书 PEM：查看有效期、SAN、指纹与证书链，一键提取复制公钥 PEM，本地不上传。 |
 | [美国地址生成器](https://tools.zktww.cn/tools/us-address-generator/) | `地址` | 本地生成全美 50 州与五大免税州真实街区地址、ZIP 邮编与对应区号电话，支持一键复制与批量导出。 |
 
 ### 图表与图像 (6)
@@ -113,11 +113,11 @@
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
-| [二维码扫描器](https://tools.zktww.cn/tools/qr-scanner/) | `扫码` | 摄像头实时扫码或识别图片中的二维码，本地解码不上传。 |
+| [二维码扫描器](https://tools.zktww.cn/tools/qr-scanner/) | `扫码` | 在线扫一扫：摄像头实时扫码或上传、粘贴截图识别二维码，本地解码不上传。 |
 | [图片 EXIF 查看清除](https://tools.zktww.cn/tools/exif-viewer/) | `隐私` | 查看照片拍摄时间、设备与 GPS 定位等元数据，一键抹除保护隐私。 |
 | [设备信息面板](https://tools.zktww.cn/tools/device-info/) | `调试` | 屏幕分辨率、DPR、视口、safe-area、UA 与网络状态一屏速查。 |
 | [触摸事件测试板](https://tools.zktww.cn/tools/touch-tester/) | `触屏` | 多指触点可视化、滑动轨迹与事件日志，调试触屏交互。 |
-| [传感器查看器](https://tools.zktww.cn/tools/sensor-viewer/) | `传感器` | 陀螺仪、加速度计与指南针实时数值可视化，需手机访问。 |
+| [手机传感器测试](https://tools.zktww.cn/tools/sensor-viewer/) | `传感器` | 在线测试手机陀螺仪、加速度计（重力感应）与指南针实时数值，3D 姿态可视化，需手机访问。 |
 
 ### 速查参考 (5)
 
@@ -127,7 +127,7 @@
 | [HTTP 状态码与 MIME 速查](https://tools.zktww.cn/tools/http-reference/) | `速查` | 常用状态码含义与 MIME 类型对照，搜索过滤、点击复制。 |
 | [chmod 权限计算器](https://tools.zktww.cn/tools/chmod-calculator/) | `Linux` | 换算 chmod 权限，或用 umask 模拟新建文件和目录的权限。 |
 | [CIDR 子网计算器](https://tools.zktww.cn/tools/cidr-calculator/) | `网络` | IPv4 CIDR 计算：网络/广播/掩码/可用范围，IP 归属判断与子网划分。 |
-| [身份证校验码计算器](https://tools.zktww.cn/tools/id-card-checker/) | `证件` | 按 GB 11643-1999 计算或校验居民身份证号码末位校验码，全程本地处理，不保存输入。 |
+| [身份证校验码计算器](https://tools.zktww.cn/tools/id-card-checker/) | `证件` | 按 GB 11643-1999 公式输入前 17 位计算第 18 位校验码或校验 18 位号码，展示逐位加权求和与模 11 映射步骤，本地处理不保存。 |
 <!-- TOOLS:END -->
 
 > 工具表格由 `pnpm docs:tools` 从 [`src/data/registry.js`](./src/data/registry.js) 自动生成，CI 会自动校验同步状态。

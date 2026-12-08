@@ -154,12 +154,13 @@ export const toolHelpEn = {
     ]
   },
   'unicode-inspector': {
-    title: 'Unicode Character Inspector - Find Zero-Width & Invisible Characters | zktool',
-    intro: 'Inspect text character by character to view Unicode code points (U+XXXX), UTF-8 and UTF-16 byte sequences, and spot hidden zero-width spaces (U+200B), BOM markers, directional overrides, and confusable homoglyphs — with one-click invisible-character cleanup.',
+    title: 'Zero-Width Character Decoder & Unicode Inspector - Steganography & Cleanup | zktool',
+    intro: 'Paste any text to automatically decode hidden zero-width steganography (compatible with 330k Unicode Steganography, zero-width-lib, binary zero-width, emoji variation selectors, and Unicode tag smuggling), inspect code points (U+XXXX) and UTF-8/UTF-16 byte sequences, strip invisible characters in one click, or hide your own secret message inside plain text locally.',
     faqs: [
-      ['Why did a string comparison or JSON parse fail when the text looks clean?', 'Copy-pasting from chat apps, PDFs, or rich editors often sneaks in U+200B (Zero Width Space), U+FEFF (BOM), or U+00A0 (Non-Breaking Space) that break parsers and string matching.'],
-      ['Is it always safe to strip all zero-width characters?', 'Strip them safely from code, URLs, and identifiers, but note that U+200D (Zero Width Joiner) is required inside compound emojis and certain complex scripts.'],
-      ['What is a homoglyph spoofing attack?', 'Visually identical letters from Cyrillic or Greek blocks (such as Cyrillic а U+0430 vs. Latin a U+0061) can disguise phishing domains (IDN homograph attacks) or malicious identifiers.']
+      ['How does zero-width steganography work and how is it decoded?', 'Steganography tools convert each character of a secret message into base-4, base-5, or binary digits mapped to invisible characters (such as U+200C, U+200D, U+202C, and U+FEFF in 330k) and insert them into ordinary cover text. Pasting text here automatically tests common schemes and ranks readable decoded messages.'],
+      ['Why were invisible characters detected when no hidden message decoded?', 'Not all zero-width characters are steganography: compound emojis require U+200D (Zero Width Joiner), editors add BOM or soft hyphens, and websites embed anti-copy watermarks. Encrypted payloads or messages truncated by chat apps also cannot be decoded generically.'],
+      ['Why did a string comparison or JSON parse fail when the text looks clean?', 'Copy-pasting from chat apps, PDFs, or rich editors often sneaks in U+200B (Zero Width Space), U+FEFF (BOM), or U+00A0 (Non-Breaking Space) that break parsers, database lookups, and string matching—use Remove invisible characters to clean them safely.'],
+      ['What is a homoglyph or prompt-smuggling attack?', 'Cyrillic or Greek homoglyphs disguise phishing identifiers, while Variation Selectors (U+FE00..FE0F, U+E0100..E01EF) and Unicode Tags (U+E0020..E007E) can smuggle invisible ASCII payloads inside emojis or AI prompts. Both are highlighted and decoded here.']
     ]
   },
   'sql-formatter': {
@@ -334,8 +335,8 @@ export const toolHelpEn = {
     ]
   },
   'cert-decoder': {
-    title: 'X.509 Certificate Decoder - Online PEM & SSL/TLS Inspector | zktool',
-    intro: 'Decode PEM-encoded X.509 SSL/TLS certificates and multi-certificate chains locally in your browser. Inspect Subject, Issuer, Serial Number, Not Before / Not After validity status, Subject Alternative Names (SANs), public key algorithm, and SHA-256 / SHA-1 fingerprints.',
+    title: 'X.509 Certificate Decoder - Online PEM Inspector & Public Key Extractor | zktool',
+    intro: 'Decode PEM-encoded X.509 SSL/TLS certificates and multi-certificate chains locally in your browser. Inspect Subject, Issuer, Serial Number, Not Before / Not After validity status, Subject Alternative Names (SANs), public key algorithm, and SHA-256 / SHA-1 fingerprints, or extract and copy the public key in SPKI PEM format.',
     faqs: [
       ['Is it safe to inspect internal or production TLS certificates here?', 'Yes—only paste public certificates (-----BEGIN CERTIFICATE-----), which are already public during TLS handshakes. Parsing runs 100% locally in your browser; never paste a private key.'],
       ['Can I paste a full fullchain.pem bundle with intermediate certificates?', 'Yes! Paste an entire PEM chain containing leaf, intermediate, and root certificates, and the decoder will parse and display each certificate in order.'],

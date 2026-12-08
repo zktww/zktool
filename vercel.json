@@ -1,5 +1,20 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/demos/drag-and-drop", "destination": "/tools/drag-and-drop-playground/", "permanent": true },
+    { "source": "/demos/drag-and-drop/", "destination": "/tools/drag-and-drop-playground/", "permanent": true },
+    { "source": "/en/demos/drag-and-drop", "destination": "/en/tools/drag-and-drop-playground/", "permanent": true },
+    { "source": "/en/demos/drag-and-drop/", "destination": "/en/tools/drag-and-drop-playground/", "permanent": true },
+    { "source": "/demos/css-length-unit", "destination": "/tools/css-length-unit/", "permanent": true },
+    { "source": "/demos/css-length-unit/", "destination": "/tools/css-length-unit/", "permanent": true },
+    { "source": "/en/demos/css-length-unit", "destination": "/en/tools/css-length-unit/", "permanent": true },
+    { "source": "/en/demos/css-length-unit/", "destination": "/en/tools/css-length-unit/", "permanent": true },
+    { "source": "/demos", "destination": "/", "permanent": true },
+    { "source": "/demos/(.*)", "destination": "/", "permanent": true },
+    { "source": "/en/demos", "destination": "/en/", "permanent": true },
+    { "source": "/en/demos/(.*)", "destination": "/en/", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",

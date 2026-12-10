@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>cURL命令解析 - curl转fetch/Python代码 | zktool</title>
-    <meta name="description" content="免费在线 cURL 命令解析工具：粘贴 curl 命令即可查看方法、URL、Headers、Body 概览，并一键生成 fetch 与 Python requests 代码，本地处理不上传。" />
+    <title>cURL 在线解析与代码转换 - curl 转 Python requests、JS fetch 与 Go 代码 | zktool</title>
+    <meta name="description" content="免费在线 cURL 命令解析与转换工具：粘贴浏览器开发者工具 Copy as cURL 命令，本地自动拆解 HTTP 方法、URL Query 参数、Headers、Cookie 与请求体，一键生成 JavaScript fetch、Python requests 与 Go net/http 代码。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="cURL命令解析 - curl转fetch/Python代码 | zktool" />
-    <meta property="og:description" content="免费在线 cURL 命令解析工具：粘贴 curl 命令即可查看方法、URL、Headers、Body 概览，并一键生成 fetch 与 Python requests 代码，本地处理不上传。" />
+    <meta property="og:title" content="cURL 在线解析与代码转换 - curl 转 Python requests、JS fetch 与 Go 代码 | zktool" />
+    <meta property="og:description" content="免费在线 cURL 命令解析与转换工具：粘贴浏览器开发者工具 Copy as cURL 命令，本地自动拆解 HTTP 方法、URL Query 参数、Headers、Cookie 与请求体，一键生成 JavaScript fetch、Python requests 与 Go net/http 代码。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/curl-parser/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/curl-parser/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -23,7 +23,7 @@
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
     <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
     <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"格式化与数据","item":"https://tools.zktww.cn/#domain-data"},{"@type":"ListItem","position":3,"name":"cURL 命令解析","item":"https://tools.zktww.cn/tools/curl-parser/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"格式化与数据","item":"https://tools.zktww.cn/#group-data"},{"@type":"ListItem","position":3,"name":"cURL 命令解析","item":"https://tools.zktww.cn/tools/curl-parser/"}]}</script>
     <link rel="alternate" hreflang="zh-CN" href="https://tools.zktww.cn/tools/curl-parser/" /><link rel="alternate" hreflang="en" href="https://tools.zktww.cn/en/tools/curl-parser/" /><link rel="alternate" hreflang="x-default" href="https://tools.zktww.cn/tools/curl-parser/" />
 </head>
 <body data-zk-qr-plain>
@@ -31,7 +31,7 @@
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">cURL / HTTP</p></div>
     <h1><span class="title">cURL 命令解析</span></h1>
-    <p class="lead">粘贴 curl 命令，自动解析出方法、URL、Headers 与 Body，并生成 fetch 和 Python requests 代码。</p>
+    <p class="lead">粘贴 curl 命令，自动解析出方法、URL、Query 参数、Headers 与 Body，一键生成 fetch、Python requests 和 Go net/http 代码。</p>
     <div class="tool-grid">
         <section class="panel">
             <h2>输入</h2>
@@ -59,6 +59,11 @@
                 <pre class="output min-h-6" id="outputPy"></pre>
                 <div class="row"><button class="btn primary" id="copyPy">复制 Python</button></div>
             </section>
+            <section class="panel">
+                <h2>Go net/http 代码</h2>
+                <pre class="output min-h-6" id="outputGo"></pre>
+                <div class="row"><button class="btn primary" id="copyGo">复制 Go</button></div>
+            </section>
         </aside>
     </div>
 
@@ -75,7 +80,7 @@
 <script>
 (function () {
     "use strict";
-    var input = document.getElementById("input"), overview = document.getElementById("overview"), fetchOut = document.getElementById("output"), pyOut = document.getElementById("outputPy"), status = document.getElementById("status");
+    var input = document.getElementById("input"), overview = document.getElementById("overview"), fetchOut = document.getElementById("output"), pyOut = document.getElementById("outputPy"), goOut = document.getElementById("outputGo"), status = document.getElementById("status");
     var liveTimer = null, overviewText = "";
     function ok(msg) { status.textContent = msg; status.className = "hint ok"; }
     function bad(msg) { status.textContent = msg; status.className = "hint bad"; }
@@ -284,15 +289,45 @@
         return lines.join("\n");
     }
 
+    // 生成 Go net/http 代码
+    function genGo(req) {
+        var imports = ['"fmt"', '"io"', '"net/http"'];
+        var bodyExpr = "nil";
+        if (req.body) { imports.push('"strings"'); bodyExpr = "strings.NewReader(" + jsStr(req.body) + ")"; }
+        if (req.insecure) imports.unshift('"crypto/tls"');
+        imports.sort();
+        var lines = ["package main", "", "import ("];
+        for (var m = 0; m < imports.length; m++) lines.push("\t" + imports[m]);
+        lines.push(")", "", "func main() {");
+        lines.push("\treq, err := http.NewRequest(" + jsStr(req.method) + ", " + jsStr(req.url) + ", " + bodyExpr + ")");
+        lines.push("\tif err != nil {\n\t\tpanic(err)\n\t}");
+        for (var i = 0; i < req.headers.length; i++) {
+            lines.push("\treq.Header.Set(" + jsStr(req.headers[i][0]) + ", " + jsStr(req.headers[i][1]) + ")");
+        }
+        if (req.user) {
+            var c = req.user.indexOf(":");
+            lines.push("\treq.SetBasicAuth(" + jsStr(c < 0 ? req.user : req.user.slice(0, c)) + ", " + jsStr(c < 0 ? "" : req.user.slice(c + 1)) + ")");
+        }
+        if (req.insecure) {
+            lines.push("\tclient := &http.Client{Transport: &http.Transport{TLSClientConfig: &tls.Config{InsecureSkipVerify: true}}}");
+        } else {
+            lines.push("\tclient := &http.Client{}");
+        }
+        lines.push("\tresp, err := client.Do(req)\n\tif err != nil {\n\t\tpanic(err)\n\t}\n\tdefer resp.Body.Close()");
+        lines.push("\tbody, _ := io.ReadAll(resp.Body)\n\tfmt.Println(resp.StatusCode, string(body))\n}");
+        return lines.join("\n");
+    }
+
     function run() {
         var cmd = input.value.trim();
-        if (!cmd) { overview.innerHTML = ""; fetchOut.textContent = ""; pyOut.textContent = ""; overviewText = ""; plain("粘贴 curl 命令后自动解析，全部本地完成。"); return; }
+        if (!cmd) { overview.innerHTML = ""; fetchOut.textContent = ""; pyOut.textContent = ""; goOut.textContent = ""; overviewText = ""; plain("粘贴 curl 命令后自动解析，全部本地完成。"); return; }
         try {
             var req = parseCurl(cmd);
             if (!req.url) { bad("未识别到 URL，请检查命令是否完整"); return; }
             renderOverview(req);
             fetchOut.textContent = genFetch(req);
             pyOut.textContent = genPython(req);
+            goOut.textContent = genGo(req);
             if (req.unknown.length) plain("解析完成，未识别的参数：" + req.unknown.join(" "));
             else ok("解析完成：" + req.method + " " + req.url);
         } catch (e) { bad("解析失败：" + e.message); }
@@ -309,6 +344,7 @@
     document.getElementById("copyOverview").onclick = function () { copyWith(overviewText, "概览"); };
     document.getElementById("copyFetch").onclick = function () { copyWith(fetchOut.textContent, "fetch 代码"); };
     document.getElementById("copyPy").onclick = function () { copyWith(pyOut.textContent, "Python 代码"); };
+    document.getElementById("copyGo").onclick = function () { copyWith(goOut.textContent, "Go 代码"); };
     // 输入变化防抖 300ms 自动解析
     input.addEventListener("input", function () { clearTimeout(liveTimer); liveTimer = setTimeout(run, 300); });
 })();

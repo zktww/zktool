@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>日期间隔计算器 - 天数工作日与日期加减 | zktool</title>
-    <meta name="description" content="免费在线日期间隔计算器：计算两个日期相差的自然日、工作日、周数和年月日，支持包含首尾日期以及按天、周、月、年推算日期。" />
+    <title>日期间隔计算器 - 在线计算两个日期相差天数、工作日与日期加减 | zktool</title>
+    <meta name="description" content="免费在线日期间隔与工作日天数计算器：精确计算两个日期之间相差的自然日天数、周一至周五工作日数、折合周数与年月日日历间隔，支持包含首尾日期切换，以及按 7/30/60/90/180 天、工作日、周、月、年向前或向后推算日期。" />
     <meta property="og:type" content="website" /><meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="日期间隔计算器 - 天数工作日与日期加减 | zktool" />
-    <meta property="og:description" content="计算日期间隔、工作日、周数和年月日，并按天、周、月、年推算日期。" />
+    <meta property="og:title" content="日期间隔计算器 - 在线计算两个日期相差天数、工作日与日期加减 | zktool" />
+    <meta property="og:description" content="免费在线日期间隔与工作日天数计算器：精确计算两个日期之间相差的自然日天数、周一至周五工作日数、折合周数与年月日日历间隔，支持包含首尾日期切换，以及按 7/30/60/90/180 天、工作日、周、月、年向前或向后推算日期。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/date-calculator/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/date-calculator/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" /><meta name="twitter:card" content="summary_large_image" />
@@ -26,7 +26,7 @@
         .calc-row { display:grid; grid-template-columns:minmax(9rem,1fr) 7rem 8rem; gap:.65rem; align-items:end; }
         @media(max-width:640px){.date-fields{grid-template-columns:1fr}.swap{width:100%}.calc-row{grid-template-columns:1fr 1fr}.calc-row label:first-child{grid-column:1/-1}.metrics{grid-template-columns:1fr 1fr}}
     </style>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"时间与调度","item":"https://tools.zktww.cn/#domain-time"},{"@type":"ListItem","position":3,"name":"日期间隔计算器","item":"https://tools.zktww.cn/tools/date-calculator/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"时间与调度","item":"https://tools.zktww.cn/#group-time"},{"@type":"ListItem","position":3,"name":"日期间隔计算器","item":"https://tools.zktww.cn/tools/date-calculator/"}]}</script>
     <link rel="alternate" hreflang="zh-CN" href="https://tools.zktww.cn/tools/date-calculator/" /><link rel="alternate" hreflang="en" href="https://tools.zktww.cn/en/tools/date-calculator/" /><link rel="alternate" hreflang="x-default" href="https://tools.zktww.cn/tools/date-calculator/" />
 </head>
 <body>
@@ -76,7 +76,15 @@
             <label>数量<input id="amount" type="number" step="1" value="30" /></label>
             <label>单位<select id="unit"><option value="day">天</option><option value="business">工作日</option><option value="week">周</option><option value="month">月</option><option value="year">年</option></select></label>
         </div>
-        <div class="row" style="margin-top:.9rem"><button class="btn" id="subtract" type="button">向前推算</button><button class="btn primary" id="add" type="button">向后推算</button><button class="btn" id="copy" type="button">复制结果</button></div>
+        <div class="row" style="margin-top:.75rem">
+            <button class="btn" type="button" data-quick-add="7,day">+7 天</button>
+            <button class="btn" type="button" data-quick-add="30,day">+30 天</button>
+            <button class="btn" type="button" data-quick-add="60,day">+60 天</button>
+            <button class="btn" type="button" data-quick-add="90,day">+90 天</button>
+            <button class="btn" type="button" data-quick-add="180,day">+180 天</button>
+            <button class="btn" type="button" data-quick-add="1,year">+1 年</button>
+        </div>
+        <div class="row" style="margin-top:.7rem"><button class="btn" id="subtract" type="button">向前推算</button><button class="btn primary" id="add" type="button">向后推算</button><button class="btn" id="copy" type="button">复制结果</button></div>
         <div class="output min-h-4" id="addResult" aria-live="polite"></div>
         <details class="worked-example">
             <summary>月末排期：加一个月等于加 30 天吗？</summary>
@@ -92,7 +100,7 @@
         <details><summary>工作日是否考虑中国法定节假日和调休？</summary><p>不考虑。结果只排除周六和周日，适合常规估算；涉及工资、合同和交付期限时，应再结合当年的官方节假日安排核对。</p></details>
         <details><summary>1 月 31 日加一个月为什么是 2 月末？</summary><p>目标月份没有 31 日时，工具会取该月最后一个有效日期，这是账期和日历推算中最常用的处理方式。</p></details>
     </section>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"日期间隔计算器","url":"https://tools.zktww.cn/tools/date-calculator/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"日期间隔计算器","url":"https://tools.zktww.cn/tools/date-calculator/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线日期间隔计算器：精确计算两个日期之间相差的自然日天数、周一至周五工作日数、周数与年月日日历间隔，支持包含首尾日期切换与日期加减推算。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"从 8 月 1 日到 8 月 2 日相差几天？","acceptedAnswer":{"@type":"Answer","text":"通常说相差是 1 天。本工具默认不包含开始日、包含结束日，所以结果也是 1；同时包含首尾则按两个日历日统计为 2。"}},{"@type":"Question","name":"工作日是否考虑中国法定节假日和调休？","acceptedAnswer":{"@type":"Answer","text":"不考虑。结果只排除周六和周日，适合常规估算；涉及工资、合同和交付期限时，应再结合当年的官方节假日安排核对。"}},{"@type":"Question","name":"1 月 31 日加一个月为什么是 2 月末？","acceptedAnswer":{"@type":"Answer","text":"目标月份没有 31 日时，工具会取该月最后一个有效日期，这是账期和日历推算中最常用的处理方式。"}}]}]}</script>
 </main>
 <script>
 (function(){
@@ -135,6 +143,7 @@
     $("weekendSample").onclick=function(){start.value="2024-03-01";end.value="2024-03-04";includeStart.checked=false;includeEnd.checked=true;render();};
     $("monthEndSample").onclick=function(){$("base").value="2024-01-31";$("amount").value="1";$("unit").value="month";$("unit").dispatchEvent(new Event("change",{bubbles:true}));calculate(1);};
     $("swap").onclick=function(){var v=start.value;start.value=end.value;end.value=v;render();};$("add").onclick=function(){calculate(1);};$("subtract").onclick=function(){calculate(-1);};
+    document.querySelectorAll("[data-quick-add]").forEach(function(btn){btn.onclick=function(){var p=btn.getAttribute("data-quick-add").split(",");$("amount").value=p[0];$("unit").value=p[1];$("unit").dispatchEvent(new Event("change",{bubbles:true}));calculate(1);};});
     $("copy").onclick=function(){if(!lastAdd){calculate(1);}copyText(lastAdd).then(function(){status.textContent="推算结果已复制。";status.className="hint ok";},function(){status.textContent="复制失败，请手动复制。";status.className="hint bad";});};
     render();calculate(1);
 })();

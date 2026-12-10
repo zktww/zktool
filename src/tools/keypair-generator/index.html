@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>RSA/ECDSA密钥对在线生成 - 浏览器本地生成PEM | zktool</title>
-    <meta name="description" content="免费在线密钥对生成器：基于 Web Crypto API 在浏览器本地生成 RSA、ECDSA、Ed25519 密钥对，导出 PEM（SPKI/PKCS#8）与 JWK 格式，私钥不上传更安全。" />
+    <title>在线密钥对生成器 - Ed25519/RSA/ECDSA 公私钥 PEM 与 SSH 密钥生成 | zktool</title>
+    <meta name="description" content="免费浏览器本地密钥对创建器：基于 Web Crypto API 在线生成 Ed25519、RSA（2048/3072/4096 位）与 ECDSA（P-256/P-384/P-521）非对称公私钥，一键导出 SPKI/PKCS#8 PEM、JWK 与 OpenSSH 公钥格式，私钥全程不上传。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="RSA/ECDSA密钥对在线生成 - 浏览器本地生成PEM | zktool" />
-    <meta property="og:description" content="免费在线密钥对生成器：基于 Web Crypto API 在浏览器本地生成 RSA、ECDSA、Ed25519 密钥对，导出 PEM（SPKI/PKCS#8）与 JWK 格式，私钥不上传更安全。" />
+    <meta property="og:title" content="在线密钥对生成器 - Ed25519/RSA/ECDSA 公私钥 PEM 与 SSH 密钥生成 | zktool" />
+    <meta property="og:description" content="免费浏览器本地密钥对创建器：基于 Web Crypto API 在线生成 Ed25519、RSA（2048/3072/4096 位）与 ECDSA（P-256/P-384/P-521）非对称公私钥，一键导出 SPKI/PKCS#8 PEM、JWK 与 OpenSSH 公钥格式，私钥全程不上传。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/keypair-generator/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/keypair-generator/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -23,7 +23,7 @@
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
     <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
     <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"生成与凭证","item":"https://tools.zktww.cn/#domain-gen"},{"@type":"ListItem","position":3,"name":"密钥对生成器","item":"https://tools.zktww.cn/tools/keypair-generator/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"生成与凭证","item":"https://tools.zktww.cn/#group-gen"},{"@type":"ListItem","position":3,"name":"密钥对生成器","item":"https://tools.zktww.cn/tools/keypair-generator/"}]}</script>
     <link rel="alternate" hreflang="zh-CN" href="https://tools.zktww.cn/tools/keypair-generator/" /><link rel="alternate" hreflang="en" href="https://tools.zktww.cn/en/tools/keypair-generator/" /><link rel="alternate" hreflang="x-default" href="https://tools.zktww.cn/tools/keypair-generator/" />
 </head>
 <body data-zk-manual>
@@ -31,7 +31,7 @@
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">RSA / ECDSA / Ed25519</p></div>
     <h1><span class="title">密钥对生成器</span></h1>
-    <p class="lead">基于 Web Crypto API 在浏览器本地生成 RSA / ECDSA / Ed25519 密钥对，导出 PEM 与 JWK 格式。</p>
+    <p class="lead">基于 Web Crypto API 在浏览器本地创建 Ed25519 / RSA / ECDSA 密钥对，一键导出 PEM（SPKI/PKCS#8）、JWK 与 OpenSSH 公钥格式。</p>
     <div class="tool-grid">
         <section class="panel">
             <h2>算法与参数</h2>
@@ -83,8 +83,10 @@
                 <pre class="output" id="pubOut" aria-label="公钥输出"></pre>
                 <div class="row">
                     <button class="btn primary" id="copyPub">复制公钥</button>
+                    <button class="btn" id="copySsh">复制 SSH 公钥</button>
                     <button class="btn" id="dlPub">下载 .pem</button>
                 </div>
+                <pre class="output min-h-4" id="sshOut" aria-label="OpenSSH 公钥输出" style="margin-top:.6rem;font-size:.78rem"></pre>
             </section>
             <section class="panel">
                 <h2>私钥</h2>
@@ -113,7 +115,57 @@
     var alg = document.getElementById("alg"), rsaBits = document.getElementById("rsaBits"), ecCurve = document.getElementById("ecCurve"), fmt = document.getElementById("fmt");
     var rsaOpts = document.getElementById("rsaOpts"), ecOpts = document.getElementById("ecOpts");
     var gen = document.getElementById("gen"), status = document.getElementById("status");
-    var pubOut = document.getElementById("pubOut"), privOut = document.getElementById("privOut");
+    var pubOut = document.getElementById("pubOut"), privOut = document.getElementById("privOut"), sshOut = document.getElementById("sshOut");
+    function b64uToBytes(s) {
+        var b64 = s.replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        var bin = atob(b64), out = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+    }
+    function mpint(bytes) {
+        var start = 0;
+        while (start < bytes.length - 1 && bytes[start] === 0) start++;
+        var slice = bytes.subarray(start);
+        if (slice[0] & 0x80) {
+            var padded = new Uint8Array(slice.length + 1);
+            padded.set(slice, 1);
+            return padded;
+        }
+        return slice;
+    }
+    function sshWire(parts) {
+        var chunks = parts.map(function (p) { return typeof p === "string" ? new TextEncoder().encode(p) : p; });
+        var total = chunks.reduce(function (n, c) { return n + 4 + c.length; }, 0);
+        var buf = new Uint8Array(total), off = 0;
+        chunks.forEach(function (c) {
+            buf[off] = (c.length >>> 24) & 255;
+            buf[off + 1] = (c.length >>> 16) & 255;
+            buf[off + 2] = (c.length >>> 8) & 255;
+            buf[off + 3] = c.length & 255;
+            buf.set(c, off + 4);
+            off += 4 + c.length;
+        });
+        var bin = "";
+        for (var i = 0; i < buf.length; i++) bin += String.fromCharCode(buf[i]);
+        return btoa(bin);
+    }
+    function jwkToOpenSsh(jwk) {
+        if (!jwk) return "";
+        if (jwk.kty === "OKP" && jwk.crv === "Ed25519" && jwk.x) {
+            return "ssh-ed25519 " + sshWire(["ssh-ed25519", b64uToBytes(jwk.x)]) + " zktool";
+        }
+        if (jwk.kty === "RSA" && jwk.e && jwk.n) {
+            return "ssh-rsa " + sshWire(["ssh-rsa", mpint(b64uToBytes(jwk.e)), mpint(b64uToBytes(jwk.n))]) + " zktool";
+        }
+        if (jwk.kty === "EC" && jwk.crv && jwk.x && jwk.y) {
+            var id = jwk.crv === "P-256" ? "nistp256" : jwk.crv === "P-384" ? "nistp384" : "nistp521";
+            var xb = b64uToBytes(jwk.x), yb = b64uToBytes(jwk.y), q = new Uint8Array(1 + xb.length + yb.length);
+            q[0] = 4; q.set(xb, 1); q.set(yb, 1 + xb.length);
+            return "ecdsa-sha2-" + id + " " + sshWire(["ecdsa-sha2-" + id, id, q]) + " zktool";
+        }
+        return "";
+    }
     function isRSA(name) { return name.indexOf("RSA") === 0; }
     function syncOpts() {
         rsaOpts.hidden = !isRSA(alg.value);
@@ -148,14 +200,15 @@
                 crypto.subtle.exportKey("jwk", pair.publicKey),
                 crypto.subtle.exportKey("jwk", pair.privateKey)
             ]).then(function (jwks) {
-                return { pub: JSON.stringify(jwks[0], null, 2), priv: JSON.stringify(jwks[1], null, 2) };
+                return { pub: JSON.stringify(jwks[0], null, 2), priv: JSON.stringify(jwks[1], null, 2), ssh: jwkToOpenSsh(jwks[0]) };
             });
         }
         return Promise.all([
             crypto.subtle.exportKey("spki", pair.publicKey),
-            crypto.subtle.exportKey("pkcs8", pair.privateKey)
+            crypto.subtle.exportKey("pkcs8", pair.privateKey),
+            crypto.subtle.exportKey("jwk", pair.publicKey)
         ]).then(function (bufs) {
-            return { pub: toPem(bufs[0], "PUBLIC KEY"), priv: toPem(bufs[1], "PRIVATE KEY") };
+            return { pub: toPem(bufs[0], "PUBLIC KEY"), priv: toPem(bufs[1], "PRIVATE KEY"), ssh: jwkToOpenSsh(bufs[2]) };
         });
     }
     gen.onclick = function () {
@@ -166,7 +219,7 @@
         var params = buildParams();
         gen.disabled = true;
         setStatus("正在生成 " + params.name + " 密钥对，请稍候…", "");
-        pubOut.textContent = ""; privOut.textContent = "";
+        pubOut.textContent = ""; privOut.textContent = ""; sshOut.textContent = "";
         var t0 = Date.now();
         var p;
         try {
@@ -178,6 +231,7 @@
         p.then(exportPair).then(function (out) {
             pubOut.textContent = out.pub;
             privOut.textContent = out.priv;
+            sshOut.textContent = out.ssh || "";
             setStatus("生成完成（" + params.name + "，耗时 " + (Date.now() - t0) + " ms）。请妥善保管私钥。", "ok");
         }).catch(function (e) {
             if (alg.value === "Ed25519") {
@@ -204,6 +258,7 @@
         setStatus("已开始下载 " + filename + "。", "ok");
     }
     document.getElementById("copyPub").onclick = function () { copyOut(pubOut, "公钥"); };
+    document.getElementById("copySsh").onclick = function () { copyOut(sshOut, "SSH 公钥"); };
     document.getElementById("copyPriv").onclick = function () { copyOut(privOut, "私钥"); };
     document.getElementById("dlPub").onclick = function () { download(pubOut, fmt.value === "jwk" ? "public.jwk.json" : "public.pem"); };
     document.getElementById("dlPriv").onclick = function () { download(privOut, fmt.value === "jwk" ? "private.jwk.json" : "private.pem"); };

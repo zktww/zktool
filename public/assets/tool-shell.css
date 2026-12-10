@@ -190,9 +190,14 @@ body:has(> .zk-related, > .seo-notes) > .wrap {
     gap: 0.38rem;
 }
 .zk-crumb a:hover, .zk-crumb a:focus-visible { color: var(--brand); outline: none; }
-.zk-crumb-sep { color: var(--text-3); font-size: 0.8rem; }
+.top > .zk-lang-link { order: 9; margin-left: auto; }
+.zk-crumb-sep { color: var(--text-3); font-size: 0.8rem; flex: none; }
 .zk-crumb-cur { color: var(--text); font-weight: 680; }
-@media (max-width: 560px) { .zk-crumb-cur { max-width: 10.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+@media (max-width: 560px) {
+    .zk-crumb { flex-wrap: nowrap; min-width: 0; max-width: 100%; overflow: hidden; }
+    .zk-crumb a { white-space: nowrap; flex: none; }
+    .zk-crumb-cur { flex: 1 1 auto; min-width: 0; max-width: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
 
 /* ── 全部工具下拉菜单（toolkit.js 注入）── */
 /* backdrop-filter makes the header a stacking context. Raise that context,

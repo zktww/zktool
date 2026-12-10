@@ -182,8 +182,8 @@ export const toolHelpEn = {
     ]
   },
   'curl-parser': {
-    title: 'cURL to Fetch & Python Requests Converter - Online cURL Parser | zktool',
-    intro: 'Paste any cURL command (such as Copy as cURL from Chrome DevTools) to inspect its HTTP method, URL, query parameters, headers, cookies, Basic auth, and request body, and generate ready-to-run JavaScript fetch() and Python requests snippets locally.',
+    title: 'cURL to Fetch, Python Requests & Go Converter - Online cURL Parser | zktool',
+    intro: 'Paste any cURL command (such as Copy as cURL from Chrome DevTools) to inspect its HTTP method, URL, query parameters, headers, cookies, Basic auth, and request body, and generate ready-to-run JavaScript fetch(), Python requests, and Go net/http snippets locally.',
     faqs: [
       ['Are Authorization headers or cookies in my pasted cURL saved or uploaded?', 'Never uploaded, and draft persistence is disabled by default on this sensitive tool so bearer tokens and session cookies are not written to localStorage unless you explicitly opt in.'],
       ['Why can a converted fetch() call fail in the browser when cURL succeeded?', 'Browsers enforce CORS preflight policies and forbid setting restricted headers like Host, Origin, or User-Agent from client-side JavaScript, whereas CLI cURL has no CORS restrictions.'],
@@ -200,8 +200,8 @@ export const toolHelpEn = {
     ]
   },
   'keypair-generator': {
-    title: 'Online RSA, ECDSA & Ed25519 Key Pair Generator - PEM & JWK | zktool',
-    intro: 'Generate asymmetric public/private key pairs directly in your browser using the Web Crypto API, supporting RSASSA-PKCS1-v1_5, RSA-PSS (2048/3072/4096-bit), ECDSA (P-256, P-384, P-521), and Ed25519 with one-click SPKI/PKCS#8 PEM and JWK export.',
+    title: 'Online Ed25519, RSA & ECDSA Key Pair Generator - PEM, JWK & OpenSSH | zktool',
+    intro: 'Generate asymmetric public/private key pairs directly in your browser using the Web Crypto API, supporting Ed25519, RSASSA-PKCS1-v1_5, RSA-PSS (2048/3072/4096-bit), and ECDSA (P-256, P-384, P-521) with one-click SPKI/PKCS#8 PEM, JWK, and OpenSSH authorized_keys export.',
     faqs: [
       ['Is my private key ever transmitted over the internet?', 'Never. Key generation uses native window.crypto.subtle.generateKey() inside your browser memory and works completely offline.'],
       ['Should I choose RSA, ECDSA P-256, or Ed25519 for new projects?', 'Prefer Ed25519 or ECDSA P-256 (ES256) for compact keys and fast signing; choose RSA-2048 or RSA-3072 when integrating with legacy systems that only support RS256.'],
@@ -290,8 +290,8 @@ export const toolHelpEn = {
     ]
   },
   'device-info': {
-    title: 'Browser & Screen Device Info - Viewport, DPR, Safe Area & UA | zktool',
-    intro: 'Inspect your device screen resolution, CSS viewport dimensions, devicePixelRatio (DPR), notch/home-indicator safe-area insets, User-Agent, CPU concurrency, pointer precision, network status, and Web API support in one live dashboard — click any row to copy.',
+    title: 'Screen Resolution & Refresh Rate (Hz) Tester - DPR, Viewport & UA | zktool',
+    intro: 'Inspect your device screen resolution, live measured display refresh rate (60Hz/120Hz/144Hz), CSS viewport dimensions, devicePixelRatio (DPR), Display P3 / HDR color gamut, notch safe-area insets, User-Agent, and Web API support in one live dashboard — click any row to copy.',
     faqs: [
       ['Why is screen.width smaller than my monitor’s physical pixel spec?', 'CSS pixels are scaled by your OS display scaling / Retina factor (devicePixelRatio). Multiply CSS width × devicePixelRatio to estimate the underlying framebuffer resolution.'],
       ['How do I debug iPhone Dynamic Island or home-indicator safe areas?', 'Open this page on the target mobile browser in portrait and landscape modes to read live CSS env(safe-area-inset-top/right/bottom/left) pixel values.'],
@@ -395,6 +395,33 @@ export const toolHelpEn = {
       ['Which US states have 0% state sales tax?', 'Five US states charge no state-level sales tax (often remembered as NOMAD): New Hampshire (NH), Oregon (OR), Montana (MT), Alaska (AK — specifically Anchorage and Fairbanks, which also have 0% local sales tax), and Delaware (DE).'],
       ['Why are Address Line 1 and Address Line 2 separated?', 'US checkout forms and USPS / Google Places address validators verify the primary building number and street name on Address Line 1, while optional office suite numbers (Suite / Ste) belong on Address Line 2.'],
       ['What is the difference between Standard phone format and 555-01XX?', 'Standard mode pairs the city’s real geographic area code (NPA) with a valid NANP exchange format accepted by libphonenumber validators, while 555-01XX uses the official North American fictional test range guaranteed never to reach a real subscriber.']
+    ]
+  },
+  'credit-code-checker': {
+    title: 'China Unified Social Credit Code Validator & Generator - GB 32100-2015 | zktool',
+    intro: 'Validate or calculate the 18th check character of a mainland Chinese Unified Social Credit Code (18-character business registration & tax ID) locally in your browser using the GB 32100-2015 MOD 31 weighted formula and embedded GB 11714 organization code check, or generate dual-compliant synthetic test codes for QA.',
+    faqs: [
+      ['How is the 18th check character calculated under GB 32100-2015?', 'Each of the first 17 characters maps to 0–30 in the 31-character alphabet (0–9 plus uppercase letters excluding I, O, Z, S, V), multiplies by weights Wᵢ = 3^(i−1) mod 31, sums to S, and maps V = (31 − (S mod 31)) mod 31 back to a character.'],
+      ['Why do some naive random generators fail strict ERP or tax validation?', 'Positions 9–17 embed a 9-character China Organization Code whose 9th character (position 17 overall) has its own GB 11714 MOD 11-2 check rule. Our synthetic generator satisfies both position 17 and position 18 rules simultaneously.'],
+      ['Why are letters I, O, Z, S, and V excluded?', 'GB 32100-2015 excludes I, O, Z, S, and V to prevent visual confusion with digits 1, 0, 2, 5, and U on printed business licenses, leaving exactly 31 symbols for prime-modulus MOD 31 error detection.']
+    ]
+  },
+  'mojibake-fixer': {
+    title: 'Online Mojibake Fixer - Recover Garbled UTF-8, GBK, Latin1 & Big5 Text | zktool',
+    intro: 'Paste garbled mojibake text to automatically test 20+ single and compound character-encoding mismatches across UTF-8, GBK/GB18030, Windows-1252 (ISO-8859-1), and Big5—including NBSP-to-space collapse repair and irreversible U+FFFD diagnosis—100% locally using native browser encoding tables.',
+    faqs: [
+      ['Why does garbled text like Ã¤Â½Â Ã¥Â¥Â½ or æˆ‘çˆ±ä½  happen?', 'It happens when UTF-8 multi-byte text is decoded using the wrong character set—such as GBK (producing rare CJK glyphs) or Windows-1252 / Latin-1 (producing accented Western European letters). Reversing the wrong decoder recovers the exact original UTF-8 bytes.'],
+      ['Why can’t U+FFFD replacement sequences or ???? be recovered back to the original words?', 'Repeated replacement sequences occur when UTF-8 replacement characters U+FFFD (bytes EF BF BD) are later read as GBK, while ???? occurs when a single-byte encoder replaces unmappable characters with 0x3F. Because the original bytes were overwritten, you must re-export from the source.'],
+      ['How can I prevent Excel from garbling UTF-8 CSV files?', 'Prepend a 3-byte UTF-8 BOM (EF BB BF) when exporting CSV files so Windows Excel detects UTF-8 automatically instead of falling back to the legacy system code page.']
+    ]
+  },
+  'screen-tester': {
+    title: 'Online Screen & Monitor Tester - Dead Pixel, Backlight Bleed & Hz Test | zktool',
+    intro: 'Inspect new monitors, laptops, tablets, and phones in full-screen mode with 8 pure-color dead-pixel and IPS backlight-bleed backgrounds, a 32-step grayscale contrast ramp, RGB color-banding gradients, geometry grids, and a live high-refresh-rate (60Hz/120Hz/144Hz/240Hz) frame monitor.',
+    faqs: [
+      ['Why does my 120Hz or 144Hz display measure 60Hz in the browser?', 'Check that your OS display settings are set to 120Hz/144Hz, disable Low Power / Battery Saver mode (which caps browser requestAnimationFrame at 60fps), and verify your HDMI/DisplayPort cable bandwidth.'],
+      ['What is the difference between a dead pixel, a bright pixel, and a stuck subpixel?', 'A dead pixel stays black on pure white and all primary colors; a bright pixel glows continuously on pure black; a single damaged R/G/B subpixel appears dark only on one primary color screen.'],
+      ['How do I use the 32-step grayscale and RGB gradient patterns?', 'On a well-calibrated display, adjacent dark (0%–10%) and bright (90%–100%) grayscale blocks remain distinguishable without crushing, and the RGB gradients transition smoothly without vertical stair-step banding.']
     ]
   }
 };

@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>设备信息查询 - 屏幕分辨率DPR视口在线检测 | zktool</title>
-    <meta name="description" content="免费在线设备信息面板：一键查看屏幕分辨率、devicePixelRatio、视口尺寸、safe-area 安全区、User-Agent、硬件并发与浏览器能力支持情况，点击任意一行即复制，方便贴进 Bug 报告。" />
+    <title>设备屏幕与浏览器信息检测 - 屏幕分辨率、刷新率 Hz、DPR 与视口在线查看 | zktool</title>
+    <meta name="description" content="免费在线设备屏幕与浏览器信息检测工具：实时查看设备屏幕分辨率、物理像素、实时屏幕刷新率（60Hz/120Hz/144Hz）、devicePixelRatio、广色域与 HDR、视口尺寸、safe-area 安全区与 User-Agent，点击任意行一键复制。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="设备信息查询 - 屏幕分辨率DPR视口在线检测 | zktool" />
-    <meta property="og:description" content="免费在线设备信息面板：一键查看屏幕分辨率、devicePixelRatio、视口尺寸、safe-area 安全区、User-Agent、硬件并发与浏览器能力支持情况，点击任意一行即复制，方便贴进 Bug 报告。" />
+    <meta property="og:title" content="设备屏幕与浏览器信息检测 - 屏幕分辨率、刷新率 Hz、DPR 与视口在线查看 | zktool" />
+    <meta property="og:description" content="免费在线设备屏幕与浏览器信息检测工具：实时查看设备屏幕分辨率、物理像素、实时屏幕刷新率（60Hz/120Hz/144Hz）、devicePixelRatio、广色域与 HDR、视口尺寸、safe-area 安全区与 User-Agent，点击任意行一键复制。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/device-info/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/device-info/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -39,7 +39,7 @@
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
     <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
     <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#domain-device"},{"@type":"ListItem","position":3,"name":"设备信息面板","item":"https://tools.zktww.cn/tools/device-info/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"设备信息面板","item":"https://tools.zktww.cn/tools/device-info/"}]}</script>
     <link rel="alternate" hreflang="zh-CN" href="https://tools.zktww.cn/tools/device-info/" /><link rel="alternate" hreflang="en" href="https://tools.zktww.cn/en/tools/device-info/" /><link rel="alternate" hreflang="x-default" href="https://tools.zktww.cn/tools/device-info/" />
 </head>
 <body data-zk-manual>
@@ -60,6 +60,8 @@
                 <div class="kv"><span class="k">可用区域 avail</span><span class="v" id="scrAvail">—</span></div>
                 <div class="kv"><span class="k">devicePixelRatio</span><span class="v" id="scrDpr">—</span></div>
                 <div class="kv"><span class="k">物理分辨率（估算）</span><span class="v" id="scrPhysical">—</span></div>
+                <div class="kv"><span class="k">屏幕刷新率（实测）</span><span class="v" id="scrHz">测算中…</span></div>
+                <div class="kv"><span class="k">色域 / HDR</span><span class="v" id="scrGamut">—</span></div>
                 <div class="kv"><span class="k">colorDepth</span><span class="v" id="scrDepth">—</span></div>
                 <div class="kv"><span class="k">屏幕方向</span><span class="v" id="scrOrient">—</span></div>
             </section>
@@ -144,6 +146,9 @@
         set("scrAvail", size(screen.availWidth, screen.availHeight));
         set("scrDpr", dpr);
         set("scrPhysical", size(screen.width * dpr, screen.height * dpr));
+        var gamut = matchMedia("(color-gamut: rec2020)").matches ? "Rec.2020" : matchMedia("(color-gamut: p3)").matches ? "Display P3" : "sRGB";
+        var hdr = matchMedia("(dynamic-range: high)").matches ? "HDR" : "SDR";
+        set("scrGamut", gamut + " / " + hdr);
         set("scrDepth", screen.colorDepth + " bit");
         set("scrOrient", (screen.orientation && screen.orientation.type) || "不支持");
     }
@@ -236,6 +241,23 @@
     function renderAll() { renderScreen(); renderViewport(); renderSafeArea(); renderEnv(); renderPrefs(); }
     renderAll();
     requestAnimationFrame(function () { booted = true; });
+    (function measureHz() {
+        var times = [], STANDARDS = [60, 75, 90, 100, 120, 144, 165, 240, 360];
+        function step(ts) {
+            times.push(ts);
+            if (times.length < 46) { requestAnimationFrame(step); return; }
+            var deltas = [];
+            for (var i = 2; i < times.length; i++) deltas.push(times[i] - times[i - 1]);
+            deltas.sort(function (a, b) { return a - b; });
+            var mid = deltas[Math.floor(deltas.length / 2)] || 16.67;
+            var fps = 1000 / mid, best = Math.round(fps);
+            for (var j = 0; j < STANDARDS.length; j++) {
+                if (Math.abs(STANDARDS[j] - fps) <= 3.5) { best = STANDARDS[j]; break; }
+            }
+            set("scrHz", "~" + best + " Hz (" + fps.toFixed(1) + " fps)");
+        }
+        requestAnimationFrame(step);
+    })();
 
     // 视口相关数据实时刷新（旋转屏幕时 screen 与 safe-area 也会变）
     function refreshLive() { renderScreen(); renderViewport(); renderSafeArea(); }

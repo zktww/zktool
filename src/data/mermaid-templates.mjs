@@ -2,7 +2,7 @@
 export const mermaidTemplates = [
     {
         slug: 'login-sequence',
-        'zh-CN': ['登录时序图', '用时序图解释登录为什么会得到两种结果：凭据正确时签发会话，错误时直接返回，不创建会话。', '试着在成功分支中加入一次会话过期检查，再从浏览器发起第二个请求。'],
+        'zh-CN': ['登录时序图', '免费 Mermaid 登录鉴权时序图模板：用 sequenceDiagram alt 分支清晰对比浏览器登录请求在凭据校验通过（创建会话并下发 Cookie）与凭据错误（直接返回 401 拒绝）两种结果，支持一键打开在线编辑器修改与导出高清 PNG/SVG。', '试着在成功分支中加入一次会话过期检查，再从浏览器发起第二个请求。'],
         en: ['Login sequence diagram', 'Show both outcomes of a sign-in request: valid credentials create a session, while a rejected request returns without creating one.', 'Try adding a second browser request that checks whether the session has expired.'],
         diagram: (en = false) => `sequenceDiagram
     participant B as ${en ? 'Browser' : '浏览器'}
@@ -19,7 +19,7 @@ export const mermaidTemplates = [
     },
     {
         slug: 'ci-cd-release',
-        'zh-CN': ['CI/CD 发布流程', '从提交代码到生产部署：测试失败会停止发布；上线后健康检查失败，则回滚到上一版本。', '如果生产部署需要人工审批，在构建和部署之间插入审批节点，而不是放在回滚之后。'],
+        'zh-CN': ['CI/CD 发布流程', '免费 Mermaid CI/CD 持续交付流程图模板：完整描绘从提交代码、自动化测试拦截、构建制品、生产环境部署到上线后健康检查失败自动回滚的标准发布流水线，支持一键在浏览器编辑器中定制节点与导出 SVG/PNG。', '如果生产部署需要人工审批，在构建和部署之间插入审批节点，而不是放在回滚之后。'],
         en: ['CI/CD release pipeline', 'Trace a commit through release. Failed tests stop the pipeline before deployment; a failed production health check rolls back the release.', 'To model manual approval, insert a review step between the build and deployment nodes.'],
         diagram: (en = false) => `flowchart TD
     A[${en ? 'Push commit' : '提交代码'}] --> B{${en ? 'Tests pass?' : '测试通过？'}}
@@ -32,7 +32,7 @@ export const mermaidTemplates = [
     },
     {
         slug: 'agent-tool-call',
-        'zh-CN': ['AI Agent 工具调用', '以查询天气为例，区分模型提出调用、应用校验参数和工具返回数据这三个步骤。参数无效时不执行工具。', '把天气查询换成库存查询，并在工具超时时添加一个返回错误的分支。'],
+        'zh-CN': ['AI Agent 工具调用', '免费 Mermaid AI Agent 工具调用（Function Calling）时序图模板：以天气查询为例清晰拆解大模型提出工具调用、宿主应用校验入参合法性、执行工具返回数据并汇总回答的完整闭环，参数缺失时安全拦截不触发调用。', '把天气查询换成库存查询，并在工具超时时添加一个返回错误的分支。'],
         en: ['AI agent tool call', 'Follow a weather lookup: the model proposes a tool call, the app validates its arguments, and the tool returns data. Invalid arguments never reach the tool.', 'Swap the weather lookup for an inventory check, then add a branch for a tool timeout.'],
         diagram: (en = false) => `sequenceDiagram
     participant A as ${en ? 'Application' : '应用'}

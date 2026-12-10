@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线屏幕检测 - 显示器手机坏点测试、漏光纯色、灰阶色带与刷新率 Hz 检测 | zktool</title>
+    <meta name="description" content="免费无广告在线屏幕检测与显示器验机工具：一键全屏切换纯黑、纯白、红绿蓝等 8 种纯色排查屏幕坏点、亮点、暗点、IPS 漏光与 OLED 烧屏，内置 32 级灰阶、RGB 色深渐变断层与几何网格测试，并实时测算屏幕刷新率（60Hz/120Hz/144Hz/240Hz）与广色域 HDR 参数。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线屏幕检测 - 显示器手机坏点测试、漏光纯色、灰阶色带与刷新率 Hz 检测 | zktool" />
+    <meta property="og:description" content="免费无广告在线屏幕检测与显示器验机工具：一键全屏切换纯黑、纯白、红绿蓝等 8 种纯色排查屏幕坏点、亮点、暗点、IPS 漏光与 OLED 烧屏，内置 32 级灰阶、RGB 色深渐变断层与几何网格测试，并实时测算屏幕刷新率（60Hz/120Hz/144Hz/240Hz）与广色域 HDR 参数。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/screen-tester/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/screen-tester/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"在线屏幕检测","item":"https://tools.zktww.cn/tools/screen-tester/"}]}</script>
+    <style>
+        .mode-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:.5rem; margin-bottom:.85rem; }
+        .mode-btn { display:flex; align-items:center; gap:.5rem; padding:.5rem .65rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); color:var(--text); font:600 .8rem/1.3 inherit; cursor:pointer; text-align:left; transition:border-color .18s, background .18s, box-shadow .18s; }
+        .mode-btn:hover, .mode-btn:focus-visible { border-color:var(--brand-ring); background:var(--surface-hover); outline:none; }
+        .mode-btn.active { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); box-shadow:var(--shadow-sm); }
+        .swatch { width:1.15rem; height:1.15rem; border-radius:6px; border:1px solid rgba(128,128,128,.35); flex:0 0 auto; }
+        .stage-wrap { position:relative; border:1px solid var(--border); border-radius:14px; overflow:hidden; min-height:17rem; cursor:pointer; user-select:none; box-shadow:var(--shadow-sm); }
+        .stage-wrap.pseudo-fs { position:fixed; inset:0; z-index:9999; border:0; border-radius:0; min-height:100vh; min-height:100dvh; }
+        .stage-wrap.hide-cursor { cursor:none; }
+        .stage-canvas { width:100%; height:100%; min-height:17rem; display:flex; align-items:stretch; justify-content:stretch; }
+        .stage-wrap:fullscreen .stage-canvas, .stage-wrap.pseudo-fs .stage-canvas { min-height:100vh; min-height:100dvh; }
+        .stage-hud { position:absolute; left:50%; bottom:.85rem; transform:translateX(-50%); width:max-content; max-width:calc(100% - 1.25rem); display:flex; align-items:center; justify-content:center; padding:.4rem .8rem; border-radius:14px; background:rgba(15,23,42,.78); color:#f8fafc; font-size:.76rem; line-height:1.45; text-align:center; white-space:normal; backdrop-filter:blur(8px); transition:opacity .3s; pointer-events:none; }
+        .stage-exit { position:absolute; top:.85rem; right:.85rem; z-index:2; display:none; align-items:center; gap:.3rem; padding:.38rem .75rem; border:1px solid rgba(255,255,255,.22); border-radius:999px; background:rgba(15,23,42,.78); color:#f8fafc; font:600 .76rem/1.2 inherit; cursor:pointer; backdrop-filter:blur(8px); transition:opacity .3s, background .18s; }
+        .stage-exit:hover { background:rgba(15,23,42,.92); }
+        .stage-wrap:fullscreen .stage-exit, .stage-wrap.pseudo-fs .stage-exit { display:inline-flex; }
+        .stage-wrap.hud-hidden .stage-hud, .stage-wrap.hud-hidden .stage-exit { opacity:0; }
+        .gray-grid { display:grid; grid-template-columns:repeat(8, 1fr); width:100%; min-height:inherit; }
+        .gray-cell { display:flex; align-items:flex-end; justify-content:center; padding:.35rem; font:600 .7rem var(--mono); }
+        .grad-bars { display:flex; flex-direction:column; width:100%; min-height:inherit; }
+        .grad-bar { flex:1; }
+        .align-grid { width:100%; min-height:inherit; background-color:#0f172a; background-image:linear-gradient(rgba(255,255,255,.18) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.18) 1px, transparent 1px); background-size:48px 48px; position:relative; }
+        .align-grid::after { content:""; position:absolute; inset:12%; border:2px solid rgba(56,189,248,.75); border-radius:50%; pointer-events:none; }
+        .hz-hero { display:flex; align-items:baseline; gap:.6rem; margin-bottom:.65rem; }
+        .hz-hero strong { font-family:var(--mono); font-size:2.2rem; font-weight:760; color:var(--brand); line-height:1.1; }
+        .hz-hero span { color:var(--text-2); font-size:.86rem; font-family:var(--mono); }
+        .motion-track { position:relative; height:2.3rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); overflow:hidden; margin:.65rem 0; }
+        .motion-lane { position:relative; height:50%; display:flex; align-items:center; padding-inline:.45rem; font:600 .68rem var(--mono); color:var(--text-3); }
+        .motion-lane + .motion-lane { border-top:1px dashed var(--border); }
+        .motion-dot { position:absolute; top:50%; width:.7rem; height:.7rem; margin-top:-.35rem; border-radius:50%; background:var(--brand); will-change:transform; }
+        .motion-dot.fps30 { background:var(--text-3); }
+        .spec-list { display:grid; gap:.42rem; margin-top:.75rem; }
+        .spec-row { display:flex; justify-content:space-between; align-items:baseline; gap:.6rem; padding:.42rem .6rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-soft); font-size:.82rem; }
+        .spec-row .k { color:var(--text-2); }
+        .spec-row .v { font-family:var(--mono); font-weight:600; color:var(--text); }
+        @media (max-width: 860px) { .mode-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+        @media (max-width: 480px) {
+            .mode-btn { padding:.44rem .5rem; gap:.4rem; font-size:.75rem; line-height:1.25; }
+            .swatch { width:1rem; height:1rem; }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Display / Hz / Dead Pixel</p></div>
+    <h1><span class="title">在线屏幕检测</span></h1>
+    <p class="lead">一键全屏切换纯黑、纯白、RGB 三原色、32 级灰阶与色深渐变，排查显示器或手机屏幕坏点、漏光与烧屏，并实时测算屏幕刷新率（Hz）。</p>
+
+    <div class="tool-grid">
+        <section class="panel">
+            <h2>坏点、漏光与画质图案</h2>
+            <div class="row" style="margin-bottom:.8rem">
+                <button class="btn primary" id="fsBtn" type="button">开始全屏屏幕检测</button>
+                <button class="btn" id="autoBtn" type="button">自动轮播：关</button>
+                <button class="btn" id="nextBtn" type="button">下一个画面</button>
+            </div>
+            <div class="mode-grid" id="modeGrid" role="group" aria-label="选择屏幕测试画面">
+                <button class="mode-btn active" type="button" data-idx="0"><span class="swatch" style="background:#000"></span><span>纯黑（亮点/漏光）</span></button>
+                <button class="mode-btn" type="button" data-idx="1"><span class="swatch" style="background:#fff"></span><span>纯白（暗点/阴阳屏）</span></button>
+                <button class="mode-btn" type="button" data-idx="2"><span class="swatch" style="background:#ff0000"></span><span>纯红（R 子像素）</span></button>
+                <button class="mode-btn" type="button" data-idx="3"><span class="swatch" style="background:#00ff00"></span><span>纯绿（G 子像素）</span></button>
+                <button class="mode-btn" type="button" data-idx="4"><span class="swatch" style="background:#0000ff"></span><span>纯蓝（B 子像素）</span></button>
+                <button class="mode-btn" type="button" data-idx="5"><span class="swatch" style="background:#00ffff"></span><span>青色（烧屏/色偏）</span></button>
+                <button class="mode-btn" type="button" data-idx="6"><span class="swatch" style="background:#ff00ff"></span><span>品红（绿点排查）</span></button>
+                <button class="mode-btn" type="button" data-idx="7"><span class="swatch" style="background:#ffff00"></span><span>纯黄（蓝点排查）</span></button>
+                <button class="mode-btn" type="button" data-idx="8"><span class="swatch" style="background:#808080"></span><span>50% 中灰（均匀度）</span></button>
+                <button class="mode-btn" type="button" data-idx="9"><span class="swatch" style="background:linear-gradient(90deg,#111,#eee)"></span><span>32 级灰阶对比</span></button>
+                <button class="mode-btn" type="button" data-idx="10"><span class="swatch" style="background:linear-gradient(90deg,#f00,#0f0,#00f)"></span><span>RGB 色深渐变条</span></button>
+                <button class="mode-btn" type="button" data-idx="11"><span class="swatch" style="background:#0f172a;border-color:#38bdf8"></span><span>几何对齐网格</span></button>
+            </div>
+
+            <div class="stage-wrap" id="stage" tabindex="0" role="button" aria-label="屏幕检测预览画布，点击切换画面">
+                <div class="stage-canvas" id="canvasBox" style="background:#000"></div>
+                <button class="stage-exit" id="exitFsBtn" type="button" aria-label="退出全屏">✕ 退出全屏</button>
+                <div class="stage-hud" id="hud">1 / 12 · 纯黑 · 点击画面或按 ← → 切换 · Esc 退出全屏</div>
+            </div>
+            <p class="hint" style="margin-top:.65rem">提示：全屏后静止 1.8 秒会自动隐藏提示条与鼠标指针，不遮挡任何像素；轻触屏幕或按左右方向键即可切换。</p>
+        </section>
+
+        <aside>
+            <section class="panel">
+                <h2>屏幕刷新率（Hz）实时检测</h2>
+                <div class="hz-hero">
+                    <strong id="hzSnap">-- Hz</strong>
+                    <span id="hzExact">采样测算中…</span>
+                </div>
+                <div class="motion-track" aria-hidden="true">
+                    <div class="motion-lane"><span>原生满帧</span><i class="motion-dot" id="dotNative"></i></div>
+                    <div class="motion-lane"><span>30 fps 对照</span><i class="motion-dot fps30" id="dot30"></i></div>
+                </div>
+                <div class="spec-list">
+                    <div class="spec-row"><span class="k">帧间隔（中位数）</span><span class="v" id="specFrameMs">—</span></div>
+                    <div class="spec-row"><span class="k">逻辑分辨率（CSS）</span><span class="v" id="specCssRes">—</span></div>
+                    <div class="spec-row"><span class="k">物理像素（估算）</span><span class="v" id="specPhysRes">—</span></div>
+                    <div class="spec-row"><span class="k">像素比 DPR</span><span class="v" id="specDpr">—</span></div>
+                    <div class="spec-row"><span class="k">色彩位深</span><span class="v" id="specDepth">—</span></div>
+                    <div class="spec-row"><span class="k">色域 / 动态范围</span><span class="v" id="specGamut">—</span></div>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <section class="seo-notes">
+        <h2>关于在线屏幕检测与刷新率测试</h2>
+        <p>新购显示器、笔记本电脑、平板或手机开箱验机时，最核心的三项检查是「坏点排查」「背光均匀度/漏光检查」与「高刷新率核验」。液晶与 OLED 面板的每个像素由红（R）、绿（G）、蓝（B）三个子像素组成：在纯黑画面下发光的固定彩点称为「亮点」，在纯白或对应单色画面下永远不亮的黑点称为「暗点/死点」；在暗室环境切换到纯黑与 50% 中灰画面，可清晰观察 IPS 屏幕四角漏光或 OLED 屏幕长期显示状态栏留下的烧屏残影。本工具同时提供 32 级灰阶方块与连续 RGB 渐变条用于检验对比度调校和 8-bit/10-bit 色带过渡，并通过浏览器高精时间戳连续采样测定屏幕实际运行刷新率（60Hz / 90Hz / 120Hz / 144Hz / 165Hz / 240Hz）。全程纯本地渲染，无弹窗无水印干扰。</p>
+        <h2>常见问题</h2>
+        <details><summary>明明是 120Hz / 144Hz 显示器或高刷手机，为什么测出来只有 60Hz？</summary><p>常见原因有四个：① 系统显示设置里刷新率仍默认停在 60Hz，需在 Windows「高级显示设置」或 macOS「显示器」中手动切到 120Hz/144Hz；② 笔记本或手机开启了「省电模式 / 低电量模式」，浏览器会自动将 requestAnimationFrame 锁在 60fps；③ iOS Safari 默认开启了「Prefer Page Rendering Updates near 60fps」实验开关；④ 外接显示器使用了带宽不足的旧版 HDMI 线材或扩展坞。</p></details>
+        <details><summary>亮点、暗点和灰尘怎么区分？</summary><p>先用干净的超细纤维布轻轻擦拭屏幕表面排除灰尘。若切换到纯黑画面时某一点持续发出白光或红/绿/蓝单色光，即为亮点（或卡滞像素）；若在纯白及红、绿、蓝三原色画面下同一点始终呈黑色，则为完全损坏的暗点；若仅在某一种原色下变黑，则是单个子像素损坏。</p></details>
+        <details><summary>32 级灰阶和色深渐变条怎么看才算好屏幕？</summary><p>在 32 级灰阶画面中，相邻深黑格（0%~10%）与亮白格（90%~100%）边界越清晰可辨，说明屏幕暗部细节与亮部层次越优秀；在 RGB 渐变条中，颜色从黑到亮过渡越丝滑、没有明显的竖向阶梯状断层（Banding），说明面板色深与色彩驱动抖动表现越好。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"在线屏幕检测","url":"https://tools.zktww.cn/tools/screen-tester/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费无广告在线屏幕检测与显示器验机工具：一键全屏切换纯黑、纯白、红绿蓝等纯色排查屏幕坏点、漏光与 OLED 烧屏，内置 32 级灰阶、RGB 渐变与实时刷新率（Hz）测试。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"明明是 120Hz / 144Hz 显示器或高刷手机，为什么测出来只有 60Hz？","acceptedAnswer":{"@type":"Answer","text":"常见原因包括：操作系统显示设置未切换到高刷新率、手机或笔记本开启了低电量省电模式（浏览器自动锁 60fps）、iOS Safari 默认限制网页 60fps 渲染，或外接线材/扩展坞带宽受限。"}},{"@type":"Question","name":"亮点、暗点和灰尘怎么区分？","acceptedAnswer":{"@type":"Answer","text":"擦净表面后，纯黑画面下持续发光的点为亮点；纯白及三原色下始终不亮的黑点为暗点；仅在单一原色下不亮则为单个子像素损坏。"}},{"@type":"Question","name":"32 级灰阶和色深渐变条怎么看才算好屏幕？","acceptedAnswer":{"@type":"Answer","text":"32 级灰阶的首尾深黑与亮白相邻格越清晰可辨，代表暗部与高光层次越好；RGB 渐变过渡越平滑无竖向阶梯断层，代表色深表现越佳。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var MODES = [
+        { type: "solid", color: "#000000", zh: "纯黑（亮点/漏光）", en: "Pure Black (bright pixels / bleed)" },
+        { type: "solid", color: "#ffffff", zh: "纯白（暗点/阴阳屏）", en: "Pure White (dead pixels / tint)" },
+        { type: "solid", color: "#ff0000", zh: "纯红（R 子像素）", en: "Pure Red (R subpixel)" },
+        { type: "solid", color: "#00ff00", zh: "纯绿（G 子像素）", en: "Pure Green (G subpixel)" },
+        { type: "solid", color: "#0000ff", zh: "纯蓝（B 子像素）", en: "Pure Blue (B subpixel)" },
+        { type: "solid", color: "#00ffff", zh: "青色（烧屏/色偏）", en: "Cyan (burn-in / uniformity)" },
+        { type: "solid", color: "#ff00ff", zh: "品红（绿点排查）", en: "Magenta (green subpixel check)" },
+        { type: "solid", color: "#ffff00", zh: "纯黄（蓝点排查）", en: "Yellow (blue subpixel check)" },
+        { type: "solid", color: "#808080", zh: "50% 中灰（均匀度）", en: "50% Gray (uniformity / DSE)" },
+        { type: "gray32", zh: "32 级灰阶对比", en: "32-Step Grayscale Ramp" },
+        { type: "gradients", zh: "RGB 色深渐变条", en: "RGB & Grayscale Gradients" },
+        { type: "grid", zh: "几何对齐网格", en: "Geometry & Alignment Grid" }
+    ];
+
+    var current = 0, autoTimer = null, hudTimer = null;
+    var stage = document.getElementById("stage"), canvasBox = document.getElementById("canvasBox"), hud = document.getElementById("hud");
+    var modeBtns = document.querySelectorAll(".mode-btn"), autoBtn = document.getElementById("autoBtn");
+
+    function isFs() {
+        return !!(document.fullscreenElement === stage || document.webkitFullscreenElement === stage || stage.classList.contains("pseudo-fs"));
+    }
+
+    function wakeHud() {
+        stage.classList.remove("hud-hidden");
+        stage.classList.remove("hide-cursor");
+        clearTimeout(hudTimer);
+        hudTimer = setTimeout(function () {
+            stage.classList.add("hud-hidden");
+            if (isFs()) stage.classList.add("hide-cursor");
+        }, 1800);
+    }
+
+    function applyMode(idx) {
+        current = (idx + MODES.length) % MODES.length;
+        modeBtns.forEach(function (b, i) { b.classList.toggle("active", i === current); });
+        var m = MODES[current];
+        canvasBox.innerHTML = "";
+        canvasBox.style.background = "none";
+        if (m.type === "solid") {
+            canvasBox.style.background = m.color;
+        } else if (m.type === "gray32") {
+            var wrap = document.createElement("div");
+            wrap.className = "gray-grid";
+            for (var i = 0; i < 32; i++) {
+                var v = Math.round((i / 31) * 255);
+                var cell = document.createElement("div");
+                cell.className = "gray-cell";
+                cell.style.background = "rgb(" + v + "," + v + "," + v + ")";
+                cell.style.color = v > 135 ? "rgba(0,0,0,.55)" : "rgba(255,255,255,.55)";
+                cell.textContent = Math.round((i / 31) * 100) + "%";
+                wrap.appendChild(cell);
+            }
+            canvasBox.appendChild(wrap);
+        } else if (m.type === "gradients") {
+            var bars = document.createElement("div");
+            bars.className = "grad-bars";
+            ["#ffffff", "#ff0000", "#00ff00", "#0000ff"].forEach(function (col) {
+                var bar = document.createElement("div");
+                bar.className = "grad-bar";
+                bar.style.background = "linear-gradient(90deg, #000000 0%, " + col + " 100%)";
+                bars.appendChild(bar);
+            });
+            canvasBox.appendChild(bars);
+        } else if (m.type === "grid") {
+            var g = document.createElement("div");
+            g.className = "align-grid";
+            canvasBox.appendChild(g);
+        }
+        var label = EN ? m.en : m.zh;
+        hud.textContent = (current + 1) + " / " + MODES.length + " · " + label + (EN ? " · Click or ← → to switch · Esc to exit" : " · 点击画面或按 ← → 切换 · Esc 退出");
+        wakeHud();
+    }
+
+    function enterFullscreen() {
+        stage.classList.add("pseudo-fs");
+        document.body.style.overflow = "hidden";
+        var req = stage.requestFullscreen || stage.webkitRequestFullscreen;
+        if (req) {
+            Promise.resolve(req.call(stage)).catch(function () { /* keep pseudo-fs */ });
+        }
+        stage.focus();
+        wakeHud();
+    }
+
+    function exitFullscreen() {
+        stage.classList.remove("pseudo-fs");
+        stage.classList.remove("hide-cursor");
+        document.body.style.overflow = "";
+        if (document.fullscreenElement || document.webkitFullscreenElement) {
+            var ex = document.exitFullscreen || document.webkitExitFullscreen;
+            if (ex) Promise.resolve(ex.call(document)).catch(function () {});
+        }
+    }
+
+    function toggleAuto() {
+        if (autoTimer) {
+            clearInterval(autoTimer);
+            autoTimer = null;
+            autoBtn.textContent = EN ? "Auto-cycle: Off" : "自动轮播：关";
+        } else {
+            autoTimer = setInterval(function () { applyMode(current + 1); }, 3000);
+            autoBtn.textContent = EN ? "Auto-cycle: 3s" : "自动轮播：3 秒";
+        }
+    }
+
+    modeBtns.forEach(function (btn) {
+        btn.onclick = function () { applyMode(parseInt(btn.getAttribute("data-idx"), 10)); };
+    });
+    document.getElementById("fsBtn").onclick = enterFullscreen;
+    document.getElementById("exitFsBtn").onclick = function (e) { e.stopPropagation(); exitFullscreen(); };
+    document.getElementById("nextBtn").onclick = function () { applyMode(current + 1); };
+    autoBtn.onclick = toggleAuto;
+    stage.addEventListener("click", function () {
+        if (stage.classList.contains("hud-hidden") && isFs()) { wakeHud(); }
+        applyMode(current + 1);
+    });
+    stage.addEventListener("mousemove", wakeHud);
+    stage.addEventListener("touchstart", wakeHud, { passive: true });
+    document.addEventListener("fullscreenchange", function () {
+        if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+            stage.classList.remove("pseudo-fs");
+            stage.classList.remove("hide-cursor");
+            document.body.style.overflow = "";
+        }
+    });
+    document.addEventListener("keydown", function (e) {
+        var tag = e.target && e.target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (e.key === "ArrowRight" || e.key === " ") {
+            if (isFs() || document.activeElement === stage) { e.preventDefault(); applyMode(current + 1); }
+        } else if (e.key === "ArrowLeft") {
+            if (isFs() || document.activeElement === stage) { e.preventDefault(); applyMode(current - 1); }
+        } else if (e.key === "Escape" && stage.classList.contains("pseudo-fs")) {
+            exitFullscreen();
+        }
+    });
+
+    /* ── 屏幕硬件参数与连续刷新率实测 ── */
+    function renderSpecs() {
+        var dpr = window.devicePixelRatio || 1;
+        document.getElementById("specCssRes").textContent = screen.width + " × " + screen.height;
+        document.getElementById("specPhysRes").textContent = Math.round(screen.width * dpr) + " × " + Math.round(screen.height * dpr);
+        document.getElementById("specDpr").textContent = String(dpr);
+        document.getElementById("specDepth").textContent = (screen.colorDepth || 24) + "-bit";
+        var gamut = matchMedia("(color-gamut: rec2020)").matches ? "Rec.2020" : matchMedia("(color-gamut: p3)").matches ? "Display P3" : "sRGB";
+        var hdr = matchMedia("(dynamic-range: high)").matches ? "HDR" : "SDR";
+        document.getElementById("specGamut").textContent = gamut + " / " + hdr;
+    }
+    renderSpecs();
+    window.addEventListener("resize", renderSpecs);
+
+    var dotNative = document.getElementById("dotNative"), dot30 = document.getElementById("dot30");
+    var hzSnap = document.getElementById("hzSnap"), hzExact = document.getElementById("hzExact"), specFrameMs = document.getElementById("specFrameMs");
+    var lastTs = 0, deltas = [], last30 = 0, STANDARDS = [60, 75, 90, 100, 120, 144, 165, 180, 240, 360];
+    function tick(ts) {
+        if (!document.hidden) {
+            if (lastTs > 0) {
+                var dt = ts - lastTs;
+                if (dt > 1 && dt < 120) {
+                    deltas.push(dt);
+                    if (deltas.length > 90) deltas.shift();
+                }
+            }
+            lastTs = ts;
+            var trackW = Math.max(120, (dotNative.parentElement.clientWidth || 220) - 95);
+            var phase = ((ts % 1800) / 1800);
+            var pingPong = phase < 0.5 ? phase * 2 : (1 - phase) * 2;
+            var x = 76 + pingPong * trackW;
+            dotNative.style.transform = "translateX(" + x.toFixed(1) + "px)";
+            if (ts - last30 >= 33.33) {
+                last30 = ts;
+                dot30.style.transform = "translateX(" + x.toFixed(1) + "px)";
+            }
+            if (deltas.length >= 20 && deltas.length % 10 === 0) {
+                var sorted = deltas.slice().sort(function (a, b) { return a - b; });
+                var mid = sorted[Math.floor(sorted.length / 2)];
+                var fps = 1000 / mid, best = Math.round(fps);
+                for (var i = 0; i < STANDARDS.length; i++) {
+                    if (Math.abs(STANDARDS[i] - fps) <= 4) { best = STANDARDS[i]; break; }
+                }
+                hzSnap.textContent = best + " Hz";
+                hzExact.textContent = fps.toFixed(1) + " fps";
+                specFrameMs.textContent = mid.toFixed(2) + " ms";
+            }
+        } else {
+            lastTs = 0;
+        }
+        requestAnimationFrame(tick);
+    }
+    applyMode(0);
+    requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

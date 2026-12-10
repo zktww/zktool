@@ -42,7 +42,7 @@
 ## 🧰 工具一览
 
 <!-- TOOLS:START -->
-当前共收录 **44** 款纯浏览器本地工具（另附 1 个独立配套服务），按 **8** 个研发领域分组：
+当前共收录 **47** 款纯浏览器本地工具（另附 1 个独立配套服务），按 **8** 个研发领域分组：
 
 ### 格式化与数据 (7)
 
@@ -52,11 +52,11 @@
 | [JSON 格式互转](https://tools.zktww.cn/tools/json-converter/) | `转换` | JSON 转 YAML、TypeScript interface、Go struct 与 CSV，写配置定类型一步到位。 |
 | [SQL 格式化](https://tools.zktww.cn/tools/sql-formatter/) | `SQL` | 格式化或压缩 SQL，支持 MySQL、PostgreSQL 等常见方言与关键字风格。 |
 | [YAML 转换与校验](https://tools.zktww.cn/tools/yaml-converter/) | `YAML` | YAML 与 JSON 双向转换、语法校验与错误定位，写配置排查缩进问题。 |
-| [cURL 命令解析](https://tools.zktww.cn/tools/curl-parser/) | `HTTP` | 解析 cURL 命令为结构化请求，生成 fetch 与 Python requests 代码。 |
+| [cURL 命令解析](https://tools.zktww.cn/tools/curl-parser/) | `HTTP` | 解析 cURL 命令为结构化请求，一键生成 JS fetch、Python requests 与 Go net/http 代码。 |
 | [Docker Run 转 Compose](https://tools.zktww.cn/tools/docker-compose-converter/) | `Docker` | 将 docker run 命令解析为 Docker Compose YAML，覆盖常用端口、卷、环境与运行参数。 |
 | [JSON Diff 对比](https://tools.zktww.cn/tools/json-diff/) | `Diff` | 两段 JSON 结构化对比：新增/删除/修改逐路径列出，不受键序影响。 |
 
-### 编码与字符 (6)
+### 编码与字符 (7)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -66,6 +66,7 @@
 | [HTML 实体编解码](https://tools.zktww.cn/tools/html-entities/) | `HTML` | HTML 特殊字符与命名/十进制/十六进制实体互转，附常用实体速查表。 |
 | [人民币大写转换](https://tools.zktww.cn/tools/rmb-uppercase/) | `金额` | 人民币数字金额与中文大写实时互转，精确到分并提供票据规范写法。 |
 | [进制转换器](https://tools.zktww.cn/tools/radix-converter/) | `进制` | 二/八/十/十六与自定义进制互转，BigInt 大数支持，实时联动。 |
+| [乱码恢复与编码还原](https://tools.zktww.cn/tools/mojibake-fixer/) | `编码` | 自动穷举还原 UTF-8、GBK、Latin1、Big5 等二十余种中文错位乱码，支持双重乱码修复与锟斤拷/烫烫烫诊断。 |
 
 ### 文本处理 (4)
 
@@ -83,7 +84,7 @@
 | [时间转换](https://tools.zktww.cn/tools/timestamp-converter/) | `时间` | Unix 时间与日期互转，秒/毫秒自动识别、批量转换、多格式输出与时区对照。 |
 | [Cron 表达式解析](https://tools.zktww.cn/tools/cron-tool/) | `Cron` | 解析 5 字段 Cron，展示字段含义，并预览未来 10 次执行时间。 |
 | [时区会议规划](https://tools.zktww.cn/tools/timezone-planner/) | `时区` | 支持太平洋时间（PT）、北京、美东、UTC 等多时区互转与工作时段对照，跨时区约会看发布会不再算错。 |
-| [日期间隔计算器](https://tools.zktww.cn/tools/date-calculator/) | `日期` | 计算两个日期的自然日、工作日和年月日间隔，并支持按天、周、月、年推算日期。 |
+| [日期间隔计算器](https://tools.zktww.cn/tools/date-calculator/) | `日期` | 计算两个日期的自然日、工作日和年月日间隔，支持 30/60/90/180 天快捷推算与日期加减。 |
 
 ### 生成与凭证 (8)
 
@@ -93,10 +94,10 @@
 | [Hash 计算器](https://tools.zktww.cn/tools/hash-tool/) | `摘要` | 计算文本或文件的 MD5 / SHA-1 / SHA-256 / SHA-512，支持拖拽文件。 |
 | [JWT 解析器](https://tools.zktww.cn/tools/jwt-decoder/) | `Token` | 本地解码 JWT 的 Header 与 Payload，标注过期状态，支持 HS / RS / ES 验签。 |
 | [二维码生成器](https://qc.zktww.cn/) | `外部` | 快速生成二维码，支持跳转到独立二维码生成服务，适合链接、文本和分享场景。 |
-| [密钥对生成器](https://tools.zktww.cn/tools/keypair-generator/) | `密钥` | 浏览器本地生成 RSA / ECDSA / Ed25519 密钥对，导出 PEM 与 JWK。 |
+| [密钥对生成器](https://tools.zktww.cn/tools/keypair-generator/) | `密钥` | 浏览器本地生成 Ed25519 / RSA / ECDSA 密钥对，导出 PEM、JWK 与 OpenSSH 公钥。 |
 | [AES 加解密](https://tools.zktww.cn/tools/aes-tool/) | `加密` | AES-256-GCM 文本加解密，PBKDF2 密码派生，全程本地不上传。 |
 | [X.509 证书解析](https://tools.zktww.cn/tools/cert-decoder/) | `证书` | 在线解析 SSL/TLS 证书 PEM：查看有效期、SAN、指纹与证书链，一键提取复制公钥 PEM，本地不上传。 |
-| [美国地址生成器](https://tools.zktww.cn/tools/us-address-generator/) | `地址` | 本地生成全美 50 州与五大免税州真实街区地址、ZIP 邮编与对应区号电话，支持一键复制与批量导出。 |
+| [美国地址生成器](https://tools.zktww.cn/tools/us-address-generator/) | `地址` | 默认筛选五大免税州及全美 50 州真实街区地址、真实区号电话号码与 ZIP 邮编，支持一键复制与批量导出。 |
 
 ### 图表与图像 (6)
 
@@ -109,17 +110,18 @@
 | [CSS 长度单位探索器](https://tools.zktww.cn/tools/css-length-unit/) | `CSS` | 交互对照 px、rem、vw 等 CSS 长度单位，支持基准调节、可视化示例与单位速查。 |
 | [HTML 拖拽交互测试器](https://tools.zktww.cn/tools/drag-and-drop-playground/) | `DnD` | 测试 HTML5 拖放、列表排序和文件拖入事件，附实时事件日志便于调试交互。 |
 
-### 设备与移动 (5)
+### 设备与移动 (6)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
 | [二维码扫描器](https://tools.zktww.cn/tools/qr-scanner/) | `扫码` | 在线扫一扫：摄像头实时扫码或上传、粘贴截图识别二维码，本地解码不上传。 |
 | [图片 EXIF 查看清除](https://tools.zktww.cn/tools/exif-viewer/) | `隐私` | 查看照片拍摄时间、设备与 GPS 定位等元数据，一键抹除保护隐私。 |
-| [设备信息面板](https://tools.zktww.cn/tools/device-info/) | `调试` | 屏幕分辨率、DPR、视口、safe-area、UA 与网络状态一屏速查。 |
+| [设备信息面板](https://tools.zktww.cn/tools/device-info/) | `调试` | 实时检测设备屏幕分辨率、屏幕刷新率 Hz、DPR、色域 HDR、视口、safe-area 与 UA。 |
 | [触摸事件测试板](https://tools.zktww.cn/tools/touch-tester/) | `触屏` | 多指触点可视化、滑动轨迹与事件日志，调试触屏交互。 |
 | [手机传感器测试](https://tools.zktww.cn/tools/sensor-viewer/) | `传感器` | 在线测试手机陀螺仪、加速度计（重力感应）与指南针实时数值，3D 姿态可视化，需手机访问。 |
+| [在线屏幕检测](https://tools.zktww.cn/tools/screen-tester/) | `屏幕` | 全屏切换纯黑纯白与三原色排查显示器/手机坏点、漏光与烧屏，支持 32 级灰阶、色深渐变与屏幕刷新率 Hz 实测。 |
 
-### 速查参考 (5)
+### 速查参考 (6)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -128,6 +130,7 @@
 | [chmod 权限计算器](https://tools.zktww.cn/tools/chmod-calculator/) | `Linux` | 换算 chmod 权限，或用 umask 模拟新建文件和目录的权限。 |
 | [CIDR 子网计算器](https://tools.zktww.cn/tools/cidr-calculator/) | `网络` | IPv4 CIDR 计算：网络/广播/掩码/可用范围，IP 归属判断与子网划分。 |
 | [身份证校验码计算器](https://tools.zktww.cn/tools/id-card-checker/) | `证件` | 按 GB 11643-1999 公式输入前 17 位计算第 18 位校验码或校验 18 位号码，展示逐位加权求和与模 11 映射步骤，本地处理不保存。 |
+| [统一社会信用代码校验与生成](https://tools.zktww.cn/tools/credit-code-checker/) | `证件` | 按 GB 32100-2015（MOD 31）计算或校验 18 位企业税号/统一社会信用代码，展示逐位公式并生成双重合规测试代码。 |
 <!-- TOOLS:END -->
 
 > 工具表格由 `pnpm docs:tools` 从 [`src/data/registry.js`](./src/data/registry.js) 自动生成，CI 会自动校验同步状态。

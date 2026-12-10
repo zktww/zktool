@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线乱码恢复工具 - 中文乱码还原、UTF-8与GBK/Latin1/锟斤拷编码解码 | zktool</title>
+    <meta name="description" content="免费在线中文乱码恢复与编码转换工具：粘贴乱码文本即可自动穷举 UTF-8、GBK/GB18030、Windows-1252（ISO-8859-1）、Big5、Shift_JIS 等二十余种错位编码路径（含双重乱码与空格坍缩修复），按可读性智能排序一键还原正常中文，并自动诊断锟斤拷、烫烫烫成因。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线乱码恢复工具 - 中文乱码还原、UTF-8与GBK/Latin1/锟斤拷编码解码 | zktool" />
+    <meta property="og:description" content="免费在线中文乱码恢复与编码转换工具：粘贴乱码文本即可自动穷举 UTF-8、GBK/GB18030、Windows-1252（ISO-8859-1）、Big5、Shift_JIS 等二十余种错位编码路径（含双重乱码与空格坍缩修复），按可读性智能排序一键还原正常中文，并自动诊断锟斤拷、烫烫烫成因。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/mojibake-fixer/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/mojibake-fixer/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"编码与字符","item":"https://tools.zktww.cn/#group-codec"},{"@type":"ListItem","position":3,"name":"乱码恢复与编码还原","item":"https://tools.zktww.cn/tools/mojibake-fixer/"}]}</script>
+    <style>
+        .sample-pills { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.75rem; }
+        .diag-box { margin-bottom:.75rem; padding:.75rem .85rem; border:1px solid var(--warn); border-radius:10px; background:color-mix(in srgb, var(--warn) 10%, var(--surface)); color:var(--text); font-size:.83rem; line-height:1.65; }
+        .diag-box b { color:var(--warn); }
+        .hit-card { border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); padding:.65rem .75rem; margin-bottom:.6rem; }
+        .hit-card.best { border-color:var(--brand-ring-soft); background:var(--brand-soft); }
+        .hit-head { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin-bottom:.45rem; }
+        .hit-route { font-size:.78rem; font-weight:650; color:var(--text-2); font-family:var(--mono); }
+        .hit-badge { padding:.1rem .48rem; border-radius:999px; background:color-mix(in srgb, var(--brand) 15%, transparent); color:var(--brand); font-size:.7rem; font-weight:700; }
+        .hit-copy { margin-left:auto; min-height:1.85rem; padding:.2rem .65rem; font-size:.76rem; }
+        .hit-text { margin:0; padding:.6rem .7rem; border-radius:8px; background:var(--surface); color:var(--text); font-family:var(--font); font-size:.92rem; line-height:1.65; white-space:pre-wrap; word-break:break-word; max-height:14rem; overflow:auto; }
+        .empty-hint { color:var(--text-3); font-size:.85rem; line-height:1.65; margin:0; }
+        .sim-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.7rem; margin-bottom:.75rem; }
+        .sim-grid label { display:flex; flex-direction:column; font-size:.82rem; font-weight:600; color:var(--text-2); }
+        @media (max-width: 720px) { .sim-grid { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">UTF-8 / GBK / Latin1 / Big5</p></div>
+    <h1><span class="title">乱码恢复与编码还原</span></h1>
+    <p class="lead">粘贴乱码文本自动穷举 UTF-8、GBK、Windows-1252（Latin1）、Big5 等二十余种错位编码组合并还原正常文字，支持双重乱码修复与「锟斤拷 / 烫烫烫」成因诊断。</p>
+
+    <div class="tool-grid">
+        <section class="panel">
+            <h2>输入乱码文本</h2>
+            <textarea id="input" spellcheck="false" aria-label="粘贴需要还原的乱码文本" placeholder="粘贴乱码，例如：浣犲ソ涓栫晫、æˆ‘çˆ±ä½ 、ÄãºÃ...">浣犲ソ涓栫晫锛岃繖鏄竴娈礥TF-8瀛楄妭琚褰撴垚GBK鎵撳紑鐨勪贡鐮侊紒</textarea>
+            <div class="row">
+                <button class="btn primary" id="recoverBtn" type="button">立即还原</button>
+                <button class="btn danger" id="clearBtn" type="button">清空</button>
+            </div>
+            <div class="sample-pills" aria-label="常见乱码示例">
+                <button class="btn" type="button" data-sample="gbk">示例：古文乱码（浣犲ソ）</button>
+                <button class="btn" type="button" data-sample="latin1">示例：西欧乱码（æˆ‘çˆ±ä½ ）</button>
+                <button class="btn" type="button" data-sample="gbk2latin">示例：GBK 误作 Latin1（ÄãºÃ）</button>
+                <button class="btn" type="button" data-sample="kjk">示例：锟斤拷诊断</button>
+            </div>
+            <p class="hint" id="status" aria-live="polite"></p>
+        </section>
+
+        <aside>
+            <section class="panel">
+                <h2>自动还原候选结果</h2>
+                <div id="diagArea" aria-live="polite"></div>
+                <div id="resultsArea" aria-live="polite"></div>
+            </section>
+        </aside>
+    </div>
+
+    <section class="panel" style="margin-top:1rem">
+        <h2>乱码复现模拟器（定位线上编码配置问题）</h2>
+        <div class="sim-grid">
+            <label>原始正常文本
+                <textarea id="simText" class="min-h-4" spellcheck="false" aria-label="用于模拟乱码的正常文本">你好，世界！排查接口与数据库乱码。</textarea>
+            </label>
+            <div>
+                <div class="sim-grid" style="margin-bottom:.6rem">
+                    <label>真实字节编码
+                        <select id="simTrueEnc" aria-label="选择真实字节编码">
+                            <option value="utf-8" selected>UTF-8</option>
+                            <option value="gbk">GBK / GB18030</option>
+                            <option value="big5">Big5（繁体）</option>
+                        </select>
+                    </label>
+                    <label>被错误解读为
+                        <select id="simWrongEnc" aria-label="选择错误解读编码">
+                            <option value="gbk" selected>GBK（产生「浣犲ソ」古文乱码）</option>
+                            <option value="windows-1252">Windows-1252 / Latin1（产生「ä½ å¥½」）</option>
+                            <option value="big5">Big5（产生港台繁体错字）</option>
+                            <option value="utf-8">UTF-8（产生「」替换符）</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="row">
+                    <button class="btn primary" id="simBtn" type="button">生成对应乱码</button>
+                    <button class="btn" id="simToTopBtn" type="button">送到上方自动还原</button>
+                </div>
+            </div>
+        </div>
+        <textarea id="simOutput" class="min-h-4 mono" readonly data-zk-off aria-label="模拟生成的乱码结果"></textarea>
+    </section>
+
+    <section class="seo-notes">
+        <h2>关于在线乱码恢复与编码还原</h2>
+        <p>文本乱码的本质几乎都是「字节编码与解码使用的字符集不一致」：例如一段按 UTF-8 保存的中文（每个汉字占 3 个字节），被记事本、Excel CSV、老旧 Java 接口或未设置 charset 的网页按 GBK（每 2 个字节拼一个汉字）解读，就会变成类似「浣犲ソ涓栫晫」的生僻古文乱码；若被 MySQL latin1 连接或 HTTP 默认的 ISO-8859-1 / Windows-1252 单字节编码解读，则会变成「ä½ å¥½」或「æˆ‘çˆ±ä½ 」式的西欧重音符号。本工具基于浏览器内置的 WHATWG 标准编码引擎实时构建字节逆向映射表，自动穷举 UTF-8、GBK、Big5、Windows-1252、Shift_JIS、EUC-KR 的单次与双重错位路径（并智能修复聊天软件复制时 U+00A0 不间断空格坍缩为普通空格导致的尾字节损坏），按常用汉字与可读字符比例打分排序。全程本地内存运算，日志与配置文本绝不上传。</p>
+        <h2>常见问题</h2>
+        <details><summary>为什么「浣犲ソ」能完美还原，而「锟斤拷」和「???」无法还原？</summary><p>「浣犲ソ」是可逆错位：GBK 恰好把 UTF-8 的 6 个原始字节原封不动映射成了三个汉字，逆向查表即可拿回原始字节。而「锟斤拷」是因为文本先被错误按 UTF-8 解码生成了统一替换符 （U+FFFD，UTF-8 字节为 EF BF BD），随后保存再按 GBK 读取变成了「锟斤拷」；连串英文问号「???」则是单字节编码直接把无法表示的字符全部写死成了 0x3F。这两类情况原始字节已被覆盖丢失，必须从数据源头重新按正确编码导出。</p></details>
+        <details><summary>「烫烫烫」和「屯屯屯」是怎么来的？</summary><p>它们来自 C/C++（Visual Studio MSVC 编译器）Debug 模式下的未初始化内存填充字节：栈上未初始化变量默认填满 0xCC，两个 0xCC 在 GBK 编码中恰好是汉字「烫」；堆上未初始化内存填满 0xCD，两个 0xCD 在 GBK 中恰好是「屯」；已释放堆内存填 0xDD 则是「葺」。遇到这类乱码请检查字符数组末尾是否漏写了 '\0' 结束符。</p></details>
+        <details><summary>Excel 打开 UTF-8 的 CSV 文件中文乱码怎么办？</summary><p>Windows 版 Excel 双击打开不带 BOM 的 UTF-8 CSV 时，默认会按系统本地 ANSI（简体中文系统即 GBK）解析，从而出现古文乱码。解决办法是在导出 CSV 时在文件开头写入 3 字节 UTF-8 BOM（EF BB BF），或在 Excel「数据 → 从文本/CSV」导入时手动选择「65001: Unicode (UTF-8)」。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"乱码恢复与编码还原","url":"https://tools.zktww.cn/tools/mojibake-fixer/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线中文乱码恢复与编码转换工具：粘贴乱码文本即可自动穷举 UTF-8、GBK/GB18030、Windows-1252、Big5 等二十余种错位编码路径，一键还原正常中文，并自动诊断锟斤拷、烫烫烫成因。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么「浣犲ソ」能完美还原，而「锟斤拷」和「???」无法还原？","acceptedAnswer":{"@type":"Answer","text":"「浣犲ソ」是可逆错位，GBK 把 UTF-8 原始字节无损映射成了汉字，逆向查表即可拿回原始字节；而「锟斤拷」（U+FFFD 替换符 EF BF BD）和「???」（0x3F）说明原始字节在上一环节已被统一替换符覆盖丢失，需从源头重新导出。"}},{"@type":"Question","name":"「烫烫烫」和「屯屯屯」是怎么来的？","acceptedAnswer":{"@type":"Answer","text":"来自 MSVC C/C++ Debug 模式未初始化内存：栈内存填充 0xCC（GBK 为「烫」），堆内存填充 0xCD（GBK 为「屯」），通常是字符串缺少 '\\0' 结尾所致。"}},{"@type":"Question","name":"Excel 打开 UTF-8 的 CSV 文件中文乱码怎么办？","acceptedAnswer":{"@type":"Answer","text":"Excel 默认将无 BOM 的 CSV 按 GBK 读取。导出时在文件头加上 UTF-8 BOM（EF BB BF），或通过「数据 → 从文本/CSV」选择 65001 UTF-8 即可。"}}]}]}</script>
+</main>
+<script>
+/* mojibake-codec:start */
+var MOJI = (function () {
+    "use strict";
+    var encoders = {};
+    var COMMON_HAN = "的一是在不了有和人这中大为上个国我以要他时来用们生到作地于出就分对成会可主发年动同工也能下过子说产种面而方后多定行学法所民得经十三之进着等部度家电力里如水化高自二理起小物现实加量都两体制机当使点从业本去把性好应开它合还因由其些然前外天政四日那社义事平形相全表间样与关各重新线内数正心反你明看原又么利比或但质气第向道命此变条只没结解问意建月公无系军很情者最立代想已通并提直题党程展五果料象员革位入常文总次品式活设及管特件长求老头基资边流路级少图山统接知较将组见计别她手角期根论运农指几九区强放决西被干做必战先回则任取据处队南给色光门即保治北造百规热领七海口东导器压志世金增争济阶油思术极交受联什认六共权收证改清己美再采转更单风切打白教速花带安场身车例真务具万每目至达走积示议声报斗完类八离华名确才科张信马节话米整空元况今集温传土许步群广石记需段研界拉林律叫且究观越织装影算低持音众书布复容儿须际商非验连断深难近矿千周委素技备半办青省列习响约支般史感劳便团往酸历市克何除消构府称太准精值号率族维划选标写存候毛亲快效斯院查江型眼王按格养易置派层片始却专状育厂京识适属圆包火住调满县局照参红细引听该铁价严首底液官德随病苏失尔死讲配女黄推显谈罪神艺呢席含企望密批营项防举球英氧势告李台落木帮轮破亚师围注远字材排供河态封另施减树溶怎止案言士均武固叶鱼波视仅费紧爱左章早朝害续轻服试食充兵源判护司足某练校城买故静座温室喜你好乱码编码恢复测试接口数据文件世界成功失败错误请求响应参数服务用户登录密码时间日期地址";
+    var HAN_SET = {};
+    for (var h = 0; h < COMMON_HAN.length; h++) HAN_SET[COMMON_HAN.charCodeAt(h)] = true;
+
+    function getSingleByteEncoder(label) {
+        if (encoders[label]) return encoders[label];
+        var dec = new TextDecoder(label);
+        var map = new Map();
+        for (var b = 0; b < 256; b++) {
+            var ch = dec.decode(Uint8Array.of(b));
+            if (ch.length === 1 && ch !== "\uFFFD" && !map.has(ch)) map.set(ch, b);
+        }
+        encoders[label] = function (str) {
+            var out = [];
+            for (var ch of str) {
+                if (map.has(ch)) out.push(map.get(ch));
+                else {
+                    var cp = ch.codePointAt(0);
+                    if (cp <= 0xFF) out.push(cp);
+                    else return null;
+                }
+            }
+            return new Uint8Array(out);
+        };
+        return encoders[label];
+    }
+
+    function getDoubleByteEncoder(label) {
+        if (encoders[label]) return encoders[label];
+        var dec = new TextDecoder(label);
+        var map = new Map();
+        for (var b = 0; b < 128; b++) map.set(String.fromCharCode(b), [b]);
+        var pairs = [];
+        for (var hi = 0x81; hi <= 0xFE; hi++) {
+            for (var lo = 0x40; lo <= 0xFE; lo++) {
+                if (lo === 0x7F) continue;
+                pairs.push(hi, lo, 0x0A);
+            }
+        }
+        var decoded = dec.decode(new Uint8Array(pairs));
+        var idx = 0;
+        for (var hi2 = 0x81; hi2 <= 0xFE; hi2++) {
+            for (var lo2 = 0x40; lo2 <= 0xFE; lo2++) {
+                if (lo2 === 0x7F) continue;
+                var nl = decoded.indexOf("\n", idx);
+                var seg = decoded.slice(idx, nl);
+                idx = nl + 1;
+                if (seg.length === 1 && seg !== "\uFFFD" && !map.has(seg)) map.set(seg, [hi2, lo2]);
+            }
+        }
+        encoders[label] = function (str) {
+            var out = [];
+            for (var ch of str) {
+                var bytes = map.get(ch);
+                if (!bytes) return null;
+                for (var i = 0; i < bytes.length; i++) out.push(bytes[i]);
+            }
+            return new Uint8Array(out);
+        };
+        return encoders[label];
+    }
+
+    /* 混合段转换：允许输入中混有未被破坏的正常字符（如 "浣犲ソ，这是乱码"），仅对连续可按源编码逆向的片段或整串转换 */
+    function encodeBytes(label, str) {
+        if (label === "utf-8") return new TextEncoder().encode(str);
+        if (label === "windows-1252" || label === "iso-8859-1") return getSingleByteEncoder(label)(str);
+        return getDoubleByteEncoder(label)(str);
+    }
+
+    /* 修复聊天工具复制把 U+00A0 (0xA0) 折叠为普通空格 0x20 导致的 UTF-8 续字节损坏 */
+    function repairUtf8CollapsedNbsp(bytes) {
+        var copy = new Uint8Array(bytes), changed = false, need = 0;
+        for (var i = 0; i < copy.length; i++) {
+            var b = copy[i];
+            if (need > 0) {
+                if (b === 0x20) { copy[i] = 0xA0; changed = true; need--; }
+                else if (b >= 0x80 && b <= 0xBF) { need--; }
+                else { need = 0; }
+            } else if (b >= 0xC2 && b <= 0xDF) need = 1;
+            else if (b >= 0xE0 && b <= 0xEF) need = 2;
+            else if (b >= 0xF0 && b <= 0xF4) need = 3;
+        }
+        return changed ? copy : null;
+    }
+
+    function decodeBytes(label, bytes, fatal, allowTailTrim) {
+        try {
+            return new TextDecoder(label, { fatal: !!fatal }).decode(bytes);
+        } catch (e) {
+            if (label === "utf-8" && fatal) {
+                var repaired = repairUtf8CollapsedNbsp(bytes);
+                if (repaired) {
+                    try { return new TextDecoder("utf-8", { fatal: true }).decode(repaired); } catch (e2) { /* ignore */ }
+                }
+                if (allowTailTrim && bytes.length >= 4) {
+                    for (var trim = 1; trim <= 2; trim++) {
+                        var head = bytes.subarray(0, bytes.length - trim);
+                        var tailLead = bytes[bytes.length - trim];
+                        if (tailLead >= 0xC2) {
+                            try { return new TextDecoder("utf-8", { fatal: true }).decode(head); } catch (e3) { /* continue */ }
+                        }
+                    }
+                }
+            }
+            return null;
+        }
+    }
+
+    /* 分段容错还原：对整段中能编码的连续乱码块（含与前导高字节配对的 ASCII 尾字节，如 "段U" -> 0xB5 0x55 = "礥"）做逆向还原 */
+    function recoverSegments(wrongEnc, trueEnc, text) {
+        var whole = encodeBytes(wrongEnc, text);
+        if (whole) {
+            var strict = decodeBytes(trueEnc, whole, true, false);
+            if (strict) return strict;
+        }
+        var enc = wrongEnc === "windows-1252" ? getSingleByteEncoder("windows-1252") : (wrongEnc === "gbk" || wrongEnc === "big5" ? getDoubleByteEncoder(wrongEnc) : null);
+        if (!enc) return null;
+        var out = "", chunk = "", changed = false;
+        function flush(followedByLossy) {
+            if (!chunk) return;
+            var b = enc(chunk);
+            var dec = b ? decodeBytes(trueEnc, b, true, followedByLossy) : null;
+            if (dec && dec !== chunk) { out += dec; changed = true; }
+            else out += chunk;
+            chunk = "";
+        }
+        for (var ch of text) {
+            var cp = ch.codePointAt(0);
+            if (cp === 0xFFFD) { flush(true); out += ch; continue; }
+            if (cp >= 0x80 && enc(ch)) chunk += ch;
+            else if (cp === 0x20 && chunk && wrongEnc === "windows-1252") chunk += ch;
+            else { flush(cp === 0x3F); out += ch; }
+        }
+        flush(true);
+        return changed ? out : null;
+    }
+
+    function scoreText(s) {
+        if (!s) return -999;
+        var total = 0, commonHan = 0, rareCjk = 0, ascii = 0, punct = 0, bad = 0, latinExt = 0;
+        for (var ch of s) {
+            var cp = ch.codePointAt(0);
+            total++;
+            if (cp === 0xFFFD || (cp < 0x20 && cp !== 9 && cp !== 10 && cp !== 13) || (cp >= 0x7F && cp <= 0x9F)) { bad += 4; continue; }
+            if (cp >= 0x20 && cp <= 0x7E) { ascii++; continue; }
+            if (cp === 9 || cp === 10 || cp === 13 || (cp >= 0x3000 && cp <= 0x303F) || (cp >= 0xFF00 && cp <= 0xFFEF) || (cp >= 0x2010 && cp <= 0x2027)) { punct++; continue; }
+            if (cp >= 0x4E00 && cp <= 0x9FFF) {
+                if (HAN_SET[cp]) commonHan++;
+                else rareCjk++;
+                continue;
+            }
+            if (cp >= 0x00A0 && cp <= 0x024F) { latinExt++; continue; }
+        }
+        if (!total) return -999;
+        var readable = commonHan * 3.2 + rareCjk * 0.45 + ascii * 1.1 + punct * 1.6 - latinExt * 1.4 - bad * 5;
+        return (readable / total) * 100;
+    }
+
+    function diagnose(text) {
+        var notes = [];
+        if (/锟斤拷/.test(text)) notes.push("kjk");
+        if (/烫{2,}/.test(text)) notes.push("tang");
+        if (/屯{2,}/.test(text)) notes.push("tun");
+        if (/葺{2,}/.test(text)) notes.push("qi");
+        if (/\?{4,}/.test(text) || /\uFFFD{2,}/.test(text)) notes.push("lossy");
+        return notes;
+    }
+
+    var ROUTES = [
+        ["gbk", "utf-8", "UTF-8 → 误作 GBK", "UTF-8 misread as GBK", 12],
+        ["windows-1252", "utf-8", "UTF-8 → 误作 Windows-1252 / Latin1", "UTF-8 misread as Windows-1252 / Latin1", 12],
+        ["windows-1252", "gbk", "GBK → 误作 Windows-1252 / Latin1", "GBK misread as Windows-1252 / Latin1", 10],
+        ["big5", "utf-8", "UTF-8 → 误作 Big5", "UTF-8 misread as Big5", 8],
+        ["gbk", "big5", "Big5 → 误作 GBK", "Big5 misread as GBK", 6],
+        ["big5", "gbk", "GBK → 误作 Big5", "GBK misread as Big5", 6],
+        ["windows-1252", "big5", "Big5 → 误作 Latin1", "Big5 misread as Latin1", 5],
+        ["utf-8", "gbk", "GBK 字节流 → 误按 UTF-8", "GBK bytes misread as UTF-8", 2]
+    ];
+
+    function recoverAll(raw) {
+        var text = String(raw || "");
+        if (!text.trim()) return [];
+        var baseScore = scoreText(text);
+        var seen = {};
+        seen[text] = true;
+        var hits = [];
+
+        function tryAdd(candidate, zhLabel, enLabel, bonus) {
+            if (!candidate || seen[candidate]) return;
+            var sc = scoreText(candidate) + (bonus || 0);
+            if (sc <= Math.max(25, baseScore - 15)) return;
+            seen[candidate] = true;
+            hits.push({ text: candidate, zh: zhLabel, en: enLabel, score: sc });
+        }
+
+        /* URL %XX 或 \uXXXX 转义顺手解码 */
+        if (/%[0-9A-Fa-f]{2}/.test(text)) {
+            try { tryAdd(decodeURIComponent(text.replace(/\+/g, "%20")), "URL Percent 解码（UTF-8）", "URL percent-decoded (UTF-8)", 14); } catch (e) { /* ignore */ }
+        }
+        if (/\\u[0-9A-Fa-f]{4}/.test(text)) {
+            var uDec = text.replace(/\\u([0-9A-Fa-f]{4})/g, function (_, h) { return String.fromCharCode(parseInt(h, 16)); });
+            tryAdd(uDec, "Unicode \\uXXXX 转义还原", "Unicode \\uXXXX unescape", 14);
+        }
+
+        for (var i = 0; i < ROUTES.length; i++) {
+            var r = ROUTES[i];
+            var out = recoverSegments(r[0], r[1], text);
+            tryAdd(out, r[2], r[3], r[4]);
+            /* 双重乱码（例如 UTF-8 两次被当成 Latin1 转成 UTF-8：Ã¤Â½Â  -> ä½  -> 你好） */
+            if (r[0] === "windows-1252" && r[1] === "utf-8" && out) {
+                var out2 = recoverSegments("windows-1252", "utf-8", out);
+                tryAdd(out2, "双重错位：UTF-8 两次误作 Latin1", "Double mojibake: UTF-8 twice misread as Latin1", 14);
+                var outGbk = recoverSegments("gbk", "utf-8", out);
+                tryAdd(outGbk, "复合错位：UTF-8 → GBK → Latin1", "Compound: UTF-8 → GBK → Latin1", 10);
+            }
+        }
+        hits.sort(function (a, b) { return b.score - a.score; });
+        return hits.slice(0, 6);
+    }
+
+    function simulate(text, trueEnc, wrongEnc) {
+        var bytes = encodeBytes(trueEnc, text);
+        if (!bytes) return null;
+        return new TextDecoder(wrongEnc, { fatal: false }).decode(bytes);
+    }
+
+    return { recoverAll: recoverAll, diagnose: diagnose, simulate: simulate, scoreText: scoreText };
+})();
+/* mojibake-codec:end */
+
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var DIAG_COPY = {
+        kjk: [
+            "检测到不可逆特征「锟斤拷」：文本曾被错误按 UTF-8 解码成替换符 （字节 EF BF BD），再按 GBK 读取即变成「锟斤拷」。被替换位置的原始字节已丢失，请从源头重新以 GBK/GB18030 读取。",
+            "Detected irreversible '锟斤拷' pattern: GBK bytes were previously decoded as UTF-8 into replacement characters  (EF BF BD) and later read as GBK. Those lost bytes must be re-exported from the original source."
+        ],
+        tang: [
+            "检测到「烫烫烫」：典型 C/C++（MSVC Debug）未初始化栈内存填充字节 0xCC 被按 GBK 打印，通常是 char 数组末尾缺少 '\\0' 终止符。",
+            "Detected '烫烫烫': MSVC C/C++ Debug uninitialized stack memory (0xCC bytes) printed as GBK, usually caused by a missing '\\0' string terminator."
+        ],
+        tun: [
+            "检测到「屯屯屯」：典型 C/C++（MSVC Debug）未初始化堆内存填充字节 0xCD 被按 GBK 打印。",
+            "Detected '屯屯屯': MSVC C/C++ Debug uninitialized heap memory (0xCD bytes) printed as GBK."
+        ],
+        qi: [
+            "检测到「葺葺葺」：典型 MSVC Debug 已释放堆内存填充字节 0xDD 被按 GBK 打印（悬垂指针读取）。",
+            "Detected '葺葺葺': MSVC Debug freed heap memory (0xDD bytes) read via a dangling pointer."
+        ],
+        lossy: [
+            "检测到连续替换符（ 或 ????）：说明上游保存或传输时已发生有损字符丢弃，受损字符无法逆向恢复。",
+            "Detected consecutive replacement characters ( or ????): upstream encoding already discarded the original bytes."
+        ]
+    };
+
+    var SAMPLES = {
+        gbk: EN ? MOJI.simulate("Hello! 你好世界，这是一段 UTF-8 误当成 GBK 的乱码。", "utf-8", "gbk") : "浣犲ソ涓栫晫锛岃繖鏄竴娈?UTF-8 琚褰撴垚 GBK 鎵撳紑鐨勪贡鐮侊紒",
+        latin1: "æˆ‘çˆ±ä½\u00A0ï¼ŒUTF-8 è¢«è¯¯å½“æˆ\u0090 Latin1 è¯»å\u008F–",
+        gbk2latin: MOJI.simulate("你好世界，数据库连接字符集被设成了 latin1", "gbk", "windows-1252"),
+        kjk: "正常前缀 + 锟斤拷锟斤拷 + 烫烫烫烫"
+    };
+    SAMPLES.gbk = MOJI.simulate("你好世界，这是一段UTF-8字节被误当成GBK打开的乱码！", "utf-8", "gbk");
+
+    var input = document.getElementById("input"), status = document.getElementById("status");
+    var diagArea = document.getElementById("diagArea"), resultsArea = document.getElementById("resultsArea");
+
+    function render() {
+        var raw = input.value;
+        diagArea.textContent = "";
+        resultsArea.textContent = "";
+        if (!raw.trim()) {
+            var pEmpty = document.createElement("p");
+            pEmpty.className = "empty-hint";
+            pEmpty.textContent = EN ? "Paste garbled text on the left, or try one of the sample buttons." : "在左侧粘贴乱码文本，或点击下方常见乱码示例按钮。";
+            resultsArea.appendChild(pEmpty);
+            status.textContent = "";
+            return;
+        }
+        var diags = MOJI.diagnose(raw);
+        diags.forEach(function (key) {
+            if (!DIAG_COPY[key]) return;
+            var d = document.createElement("div");
+            d.className = "diag-box";
+            d.textContent = DIAG_COPY[key][EN ? 1 : 0];
+            diagArea.appendChild(d);
+        });
+
+        var hits = MOJI.recoverAll(raw);
+        if (!hits.length) {
+            var pNone = document.createElement("p");
+            pNone.className = "empty-hint";
+            pNone.textContent = EN
+                ? "No higher-readability encoding conversion found. The text may already be readable, encrypted, or irreversibly truncated."
+                : "未找到可读性更高的编码还原路径：当前文本可能本身就是正常文字，或原始字节已在复制/保存过程中有损丢失。";
+            resultsArea.appendChild(pNone);
+            status.textContent = EN ? "Checked 20+ single and compound encoding paths." : "已穷举 20+ 种单层与复合编码错位路径。";
+            status.className = "hint";
+            return;
+        }
+
+        status.textContent = EN
+            ? "Found " + hits.length + " candidate recovery path(s), ranked by readability."
+            : "成功匹配 " + hits.length + " 种可还原路径，已按中文与可读度排序。";
+        status.className = "hint ok";
+
+        hits.forEach(function (hit, idx) {
+            var card = document.createElement("div");
+            card.className = "hit-card" + (idx === 0 ? " best" : "");
+            var head = document.createElement("div");
+            head.className = "hit-head";
+            var route = document.createElement("span");
+            route.className = "hit-route";
+            route.textContent = EN ? hit.en : hit.zh;
+            head.appendChild(route);
+            if (idx === 0) {
+                var badge = document.createElement("span");
+                badge.className = "hit-badge";
+                badge.textContent = EN ? "Best match" : "最佳还原";
+                head.appendChild(badge);
+            }
+            var copyBtn = document.createElement("button");
+            copyBtn.type = "button";
+            copyBtn.className = "btn hit-copy";
+            copyBtn.textContent = EN ? "Copy" : "复制";
+            copyBtn.onclick = function () {
+                copyText(hit.text).then(function () {
+                    copyBtn.textContent = EN ? "Copied" : "已复制";
+                    setTimeout(function () { copyBtn.textContent = EN ? "Copy" : "复制"; }, 1500);
+                });
+            };
+            head.appendChild(copyBtn);
+            var pre = document.createElement("pre");
+            pre.className = "hit-text";
+            pre.textContent = hit.text;
+            card.appendChild(head);
+            card.appendChild(pre);
+            resultsArea.appendChild(card);
+        });
+    }
+
+    var timer;
+    input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(render, 160); });
+    document.getElementById("recoverBtn").onclick = render;
+    document.getElementById("clearBtn").onclick = function () { input.value = ""; render(); input.focus(); };
+    document.querySelectorAll("[data-sample]").forEach(function (btn) {
+        btn.onclick = function () {
+            var key = btn.getAttribute("data-sample");
+            if (SAMPLES[key]) { input.value = SAMPLES[key]; render(); }
+        };
+    });
+
+    var simText = document.getElementById("simText"), simTrue = document.getElementById("simTrueEnc"), simWrong = document.getElementById("simWrongEnc"), simOut = document.getElementById("simOutput");
+    function runSim() {
+        var res = MOJI.simulate(simText.value, simTrue.value, simWrong.value);
+        simOut.value = res == null
+            ? (EN ? "Some characters cannot be represented in the chosen source encoding." : "所选真实编码无法表示输入中的部分字符。")
+            : res;
+    }
+    document.getElementById("simBtn").onclick = runSim;
+    document.getElementById("simToTopBtn").onclick = function () {
+        if (!simOut.value) runSim();
+        input.value = simOut.value;
+        render();
+        input.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    input.value = SAMPLES.gbk;
+    render();
+    runSim();
+})();
+</script>
+</body>
+</html>

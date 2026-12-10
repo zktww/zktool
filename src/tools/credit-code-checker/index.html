@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>统一社会信用代码校验与生成器 - GB 32100-2015 第18位校验码计算公式在线演示 | zktool</title>
+    <meta name="description" content="免费在线统一社会信用代码（18位企业税号）校验码计算器与测试代码生成工具：依据国家标准 GB 32100-2015（MOD 31）与组织机构代码 GB 11714 双重规则，实时计算第 18 位校验码、解析部门省份结构、展示逐位加权步骤，并支持批量生成开发联调测试代码。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="统一社会信用代码校验与生成器 - GB 32100-2015 第18位校验码计算公式在线演示 | zktool" />
+    <meta property="og:description" content="免费在线统一社会信用代码（18位企业税号）校验码计算器与测试代码生成工具：依据国家标准 GB 32100-2015（MOD 31）与组织机构代码 GB 11714 双重规则，实时计算第 18 位校验码、解析部门省份结构、展示逐位加权步骤，并支持批量生成开发联调测试代码。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/credit-code-checker/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/credit-code-checker/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"速查参考","item":"https://tools.zktww.cn/#group-ref"},{"@type":"ListItem","position":3,"name":"统一社会信用代码校验与生成","item":"https://tools.zktww.cn/tools/credit-code-checker/"}]}</script>
+    <style>
+        .field-label { display:block; margin-bottom:.45rem; color:var(--text-2); font-size:.85rem; font-weight:650; }
+        .input-row { display:flex; align-items:center; gap:.65rem; }
+        .input-row input { min-width:0; flex:1; letter-spacing:.04em; font-size:1rem; }
+        .example-row { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.85rem; }
+        .status-box { padding:.9rem 1rem; border:1px dashed var(--border); border-radius:10px; color:var(--text-2); line-height:1.65; font-size:.88rem; }
+        .status-box.ok { border-style:solid; border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); color:var(--ok); background:color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+        .status-box.bad { border-style:solid; border-color:var(--danger-border); color:var(--danger); background:var(--danger-soft); }
+        .seg-grid { display:grid; gap:.5rem; margin-top:.85rem; }
+        .seg-item { display:flex; justify-content:space-between; align-items:baseline; gap:.75rem; padding:.5rem .7rem; border:1px solid var(--border); border-radius:9px; background:var(--bg-soft); font-size:.83rem; }
+        .seg-item .k { color:var(--text-2); flex:0 0 auto; }
+        .seg-item .v { font-family:var(--mono); font-weight:600; color:var(--text); text-align:right; word-break:break-all; }
+        .seg-item .v.accent { color:var(--brand); font-size:1.15rem; }
+        .formula-panel { margin-top:1rem; }
+        .formula-steps { margin:.25rem 0 .85rem; padding-left:1.2rem; color:var(--text-2); font-size:.85rem; line-height:1.75; }
+        .formula-steps li + li { margin-top:.25rem; }
+        .calc-summary { margin:.8rem 0; padding:.8rem .9rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); font-size:.84rem; line-height:1.75; color:var(--text-2); }
+        .calc-summary.active { border-color:var(--brand-ring-soft); background:var(--brand-soft); color:var(--text); }
+        .calc-summary .eq { display:block; font-family:var(--mono); font-size:.82rem; word-break:break-word; }
+        .calc-summary strong { color:var(--brand); font-family:var(--mono); }
+        .table-scroll { overflow-x:auto; margin-top:.55rem; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+        .step-table { width:100%; border-collapse:collapse; font-size:.78rem; text-align:center; font-family:var(--mono); }
+        .step-table th, .step-table td { padding:.4rem .3rem; border-bottom:1px solid var(--border); border-right:1px solid var(--border); white-space:nowrap; }
+        .step-table tr:last-child th, .step-table tr:last-child td { border-bottom:none; }
+        .step-table th:last-child, .step-table td:last-child { border-right:none; }
+        .step-table th { position:sticky; left:0; z-index:1; background:var(--bg-soft); color:var(--text-2); font-family:var(--font); font-weight:600; text-align:left; padding-inline:.55rem; }
+        .step-table td.dim { color:var(--text-3); }
+        .step-table td.hit { background:color-mix(in srgb, var(--brand) 16%, var(--surface)); color:var(--brand); font-weight:700; }
+        .sub-label { margin:.9rem 0 .35rem; color:var(--text-2); font-size:.82rem; font-weight:650; }
+        .gen-grid { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.65rem; margin-bottom:.8rem; }
+        .gen-grid label { display:flex; flex-direction:column; font-size:.82rem; font-weight:600; color:var(--text-2); }
+        .gen-list { min-height:7.5rem; max-height:16rem; }
+        @media (max-width: 720px) { .gen-grid { grid-template-columns:1fr; } }
+        @media (max-width: 600px) {
+            .seg-item { flex-direction:column; align-items:flex-start; gap:.22rem; }
+            .seg-item .v { text-align:left; }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">GB 32100-2015</p></div>
+    <h1><span class="title">统一社会信用代码校验与生成</span></h1>
+    <p class="lead">按国家标准 GB 32100-2015（MOD 31）与组织机构代码 GB 11714 计算或校验 18 位统一社会信用代码（企业税号），拆解五段编码含义，并支持生成双重合规的开发测试代码。</p>
+
+    <div class="tool-grid">
+        <section class="panel">
+            <h2>校验与计算第 18 位</h2>
+            <label class="field-label" for="codeInput">输入前 17 位计算末位校验码，或输入完整 18 位进行校验</label>
+            <div class="input-row">
+                <input id="codeInput" data-zk-off class="mono" inputmode="text" autocomplete="off" spellcheck="false" maxlength="20" placeholder="例如：91350100M000100Y43" aria-label="输入 17 位或 18 位统一社会信用代码" />
+                <button class="btn" id="clearBtn" type="button">清空</button>
+            </div>
+            <p class="hint">仅允许数字 0-9 与大写字母（不含易混淆字母 I、O、Z、S、V），自动忽略空格与短横线。</p>
+            <div class="example-row" aria-label="示例">
+                <button class="btn" type="button" data-sample="91350100M000100Y43">国标示例 18 位</button>
+                <button class="btn" type="button" data-sample="91350100M000100Y4">示例前 17 位</button>
+                <button class="btn" type="button" id="copyFullBtn">复制完整 18 位</button>
+            </div>
+        </section>
+
+        <section class="panel" aria-live="polite">
+            <h2>解析与校验结果</h2>
+            <div id="resultStatus" class="status-box">输入 17 位或 18 位统一社会信用代码后显示校验结果与分段解析。</div>
+            <div class="seg-grid" id="segGrid" hidden>
+                <div class="seg-item"><span class="k">第 18 位校验码（MOD 31）</span><span class="v accent" id="segCheck">—</span></div>
+                <div class="seg-item"><span class="k">标准 18 位完整代码</span><span class="v" id="segFull">—</span></div>
+                <div class="seg-item"><span class="k">第 1-2 位 · 登记部门与类别</span><span class="v" id="segDept">—</span></div>
+                <div class="seg-item"><span class="k">第 3-8 位 · 登记机关行政区划</span><span class="v" id="segRegion">—</span></div>
+                <div class="seg-item"><span class="k">第 9-17 位 · 主体标识码（组织机构代码）</span><span class="v" id="segOrg">—</span></div>
+            </div>
+        </section>
+    </div>
+
+    <section class="panel formula-panel">
+        <h2>GB 32100-2015 校验码计算公式与逐位步骤</h2>
+        <ol class="formula-steps">
+            <li>字符映射代码值 Cᵢ：数字 0~9 对应 0~9；大写字母剔除 I、O、Z、S、V 后共 21 个字母按顺序对应 10~30（共 31 个字符）。</li>
+            <li>逐位加权求和：前 17 位代码值分别乘以位置权重 Wᵢ = 3^(i-1) mod 31，相加得到总和 S = Σ(Cᵢ × Wᵢ)。</li>
+            <li>模 31 换算第 18 位：求余数 Y = S mod 31，校验码数值 V = (31 - Y) mod 31（即余数为 0 时取 0），再反查 31 字符表得出第 18 位字符。</li>
+        </ol>
+        <div id="calcSummary" class="calc-summary" aria-live="polite">点击上方「国标示例 18 位」或输入代码，即可在此展开前 17 位代码值、权重乘积与模 31 换算全过程。</div>
+        <p class="sub-label">前 17 位代码值 Cᵢ、位置权重 Wᵢ 与逐位乘积</p>
+        <div class="table-scroll">
+            <table class="step-table" aria-label="统一社会信用代码前 17 位加权计算表">
+                <tbody>
+                    <tr><th scope="row">位置 i</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td></tr>
+                    <tr><th scope="row">权重 Wᵢ</th><td>1</td><td>3</td><td>9</td><td>27</td><td>19</td><td>26</td><td>16</td><td>17</td><td>20</td><td>29</td><td>25</td><td>13</td><td>8</td><td>24</td><td>10</td><td>30</td><td>28</td></tr>
+                    <tr id="charRow"><th scope="row">字符</th><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td></tr>
+                    <tr id="valRow"><th scope="row">代码值 Cᵢ</th><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td></tr>
+                    <tr id="prodRow"><th scope="row">乘积 Cᵢ×Wᵢ</th><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td><td class="dim">-</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="sub-label">31 字符代码值映射表（0~30，已剔除 I / O / Z / S / V）</p>
+        <div class="table-scroll">
+            <table class="step-table" aria-label="GB 32100-2015 字符代码值对照表">
+                <tbody>
+                    <tr id="mapValRow"><th scope="row">数值 V</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td></tr>
+                    <tr id="mapCharRow"><th scope="row">校验码</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>A</td><td>B</td><td>C</td><td>D</td><td>E</td><td>F</td><td>G</td><td>H</td><td>J</td><td>K</td><td>L</td><td>M</td><td>N</td><td>P</td><td>Q</td><td>R</td><td>T</td><td>U</td><td>W</td><td>X</td><td>Y</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel" style="margin-top:1rem">
+        <h2>开发联调测试代码生成器</h2>
+        <div class="gen-grid">
+            <label>主体类型
+                <select id="genType" aria-label="选择生成的主体类型">
+                    <option value="91">91 · 企业（市场监管）</option>
+                    <option value="92">92 · 个体工商户（市场监管）</option>
+                    <option value="93">93 · 农民专业合作社</option>
+                    <option value="12">12 · 事业单位（机构编制）</option>
+                    <option value="51">51 · 社会团体（民政）</option>
+                    <option value="52">52 · 民办非企业单位</option>
+                    <option value="53">53 · 基金会（民政）</option>
+                </select>
+            </label>
+            <label>行政区划
+                <select id="genRegion" aria-label="选择登记机关省份城市">
+                    <option value="110105">110105 · 北京市朝阳区</option>
+                    <option value="310115">310115 · 上海市浦东新区</option>
+                    <option value="440305">440305 · 广东省深圳市南山区</option>
+                    <option value="440106">440106 · 广东省广州市天河区</option>
+                    <option value="330106">330106 · 浙江省杭州市西湖区</option>
+                    <option value="320102">320102 · 江苏省南京市玄武区</option>
+                    <option value="510107">510107 · 四川省成都市武侯区</option>
+                    <option value="420111">420111 · 湖北省武汉市洪山区</option>
+                </select>
+            </label>
+            <label>生成数量
+                <select id="genCount" aria-label="选择生成条数">
+                    <option value="5">5 条</option>
+                    <option value="10" selected>10 条</option>
+                    <option value="20">20 条</option>
+                </select>
+            </label>
+        </div>
+        <div class="row">
+            <button class="btn primary" id="genBtn" type="button">生成测试信用代码</button>
+            <button class="btn" id="copyGenBtn" type="button">复制生成列表</button>
+            <button class="btn" id="verifyFirstBtn" type="button">填入首条验算</button>
+        </div>
+        <textarea id="genOutput" class="mono gen-list" readonly data-zk-off aria-label="生成的测试统一社会信用代码列表"></textarea>
+        <p class="hint" id="genStatus" aria-live="polite">生成的合成代码同时满足第 17 位组织机构代码（GB 11714）与第 18 位统一社会信用代码（GB 32100-2015）双重校验，仅限软件开发与表单校验测试。</p>
+    </section>
+
+    <section class="seo-notes">
+        <h2>关于统一社会信用代码校验与生成</h2>
+        <p>统一社会信用代码（常用于企业营业执照与纳税人识别号/税号）由 18 位阿拉伯数字或大写英文字母组成，遵循国家标准 GB 32100-2015《法人和其他组织统一社会信用代码编码规则》。编码分为五个部分：第 1 位为登记管理部门代码（如 9 代表市场监管部门），第 2 位为机构类别代码（如 91 企业、92 个体工商户），第 3~8 位为登记管理机关 6 位行政区划码，第 9~17 位为 9 位全国组织机构代码（遵循 GB 11714-1997 MOD 11-2 校验规则），第 18 位为全码校验位（采用 ISO/IEC 7064, MOD 31-3 加权取模算法）。为避免印刷和人工辨识混淆，全码明确禁用 I、O、Z、S、V 五个字母。本工具在浏览器本地同步完成两层校验码计算与分段拆解，并可生成双重合规的测试数据用于 ERP、开票与商户入驻表单联调。</p>
+        <h2>常见问题</h2>
+        <details><summary>统一社会信用代码第 18 位校验码怎么计算？</summary><p>按 GB 32100-2015，先将前 17 位字符按 0~9、A~Y（不含 I、O、Z、S、V）映射为 0~30 的整数 Cᵢ，分别乘以位置权重 [1, 3, 9, 27, 19, 26, 16, 17, 20, 29, 25, 13, 8, 24, 10, 30, 28] 后求和得 S；计算余数 Y = S mod 31，再用 V = (31 - Y) mod 31 反查 31 字符表即得第 18 位校验码。</p></details>
+        <details><summary>为什么有些随机生成的信用代码在税务或银行系统里校验不过？</summary><p>很多简易生成器只计算了第 18 位 MOD 31 校验码，却忽略了内嵌在第 9~17 位的组织机构代码本身也有一位第 17 位校验码（GB 11714 MOD 11-2，且校验结果不能为禁用字符）。本工具生成的测试代码同时满足第 17 位与第 18 位双重国家标准校验。</p></details>
+        <details><summary>为什么统一社会信用代码里永远不会出现 I、O、Z、S、V？</summary><p>根据 GB 32100-2015 规定，大写字母 I、O、Z、S、V 在纸质证照打印和人工录入时极易与数字 1、0、2、5 及字母 U/Y 混淆，因此从 36 个数字字母中剔除了这 5 个字符，恰好构成模 31（素数模）校验所需的 31 字符集。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"统一社会信用代码校验与生成","url":"https://tools.zktww.cn/tools/credit-code-checker/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线统一社会信用代码（18位企业税号）校验码计算器与测试代码生成工具：依据 GB 32100-2015（MOD 31）与组织机构代码 GB 11714 双重规则，实时计算第 18 位校验码、解析结构、展示逐位加权步骤并生成开发联调测试代码。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"统一社会信用代码第 18 位校验码怎么计算？","acceptedAnswer":{"@type":"Answer","text":"按 GB 32100-2015，先将前 17 位字符按 0~9、A~Y（不含 I、O、Z、S、V）映射为 0~30 的整数 Cᵢ，分别乘以位置权重 [1, 3, 9, 27, 19, 26, 16, 17, 20, 29, 25, 13, 8, 24, 10, 30, 28] 求和得 S；计算余数 Y = S mod 31，再用 V = (31 - Y) mod 31 反查 31 字符表即得第 18 位校验码。"}},{"@type":"Question","name":"为什么有些随机生成的信用代码在税务或银行系统里校验不过？","acceptedAnswer":{"@type":"Answer","text":"很多简易生成器只计算了第 18 位 MOD 31 校验码，却忽略了内嵌在第 9~17 位的组织机构代码本身也有一位第 17 位校验码（GB 11714 MOD 11-2）。本工具生成的测试代码同时满足第 17 位与第 18 位双重国家标准校验。"}},{"@type":"Question","name":"为什么统一社会信用代码里永远不会出现 I、O、Z、S、V？","acceptedAnswer":{"@type":"Answer","text":"大写字母 I、O、Z、S、V 极易与数字 1、0、2、5 混淆，因此标准剔除了这 5 个字母，恰好构成模 31（素数模）校验算法所需的 31 字符集。"}}]}]}</script>
+</main>
+<script>
+/* uscc-codec:start */
+var USCC = (function () {
+    "use strict";
+    var CHARSET = "0123456789ABCDEFGHJKLMNPQRTUWXY";
+    var WEIGHTS = [1, 3, 9, 27, 19, 26, 16, 17, 20, 29, 25, 13, 8, 24, 10, 30, 28];
+    var ORG_WEIGHTS = [3, 7, 9, 10, 5, 8, 4, 2];
+
+    function normalize(raw) {
+        return String(raw || "").replace(/[\s-]+/g, "").toUpperCase();
+    }
+    function orgCheckChar(org8) {
+        if (!/^[0-9A-HJ-NPQRTUWXY]{8}$/.test(org8)) return null;
+        var sum = 0;
+        for (var i = 0; i < 8; i++) {
+            var code = org8.charCodeAt(i);
+            var val = code <= 57 ? code - 48 : code - 55;
+            sum += val * ORG_WEIGHTS[i];
+        }
+        var rem = 11 - (sum % 11);
+        return rem === 11 ? "0" : rem === 10 ? "X" : String(rem);
+    }
+    function compute18(first17) {
+        if (first17.length !== 17) return null;
+        var values = [], products = [], sum = 0;
+        for (var i = 0; i < 17; i++) {
+            var v = CHARSET.indexOf(first17.charAt(i));
+            if (v < 0) return null;
+            var p = v * WEIGHTS[i];
+            values.push(v);
+            products.push(p);
+            sum += p;
+        }
+        var rem = sum % 31;
+        var checkVal = (31 - rem) % 31;
+        var checkChar = CHARSET.charAt(checkVal);
+        var orgExpected = orgCheckChar(first17.slice(8, 16));
+        return {
+            values: values,
+            products: products,
+            sum: sum,
+            rem: rem,
+            checkVal: checkVal,
+            checkChar: checkChar,
+            full: first17 + checkChar,
+            orgExpected: orgExpected,
+            orgValid: orgExpected === first17.charAt(16)
+        };
+    }
+    function randomInt(max, rng) {
+        if (rng) return rng(max);
+        if (typeof crypto !== "undefined" && crypto.getRandomValues) {
+            var arr = new Uint32Array(1);
+            crypto.getRandomValues(arr);
+            return arr[0] % max;
+        }
+        return Math.floor(Math.random() * max);
+    }
+    function generateOne(prefix2, region6, rng) {
+        var org8 = "";
+        for (var i = 0; i < 8; i++) {
+            org8 += CHARSET.charAt(randomInt(CHARSET.length, rng));
+        }
+        var c17 = orgCheckChar(org8);
+        var first17 = String(prefix2) + String(region6) + org8 + c17;
+        var res = compute18(first17);
+        return res.full;
+    }
+    return { CHARSET: CHARSET, WEIGHTS: WEIGHTS, normalize: normalize, orgCheckChar: orgCheckChar, compute18: compute18, generateOne: generateOne };
+})();
+/* uscc-codec:end */
+
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var DEPTS = {
+        "1": ["机构编制", "Institutional Staffing"],
+        "2": ["外交", "Foreign Affairs"],
+        "3": ["司法行政", "Justice Administration"],
+        "4": ["文化", "Culture"],
+        "5": ["民政", "Civil Affairs"],
+        "6": ["旅游", "Tourism"],
+        "7": ["宗教", "Religious Affairs"],
+        "8": ["工会", "Trade Union"],
+        "9": ["市场监管（工商）", "Market Regulation (SAMR)"],
+        "A": ["军委改革和编制", "CMC Reform & Staffing"],
+        "N": ["农业", "Agriculture"],
+        "Y": ["其他", "Other"]
+    };
+    var TYPES = {
+        "91": ["企业", "Enterprise"], "92": ["个体工商户", "Individual Business"], "93": ["农民专业合作社", "Farmers Cooperative"],
+        "11": ["机关", "Government Organ"], "12": ["事业单位", "Public Institution"], "13": ["编办直接管理群众团体", "Mass Organization"], "19": ["其他机构编制", "Other Institution"],
+        "51": ["社会团体", "Social Association"], "52": ["民办非企业单位", "Private Non-Enterprise"], "53": ["基金会", "Foundation"], "59": ["其他民政组织", "Other Civil Org"],
+        "31": ["律师执业机构", "Law Firm"], "32": ["公证处", "Notary Office"]
+    };
+    var PROVS = {
+        "11": ["北京市", "Beijing"], "12": ["天津市", "Tianjin"], "13": ["河北省", "Hebei"], "14": ["山西省", "Shanxi"], "15": ["内蒙古自治区", "Inner Mongolia"],
+        "21": ["辽宁省", "Liaoning"], "22": ["吉林省", "Jilin"], "23": ["黑龙江省", "Heilongjiang"],
+        "31": ["上海市", "Shanghai"], "32": ["江苏省", "Jiangsu"], "33": ["浙江省", "Zhejiang"], "34": ["安徽省", "Anhui"], "35": ["福建省", "Fujian"], "36": ["江西省", "Jiangxi"], "37": ["山东省", "Shandong"],
+        "41": ["河南省", "Henan"], "42": ["湖北省", "Hubei"], "43": ["湖南省", "Hunan"], "44": ["广东省", "Guangdong"], "45": ["广西壮族自治区", "Guangxi"], "46": ["海南省", "Hainan"],
+        "50": ["重庆市", "Chongqing"], "51": ["四川省", "Sichuan"], "52": ["贵州省", "Guizhou"], "53": ["云南省", "Yunnan"], "54": ["西藏自治区", "Tibet"],
+        "61": ["陕西省", "Shaanxi"], "62": ["甘肃省", "Gansu"], "63": ["青海省", "Qinghai"], "64": ["宁夏回族自治区", "Ningxia"], "65": ["新疆维吾尔自治区", "Xinjiang"]
+    };
+
+    var input = document.getElementById("codeInput"), resultStatus = document.getElementById("resultStatus"), segGrid = document.getElementById("segGrid");
+    var segCheck = document.getElementById("segCheck"), segFull = document.getElementById("segFull"), segDept = document.getElementById("segDept"), segRegion = document.getElementById("segRegion"), segOrg = document.getElementById("segOrg");
+    var calcSummary = document.getElementById("calcSummary");
+    var charCells = document.querySelectorAll("#charRow td"), valCells = document.querySelectorAll("#valRow td"), prodCells = document.querySelectorAll("#prodRow td");
+    var mapValCells = document.querySelectorAll("#mapValRow td"), mapCharCells = document.querySelectorAll("#mapCharRow td");
+    var defaultSummary = EN
+        ? "Click a sample above or enter a 17/18-character credit code to expand every code value, weight product, and MOD 31 step."
+        : "点击上方「国标示例 18 位」或输入代码，即可在此展开前 17 位代码值、权重乘积与模 31 换算全过程。";
+
+    function resetTable() {
+        for (var i = 0; i < 17; i++) {
+            charCells[i].textContent = "-"; charCells[i].className = "dim";
+            valCells[i].textContent = "-"; valCells[i].className = "dim";
+            prodCells[i].textContent = "-"; prodCells[i].className = "dim";
+        }
+        for (var m = 0; m < 31; m++) {
+            mapValCells[m].classList.remove("hit");
+            mapCharCells[m].classList.remove("hit");
+        }
+        calcSummary.className = "calc-summary";
+        calcSummary.textContent = defaultSummary;
+    }
+
+    function setBox(msg, cls) {
+        resultStatus.textContent = msg;
+        resultStatus.className = "status-box" + (cls ? " " + cls : "");
+    }
+
+    function update() {
+        var code = USCC.normalize(input.value);
+        segGrid.hidden = true;
+        if (!code) {
+            resetTable();
+            setBox(EN ? "Enter a 17- or 18-character Unified Social Credit Code to inspect and verify." : "输入 17 位或 18 位统一社会信用代码后显示校验结果与分段解析。", "");
+            return;
+        }
+        var badMatch = code.match(/[IOZSV]/);
+        if (badMatch) {
+            resetTable();
+            setBox(EN
+                ? "Invalid character '" + badMatch[0] + "': GB 32100-2015 forbids letters I, O, Z, S, and V."
+                : "包含禁用字母「" + badMatch[0] + "」：GB 32100-2015 明确规定不使用 I、O、Z、S、V。", "bad");
+            return;
+        }
+        if (code.length !== 17 && code.length !== 18) {
+            resetTable();
+            setBox(EN
+                ? "Current length is " + code.length + " characters; enter 17 characters to calculate the check digit or 18 characters to verify."
+                : "当前已输入 " + code.length + " 位；请输入前 17 位计算校验码，或完整 18 位进行校验。", "bad");
+            return;
+        }
+        var first17 = code.slice(0, 17);
+        var res = USCC.compute18(first17);
+        if (!res) {
+            resetTable();
+            setBox(EN ? "Contains unsupported characters (only 0-9 and uppercase letters except I, O, Z, S, V are allowed)." : "包含非法字符（仅允许数字 0-9 与除 I、O、Z、S、V 外的大写英文字母）。", "bad");
+            return;
+        }
+        if (!/^\d{6}$/.test(first17.slice(2, 8))) {
+            resetTable();
+            setBox(EN ? "Positions 3–8 (administrative division code) must be 6 digits." : "第 3~8 位（登记管理机关行政区划码）必须为 6 位数字。", "bad");
+            return;
+        }
+
+        var terms = [];
+        for (var i = 0; i < 17; i++) {
+            charCells[i].textContent = first17.charAt(i); charCells[i].className = "";
+            valCells[i].textContent = String(res.values[i]); valCells[i].className = "";
+            prodCells[i].textContent = String(res.products[i]); prodCells[i].className = "";
+            terms.push(res.values[i] + "×" + USCC.WEIGHTS[i]);
+        }
+        for (var k = 0; k < 31; k++) {
+            mapValCells[k].classList.toggle("hit", k === res.checkVal);
+            mapCharCells[k].classList.toggle("hit", k === res.checkVal);
+        }
+        var q = Math.floor(res.sum / 31);
+        calcSummary.className = "calc-summary active";
+        calcSummary.innerHTML =
+            "<span class='eq'>S = " + terms.join(" + ") + " = <strong>" + res.sum + "</strong></span>" +
+            "<span class='eq'>Y = " + res.sum + " mod 31 = <strong>" + res.rem + "</strong> (" + res.sum + " = 31 × " + q + " + " + res.rem + ")</span>" +
+            (EN
+                ? "<span class='eq'>V = (31 − " + res.rem + ") mod 31 = <strong>" + res.checkVal + "</strong> → 18th check character = <strong>" + res.checkChar + "</strong></span>"
+                : "<span class='eq'>V = (31 − " + res.rem + ") mod 31 = <strong>" + res.checkVal + "</strong> → 查表第 18 位校验码 = <strong>" + res.checkChar + "</strong></span>");
+
+        var d1 = first17.charAt(0), d12 = first17.slice(0, 2), reg6 = first17.slice(2, 8), org9 = first17.slice(8, 17);
+        var deptName = DEPTS[d1] ? DEPTS[d1][EN ? 1 : 0] : (EN ? "Unmapped dept" : "未映射部门");
+        var typeName = TYPES[d12] ? TYPES[d12][EN ? 1 : 0] : (EN ? "Category " + first17.charAt(1) : "类别 " + first17.charAt(1));
+        var prov = PROVS[reg6.slice(0, 2)] ? PROVS[reg6.slice(0, 2)][EN ? 1 : 0] : (EN ? "Region prefix " + reg6.slice(0, 2) : "区划前缀 " + reg6.slice(0, 2));
+        var orgTag = res.orgValid
+            ? (EN ? " (GB 11714 check valid)" : "（GB 11714 校验通过）")
+            : (EN ? " (17th org digit expects " + res.orgExpected + ")" : "（第 17 位组织机构校验位理论为 " + res.orgExpected + "）");
+
+        segCheck.textContent = res.checkChar;
+        segFull.textContent = res.full;
+        segDept.textContent = d12 + " · " + deptName + " / " + typeName;
+        segRegion.textContent = reg6 + " · " + prov;
+        segOrg.textContent = org9.slice(0, 8) + "-" + org9.charAt(8) + orgTag;
+        segGrid.hidden = false;
+
+        if (code.length === 17) {
+            setBox(EN
+                ? "18th check character calculated: " + res.checkChar + " (full code: " + res.full + ")."
+                : "已计算出第 18 位校验码为 " + res.checkChar + "，完整代码为 " + res.full + "。", "ok");
+        } else if (code.charAt(17) === res.checkChar) {
+            setBox(EN
+                ? "Valid: 18th check character (" + res.checkChar + ") matches GB 32100-2015 MOD 31."
+                : "校验通过：第 18 位校验码（" + res.checkChar + "）符合 GB 32100-2015 国家标准。", "ok");
+        } else {
+            setBox(EN
+                ? "Checksum mismatch: entered 18th character '" + code.charAt(17) + "', expected '" + res.checkChar + "'."
+                : "校验未通过：输入的第 18 位为「" + code.charAt(17) + "」，按公式应为「" + res.checkChar + "」。", "bad");
+        }
+    }
+
+    input.addEventListener("input", update);
+    document.getElementById("clearBtn").onclick = function () { input.value = ""; update(); input.focus(); };
+    document.querySelectorAll("[data-sample]").forEach(function (btn) {
+        btn.onclick = function () { input.value = btn.getAttribute("data-sample"); update(); };
+    });
+    document.getElementById("copyFullBtn").onclick = function () {
+        if (segGrid.hidden || !segFull.textContent || segFull.textContent === "—") {
+            setBox(EN ? "Enter a valid 17/18-character code first." : "请先输入有效的 17 位或 18 位代码。", "bad");
+            return;
+        }
+        copyText(segFull.textContent).then(function () {
+            setBox(EN ? "Copied full 18-character code: " + segFull.textContent : "已复制完整 18 位代码：" + segFull.textContent, "ok");
+        });
+    };
+
+    var genType = document.getElementById("genType"), genRegion = document.getElementById("genRegion"), genCount = document.getElementById("genCount");
+    var genOutput = document.getElementById("genOutput"), genStatus = document.getElementById("genStatus");
+    function runGen() {
+        var n = parseInt(genCount.value, 10) || 10, list = [];
+        for (var i = 0; i < n; i++) list.push(USCC.generateOne(genType.value, genRegion.value));
+        genOutput.value = list.join("\n");
+    }
+    document.getElementById("genBtn").onclick = function () {
+        runGen();
+        genStatus.textContent = EN
+            ? "Generated " + genCount.value + " dual-compliant synthetic test credit codes."
+            : "已生成 " + genCount.value + " 条符合 GB 11714 + GB 32100-2015 双重校验的测试代码。";
+        genStatus.className = "hint ok";
+    };
+    document.getElementById("copyGenBtn").onclick = function () {
+        if (!genOutput.value) runGen();
+        copyText(genOutput.value).then(function () {
+            genStatus.textContent = EN ? "Generated list copied to clipboard." : "测试代码列表已复制到剪贴板。";
+            genStatus.className = "hint ok";
+        });
+    };
+    document.getElementById("verifyFirstBtn").onclick = function () {
+        if (!genOutput.value) runGen();
+        var first = genOutput.value.split("\n")[0];
+        if (first) {
+            input.value = first;
+            update();
+            input.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    };
+    runGen();
+    input.value = "91350100M000100Y43";
+    update();
+})();
+</script>
+</body>
+</html>

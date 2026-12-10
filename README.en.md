@@ -42,7 +42,7 @@ Most online utility sites are cluttered with ads or send your payloads, tokens, 
 ## 🧰 Tool Catalog
 
 <!-- TOOLS:START -->
-Currently **44** built-in browser-only tools (+ 1 companion service) across **8** categories:
+Currently **47** built-in browser-only tools (+ 1 companion service) across **8** categories:
 
 ### Formatting & Data (7)
 
@@ -52,11 +52,11 @@ Currently **44** built-in browser-only tools (+ 1 companion service) across **8*
 | [JSON Format Converter](https://tools.zktww.cn/en/tools/json-converter/) | `Convert` | Convert JSON to YAML, TypeScript interfaces, Go structs, or CSV. |
 | [SQL Formatter](https://tools.zktww.cn/en/tools/sql-formatter/) | `SQL` | Format or minify SQL for common dialects and choose a keyword case style. |
 | [YAML Converter & Validator](https://tools.zktww.cn/en/tools/yaml-converter/) | `YAML` | Convert YAML and JSON in both directions with live syntax validation and line/column errors. |
-| [cURL Command Parser](https://tools.zktww.cn/en/tools/curl-parser/) | `HTTP` | Parse cURL commands into structured requests and generate fetch and Python requests code. |
+| [cURL Command Parser](https://tools.zktww.cn/en/tools/curl-parser/) | `HTTP` | Parse cURL commands locally into structured HTTP requests and generate ready-to-run JavaScript fetch, Python requests, and Go net/http code. |
 | [Docker Run to Compose](https://tools.zktww.cn/en/tools/docker-compose-converter/) | `Docker` | Parse a docker run command and generate modern Docker Compose YAML for common runtime options. |
 | [JSON Diff](https://tools.zktww.cn/en/tools/json-diff/) | `Diff` | Compare two JSON structures by path and list added, removed, modified, and type-changed values. |
 
-### Encoding & Characters (6)
+### Encoding & Characters (7)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -66,6 +66,7 @@ Currently **44** built-in browser-only tools (+ 1 companion service) across **8*
 | [HTML Entity Encoder & Decoder](https://tools.zktww.cn/en/tools/html-entities/) | `HTML` | Encode special characters as named, decimal, or hexadecimal HTML entities and decode them again. |
 | [Chinese RMB Uppercase Converter](https://tools.zktww.cn/en/tools/rmb-uppercase/) | `Currency` | Convert numeric RMB amounts to formal Chinese uppercase notation and convert them back to numbers. |
 | [Number Base Converter](https://tools.zktww.cn/en/tools/radix-converter/) | `Radix` | Convert binary, octal, decimal, hexadecimal, and custom bases from 2 to 36 with BigInt precision. |
+| [Mojibake Fixer & Encoding Recovery](https://tools.zktww.cn/en/tools/mojibake-fixer/) | `Encoding` | Automatically recover garbled text across UTF-8, GBK, Windows-1252/Latin1, and Big5 single or double encoding mismatches locally in your browser. |
 
 ### Text Processing (4)
 
@@ -83,20 +84,20 @@ Currently **44** built-in browser-only tools (+ 1 companion service) across **8*
 | [Timestamp Converter](https://tools.zktww.cn/en/tools/timestamp-converter/) | `Time` | Convert Unix timestamps and dates with automatic seconds/milliseconds detection, batch conversion, multiple formats, and time-zone comparison. |
 | [Cron Expression Parser](https://tools.zktww.cn/en/tools/cron-tool/) | `Cron` | Parse five-field Cron expressions, explain each field, and preview the next ten run times. |
 | [Time Zone Meeting Planner](https://tools.zktww.cn/en/tools/timezone-planner/) | `Time zones` | Convert Pacific Time (PT), Eastern Time (ET), UTC, Beijing, and global cities as the base zone with live DST and working-hour overlap. |
-| [Date Difference Calculator](https://tools.zktww.cn/en/tools/date-calculator/) | `Dates` | Calculate calendar days, business days, and calendar-unit differences, or add and subtract dates. |
+| [Date Difference Calculator](https://tools.zktww.cn/en/tools/date-calculator/) | `Dates` | Calculate calendar days, Monday-Friday business days, weeks, and year-month-day intervals, or add and subtract 30/60/90/180 days locally. |
 
 ### Generators & Credentials (8)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
-| [Random ID Generator](https://tools.zktww.cn/en/tools/random-generator/) | `Random` | Generate UUID v4 values, passwords, tokens, numeric codes, and custom random strings in batches. |
+| [Random ID Generator](https://tools.zktww.cn/en/tools/random-generator/) | `Random` | Generate cryptographically strong UUID v4 values, passwords, API tokens, PIN codes, and custom random strings in batches locally. |
 | [Hash Calculator](https://tools.zktww.cn/en/tools/hash-tool/) | `Hash` | Calculate MD5, SHA-1, SHA-256, and SHA-512 hashes for text or files locally in your browser. |
 | [JWT Decoder & Verifier](https://tools.zktww.cn/en/tools/jwt-decoder/) | `Token` | Decode JWT headers and payloads, inspect expiration, and verify HS, RS, and ES signatures locally. |
 | [QR Code Generator](https://qc.zktww.cn/) | `External` | Generate QR codes for links, text, and sharing in a separate service. |
-| [Key Pair Generator](https://tools.zktww.cn/en/tools/keypair-generator/) | `Keys` | Generate RSA, ECDSA, and Ed25519 key pairs locally and export PEM or JWK. |
+| [Key Pair Generator](https://tools.zktww.cn/en/tools/keypair-generator/) | `Keys` | Generate Ed25519, RSA, and ECDSA key pairs locally via Web Crypto and export PEM (SPKI/PKCS#8), JWK, and OpenSSH public keys. |
 | [AES Encrypt & Decrypt](https://tools.zktww.cn/en/tools/aes-tool/) | `Encryption` | Encrypt and decrypt text with AES-256-GCM and PBKDF2 password derivation entirely in your browser. |
 | [X.509 Certificate Decoder](https://tools.zktww.cn/en/tools/cert-decoder/) | `Certificates` | Decode PEM SSL/TLS certificates and chains locally to inspect validity, SANs, fingerprints, and Subject/Issuer DNs, or copy public key PEM. |
-| [US Address Generator](https://tools.zktww.cn/en/tools/us-address-generator/) | `Address` | Generate realistic US street addresses across all 50 states and tax-free states with matched cities, counties, ZIP codes, area-code phone numbers, and JSON/CSV batch export. |
+| [US Tax-Free Address Generator](https://tools.zktww.cn/en/tools/us-address-generator/) | `Address` | Generate real street addresses across the 5 US tax-free states and all 50 states with matched ZIP codes, area-code phone numbers, and batch export. |
 
 ### Charts & Images (6)
 
@@ -109,17 +110,18 @@ Currently **44** built-in browser-only tools (+ 1 companion service) across **8*
 | [CSS Length Unit Explorer](https://tools.zktww.cn/en/tools/css-length-unit/) | `CSS` | Compare px, rem, vw, and other CSS length units with adjustable visual examples. |
 | [HTML Drag and Drop Playground](https://tools.zktww.cn/en/tools/drag-and-drop-playground/) | `DnD` | Test native HTML drag and drop, list sorting, file drops, and live event logs. |
 
-### Devices & Mobile (5)
+### Devices & Mobile (6)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
 | [QR Code Scanner](https://tools.zktww.cn/en/tools/qr-scanner/) | `Scanner` | Scan QR codes online from a live camera or by dropping and pasting screenshots locally in your browser without uploading images. |
 | [EXIF Viewer & Remover](https://tools.zktww.cn/en/tools/exif-viewer/) | `EXIF` | Inspect photo metadata such as capture time, device, exposure, and GPS, then export a clean copy. |
-| [Device Information](https://tools.zktww.cn/en/tools/device-info/) | `Device` | Inspect screen size, DPR, viewport, safe areas, browser capabilities, and network state. |
+| [Device & Screen Inspector](https://tools.zktww.cn/en/tools/device-info/) | `Device` | Inspect screen resolution, measured refresh rate (Hz), DPR, P3/HDR color gamut, viewport, safe-area insets, User-Agent, and Web APIs. |
 | [Touch Event Tester](https://tools.zktww.cn/en/tools/touch-tester/) | `Touch` | Visualize multiple touch points, movement trails, pressure, dimensions, and pointer-event logs. |
 | [Mobile Sensor Tester](https://tools.zktww.cn/en/tools/sensor-viewer/) | `Sensors` | Test mobile gyroscope, accelerometer (with and without gravity), rotation rate, and compass live in your browser with 3D orientation. |
+| [Online Screen & Refresh Rate Tester](https://tools.zktww.cn/en/tools/screen-tester/) | `Display` | Full-screen dead-pixel, backlight-bleed, 32-step grayscale, and RGB gradient display test with live monitor refresh rate (60Hz–240Hz) measurement. |
 
-### Quick Reference (5)
+### Quick Reference (6)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -128,6 +130,7 @@ Currently **44** built-in browser-only tools (+ 1 companion service) across **8*
 | [chmod Permission Calculator](https://tools.zktww.cn/en/tools/chmod-calculator/) | `Linux` | Convert Linux file permissions between octal and rwx modes, or simulate a umask for new files and directories. |
 | [CIDR Subnet Calculator](https://tools.zktww.cn/en/tools/cidr-calculator/) | `Networking` | Calculate IPv4 networks, broadcasts, masks, host ranges, membership, and subnet splits. |
 | [Chinese ID Checksum Calculator](https://tools.zktww.cn/en/tools/id-card-checker/) | `Identity` | Calculate or verify the 18th checksum character of a mainland Chinese ID using GB 11643-1999 with step-by-step weights and modulo-11 tables. Input is never stored. |
+| [China Unified Social Credit Code Validator](https://tools.zktww.cn/en/tools/credit-code-checker/) | `Identity` | Calculate or verify 18-character Chinese Unified Social Credit Codes (GB 32100-2015 MOD 31 + GB 11714) with step-by-step weights and test generation. |
 <!-- TOOLS:END -->
 
 > This catalog is generated automatically from [`src/data/registry.js`](./src/data/registry.js) and [`src/data/i18n.js`](./src/data/i18n.js) via `pnpm docs:tools` and verified in CI.

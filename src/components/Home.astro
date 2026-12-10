@@ -47,9 +47,11 @@ const labels = isEnglish
 const totalTools = tools.length;
 const homePath = isEnglish ? "/en/" : "/";
 const tasks = [
-    { slug: "docker-compose-converter", "zh-CN": "把 docker run 命令转成 Compose", en: "Convert docker run to Compose" },
-    { slug: "hash-tool", "zh-CN": "排查 SHA-256 校验值不一致", en: "Troubleshoot a SHA-256 mismatch" },
-    { slug: "timestamp-converter", "zh-CN": "判断时间戳是秒还是毫秒", en: "Identify seconds vs. milliseconds" },
+    { slug: "unicode-inspector", "zh-CN": "解码零宽字符隐写与隐藏文本", en: "Decode zero-width steganography" },
+    { slug: "id-card-checker", "zh-CN": "算身份证第 18 位校验码公式", en: "Verify GB 11643 ID checksum" },
+    { slug: "us-address-generator", "zh-CN": "生成美国免税州地址与电话邮编", en: "Generate US tax-free state address" },
+    { slug: "mojibake-fixer", "zh-CN": "一键还原中文编码乱码", en: "Recover garbled mojibake text" },
+    { slug: "docker-compose-converter", "zh-CN": "把 docker run 转成 Compose", en: "Convert docker run to Compose" },
 ];
 ---
 <main

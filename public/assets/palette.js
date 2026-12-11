@@ -15,7 +15,7 @@
     if (self && self.src) root = self.src.replace(/assets\/palette\.js.*$/, "");
 
     var items = window.ZKTOOL_REGISTRY;
-    var overlay, box, input, list, active = 0, filtered = items;
+    var overlay, box, input, list, active = 0, filtered = items, pastedRaw = "";
 
     /* 动作型条目：不跳转页面，执行本地操作 */
     var ACTIONS = [
@@ -81,7 +81,17 @@
         input = box.querySelector("input");
         list = box.querySelector(".zk-palette-list");
         overlay.addEventListener("mousedown", function (e) { if (e.target === overlay) close(); });
-        input.addEventListener("input", function () { filter(); render(); });
+        input.addEventListener("paste", function (e) {
+            var clip = e.clipboardData && e.clipboardData.getData("text");
+            if (clip) {
+                pastedRaw = clip;
+                setTimeout(function () { filter(); render(); }, 0);
+            }
+        });
+        input.addEventListener("input", function () {
+            if (pastedRaw && pastedRaw.replace(/\s+/g, "") !== input.value.replace(/\s+/g, "")) pastedRaw = "";
+            filter(); render();
+        });
         input.addEventListener("keydown", function (e) {
             if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(active + 1, filtered.length - 1); render(); }
             else if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(active - 1, 0); render(); }
@@ -99,10 +109,11 @@
     }
 
     function filter() {
+        var rawText = pastedRaw || input.value;
         var kw = input.value.trim().toLowerCase();
         active = 0;
         var pool = items.concat(ACTIONS);
-        if (!kw) { filtered = defaultList(); return; }
+        if (!kw && !rawText.trim()) { filtered = defaultList(); return; }
         /* 名称命中的排在描述/关键词命中的前面 */
         filtered = pool.filter(function (it) {
             return (it.name + " " + it.desc + " " + it.kw + " " + it.tag).toLowerCase().indexOf(kw) >= 0;
@@ -111,6 +122,23 @@
             var nb = b.name.toLowerCase().indexOf(kw) >= 0 ? 0 : 1;
             return na - nb;
         });
+        if (window.zkSmartDetect && window.zkSmartOpen) {
+            var hit = window.zkSmartDetect(rawText, EN ? "en" : "zh-CN");
+            if (hit) {
+                var targetTool = null;
+                for (var i = 0; i < items.length; i++) {
+                    if (items[i].path === hit.path) { targetTool = items[i]; break; }
+                }
+                if (targetTool) {
+                    filtered = [{
+                        name: targetTool.name,
+                        desc: hit.label + " — " + text("Open with pasted input", "带入当前内容直接打开"),
+                        tag: text("Smart", "智能识别"),
+                        run: function () { window.zkSmartOpen(hit, root + (window.zkLocalePrefix || "")); }
+                    }].concat(filtered);
+                }
+            }
+        }
     }
 
     function render() {
@@ -134,6 +162,7 @@
     function open() {
         if (!overlay) build();
         overlay.classList.add("open");
+        pastedRaw = "";
         input.value = ""; filter(); render();
         input.focus();
     }

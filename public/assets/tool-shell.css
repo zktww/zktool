@@ -251,6 +251,36 @@ body:has(> .zk-related, > .seo-notes) > .wrap {
 /* ── 相关工具（Bento 卡片 + 柔和渐变圆角图标）── */
 .zk-related { margin-top: 2.4rem; }
 .zk-related h2 { margin: 0 0 0.8rem; font-size: 0.98rem; font-weight: 720; color: var(--text); letter-spacing: -0.01em; }
+.zk-toolkit-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.48rem;
+    margin-bottom: 0.85rem;
+}
+.zk-toolkit-label {
+    font-size: 0.78rem;
+    font-weight: 620;
+    color: var(--text-3);
+}
+.zk-toolkit-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.72rem;
+    border: 1px solid color-mix(in srgb, var(--brand) 28%, var(--border));
+    border-radius: 999px;
+    background: var(--brand-soft);
+    color: var(--brand);
+    font-size: 0.78rem;
+    font-weight: 650;
+    text-decoration: none;
+    transition: border-color 0.18s var(--ease), transform 0.18s var(--ease);
+}
+.zk-toolkit-pill:hover, .zk-toolkit-pill:focus-visible {
+    border-color: var(--brand);
+    transform: translateY(-1px);
+    outline: none;
+}
 .zk-related-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -348,6 +378,7 @@ select:not([multiple]):not([size]) {
     display: inline-flex;
     align-items: center;
     min-width: 0;
+    max-width: 100%;
     vertical-align: middle;
 }
 

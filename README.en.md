@@ -42,9 +42,9 @@ Most online utility sites are cluttered with ads or send your payloads, tokens, 
 ## 🧰 Tool Catalog
 
 <!-- TOOLS:START -->
-Currently **47** built-in browser-only tools (+ 1 companion service) across **8** categories:
+Currently **51** built-in browser-only tools (+ 1 companion service) across **9** categories:
 
-### Formatting & Data (7)
+### Formatting & Data (6)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -52,7 +52,6 @@ Currently **47** built-in browser-only tools (+ 1 companion service) across **8*
 | [JSON Format Converter](https://tools.zktww.cn/en/tools/json-converter/) | `Convert` | Convert JSON to YAML, TypeScript interfaces, Go structs, or CSV. |
 | [SQL Formatter](https://tools.zktww.cn/en/tools/sql-formatter/) | `SQL` | Format or minify SQL for common dialects and choose a keyword case style. |
 | [YAML Converter & Validator](https://tools.zktww.cn/en/tools/yaml-converter/) | `YAML` | Convert YAML and JSON in both directions with live syntax validation and line/column errors. |
-| [cURL Command Parser](https://tools.zktww.cn/en/tools/curl-parser/) | `HTTP` | Parse cURL commands locally into structured HTTP requests and generate ready-to-run JavaScript fetch, Python requests, and Go net/http code. |
 | [Docker Run to Compose](https://tools.zktww.cn/en/tools/docker-compose-converter/) | `Docker` | Parse a docker run command and generate modern Docker Compose YAML for common runtime options. |
 | [JSON Diff](https://tools.zktww.cn/en/tools/json-diff/) | `Diff` | Compare two JSON structures by path and list added, removed, modified, and type-changed values. |
 
@@ -67,6 +66,18 @@ Currently **47** built-in browser-only tools (+ 1 companion service) across **8*
 | [Chinese RMB Uppercase Converter](https://tools.zktww.cn/en/tools/rmb-uppercase/) | `Currency` | Convert numeric RMB amounts to formal Chinese uppercase notation and convert them back to numbers. |
 | [Number Base Converter](https://tools.zktww.cn/en/tools/radix-converter/) | `Radix` | Convert binary, octal, decimal, hexadecimal, and custom bases from 2 to 36 with BigInt precision. |
 | [Mojibake Fixer & Encoding Recovery](https://tools.zktww.cn/en/tools/mojibake-fixer/) | `Encoding` | Automatically recover garbled text across UTF-8, GBK, Windows-1252/Latin1, and Big5 single or double encoding mismatches locally in your browser. |
+
+### Network & Protocols (7)
+
+| Tool | Tag | Description |
+| :--- | :--- | :--- |
+| [HTTP Status & MIME Reference](https://tools.zktww.cn/en/tools/http-reference/) | `Reference` | Search common HTTP status codes and MIME types, then click any entry to copy it. |
+| [cURL Command Parser](https://tools.zktww.cn/en/tools/curl-parser/) | `HTTP` | Parse cURL commands locally into structured HTTP requests and generate ready-to-run JavaScript fetch, Python requests, and Go net/http code. |
+| [CIDR Subnet Calculator](https://tools.zktww.cn/en/tools/cidr-calculator/) | `Networking` | Calculate IPv4 networks, broadcasts, masks, host ranges, membership, and subnet splits. |
+| [IPv6 Subnet Calculator & Converter](https://tools.zktww.cn/en/tools/ipv6-calculator/) | `IPv6` | Compress and expand RFC 5952 IPv6 addresses with 128-bit BigInt precision, compute prefix ranges, /64 subnet counts, ip6.arpa PTR names, and subnet splits. |
+| [HTTP Header & Security Policy Analyzer](https://tools.zktww.cn/en/tools/http-header-analyzer/) | `HTTP` | Parse raw HTTP request and response headers locally to audit Cache-Control directives, Set-Cookie attributes, CORS conflicts, HSTS, and CSP security rules. |
+| [User-Agent Parser & Generator](https://tools.zktww.cn/en/tools/ua-parser/) | `UA` | Inspect browser engines, OS versions, mobile app WebViews (WeChat, Feishu, DingTalk), and search or AI crawlers (Googlebot, Bingbot, GPTBot), or build presets. |
+| [DNS over HTTPS Lookup & SPF/DMARC Inspector](https://tools.zktww.cn/en/tools/dns-lookup/) | `DNS` | Query A, AAAA, CNAME, MX, TXT, NS, and CAA records directly from your browser via Cloudflare and Google DoH, and validate SPF or DMARC policies offline. |
 
 ### Text Processing (4)
 
@@ -121,14 +132,12 @@ Currently **47** built-in browser-only tools (+ 1 companion service) across **8*
 | [Mobile Sensor Tester](https://tools.zktww.cn/en/tools/sensor-viewer/) | `Sensors` | Test mobile gyroscope, accelerometer (with and without gravity), rotation rate, and compass live in your browser with 3D orientation. |
 | [Online Screen & Refresh Rate Tester](https://tools.zktww.cn/en/tools/screen-tester/) | `Display` | Full-screen dead-pixel, backlight-bleed, 32-step grayscale, and RGB gradient display test with live monitor refresh rate (60Hz–240Hz) measurement. |
 
-### Quick Reference (6)
+### Quick Reference (4)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
 | [Emoji Library](https://tools.zktww.cn/en/tools/emoji-tool/) | `Unicode` | Browse and search Emoji by category, keep favorites and recents, switch skin tones, and copy with one click. |
-| [HTTP Status & MIME Reference](https://tools.zktww.cn/en/tools/http-reference/) | `Reference` | Search common HTTP status codes and MIME types, then click any entry to copy it. |
 | [chmod Permission Calculator](https://tools.zktww.cn/en/tools/chmod-calculator/) | `Linux` | Convert Linux file permissions between octal and rwx modes, or simulate a umask for new files and directories. |
-| [CIDR Subnet Calculator](https://tools.zktww.cn/en/tools/cidr-calculator/) | `Networking` | Calculate IPv4 networks, broadcasts, masks, host ranges, membership, and subnet splits. |
 | [Chinese ID Checksum Calculator](https://tools.zktww.cn/en/tools/id-card-checker/) | `Identity` | Calculate or verify the 18th checksum character of a mainland Chinese ID using GB 11643-1999 with step-by-step weights and modulo-11 tables. Input is never stored. |
 | [China Unified Social Credit Code Validator](https://tools.zktww.cn/en/tools/credit-code-checker/) | `Identity` | Calculate or verify 18-character Chinese Unified Social Credit Codes (GB 32100-2015 MOD 31 + GB 11714) with step-by-step weights and test generation. |
 <!-- TOOLS:END -->

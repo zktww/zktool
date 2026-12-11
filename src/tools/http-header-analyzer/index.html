@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>HTTP 报文头在线解析与安全策略诊断 - CSP/CORS/Cookie/缓存检查 | zktool</title>
+    <meta name="description" content="免费在线 HTTP 请求头与响应头解析及安全诊断工具：粘贴原始 HTTP 报文、cURL -i 输出或浏览器 DevTools 头列表，本地逐项拆解 Cache-Control 缓存语义、审计 Set-Cookie 属性、检测 CORS 跨域冲突及 CSP 与 HSTS 安全头配置。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="HTTP 报文头在线解析与安全策略诊断 - CSP/CORS/Cookie/缓存检查 | zktool" />
+    <meta property="og:description" content="免费在线 HTTP 请求头与响应头解析及安全诊断工具：粘贴原始 HTTP 报文、cURL -i 输出或浏览器 DevTools 头列表，本地逐项拆解 Cache-Control 缓存语义、审计 Set-Cookie 属性、检测 CORS 跨域冲突及 CSP 与 HSTS 安全头配置。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/http-header-analyzer/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/http-header-analyzer/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"网络与协议","item":"https://tools.zktww.cn/#group-network"},{"@type":"ListItem","position":3,"name":"HTTP 报文头与安全诊断","item":"https://tools.zktww.cn/tools/http-header-analyzer/"}]}</script>
+    <style>
+        .raw-input { min-height: 15.5rem; font-family: var(--mono); font-size: .83rem; line-height: 1.55; }
+        .sample-bar { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.7rem; }
+        .summary-strip { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-bottom:.85rem; }
+        .pill-badge { display:inline-flex; align-items:center; gap:.35rem; padding:.26rem .65rem; border-radius:999px; border:1px solid var(--border); background:var(--bg-soft); font-size:.77rem; font-weight:650; color:var(--text-2); }
+        .pill-badge.ok { border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); color:var(--ok); background:color-mix(in srgb, var(--ok) 9%, var(--surface)); }
+        .pill-badge.warn { border-color:color-mix(in srgb, var(--warn, #d97706) 45%, var(--border)); color:var(--warn, #b45309); background:color-mix(in srgb, var(--warn, #f59e0b) 10%, var(--surface)); }
+        .pill-badge.bad { border-color:var(--danger-border); color:var(--danger); background:var(--danger-soft); }
+        .audit-list { display:flex; flex-direction:column; gap:.55rem; }
+        .audit-item { padding:.68rem .85rem; border:1px solid var(--border); border-left-width:3.5px; border-radius:10px; background:var(--bg-soft); }
+        .audit-item.bad { border-left-color:var(--danger); background:var(--danger-soft); }
+        .audit-item.warn { border-left-color:var(--warn, #d97706); }
+        .audit-item.ok { border-left-color:var(--ok); }
+        .audit-item.info { border-left-color:var(--brand); }
+        .audit-item b { display:block; font-size:.85rem; color:var(--text); margin-bottom:.2rem; }
+        .audit-item p { margin:0; font-size:.8rem; color:var(--text-2); line-height:1.55; word-break:break-word; }
+        .hdr-list { display:flex; flex-direction:column; gap:.5rem; margin-top:.6rem; }
+        .hdr-card { padding:.65rem .8rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); }
+        .hdr-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.45rem; margin-bottom:.28rem; }
+        .hdr-name { font-family:var(--mono); font-size:.85rem; font-weight:700; color:var(--brand); }
+        .hdr-cat { font-size:.71rem; padding:.14rem .5rem; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text-3); }
+        .hdr-val { font-family:var(--mono); font-size:.8rem; color:var(--text); word-break:break-all; padding:.36rem .52rem; border-radius:7px; background:var(--surface); border:1px solid var(--border); }
+        .hdr-note { margin:.35rem 0 0; font-size:.78rem; color:var(--text-2); line-height:1.5; }
+        .csp-grid { display:grid; gap:.4rem; margin-top:.45rem; }
+        .csp-row { display:flex; flex-wrap:wrap; gap:.4rem; align-items:baseline; font-size:.77rem; padding:.32rem .5rem; border-radius:7px; background:var(--surface); border:1px solid var(--border); }
+        .csp-dir { font-family:var(--mono); font-weight:700; color:var(--text); min-width:9rem; }
+        .csp-src { font-family:var(--mono); color:var(--text-2); word-break:break-all; }
+        .csp-risk { color:var(--danger); font-weight:700; }
+    </style>
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">HTTP · CORS · CSP · Cookie</p></div>
+    <h1><span class="title">HTTP 报文头与安全诊断</span></h1>
+    <p class="lead">粘贴原始 HTTP 请求/响应头（cURL -i 输出或浏览器 DevTools 复制的键值列表），本地拆解缓存策略、Set-Cookie 属性、CORS 跨域规则与 CSP 安全响应头。</p>
+
+    <div class="tool-grid">
+        <section class="panel">
+            <h2>原始 HTTP 报文头输入</h2>
+            <textarea id="rawHeaders" data-zk-pipe class="raw-input" spellcheck="false" aria-label="原始 HTTP 请求头或响应头" placeholder="粘贴 HTTP/1.1 200 OK 响应头、GET /api HTTP/1.1 请求头或 Header: Value 列表…"></textarea>
+            <div class="sample-bar">
+                <button class="btn" type="button" id="sampleRiskBtn">问题诊断示例（CORS/Cookie/CSP）</button>
+                <button class="btn" type="button" id="sampleHardenedBtn">高安全响应头示例</button>
+                <button class="btn" type="button" id="sampleReqBtn">HTTP 请求头示例</button>
+                <button class="btn" type="button" id="copyJsonBtn">复制 JSON 报告</button>
+                <button class="btn danger" type="button" id="clearBtn">清空</button>
+            </div>
+        </section>
+
+        <section class="panel" aria-live="polite">
+            <h2>安全、跨域与缓存体检结论</h2>
+            <div class="summary-strip" id="summaryStrip"></div>
+            <div class="audit-list" id="auditList">
+                <p class="hint">粘贴 HTTP 报文头后实时显示缓存、CORS、Cookie 与安全头审计结果。</p>
+            </div>
+
+            <h2 style="margin-top:1.3rem">逐字段语义解析</h2>
+            <div class="hdr-list" id="headerList"></div>
+        </section>
+    </div>
+
+    <section class="seo-notes">
+        <h2>关于 HTTP 报文头与安全策略诊断器</h2>
+        <p>在排查接口跨域报错（CORS）、CDN 缓存未命中、登录态 Cookie 写入失败或配置全站 CSP（Content-Security-Policy）安全头时，手工比对长串键值极易遗漏隐蔽冲突。例如：Access-Control-Allow-Origin: * 与 Access-Control-Allow-Credentials: true 同时出现会被浏览器直接阻断；动态返回指定域名的 Allow-Origin 却漏配 Vary: Origin 会引发 CDN 缓存跨站污染；SameSite=None 的 Cookie 未携带 Secure 属性会被现代浏览器静默丢弃。本工具全程在浏览器本地完成报文解析与规则核验，且默认关闭敏感输入本地草稿保存，可放心排查含真实 Cookie 或 Authorization 的线上抓包记录。</p>
+        <h2>常见问题</h2>
+        <details><summary>Cache-Control 里的 no-cache 和 no-store 有什么本质区别？</summary><p>no-cache 并不是「禁止缓存」，而是允许浏览器或 CDN 存储响应副本，但在下次复用前必须携带 If-None-Match（ETag）或 If-Modified-Since 向源站发起协商校验（命中 304）；no-store 才是真正彻底禁止任何浏览器与中间代理把响应写入磁盘或内存缓存。</p></details>
+        <details><summary>为什么配置了 Access-Control-Allow-Origin: * 还是报跨域错误？</summary><p>最常见的原因是前端请求开启了凭证携带（fetch 的 credentials: 'include' 或 axios 的 withCredentials: true）。按 Fetch 规范，携带 Cookie 或认证凭证的跨域请求严禁响应通配符 *，服务端必须显式回显具体源域名并同时设置 Vary: Origin。</p></details>
+        <details><summary>粘贴包含真实 Cookie 或 Bearer Token 的报文安全吗？</summary><p>安全。本页面所有语法解析与安全审计均在当前浏览器标签页内存中离线执行，不会向任何服务器发送报文数据；同时本工具已启用敏感输入保护，默认不向 localStorage 自动保存草稿。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"HTTP 报文头与安全诊断","url":"https://tools.zktww.cn/tools/http-header-analyzer/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线 HTTP 请求头与响应头解析诊断工具：本地逐项拆解 Cache-Control 缓存、Set-Cookie 安全属性、CORS 跨域冲突与 CSP/HSTS 响应头。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Cache-Control 里的 no-cache 和 no-store 有什么本质区别？","acceptedAnswer":{"@type":"Answer","text":"no-cache 允许存储副本但每次复用前必须携带 ETag 向源站协商校验；no-store 则是彻底禁止浏览器和中间代理将响应写入任何磁盘或内存缓存。"}},{"@type":"Question","name":"为什么配置了 Access-Control-Allow-Origin: * 还是报跨域错误？","acceptedAnswer":{"@type":"Answer","text":"当请求开启了 credentials: 'include' 携带凭证时，浏览器规范严禁响应通配符 *，服务端必须返回具体源域名并配置 Vary: Origin。"}},{"@type":"Question","name":"粘贴包含真实 Cookie 或 Bearer Token 的报文安全吗？","acceptedAnswer":{"@type":"Answer","text":"安全。所有报文解析与审计均在当前浏览器本地执行，不上传任何服务器，且默认关闭敏感内容本地草稿自动保存。"}}]}]}</script>
+</main>
+<script>
+var HeaderEngine = (function () {
+    "use strict";
+
+    var HEADER_DOCS = {
+        "cache-control": ["缓存控制", "定义浏览器与 CDN 共享缓存的存储策略、有效期（max-age / s-maxage）与重验证规则。"],
+        "expires": ["缓存控制", "HTTP/1.0 绝对过期时间；若同时存在 Cache-Control: max-age 则优先使用 Cache-Control。"],
+        "etag": ["缓存控制", "资源版本强/弱校验标识符，配合 If-None-Match 实现 304 协商缓存。"],
+        "last-modified": ["缓存控制", "资源最后修改时间，配合 If-Modified-Since 进行协商缓存校验。"],
+        "age": ["缓存控制", "响应已在 CDN 或代理缓存中驻留的秒数。"],
+        "vary": ["缓存控制", "声明代理/CDN 区分缓存副本所依据的请求头（如 Origin、Accept-Encoding）。"],
+        "pragma": ["缓存控制", "遗留的 HTTP/1.0 客户端请求头（Pragma: no-cache），现代响应应使用 Cache-Control。"],
+        "x-cache": ["缓存控制", "CDN 或反向代理返回的缓存命中状态（如 HIT / MISS / BYPASS）。"],
+        "cf-cache-status": ["缓存控制", "Cloudflare 边缘节点缓存状态（HIT / MISS / DYNAMIC / REVALIDATED）。"],
+        "set-cookie": ["Cookie 与会话", "服务端向客户端下发 Cookie，应重点核查 HttpOnly、Secure 与 SameSite 属性。"],
+        "cookie": ["Cookie 与会话", "客户端随请求发送给服务端的会话键值对（含敏感凭证，请勿外泄）。"],
+        "authorization": ["安全与鉴权", "客户端携带的身份认证凭据（如 Bearer JWT 或 Basic 认证，请注意脱敏）。"],
+        "www-authenticate": ["安全与鉴权", "401 未授权响应中指明服务端要求的认证方案与保护域（realm）。"],
+        "strict-transport-security": ["安全策略", "HSTS：强制浏览器在有效期内仅通过 HTTPS 访问该站点，防范 SSL 剥离降级攻击。"],
+        "content-security-policy": ["安全策略", "CSP：限制脚本、样式、图片、框架与连接的可信来源，核心防御 XSS 与数据注入。"],
+        "content-security-policy-report-only": ["安全策略", "CSP 仅上报模式：记录违规行为但不实际拦截页面资源加载，适合上线前灰度测试。"],
+        "x-content-type-options": ["安全策略", "设置为 nosniff 可禁止浏览器猜测 MIME 类型，防止上传文件被当作可执行脚本解析。"],
+        "x-frame-options": ["安全策略", "控制页面是否允许被 iframe 嵌套（DENY / SAMEORIGIN），防御点击劫持。"],
+        "referrer-policy": ["安全策略", "控制跨域跳转或请求时 Referer 头携带的来源 URL 粒度。"],
+        "permissions-policy": ["安全策略", "控制当前页面及嵌套 iframe 可调用的浏览器敏感硬件与 API（摄像头、麦克风、定位等）。"],
+        "cross-origin-opener-policy": ["安全策略", "COOP：隔离顶层窗口浏览上下文组，防范跨窗口侧信道攻击。"],
+        "cross-origin-embedder-policy": ["安全策略", "COEP：要求所有跨域子资源显式授权加载（启用 SharedArrayBuffer 的前提之一）。"],
+        "cross-origin-resource-policy": ["安全策略", "CORP：限制当前资源可被同源、同站还是任意跨域页面加载。"],
+        "access-control-allow-origin": ["跨域共享 (CORS)", "指定允许跨域读取此响应的前端源（Origin）或通配符 *。"],
+        "access-control-allow-credentials": ["跨域共享 (CORS)", "为 true 时允许前端跨域请求读取带 Cookie / Authorization 的响应。"],
+        "access-control-allow-methods": ["跨域共享 (CORS)", "预检请求（OPTIONS）响应中声明允许的跨域 HTTP 方法列表。"],
+        "access-control-allow-headers": ["跨域共享 (CORS)", "预检响应中声明允许前端跨域携带的自定义请求头列表。"],
+        "access-control-expose-headers": ["跨域共享 (CORS)", "声明允许前端 JS 通过 response.headers 读取的非默认响应头。"],
+        "access-control-max-age": ["跨域共享 (CORS)", "浏览器缓存 OPTIONS 预检结果的秒数，合理设置可减少额外握手延迟。"],
+        "origin": ["跨域共享 (CORS)", "浏览器在跨域请求或 POST 请求中自动附带的当前页面源（协议+域名+端口）。"],
+        "content-type": ["内容与编码", "报文主体的媒体类型（MIME）与字符编码（如 application/json; charset=utf-8）。"],
+        "content-encoding": ["内容与编码", "响应主体的传输压缩算法（br / zstd / gzip / deflate）。"],
+        "content-length": ["内容与编码", "报文主体的字节长度。"],
+        "content-disposition": ["内容与编码", "控制内容在浏览器内联展示（inline）还是触发文件下载（attachment; filename=...）。"],
+        "accept": ["内容与编码", "客户端声明可接收的响应 MIME 类型及权重。"],
+        "accept-encoding": ["内容与编码", "客户端支持的压缩算法列表（如 gzip, deflate, br, zstd）。"],
+        "accept-language": ["内容与编码", "客户端偏好的自然语言与地区代码。"],
+        "location": ["常规与连接", "3xx 重定向目标地址或 201 Created 新建资源的 URI。"],
+        "host": ["常规与连接", "请求的目标主机域名与端口号（HTTP/1.1 必填头）。"],
+        "user-agent": ["常规与连接", "发起请求的浏览器、操作系统、客户端 SDK 或爬虫标识字符串。"],
+        "referer": ["常规与连接", "发起当前请求的上游来源页面地址。"],
+        "server": ["常规与连接", "源站或网关软件标识（建议在生产环境隐藏具体版本号）。"],
+        "x-powered-by": ["常规与连接", "后端运行时或框架标识（如 Express / PHP，建议移除以减少指纹暴露）。"],
+        "x-forwarded-for": ["常规与连接", "经过反向代理或负载均衡链路时的客户端原始 IP 与各级代理 IP 列表。"],
+        "x-real-ip": ["常规与连接", "反向代理传递给上游应用的真实客户端 IP。"]
+    };
+
+    function parseRawHeaders(raw) {
+        var text = String(raw || "").replace(/\r\n/g, "\n").trim();
+        if (!text) return { kind: "empty", startLine: null, statusCode: null, headers: [] };
+
+        /* Separate header block from optional HTTP body */
+        var blankIdx = text.indexOf("\n\n");
+        if (blankIdx !== -1) text = text.slice(0, blankIdx);
+
+        var lines = text.split("\n");
+        var startLine = null;
+        var kind = "headers";
+        var statusCode = null;
+        var headers = [];
+
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            if (!line.trim()) continue;
+
+            if (i === 0) {
+                var statusMatch = /^HTTP\/(\d(?:\.\d)?)\s+(\d{3})(?:\s+(.*))?$/i.exec(line.trim());
+                if (statusMatch) {
+                    kind = "response";
+                    statusCode = parseInt(statusMatch[2], 10);
+                    startLine = line.trim();
+                    continue;
+                }
+                var reqMatch = /^(GET|POST|PUT|DELETE|PATCH|HEAD|OPTIONS|TRACE|CONNECT)\s+(\S+)(?:\s+HTTP\/\S+)?$/i.exec(line.trim());
+                if (reqMatch) {
+                    kind = "request";
+                    startLine = line.trim();
+                    continue;
+                }
+            }
+
+            /* Folded continuation line */
+            if (/^[ \t]+/.test(line) && headers.length) {
+                headers[headers.length - 1].value += " " + line.trim();
+                continue;
+            }
+
+            /* HTTP/2 pseudo-headers like :status: 200 or :method: GET */
+            if (line.charAt(0) === ":") {
+                var secondColon = line.indexOf(":", 1);
+                if (secondColon > 1) {
+                    var pName = line.slice(0, secondColon).trim().toLowerCase();
+                    var pVal = line.slice(secondColon + 1).trim();
+                    if (pName === ":status" && /^\d{3}$/.test(pVal)) {
+                        kind = "response";
+                        statusCode = parseInt(pVal, 10);
+                    } else if (pName === ":method") {
+                        kind = "request";
+                    }
+                    headers.push({ name: pName, lower: pName, value: pVal });
+                    continue;
+                }
+            }
+
+            var colon = line.indexOf(":");
+            if (colon > 0) {
+                var name = line.slice(0, colon).trim();
+                var val = line.slice(colon + 1).trim();
+                headers.push({ name: name, lower: name.toLowerCase(), value: val });
+            }
+        }
+
+        if (kind === "headers") {
+            var hasResOnly = headers.some(function (h) {
+                return /^(set-cookie|strict-transport-security|content-security-policy|access-control-allow-origin|etag|age|server|www-authenticate)$/.test(h.lower);
+            });
+            var hasReqOnly = headers.some(function (h) {
+                return /^(host|user-agent|cookie|authorization|origin|referer|accept-language)$/.test(h.lower);
+            });
+            if (hasResOnly && !hasReqOnly) kind = "response";
+            else if (hasReqOnly && !hasResOnly) kind = "request";
+        }
+
+        return { kind: kind, startLine: startLine, statusCode: statusCode, headers: headers };
+    }
+
+    function formatDuration(sec) {
+        if (!isFinite(sec) || sec < 0) return sec + " 秒";
+        if (sec === 0) return "0 秒（立即过期）";
+        if (sec < 60) return sec + " 秒";
+        if (sec < 3600) return (sec / 60).toFixed(sec % 60 ? 1 : 0) + " 分钟（" + sec + "s）";
+        if (sec < 86400) return (sec / 3600).toFixed(sec % 3600 ? 1 : 0) + " 小时（" + sec + "s）";
+        return (sec / 86400).toFixed(sec % 86400 ? 1 : 0) + " 天（" + sec + "s）";
+    }
+
+    function parseCsp(value) {
+        return String(value || "").split(";").map(function (part) {
+            return part.trim();
+        }).filter(Boolean).map(function (part) {
+            var tokens = part.split(/\s+/);
+            var directive = tokens[0].toLowerCase();
+            var sources = tokens.slice(1);
+            var risks = sources.filter(function (s) {
+                return s === "'unsafe-inline'" || s === "'unsafe-eval'" || s === "*" || s === "data:" && directive === "script-src";
+            });
+            return { directive: directive, sources: sources, risks: risks };
+        });
+    }
+
+    function parseSetCookie(raw) {
+        var parts = String(raw || "").split(";").map(function (p) { return p.trim(); }).filter(Boolean);
+        if (!parts.length) return null;
+        var eq = parts[0].indexOf("=");
+        var cookieName = eq > 0 ? parts[0].slice(0, eq).trim() : parts[0];
+        var attrs = { httpOnly: false, secure: false, sameSite: null, domain: null, path: null };
+        for (var i = 1; i < parts.length; i++) {
+            var kv = parts[i].split("=");
+            var k = kv[0].trim().toLowerCase();
+            var v = kv.slice(1).join("=").trim();
+            if (k === "httponly") attrs.httpOnly = true;
+            else if (k === "secure") attrs.secure = true;
+            else if (k === "samesite") attrs.sameSite = v;
+            else if (k === "domain") attrs.domain = v;
+            else if (k === "path") attrs.path = v;
+        }
+        return { name: cookieName, attrs: attrs };
+    }
+
+    function analyze(raw) {
+        var parsed = parseRawHeaders(raw);
+        var headers = parsed.headers;
+        var findings = [];
+        var map = {};
+        headers.forEach(function (h) {
+            if (!map[h.lower]) map[h.lower] = [];
+            map[h.lower].push(h.value);
+        });
+        function first(k) { return map[k] ? map[k][0] : null; }
+
+        if (!headers.length) {
+            return { parsed: parsed, findings: [], enriched: [] };
+        }
+
+        /* 1. CORS Audit */
+        var acao = first("access-control-allow-origin");
+        var acac = first("access-control-allow-credentials");
+        var varyAll = (map["vary"] || []).join(", ").toLowerCase();
+        if (acao !== null) {
+            if (acao.trim() === "*" && acac && acac.trim().toLowerCase() === "true") {
+                findings.push({
+                    level: "bad",
+                    title: "CORS 致命冲突：Allow-Origin: * 与 Allow-Credentials: true 不能同时启用",
+                    detail: "根据 Fetch 标准，携带 Cookie 或凭证的跨域请求严禁响应通配符 *，浏览器会直接拦截响应。请将 Allow-Origin 改为具体源域名并添加 Vary: Origin。"
+                });
+            } else if (acao.trim() === "null") {
+                findings.push({
+                    level: "bad",
+                    title: "CORS 安全风险：Access-Control-Allow-Origin 被设置为 null",
+                    detail: "攻击者可通过沙箱 iframe（sandbox 属性）构造 Origin: null 的请求读取敏感跨域响应，切勿在生产环境反射 null 源。"
+                });
+            } else if (acao.trim() !== "*" && varyAll.indexOf("origin") === -1 && varyAll.indexOf("*") === -1) {
+                findings.push({
+                    level: "warn",
+                    title: "CORS 缓存污染风险：返回了具体源域名但缺少 Vary: Origin",
+                    detail: "当前 Allow-Origin 为「" + acao + "」，但响应未包含 Vary: Origin，可能导致 CDN 或共享缓存把该站点的跨域头错误返回给其他合法域名。"
+                });
+            } else {
+                findings.push({
+                    level: "ok",
+                    title: "CORS 跨域响应头语法一致",
+                    detail: "允许的跨域源为「" + acao + "」" + (acac === "true" ? "（支持携带凭证且已配置 Vary: Origin）。" : "。")
+                });
+            }
+        }
+
+        /* 2. Set-Cookie Audit */
+        (map["set-cookie"] || []).forEach(function (sc) {
+            var c = parseSetCookie(sc);
+            if (!c) return;
+            var ss = c.attrs.sameSite ? c.attrs.sameSite.toLowerCase() : null;
+            if (ss === "none" && !c.attrs.secure) {
+                findings.push({
+                    level: "bad",
+                    title: "Cookie「" + c.name + "」将被浏览器丢弃：SameSite=None 缺少 Secure",
+                    detail: "现代浏览器强制要求 SameSite=None 的跨站 Cookie 必须同时携带 Secure 属性并通过 HTTPS 传输。"
+                });
+            }
+            if (c.name.indexOf("__Host-") === 0 && (!c.attrs.secure || c.attrs.domain || c.attrs.path !== "/")) {
+                findings.push({
+                    level: "bad",
+                    title: "Cookie「" + c.name + "」违反 __Host- 前缀规范",
+                    detail: "__Host- 前缀要求必须包含 Secure、Path=/，且绝对不能设置 Domain 属性，否则浏览器会直接拒绝存储。"
+                });
+            }
+            var missingFlags = [];
+            if (!c.attrs.secure) missingFlags.push("Secure");
+            if (!c.attrs.httpOnly) missingFlags.push("HttpOnly");
+            if (!c.attrs.sameSite) missingFlags.push("SameSite");
+            if (missingFlags.length) {
+                findings.push({
+                    level: "warn",
+                    title: "Cookie「" + c.name + "」建议补齐安全属性：" + missingFlags.join(" / "),
+                    detail: "HttpOnly 可阻止 XSS 脚本通过 document.cookie 窃取凭据；Secure 防止明文 HTTP 泄露；显式声明 SameSite=Lax 或 Strict 可缓解 CSRF。"
+                });
+            } else if (ss !== "none" || c.attrs.secure) {
+                findings.push({
+                    level: "ok",
+                    title: "Cookie「" + c.name + "」安全属性完整",
+                    detail: "已同时启用 Secure、HttpOnly 与 SameSite=" + c.attrs.sameSite + "。"
+                });
+            }
+        });
+
+        /* 3. Cache-Control Audit */
+        var ccRaw = (map["cache-control"] || []).join(", ");
+        if (ccRaw) {
+            var ccLower = ccRaw.toLowerCase();
+            var hasNoStore = /\bno-store\b/.test(ccLower);
+            var hasNoCache = /\bno-cache\b/.test(ccLower);
+            var maxAgeM = /\bmax-age=(\d+)/.exec(ccLower);
+            var sMaxAgeM = /\bs-maxage=(\d+)/.exec(ccLower);
+            if (hasNoStore && (maxAgeM && parseInt(maxAgeM[1], 10) > 0 || /\bpublic\b/.test(ccLower))) {
+                findings.push({
+                    level: "warn",
+                    title: "Cache-Control 指令存在冲突：同时声明了 no-store 与 public / max-age",
+                    detail: "no-store 优先级最高，会禁止浏览器与 CDN 落盘存储任何副本，同行的 max-age 或 public 将失效。"
+                });
+            } else if (hasNoStore) {
+                findings.push({
+                    level: "info",
+                    title: "缓存策略：彻底禁用缓存（no-store）",
+                    detail: "浏览器与任何中间 CDN 均不会存储此响应，适合高敏感个人数据或动态鉴权接口。"
+                });
+            } else if (hasNoCache) {
+                findings.push({
+                    level: "info",
+                    title: "缓存策略：每次复用前强制协商校验（no-cache）",
+                    detail: "允许缓存存储副本，但复用前必须向源站验证 ETag / Last-Modified（适合 index.html 入口文件）。"
+                });
+            } else if (maxAgeM || sMaxAgeM) {
+                var partsDesc = [];
+                if (maxAgeM) partsDesc.push("浏览器本地缓存 " + formatDuration(parseInt(maxAgeM[1], 10)));
+                if (sMaxAgeM) partsDesc.push("CDN 共享缓存 " + formatDuration(parseInt(sMaxAgeM[1], 10)));
+                if (/\bimmutable\b/.test(ccLower)) partsDesc.push("带 immutable 指纹永不重验");
+                findings.push({
+                    level: "ok",
+                    title: "缓存策略清晰：" + partsDesc.join(" · "),
+                    detail: "原始指令：" + ccRaw
+                });
+            }
+        }
+
+        /* 4. CSP & HSTS & Security Headers Audit (for response) */
+        var cspRaw = first("content-security-policy") || first("content-security-policy-report-only");
+        var cspParsed = cspRaw ? parseCsp(cspRaw) : [];
+        if (cspRaw) {
+            var riskyDirs = [];
+            cspParsed.forEach(function (d) {
+                if (d.risks.length && (d.directive === "script-src" || d.directive === "default-src")) {
+                    riskyDirs.push(d.directive + " 含 " + d.risks.join(", "));
+                }
+            });
+            if (riskyDirs.length) {
+                findings.push({
+                    level: "warn",
+                    title: "CSP 脚本策略较宽松：" + riskyDirs.join("；"),
+                    detail: "允许 'unsafe-inline'、'unsafe-eval' 或通配符 * 会显著削弱 CSP 对 XSS 注入的拦截效果，建议迁移至 Nonce 或 Hash 白名单。"
+                });
+            } else {
+                findings.push({
+                    level: "ok",
+                    title: "已启用严格的 Content-Security-Policy 策略",
+                    detail: "共解析出 " + cspParsed.length + " 条资源指令，未在核心脚本源中发现高危通配符。"
+                });
+            }
+        }
+
+        var hsts = first("strict-transport-security");
+        if (hsts) {
+            var hstsAge = /\bmax-age=(\d+)/i.exec(hsts);
+            var sec = hstsAge ? parseInt(hstsAge[1], 10) : 0;
+            if (sec < 15552000) {
+                findings.push({
+                    level: "warn",
+                    title: "HSTS 有效期偏短（当前为 " + formatDuration(sec) + "）",
+                    detail: "生产站点建议将 Strict-Transport-Security 的 max-age 设为至少 180 天（15552000 秒）或 1 年（31536000 秒）。"
+                });
+            } else {
+                findings.push({
+                    level: "ok",
+                    title: "已启用长效 HSTS 强制 HTTPS（" + formatDuration(sec) + "）",
+                    detail: hsts
+                });
+            }
+        }
+
+        if (parsed.kind === "response") {
+            var xcto = first("x-content-type-options");
+            if (!xcto || xcto.toLowerCase() !== "nosniff") {
+                findings.push({
+                    level: "info",
+                    title: "建议补充 X-Content-Type-Options: nosniff",
+                    detail: "单行轻量响应头即可阻止浏览器对响应内容做非预期的 MIME 嗅探执行。"
+                });
+            }
+            var srv = first("server");
+            var xpb = first("x-powered-by");
+            if ((srv && /\/\d/.test(srv)) || xpb) {
+                findings.push({
+                    level: "info",
+                    title: "技术栈指纹暴露：" + [srv ? "Server: " + srv : "", xpb ? "X-Powered-By: " + xpb : ""].filter(Boolean).join(" / "),
+                    detail: "隐藏精确服务端软件版本号（如 nginx server_tokens off）可减少自动化漏洞扫描器的针对性探测。"
+                });
+            }
+        }
+
+        if ((map["authorization"] || map["cookie"]) && parsed.kind !== "response") {
+            findings.push({
+                level: "info",
+                title: "检测到请求包含身份凭证（Authorization / Cookie）",
+                detail: "本页默认已关闭本地草稿保存；如需截图或导出报告发给他人，请先脱敏隐藏真实凭据值。"
+            });
+        }
+
+        var enriched = headers.map(function (h) {
+            var doc = HEADER_DOCS[h.lower];
+            var cat = doc ? doc[0] : (h.lower.indexOf("x-") === 0 || h.lower.indexOf("cf-") === 0 ? "扩展与网关头" : "自定义或其他头");
+            var desc = doc ? doc[1] : "自定义或代理扩展 HTTP 头字段。";
+            return {
+                name: h.name,
+                lower: h.lower,
+                value: h.value,
+                category: cat,
+                description: desc,
+                csp: (h.lower === "content-security-policy" || h.lower === "content-security-policy-report-only") ? parseCsp(h.value) : null
+            };
+        });
+
+        return { parsed: parsed, findings: findings, enriched: enriched };
+    }
+
+    return {
+        parseRawHeaders: parseRawHeaders,
+        parseCsp: parseCsp,
+        parseSetCookie: parseSetCookie,
+        analyze: analyze
+    };
+})();
+
+if (typeof document !== "undefined") {
+    (function () {
+        "use strict";
+        var inputEl = document.getElementById("rawHeaders");
+        var summaryEl = document.getElementById("summaryStrip");
+        var auditEl = document.getElementById("auditList");
+        var headerListEl = document.getElementById("headerList");
+        var lastReport = null;
+
+        var SAMPLE_RISK = [
+            "HTTP/1.1 200 OK",
+            "Server: nginx/1.18.0",
+            "X-Powered-By: Express",
+            "Content-Type: application/json; charset=utf-8",
+            "Cache-Control: public, no-store, max-age=3600",
+            "Access-Control-Allow-Origin: *",
+            "Access-Control-Allow-Credentials: true",
+            "Set-Cookie: sid=98a7f6c5e4d3; Path=/; SameSite=None",
+            "Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' *; img-src * data:"
+        ].join("\n");
+
+        var SAMPLE_HARDENED = [
+            "HTTP/2 200",
+            "content-type: text/html; charset=utf-8",
+            "cache-control: public, max-age=0, s-maxage=86400, must-revalidate",
+            "strict-transport-security: max-age=63072000; includeSubDomains; preload",
+            "content-security-policy: default-src 'self'; script-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'",
+            "x-content-type-options: nosniff",
+            "referrer-policy: strict-origin-when-cross-origin",
+            "access-control-allow-origin: https://tools.zktww.cn",
+            "access-control-allow-credentials: true",
+            "vary: Origin, Accept-Encoding",
+            "set-cookie: __Host-sess=eyJhbGciOiaca; Path=/; Secure; HttpOnly; SameSite=Lax"
+        ].join("\n");
+
+        var SAMPLE_REQ = [
+            "POST /v1/orders/checkout HTTP/1.1",
+            "Host: api.example.com",
+            "Origin: https://shop.example.com",
+            "User-Agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept: application/json",
+            "Accept-Encoding: gzip, deflate, br, zstd",
+            "Content-Type: application/json",
+            "Authorization: Bearer <redacted-demo-token>"
+        ].join("\n");
+
+        function makeBadge(text, cls) {
+            var span = document.createElement("span");
+            span.className = "pill-badge" + (cls ? " " + cls : "");
+            span.textContent = text;
+            return span;
+        }
+
+        function render() {
+            var raw = inputEl.value;
+            if (!raw.trim()) {
+                lastReport = null;
+                summaryEl.innerHTML = "";
+                auditEl.innerHTML = "<p class='hint'>粘贴 HTTP 报文头后实时显示缓存、CORS、Cookie 与安全头审计结果。</p>";
+                headerListEl.innerHTML = "";
+                return;
+            }
+            var report = HeaderEngine.analyze(raw);
+            lastReport = report;
+            summaryEl.innerHTML = "";
+
+            if (!report.enriched.length) {
+                auditEl.innerHTML = "<p class='hint'>未识别到「Header: Value」格式的报文头，请检查输入格式。</p>";
+                headerListEl.innerHTML = "";
+                return;
+            }
+
+            var kindText = report.parsed.kind === "response"
+                ? ("响应报文" + (report.parsed.statusCode ? " · HTTP " + report.parsed.statusCode : ""))
+                : (report.parsed.kind === "request" ? "请求报文" : "报文头列表");
+            summaryEl.appendChild(makeBadge(kindText, ""));
+            summaryEl.appendChild(makeBadge("共 " + report.enriched.length + " 个字段", ""));
+
+            var badCount = report.findings.filter(function (f) { return f.level === "bad"; }).length;
+            var warnCount = report.findings.filter(function (f) { return f.level === "warn"; }).length;
+            var okCount = report.findings.filter(function (f) { return f.level === "ok"; }).length;
+            if (badCount) summaryEl.appendChild(makeBadge(badCount + " 项严重冲突", "bad"));
+            if (warnCount) summaryEl.appendChild(makeBadge(warnCount + " 项风险提示", "warn"));
+            if (okCount) summaryEl.appendChild(makeBadge(okCount + " 项策略合规", "ok"));
+
+            auditEl.innerHTML = "";
+            if (!report.findings.length) {
+                auditEl.innerHTML = "<p class='hint'>未检出异常的缓存、CORS、Cookie 或安全策略冲突。</p>";
+            } else {
+                report.findings.forEach(function (f) {
+                    var box = document.createElement("div");
+                    box.className = "audit-item " + f.level;
+                    var b = document.createElement("b");
+                    b.textContent = f.title;
+                    var p = document.createElement("p");
+                    p.textContent = f.detail;
+                    box.appendChild(b);
+                    box.appendChild(p);
+                    auditEl.appendChild(box);
+                });
+            }
+
+            headerListEl.innerHTML = "";
+            report.enriched.forEach(function (h) {
+                var card = document.createElement("div");
+                card.className = "hdr-card";
+                var top = document.createElement("div");
+                top.className = "hdr-top";
+                var nameSpan = document.createElement("span");
+                nameSpan.className = "hdr-name";
+                nameSpan.textContent = h.name;
+                var catSpan = document.createElement("span");
+                catSpan.className = "hdr-cat";
+                catSpan.textContent = h.category;
+                top.appendChild(nameSpan);
+                top.appendChild(catSpan);
+
+                var valDiv = document.createElement("div");
+                valDiv.className = "hdr-val";
+                valDiv.textContent = h.value || "(空值)";
+
+                var noteP = document.createElement("p");
+                noteP.className = "hdr-note";
+                noteP.textContent = h.description;
+
+                card.appendChild(top);
+                card.appendChild(valDiv);
+
+                if (h.csp && h.csp.length) {
+                    var cspBox = document.createElement("div");
+                    cspBox.className = "csp-grid";
+                    h.csp.forEach(function (d) {
+                        var r = document.createElement("div");
+                        r.className = "csp-row";
+                        var dSpan = document.createElement("span");
+                        dSpan.className = "csp-dir";
+                        dSpan.textContent = d.directive;
+                        var sSpan = document.createElement("span");
+                        sSpan.className = "csp-src";
+                        if (!d.sources.length) {
+                            sSpan.textContent = "(无附加源参数)";
+                        } else {
+                            d.sources.forEach(function (tok, idx) {
+                                if (idx > 0) sSpan.appendChild(document.createTextNode(" "));
+                                var tEl = document.createElement("span");
+                                if (d.risks.indexOf(tok) !== -1) tEl.className = "csp-risk";
+                                tEl.textContent = tok;
+                                sSpan.appendChild(tEl);
+                            });
+                        }
+                        r.appendChild(dSpan);
+                        r.appendChild(sSpan);
+                        cspBox.appendChild(r);
+                    });
+                    card.appendChild(cspBox);
+                }
+
+                card.appendChild(noteP);
+                headerListEl.appendChild(card);
+            });
+        }
+
+        inputEl.addEventListener("input", render);
+        document.getElementById("sampleRiskBtn").addEventListener("click", function () {
+            inputEl.value = SAMPLE_RISK;
+            inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        document.getElementById("sampleHardenedBtn").addEventListener("click", function () {
+            inputEl.value = SAMPLE_HARDENED;
+            inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        document.getElementById("sampleReqBtn").addEventListener("click", function () {
+            inputEl.value = SAMPLE_REQ;
+            inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+        });
+        document.getElementById("copyJsonBtn").addEventListener("click", function () {
+            if (!lastReport || !lastReport.enriched.length) return;
+            var payload = JSON.stringify({
+                type: lastReport.parsed.kind,
+                startLine: lastReport.parsed.startLine,
+                statusCode: lastReport.parsed.statusCode,
+                findings: lastReport.findings,
+                headers: lastReport.enriched.map(function (h) {
+                    return { name: h.name, value: h.value, category: h.category };
+                })
+            }, null, 2);
+            (window.copyText ? window.copyText(payload) : navigator.clipboard.writeText(payload)).then(function () {
+                if (window.zkToast) window.zkToast("已复制 JSON 诊断报告");
+            });
+        });
+        document.getElementById("clearBtn").addEventListener("click", function () {
+            inputEl.value = "";
+            inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+            inputEl.focus();
+        });
+
+        if (!inputEl.value) {
+            inputEl.value = SAMPLE_RISK;
+        }
+        render();
+    })();
+}
+</script>
+</body>
+</html>

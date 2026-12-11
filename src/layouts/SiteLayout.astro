@@ -11,9 +11,10 @@ interface Props {
     locale: "zh-CN" | "en";
     path: string;
     noindex?: boolean;
+    jsonLd?: string | null;
 }
 
-const { title, description, locale, path, noindex = false } = Astro.props;
+const { title, description, locale, path, noindex = false, jsonLd = null } = Astro.props;
 const origin = "https://tools.zktww.cn";
 const localToolEntries = tools.filter((tool) => tool.type === "tool");
 const localTools = localToolEntries.length;
@@ -87,6 +88,7 @@ const siteJsonLd = isHome
       </>
     )}
     {siteJsonLd && <script is:inline type="application/ld+json" set:html={siteJsonLd} />}
+    {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
   </head>
   <body>
     <div class="site-ambient" aria-hidden="true"></div>

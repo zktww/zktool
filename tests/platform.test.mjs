@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import ts from 'typescript';
 import { versionAssets } from '../scripts/version-assets.mjs';
+import { collections } from '../src/data/collections.mjs';
 
 test('legacy loader preserves scripts containing an exported HTML body', async () => {
   const source = await readFile(new URL('../src/lib/legacy.ts', import.meta.url), 'utf8');
@@ -76,7 +77,7 @@ async function toolkitHarness(pathname = '/tools/jwt-decoder/') {
   return { ...context, input, secret, output, stored, parent, flush() { const jobs = [...timers.values()]; timers.clear(); jobs.forEach(fn => fn()); } };
 }
 
-for (const locale of ['', '/en']) for (const slug of ['jwt-decoder', 'aes-tool', 'curl-parser', 'docker-compose-converter', 'id-card-checker']) {
+for (const locale of ['', '/en']) for (const slug of ['jwt-decoder', 'aes-tool', 'curl-parser', 'docker-compose-converter', 'id-card-checker', 'http-header-analyzer']) {
   test(`sensitive drafts require fresh opt-in: ${locale}/tools/${slug}/`, async () => {
     const path = `${locale}/tools/${slug}/`;
     const h = await toolkitHarness(path);
@@ -164,6 +165,22 @@ test('registry entries reference valid groups, layout tiers, and source files', 
     if (item.type === 'tool') {
       const html = await readFile(new URL(`../src/${item.path}index.html`, import.meta.url), 'utf8');
       assert.match(html, /<!DOCTYPE html>/i);
+    }
+  }
+
+  const localSlugs = new Set(
+    sandbox.ZKTOOL_REGISTRY
+      .filter((it) => it.type === 'tool')
+      .map((it) => it.path.replace(/^tools\//, '').replace(/\/$/, ''))
+  );
+  const colSlugs = new Set();
+  for (const col of collections) {
+    assert.ok(!colSlugs.has(col.slug), `duplicate collection slug: ${col.slug}`);
+    colSlugs.add(col.slug);
+    assert.ok(col['zh-CN'].description.length >= 100 && col.en.description.length >= 100, `collection ${col.slug} description < 100 chars`);
+    assert.ok(col.steps.length >= 3, `collection ${col.slug} must contain at least 3 tools`);
+    for (const step of col.steps) {
+      assert.ok(localSlugs.has(step.slug), `collection ${col.slug} references unknown tool ${step.slug}`);
     }
   }
 });

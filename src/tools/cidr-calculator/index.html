@@ -38,7 +38,7 @@
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
     <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
     <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"速查参考","item":"https://tools.zktww.cn/#domain-ref"},{"@type":"ListItem","position":3,"name":"CIDR 子网计算器","item":"https://tools.zktww.cn/tools/cidr-calculator/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"网络与协议","item":"https://tools.zktww.cn/#group-network"},{"@type":"ListItem","position":3,"name":"CIDR 子网计算器","item":"https://tools.zktww.cn/tools/cidr-calculator/"}]}</script>
     <link rel="alternate" hreflang="zh-CN" href="https://tools.zktww.cn/tools/cidr-calculator/" /><link rel="alternate" hreflang="en" href="https://tools.zktww.cn/en/tools/cidr-calculator/" /><link rel="alternate" hreflang="x-default" href="https://tools.zktww.cn/tools/cidr-calculator/" />
 </head>
 <body>
@@ -50,7 +50,7 @@
     <div class="tool-grid">
         <section class="panel">
             <h2>CIDR 输入</h2>
-            <input class="mono" id="cidr" spellcheck="false" autocomplete="off" placeholder="192.168.1.0/24" aria-label="CIDR 网段" data-zk-save data-zk-share />
+            <input class="mono" id="cidr" data-zk-pipe spellcheck="false" autocomplete="off" placeholder="192.168.1.0/24" aria-label="CIDR 网段" data-zk-save data-zk-share />
             <div class="row">
                 <button class="btn primary" id="example">示例</button>
                 <button class="btn danger" id="clear">清空</button>
@@ -85,9 +85,9 @@
     <h2>常见问题</h2>
     <details><summary>/24 是什么意思？</summary><p>斜杠后的数字是前缀长度，即子网掩码中二进制 1 的个数。/24 表示前 24 位是网络位，对应掩码 255.255.255.0，剩余 8 位主机位共 256 个地址，去掉网络地址和广播地址后有 254 个可用主机。前缀越大网段越小：/16 有 65534 个可用主机，/30 只有 2 个。</p></details>
     <details><summary>为什么可用主机数要减 2？</summary><p>每个网段的第一个地址（主机位全 0）是网络地址，最后一个地址（主机位全 1）是广播地址，两者都不能分配给主机，所以可用主机数 = 总地址数 − 2。例外：/31 用于点对点链路，两个地址都可用（RFC 3021）；/32 表示单个主机，可用主机数为 1。</p></details>
-    <details><summary>支持 IPv6 吗？</summary><p>暂时只支持 IPv4。IPv6 的前缀概念完全相同（如 /64、/48），但地址长 128 位且用十六进制冒号表示，计算方式不同，后续版本会考虑支持。</p></details>
+    <details><summary>支持 IPv6 吗？</summary><p>本工具专注 IPv4 网段与子网掩码换算；如需计算 128 位 IPv6 前缀范围、RFC 5952 零段压缩展开与 ip6.arpa 反向解析，请使用本站同分区的 <a href="../ipv6-calculator/">IPv6 子网计算器</a>。</p></details>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"CIDR 子网计算器","url":"https://tools.zktww.cn/tools/cidr-calculator/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线 CIDR 子网计算器：输入 192.168.1.0/24 即得网络地址、广播地址、子网掩码与可用主机范围，支持 IP 归属判断与子网划分，纯本地计算不上传。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"/24 是什么意思？","acceptedAnswer":{"@type":"Answer","text":"斜杠后的数字是前缀长度，即子网掩码中二进制 1 的个数。/24 表示前 24 位是网络位，对应掩码 255.255.255.0，剩余 8 位主机位共 256 个地址，去掉网络地址和广播地址后有 254 个可用主机。"}},{"@type":"Question","name":"为什么可用主机数要减 2？","acceptedAnswer":{"@type":"Answer","text":"每个网段的第一个地址（主机位全 0）是网络地址，最后一个地址（主机位全 1）是广播地址，两者都不能分配给主机，所以可用主机数 = 总地址数 − 2。例外：/31 点对点链路两个地址都可用（RFC 3021），/32 表示单个主机。"}},{"@type":"Question","name":"支持 IPv6 吗？","acceptedAnswer":{"@type":"Answer","text":"暂时只支持 IPv4。IPv6 的前缀概念完全相同（如 /64、/48），但地址长 128 位且用十六进制冒号表示，计算方式不同，后续版本会考虑支持。"}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"CIDR 子网计算器","url":"https://tools.zktww.cn/tools/cidr-calculator/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线 CIDR 子网计算器：输入 192.168.1.0/24 即得网络地址、广播地址、子网掩码与可用主机范围，支持 IP 归属判断与子网划分，纯本地计算不上传。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"/24 是什么意思？","acceptedAnswer":{"@type":"Answer","text":"斜杠后的数字是前缀长度，即子网掩码中二进制 1 的个数。/24 表示前 24 位是网络位，对应掩码 255.255.255.0，剩余 8 位主机位共 256 个地址，去掉网络地址和广播地址后有 254 个可用主机。"}},{"@type":"Question","name":"为什么可用主机数要减 2？","acceptedAnswer":{"@type":"Answer","text":"每个网段的第一个地址（主机位全 0）是网络地址，最后一个地址（主机位全 1）是广播地址，两者都不能分配给主机，所以可用主机数 = 总地址数 − 2。例外：/31 点对点链路两个地址都可用（RFC 3021），/32 表示单个主机。"}},{"@type":"Question","name":"支持 IPv6 吗？","acceptedAnswer":{"@type":"Answer","text":"本工具专注 IPv4 网段与子网掩码换算；如需计算 128 位 IPv6 前缀范围、RFC 5952 零段压缩展开与 ip6.arpa 反向解析，可使用本站同分区的 IPv6 子网计算器。"}}]}]}</script>
 </main>
 <script>
 (function () {

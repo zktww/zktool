@@ -358,7 +358,7 @@ export const toolHelpEn = {
     faqs: [
       ['Why does a /24 network have 254 usable hosts instead of 256?', 'A /24 block spans 256 IPv4 addresses (2^8), but the first address (all host bits 0) is the network identifier and the last address (all host bits 1) is the directed broadcast address.'],
       ['How are /31 and /32 prefixes handled?', 'Per RFC 3021, a /31 point-to-point router link uses both addresses with no broadcast waste (2 usable hosts), while /32 represents a single host route (1 address).'],
-      ['Which IPv4 ranges are reserved for private networks (RFC 1918)?', '10.0.0.0/8, 172.16.0.0/12 (172.16.0.0–172.31.255.255), and 192.168.0.0/16 are private LAN/VPC blocks that are not routable on the public internet.']
+      ['Which IPv4 ranges are reserved for private networks (RFC 1918)?', '10.0.0.0/8, 172.16.0.0/12 (172.16.0.0–172.31.255.255), and 192.168.0.0/16 are private LAN/VPC blocks that are not routable on the public internet. For 128-bit IPv6 prefixes, use our IPv6 Subnet Calculator in the same Network & Protocols category.']
     ]
   },
   'css-length-unit': {
@@ -422,6 +422,42 @@ export const toolHelpEn = {
       ['Why does my 120Hz or 144Hz display measure 60Hz in the browser?', 'Check that your OS display settings are set to 120Hz/144Hz, disable Low Power / Battery Saver mode (which caps browser requestAnimationFrame at 60fps), and verify your HDMI/DisplayPort cable bandwidth.'],
       ['What is the difference between a dead pixel, a bright pixel, and a stuck subpixel?', 'A dead pixel stays black on pure white and all primary colors; a bright pixel glows continuously on pure black; a single damaged R/G/B subpixel appears dark only on one primary color screen.'],
       ['How do I use the 32-step grayscale and RGB gradient patterns?', 'On a well-calibrated display, adjacent dark (0%–10%) and bright (90%–100%) grayscale blocks remain distinguishable without crushing, and the RGB gradients transition smoothly without vertical stair-step banding.']
+    ]
+  },
+  'ipv6-calculator': {
+    title: 'IPv6 Subnet Calculator - Compress, Expand, Prefix Range & PTR | zktool',
+    intro: 'Compress and expand 128-bit IPv6 addresses per RFC 5952, calculate CIDR prefix start/end ranges, available /64 subnet counts, reverse DNS (.ip6.arpa) PTR domains, IPv4-mapped forms, subnet splits, and address membership locally in your browser using BigInt.',
+    faqs: [
+      ['What is the difference between /48, /56, and /64 IPv6 prefixes?', 'In IPv6, a single LAN segment uses /64 as the standard subnet size required for SLAAC autoconfiguration. ISPs and cloud providers typically delegate /48 (65,536 /64 subnets) to enterprises and /56 (256 /64 subnets) or /60 (16 /64 subnets) to residential routers via DHCPv6-PD.'],
+      ['Why can the double colon (::) appear only once in an IPv6 address?', 'Double colon :: expands to as many all-zero 16-bit groups as needed to reach 8 groups total. Allowing :: twice would make the expansion ambiguous, so RFC 4291 and RFC 5952 permit at most one :: shortening the leftmost longest run of two or more zero hextets.'],
+      ['What is an IPv4-mapped IPv6 address such as ::ffff:192.168.1.1?', 'The ::ffff:0:0/96 prefix represents IPv4 addresses inside dual-stack IPv6 sockets. When an IPv6 server listening on [::] accepts an IPv4 connection, the OS presents the peer address as ::ffff:x.x.x.x with the IPv4 address stored in the low 32 bits.']
+    ]
+  },
+  'http-header-analyzer': {
+    title: 'HTTP Header Analyzer - Online CORS, CSP, Set-Cookie & Cache Inspector | zktool',
+    intro: 'Paste raw HTTP/1.1 or HTTP/2 request and response headers, curl -i output, or browser DevTools header lists to decode every field locally and audit Cache-Control rules, Set-Cookie security flags, CORS misconfigurations, HSTS, and Content-Security-Policy directives.',
+    faqs: [
+      ['What is the difference between Cache-Control: no-cache and no-store?', 'no-cache allows browsers and CDNs to store a copy of the response, provided they revalidate it with the origin server (via ETag / If-None-Match) before reuse; no-store forbids writing the response to any browser or proxy cache at all.'],
+      ['Why does Access-Control-Allow-Origin: * fail when credentials are enabled?', 'The Fetch standard forbids combining wildcard * with Access-Control-Allow-Credentials: true. Servers accepting cookies or Authorization headers across origins must echo the exact requesting Origin and include Vary: Origin to prevent CDN cache poisoning.'],
+      ['Is it safe to paste production headers containing Cookies or Bearer tokens?', 'Yes. All parsing and security checks run 100% locally inside your browser tab without network requests, and local draft autosave is disabled by default on this tool to protect sensitive headers.']
+    ]
+  },
+  'ua-parser': {
+    title: 'User-Agent Parser & Generator - Browser, WebView & Bot Inspector | zktool',
+    intro: 'Decode any User-Agent string locally to identify the real browser, rendering engine, operating system, mobile in-app WebView container (WeChat, Feishu/Lark, DingTalk, Alipay), or search and AI crawler (Googlebot, Bingbot, GPTBot, ClaudeBot), and generate common UA presets.',
+    faqs: [
+      ['Why does macOS 15 show 10_15_7 and Windows 11 show Windows NT 10.0 in User-Agent strings?', 'Modern browsers enforce User-Agent Reduction to curb passive fingerprinting, freezing desktop OS tokens at macOS 10_15_7 and Windows NT 10.0 (and mobile Android tokens at Android 10; K). Exact OS versions are now exposed only on demand via User-Agent Client Hints.'],
+      ['How can frontend code detect in-app WebViews such as WeChat or Mini-Programs?', 'Host mobile apps append custom tokens to the system WebView User-Agent—for example MicroMessenger/x.y for WeChat (plus miniProgram inside WeChat Mini-Program web-views), Lark/x.y for Feishu, and DingTalk/x.y for DingTalk.'],
+      ['What is the difference between Googlebot/Bingbot and GPTBot/ClaudeBot?', 'Googlebot and Bingbot index pages for traditional web search rankings, whereas GPTBot, OAI-SearchBot, and ClaudeBot crawl public pages for AI search citations and language models, each controllable independently in robots.txt.']
+    ]
+  },
+  'dns-lookup': {
+    title: 'Online DNS Lookup (DoH) & SPF / DMARC / CAA Record Inspector | zktool',
+    intro: 'Query A, AAAA, CNAME, MX, TXT, NS, CAA, and SOA records directly from your browser over encrypted DNS over HTTPS (Cloudflare 1.1.1.1 and Google 8.8.8.8) to compare TTLs and DNSSEC status, or validate SPF, DMARC, and CAA syntax completely offline.',
+    faqs: [
+      ['What is the difference between -all, ~all, and +all in an SPF record?', '-all (HardFail) instructs mail receivers to reject unauthorized senders; ~all (SoftFail) marks unlisted senders as suspicious (typically spam-foldered); +all is a critical misconfiguration that authorizes every server on the internet to send spoofed email as your domain.'],
+      ['Why does SPF enforce a strict 10-DNS-lookup limit?', 'To prevent DNS amplification denial-of-service attacks, RFC 7208 limits mechanisms that trigger DNS queries (include, a, mx, ptr, exists, redirect) to at most 10 total lookups—including nested includes—beyond which receivers return SPF PermError.'],
+      ['Why are DMARC records queried at _dmarc.example.com instead of the apex domain?', 'Per RFC 7489, DMARC policies live at the dedicated _dmarc subdomain TXT record so they stay cleanly separated from apex SPF, domain verification, and service TXT records.']
     ]
   }
 };

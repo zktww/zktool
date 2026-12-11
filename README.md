@@ -42,9 +42,9 @@
 ## 🧰 工具一览
 
 <!-- TOOLS:START -->
-当前共收录 **47** 款纯浏览器本地工具（另附 1 个独立配套服务），按 **8** 个研发领域分组：
+当前共收录 **51** 款纯浏览器本地工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
 
-### 格式化与数据 (7)
+### 格式化与数据 (6)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -52,7 +52,6 @@
 | [JSON 格式互转](https://tools.zktww.cn/tools/json-converter/) | `转换` | JSON 转 YAML、TypeScript interface、Go struct 与 CSV，写配置定类型一步到位。 |
 | [SQL 格式化](https://tools.zktww.cn/tools/sql-formatter/) | `SQL` | 格式化或压缩 SQL，支持 MySQL、PostgreSQL 等常见方言与关键字风格。 |
 | [YAML 转换与校验](https://tools.zktww.cn/tools/yaml-converter/) | `YAML` | YAML 与 JSON 双向转换、语法校验与错误定位，写配置排查缩进问题。 |
-| [cURL 命令解析](https://tools.zktww.cn/tools/curl-parser/) | `HTTP` | 解析 cURL 命令为结构化请求，一键生成 JS fetch、Python requests 与 Go net/http 代码。 |
 | [Docker Run 转 Compose](https://tools.zktww.cn/tools/docker-compose-converter/) | `Docker` | 将 docker run 命令解析为 Docker Compose YAML，覆盖常用端口、卷、环境与运行参数。 |
 | [JSON Diff 对比](https://tools.zktww.cn/tools/json-diff/) | `Diff` | 两段 JSON 结构化对比：新增/删除/修改逐路径列出，不受键序影响。 |
 
@@ -67,6 +66,18 @@
 | [人民币大写转换](https://tools.zktww.cn/tools/rmb-uppercase/) | `金额` | 人民币数字金额与中文大写实时互转，精确到分并提供票据规范写法。 |
 | [进制转换器](https://tools.zktww.cn/tools/radix-converter/) | `进制` | 二/八/十/十六与自定义进制互转，BigInt 大数支持，实时联动。 |
 | [乱码恢复与编码还原](https://tools.zktww.cn/tools/mojibake-fixer/) | `编码` | 自动穷举还原 UTF-8、GBK、Latin1、Big5 等二十余种中文错位乱码，支持双重乱码修复与锟斤拷/烫烫烫诊断。 |
+
+### 网络与协议 (7)
+
+| 工具 | 标签 | 功能简介 |
+| :--- | :--- | :--- |
+| [HTTP 状态码与 MIME 速查](https://tools.zktww.cn/tools/http-reference/) | `速查` | 常用状态码含义与 MIME 类型对照，搜索过滤、点击复制。 |
+| [cURL 命令解析](https://tools.zktww.cn/tools/curl-parser/) | `HTTP` | 解析 cURL 命令为结构化请求，一键生成 JS fetch、Python requests 与 Go net/http 代码。 |
+| [CIDR 子网计算器](https://tools.zktww.cn/tools/cidr-calculator/) | `IPv4` | IPv4 CIDR 计算：网络/广播/掩码/可用范围，IP 归属判断与子网划分。 |
+| [IPv6 子网计算器](https://tools.zktww.cn/tools/ipv6-calculator/) | `IPv6` | RFC 5952 IPv6 地址压缩与 32 位全写展开互转，实时计算前缀范围、/64 容量、反向 PTR、运营商类型与子网划分。 |
+| [HTTP 报文头与安全诊断](https://tools.zktww.cn/tools/http-header-analyzer/) | `HTTP` | 本地解析原始 HTTP 请求/响应头，逐项审计 Cache-Control 缓存、Set-Cookie 属性、CORS 跨域冲突与 CSP 安全策略。 |
+| [User-Agent 解析与生成](https://tools.zktww.cn/tools/ua-parser/) | `UA` | 深度解析浏览器内核、系统版本、微信/飞书/钉钉等国内 App WebView 容器及 Googlebot/GPTBot 爬虫，支持常用 UA 生成。 |
+| [DNS / DoH 解析与记录诊断](https://tools.zktww.cn/tools/dns-lookup/) | `DNS` | 浏览器直连 Cloudflare 与 Google DoH 多源并发查询 A/AAAA/CNAME/MX/TXT/CAA，并支持离线诊断 SPF 与 DMARC 语法。 |
 
 ### 文本处理 (4)
 
@@ -121,14 +132,12 @@
 | [手机传感器测试](https://tools.zktww.cn/tools/sensor-viewer/) | `传感器` | 在线测试手机陀螺仪、加速度计（重力感应）与指南针实时数值，3D 姿态可视化，需手机访问。 |
 | [在线屏幕检测](https://tools.zktww.cn/tools/screen-tester/) | `屏幕` | 全屏切换纯黑纯白与三原色排查显示器/手机坏点、漏光与烧屏，支持 32 级灰阶、色深渐变与屏幕刷新率 Hz 实测。 |
 
-### 速查参考 (6)
+### 速查参考 (4)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
 | [Emoji 符号库](https://tools.zktww.cn/tools/emoji-tool/) | `Unicode` | 分类浏览与中英文搜索，收藏、最近使用、肤色切换与一键复制。 |
-| [HTTP 状态码与 MIME 速查](https://tools.zktww.cn/tools/http-reference/) | `速查` | 常用状态码含义与 MIME 类型对照，搜索过滤、点击复制。 |
 | [chmod 权限计算器](https://tools.zktww.cn/tools/chmod-calculator/) | `Linux` | 换算 chmod 权限，或用 umask 模拟新建文件和目录的权限。 |
-| [CIDR 子网计算器](https://tools.zktww.cn/tools/cidr-calculator/) | `网络` | IPv4 CIDR 计算：网络/广播/掩码/可用范围，IP 归属判断与子网划分。 |
 | [身份证校验码计算器](https://tools.zktww.cn/tools/id-card-checker/) | `证件` | 按 GB 11643-1999 公式输入前 17 位计算第 18 位校验码或校验 18 位号码，展示逐位加权求和与模 11 映射步骤，本地处理不保存。 |
 | [统一社会信用代码校验与生成](https://tools.zktww.cn/tools/credit-code-checker/) | `证件` | 按 GB 32100-2015（MOD 31）计算或校验 18 位企业税号/统一社会信用代码，展示逐位公式并生成双重合规测试代码。 |
 <!-- TOOLS:END -->

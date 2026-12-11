@@ -1,6 +1,7 @@
 ---
 import type { Locale } from "../data/catalog";
 import { groups, localizedGroup, localizedTool, tools } from "../data/catalog";
+import { collections } from "../data/collections.mjs";
 
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
@@ -10,7 +11,7 @@ const labels = isEnglish
         titleLead: "Browser-based ",
         titleTail: "developer tools",
         intro: "Leave the complexity to the tools. Format data, debug code, and convert values in your browser.",
-        searchPlaceholder: "Search tools by name, format, or keyword…",
+        searchPlaceholder: "Search tools or paste content to auto-detect (JWT, cURL, CIDR, timestamp)…",
         searchLabel: "Search all tools",
         available: "tools ready",
         result: "matching tools",
@@ -22,6 +23,10 @@ const labels = isEnglish
         open: "Open tool",
         external: "External",
         browse: "All tools",
+        toolkits: "Workflow Toolkits",
+        toolkitsSub: "Curated multi-tool chains for real engineering tasks",
+        smartBadge: "Smart Detect",
+        smartOpenIn: "Open in",
         tasks: "Common tasks",
         recentDock: "Recent",
     }
@@ -29,7 +34,7 @@ const labels = isEnglish
         titleLead: "开发者",
         titleTail: "在线工具箱",
         intro: "把复杂，留给工具。在浏览器里格式化数据、调试代码、转换时间与编码。",
-        searchPlaceholder: "搜索工具名称、格式或拼音缩写（如 json / mgdz）…",
+        searchPlaceholder: "搜索工具或直接粘贴内容自动识别（如 JWT / cURL / CIDR / 时间戳 / 乱码）…",
         searchLabel: "搜索全部工具",
         available: "个工具就绪",
         result: "个匹配工具",
@@ -41,6 +46,10 @@ const labels = isEnglish
         open: "打开工具",
         external: "外部服务",
         browse: "全部工具",
+        toolkits: "场景工具集",
+        toolkitsSub: "按真实研发与运维排查链路编排的专题工作台",
+        smartBadge: "智能识别",
+        smartOpenIn: "带入打开",
         tasks: "常见任务",
         recentDock: "最近使用",
     };
@@ -89,6 +98,14 @@ const tasks = [
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
           </button>
         </div>
+        <button
+          type="button"
+          class="smart-paste-bar"
+          data-smart-paste
+          data-smart-badge={labels.smartBadge}
+          data-smart-open={labels.smartOpenIn}
+          hidden
+        ></button>
         <span class="sr-only" id="search-help">{isEnglish ? "Press slash to search and Down arrow to browse results" : "按 / 搜索，按方向键选择结果"}</span>
       </div>
 
@@ -116,6 +133,32 @@ const tasks = [
       return <a href={`#group-${group.key}`} data-group-link={`group-${group.key}`}>{localizedGroup(group, locale).title}</a>;
     })}
   </nav>
+
+  <section class="toolkits-sec" id="toolkits" data-toolkits-sec aria-labelledby="toolkits-heading">
+    <div class="toolkits-head">
+      <div>
+        <h2 id="toolkits-heading">{labels.toolkits}</h2>
+        <p>{labels.toolkitsSub}</p>
+      </div>
+      <span class="result-count">{isEnglish ? `${collections.length} toolkits` : `${collections.length} 个专题`}</span>
+    </div>
+    <div class="toolkits-grid">
+      {collections.map((col) => {
+        const copy = col[locale];
+        return (
+          <a class="toolkit-card" href={`${homePath}collections/${col.slug}/`} style={`--start:${col.c1};--end:${col.c2}`}>
+            <div class="toolkit-card-top">
+              <span class="tool-icon" set:html={col.icon} aria-hidden="true" />
+              <span class="toolkit-count">{isEnglish ? `${col.steps.length} tools` : `${col.steps.length} 款工具`}</span>
+            </div>
+            <b>{copy.name}</b>
+            <small>{copy.lead}</small>
+            <span class="toolkit-enter">{copy.tag} <span aria-hidden="true">→</span></span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
 
   <div class="collection-head" id="tools">
     <h2>{labels.browse}</h2>
@@ -171,21 +214,36 @@ const tasks = [
   </section>
 </main>
 
+<script is:inline defer src="/assets/smart-detect.js"></script>
 <script>
+  type SmartHit = { path: string; label: string; payload: string };
+  declare global {
+    interface Window {
+      zkSmartDetect?: (raw: string, locale: string) => SmartHit | null;
+      zkSmartOpen?: (hit: SmartHit, rootPrefix: string) => void;
+    }
+  }
+
   const home = document.querySelector<HTMLElement>("[data-home]");
   const search = home?.querySelector<HTMLInputElement>("[data-tool-search]");
   const clear = home?.querySelector<HTMLButtonElement>("[data-search-clear]");
   const kbd = home?.querySelector<HTMLElement>("[data-search-kbd]");
   const count = home?.querySelector<HTMLElement>("[data-result-count]");
   const empty = home?.querySelector<HTMLElement>("[data-search-empty]");
+  const toolkitsSec = home?.querySelector<HTMLElement>("[data-toolkits-sec]");
+  const smartBtn = home?.querySelector<HTMLButtonElement>("[data-smart-paste]");
   const dockBar = home?.querySelector<HTMLElement>("[data-dock-bar]");
   const dockItems = home?.querySelector<HTMLElement>("[data-dock-items]");
   const cards = home ? Array.from(home.querySelectorAll<HTMLAnchorElement>("[data-tool-card]")) : [];
   const groups = home ? Array.from(home.querySelectorAll<HTMLElement>("[data-tool-group]")) : [];
   const allGroupLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-group-link]"));
   const headerSearchBtn = document.querySelector<HTMLButtonElement>("[data-header-search]");
-  const availableLabel = { available: home?.querySelector(".result-count")?.textContent?.replace(/^\d+\s*/, "") || "" };
+  const availableLabel = { available: home?.querySelector("#tools .result-count")?.textContent?.replace(/^\d+\s*/, "") || "" };
   const resultLabel = home?.getAttribute("data-result-label") || "";
+  const pageLocale = document.documentElement.lang === "en" ? "en" : "zh-CN";
+  const rootPrefix = pageLocale === "en" ? "/en/" : "/";
+  let pastedRaw = "";
+  let activeSmartHit: SmartHit | null = null;
 
   // Hydrate Recent Tools Dock from localStorage ("zktool.recents")
   try {
@@ -215,14 +273,50 @@ const tasks = [
     }
   } catch { /* ignore private browsing storage errors */ }
 
+  function updateSmartMatch(rawQuery: string) {
+    activeSmartHit = null;
+    if (!smartBtn || !window.zkSmartDetect) {
+      if (smartBtn) smartBtn.hidden = true;
+      return;
+    }
+    const hit = window.zkSmartDetect(rawQuery, pageLocale);
+    const matchedCard = hit ? cards.find((c) => c.getAttribute("data-tool-path") === hit.path) : null;
+    if (!hit || !matchedCard) {
+      smartBtn.hidden = true;
+      smartBtn.innerHTML = "";
+      return;
+    }
+    activeSmartHit = hit;
+    const badgeTxt = smartBtn.getAttribute("data-smart-badge") || "Smart";
+    const openTxt = smartBtn.getAttribute("data-smart-open") || "Open in";
+    const toolName = matchedCard.getAttribute("data-tool-name") || hit.path;
+    smartBtn.innerHTML = "";
+    const pill = document.createElement("span");
+    pill.className = "smart-pill";
+    pill.textContent = badgeTxt;
+    const msg = document.createElement("span");
+    msg.className = "smart-msg";
+    msg.textContent = `${hit.label} → ${openTxt}「${toolName}」`;
+    if (pageLocale === "en") msg.textContent = `${hit.label} → ${openTxt} ${toolName}`;
+    const enter = document.createElement("kbd");
+    enter.className = "smart-enter";
+    enter.textContent = "↵";
+    smartBtn.append(pill, msg, enter);
+    smartBtn.hidden = false;
+  }
+
   function filterTools() {
+    const rawValue = pastedRaw || search?.value || "";
     const query = search?.value.trim().toLowerCase() || "";
     const terms: string[] = query.split(/\s+/).filter(Boolean);
     home?.classList.toggle("is-searching", !!query);
+    if (toolkitsSec) toolkitsSec.hidden = !!query;
+    updateSmartMatch(rawValue);
     let visible = 0;
     cards.forEach((card) => {
       const haystack = card.getAttribute("data-search") || "";
-      const matches = terms.every((term) => haystack.includes(term));
+      const isSmartTarget = activeSmartHit && card.getAttribute("data-tool-path") === activeSmartHit.path;
+      const matches = Boolean(isSmartTarget) || terms.every((term) => haystack.includes(term));
       card.hidden = !matches;
       if (matches) visible += 1;
     });
@@ -235,7 +329,7 @@ const tasks = [
       });
     });
     if (count) count.textContent = query ? `${visible} ${resultLabel}` : `${cards.length} ${availableLabel.available}`;
-    if (empty) empty.hidden = visible > 0;
+    if (empty) empty.hidden = visible > 0 || Boolean(activeSmartHit);
     if (clear) clear.hidden = !query;
     if (kbd) kbd.hidden = !!query;
     syncActiveCategory();
@@ -283,13 +377,35 @@ const tasks = [
     setTimeout(() => search?.focus({ preventScroll: true }), 180);
   });
 
-  search?.addEventListener("input", filterTools);
+  smartBtn?.addEventListener("click", () => {
+    if (activeSmartHit && window.zkSmartOpen) {
+      window.zkSmartOpen(activeSmartHit, rootPrefix);
+    }
+  });
+  search?.addEventListener("paste", (event) => {
+    const clip = event.clipboardData?.getData("text");
+    if (clip) {
+      pastedRaw = clip;
+      setTimeout(filterTools, 0);
+    }
+  });
+  search?.addEventListener("input", () => {
+    if (pastedRaw && pastedRaw.replace(/\s+/g, "") !== (search.value || "").replace(/\s+/g, "")) {
+      pastedRaw = "";
+    }
+    filterTools();
+  });
   search?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" && activeSmartHit && window.zkSmartOpen) {
+      event.preventDefault();
+      window.zkSmartOpen(activeSmartHit, rootPrefix);
+      return;
+    }
     if (event.key === "ArrowDown" || (event.key === "Enter" && search.value.trim())) {
       const first = cards.find((card) => !card.hidden);
       if (first) { event.preventDefault(); first.focus(); }
     }
-    if (event.key === "Escape") { search.value = ""; filterTools(); }
+    if (event.key === "Escape") { pastedRaw = ""; search.value = ""; filterTools(); }
   });
   home?.querySelector(".tool-collection")?.addEventListener("keydown", (rawEvent) => {
     const event = rawEvent as KeyboardEvent;
@@ -302,7 +418,7 @@ const tasks = [
       event.preventDefault(); visible[index + (event.key === "ArrowDown" ? 1 : -1)]?.focus();
     }
   });
-  clear?.addEventListener("click", () => { if (search) { search.value = ""; search.focus(); filterTools(); } });
+  clear?.addEventListener("click", () => { if (search) { pastedRaw = ""; search.value = ""; search.focus(); filterTools(); } });
   window.addEventListener("keydown", (event) => {
     const target = event.target as HTMLElement | null;
     const typing = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable;
@@ -720,5 +836,160 @@ const tasks = [
     .mobile-group-nav { border-radius: 16px; }
     .tool-grid { grid-template-columns: 1fr; gap: 0.7rem; }
     .tool-card { min-height: auto; }
+  }
+
+  /* ── Smart Paste 智能识别直达提示条 ── */
+  .smart-paste-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    width: 100%;
+    margin-top: 0.55rem;
+    padding: 0.62rem 0.85rem;
+    border: 1px solid color-mix(in srgb, var(--brand) 38%, var(--border));
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--brand) 8%, var(--surface));
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
+  }
+  .smart-paste-bar:hover, .smart-paste-bar:focus-visible {
+    border-color: var(--brand);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+    outline: none;
+  }
+  .smart-paste-bar :global(.smart-pill) {
+    flex: 0 0 auto;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: var(--brand);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+  .smart-paste-bar :global(.smart-msg) {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 0.85rem;
+    font-weight: 650;
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .smart-paste-bar :global(.smart-enter) {
+    flex: 0 0 auto;
+    padding: 0.12rem 0.46rem;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--brand);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  /* ── 场景工具集（Workflow Toolkits）Bento 展区 ── */
+  .toolkits-sec {
+    margin-top: 1.55rem;
+    scroll-margin-top: 5.2rem;
+  }
+  .toolkits-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.85rem;
+    padding: 0 0.15rem;
+  }
+  .toolkits-head h2 {
+    margin: 0;
+    color: var(--text);
+    font-size: 1.15rem;
+    font-weight: 740;
+    letter-spacing: -0.015em;
+  }
+  .toolkits-head p {
+    margin: 0.2rem 0 0;
+    color: var(--text-2);
+    font-size: 0.82rem;
+  }
+  .toolkits-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.8rem;
+  }
+  .toolkit-card {
+    display: flex;
+    flex-direction: column;
+    padding: 1rem 1.05rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background:
+      radial-gradient(ellipse 80% 70% at 100% 0%, color-mix(in srgb, var(--start) 10%, transparent), transparent 72%),
+      var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.22s var(--ease), box-shadow 0.22s var(--ease), transform 0.22s var(--ease);
+  }
+  .toolkit-card:hover, .toolkit-card:focus-visible {
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-3px);
+    outline: none;
+  }
+  .toolkit-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .toolkit-count {
+    padding: 0.18rem 0.52rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text-3);
+    font-size: 0.7rem;
+    font-weight: 650;
+  }
+  .toolkit-card b {
+    color: var(--text);
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .toolkit-card small {
+    display: -webkit-box;
+    margin-top: 0.35rem;
+    margin-bottom: 0.75rem;
+    overflow: hidden;
+    color: var(--text-2);
+    font-size: 0.79rem;
+    line-height: 1.52;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .toolkit-enter {
+    margin-top: auto;
+    color: var(--brand);
+    font-size: 0.77rem;
+    font-weight: 650;
+  }
+  @media (max-width: 1120px) {
+    .toolkits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .toolkits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 560px) {
+    .toolkits-grid { grid-template-columns: 1fr; gap: 0.68rem; }
+    .smart-paste-bar :global(.smart-msg) { white-space: normal; }
   }
 </style>

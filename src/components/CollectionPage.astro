@@ -1,0 +1,401 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { localizedTool, tools, toolSlug } from "../data/catalog";
+import { collections } from "../data/collections.mjs";
+
+interface Props {
+  locale: "zh-CN" | "en";
+  collection: (typeof collections)[number];
+}
+
+const { locale, collection } = Astro.props;
+const en = locale === "en";
+const copy = collection[locale];
+const root = en ? "/en/" : "/";
+const path = `${root}collections/${collection.slug}/`;
+const origin = "https://tools.zktww.cn";
+
+const resolvedSteps = collection.steps.map((step, index) => {
+  const rawTool = tools.find((t) => t.type === "tool" && toolSlug(t) === step.slug);
+  if (!rawTool) throw new Error(`Collection ${collection.slug} references unknown tool slug: ${step.slug}`);
+  const locTool = localizedTool(rawTool, locale);
+  return {
+    index: index + 1,
+    slug: step.slug,
+    role: step[locale],
+    raw: rawTool,
+    tool: locTool,
+    href: `${root}${rawTool.path}`
+  };
+});
+
+const otherCollections = collections.filter((c) => c.slug !== collection.slug);
+
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "CollectionPage",
+      name: copy.name,
+      url: `${origin}${path}`,
+      inLanguage: locale,
+      isAccessibleForFree: true,
+      description: copy.description
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: en ? "Home" : "首页", item: `${origin}${root}` },
+        { "@type": "ListItem", position: 2, name: en ? "Toolkits" : "场景工具集", item: `${origin}${root}#toolkits` },
+        { "@type": "ListItem", position: 3, name: copy.name, item: `${origin}${path}` }
+      ]
+    },
+    {
+      "@type": "ItemList",
+      name: copy.name,
+      numberOfItems: resolvedSteps.length,
+      itemListElement: resolvedSteps.map((s) => ({
+        "@type": "ListItem",
+        position: s.index,
+        name: s.tool.name,
+        description: s.role,
+        url: `${origin}${s.href}`
+      }))
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: copy.faqs.map(([q, a]) => ({
+        "@type": "Question",
+        name: q,
+        acceptedAnswer: { "@type": "Answer", text: a }
+      }))
+    }
+  ]
+});
+---
+<SiteLayout title={copy.title} description={copy.description} {locale} {path} {jsonLd}>
+  <main class="col-wrap">
+    <nav class="col-crumb" aria-label={en ? "Breadcrumb" : "面包屑"}>
+      <a href={root}>{en ? "Home" : "首页"}</a>
+      <span aria-hidden="true">›</span>
+      <a href={`${root}#toolkits`}>{en ? "Toolkits" : "场景工具集"}</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">{copy.name}</span>
+    </nav>
+
+    <header class="col-hero" style={`--c1:${collection.c1};--c2:${collection.c2}`}>
+      <div class="col-hero-top">
+        <span class="col-icon" set:html={collection.icon} aria-hidden="true" />
+        <div class="col-badges">
+          <span class="col-pill">{copy.tag}</span>
+          <span class="col-pill">{en ? `${resolvedSteps.length} local tools` : `收录 ${resolvedSteps.length} 款本地工具`}</span>
+        </div>
+      </div>
+      <h1>{copy.name}</h1>
+      <p class="col-lead">{copy.lead}</p>
+    </header>
+
+    <section class="col-steps-sec" aria-labelledby="workflow-heading">
+      <div class="col-sec-head">
+        <h2 id="workflow-heading">{en ? "Recommended Workflow & Included Tools" : "推荐排查链路与收录工具"}</h2>
+      </div>
+      <ol class="col-step-list">
+        {resolvedSteps.map((s) => (
+          <li class="col-step-card">
+            <a class="col-step-link" href={s.href}>
+              <div class="col-step-left">
+                <span class="col-step-num">{String(s.index).padStart(2, "0")}</span>
+                <span class="col-tool-icon" style={`--start:${s.raw.c1};--end:${s.raw.c2}`} set:html={s.raw.icon} aria-hidden="true" />
+              </div>
+              <div class="col-step-body">
+                <div class="col-step-title-row">
+                  <h3>{s.tool.name}</h3>
+                  <span class="col-tool-tag">{s.tool.tag}</span>
+                </div>
+                <p class="col-step-role">{s.role}</p>
+                <p class="col-step-desc">{s.tool.desc}</p>
+              </div>
+              <span class="col-step-open" aria-hidden="true">{en ? "Open →" : "打开工具 →"}</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="col-faq" aria-labelledby="faq-heading">
+      <h2 id="faq-heading">{en ? "Frequently Asked Questions" : "常见问题与实践建议"}</h2>
+      {copy.faqs.map(([q, a]) => (
+        <details open>
+          <summary>{q}</summary>
+          <p>{a}</p>
+        </details>
+      ))}
+    </section>
+
+    <section class="col-others" aria-labelledby="others-heading">
+      <h2 id="others-heading">{en ? "Explore Other Toolkits" : "探索其他场景工具集"}</h2>
+      <div class="col-other-grid">
+        {otherCollections.map((c) => {
+          const oc = c[locale];
+          return (
+            <a class="col-other-card" href={`${root}collections/${c.slug}/`}>
+              <span class="col-tool-icon" style={`--start:${c.c1};--end:${c.c2}`} set:html={c.icon} aria-hidden="true" />
+              <div>
+                <b>{oc.name}</b>
+                <small>{en ? `${c.steps.length} tools · ${oc.tag}` : `${c.steps.length} 款工具 · ${oc.tag}`}</small>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </main>
+</SiteLayout>
+
+<style>
+  .col-wrap {
+    width: min(1040px, calc(100% - 2rem));
+    margin: 0.75rem auto 3.5rem;
+    color: var(--text);
+  }
+  .col-crumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-bottom: 0.9rem;
+    font-size: 0.82rem;
+    color: var(--text-3);
+  }
+  .col-crumb a {
+    color: var(--text-2);
+    text-decoration: none;
+    font-weight: 560;
+  }
+  .col-crumb a:hover { color: var(--brand); }
+  .col-crumb [aria-current="page"] { color: var(--text); font-weight: 650; }
+
+  .col-hero {
+    padding: 1.65rem 1.75rem;
+    border: 1px solid var(--border);
+    border-radius: 22px;
+    background:
+      radial-gradient(ellipse 60% 80% at 96% 0%, color-mix(in srgb, var(--c1) 11%, transparent), transparent 70%),
+      var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+  .col-hero-top {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    margin-bottom: 0.85rem;
+  }
+  .col-icon {
+    display: grid;
+    width: 2.85rem;
+    height: 2.85rem;
+    place-items: center;
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--c1) 25%, transparent);
+    background: linear-gradient(145deg, color-mix(in srgb, var(--c1) 16%, var(--surface)), color-mix(in srgb, var(--c2) 12%, var(--surface)));
+    color: color-mix(in srgb, var(--c1) 82%, var(--text));
+  }
+  .col-icon :global(svg) { width: 1.38rem; height: 1.38rem; }
+  .col-badges { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+  .col-pill {
+    padding: 0.24rem 0.65rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text-2);
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+  .col-hero h1 {
+    margin: 0 0 0.55rem;
+    font-size: clamp(1.45rem, 3vw, 2rem);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .col-lead {
+    margin: 0;
+    max-width: 54rem;
+    color: var(--text-2);
+    font-size: 0.94rem;
+    line-height: 1.65;
+  }
+
+  .col-steps-sec { margin-top: 1.65rem; }
+  .col-sec-head h2, .col-faq h2, .col-others h2 {
+    margin: 0 0 0.85rem;
+    font-size: 1.08rem;
+    font-weight: 720;
+    letter-spacing: -0.01em;
+  }
+  .col-step-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .col-step-link {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.05rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease), transform 0.2s var(--ease);
+  }
+  .col-step-link:hover, .col-step-link:focus-visible {
+    border-color: var(--border-hover);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+    outline: none;
+  }
+  .col-step-left {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+  .col-step-num {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--text-3);
+    min-width: 1.5rem;
+  }
+  .col-tool-icon {
+    display: grid;
+    width: 2.55rem;
+    height: 2.55rem;
+    flex: 0 0 auto;
+    place-items: center;
+    border: 1px solid color-mix(in srgb, var(--start) 22%, transparent);
+    border-radius: 12px;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--start) 14%, var(--surface)), color-mix(in srgb, var(--end) 10%, var(--surface)));
+    color: color-mix(in srgb, var(--start) 78%, var(--text));
+  }
+  .col-tool-icon :global(svg) { width: 1.2rem; height: 1.2rem; }
+  .col-step-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .col-step-title-row h3 {
+    margin: 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+  }
+  .col-tool-tag {
+    padding: 0.14rem 0.52rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text-3);
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+  .col-step-role {
+    margin: 0.3rem 0 0.18rem;
+    color: var(--brand);
+    font-size: 0.84rem;
+    font-weight: 620;
+    line-height: 1.5;
+  }
+  .col-step-desc {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 0.81rem;
+    line-height: 1.55;
+  }
+  .col-step-open {
+    padding: 0.38rem 0.75rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-soft);
+    color: var(--text-2);
+    font-size: 0.78rem;
+    font-weight: 650;
+    white-space: nowrap;
+    transition: color 0.18s, border-color 0.18s, background 0.18s;
+  }
+  .col-step-link:hover .col-step-open {
+    color: var(--brand);
+    border-color: var(--brand-ring-soft, var(--border-hover));
+    background: var(--brand-soft);
+  }
+
+  .col-faq {
+    margin-top: 1.85rem;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+  .col-faq details {
+    padding: 0.65rem 0;
+    border-top: 1px solid var(--border);
+  }
+  .col-faq details:first-of-type { border-top: none; padding-top: 0.15rem; }
+  .col-faq summary {
+    cursor: pointer;
+    font-weight: 650;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+  .col-faq p {
+    margin: 0.45rem 0 0;
+    color: var(--text-2);
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+
+  .col-others { margin-top: 1.85rem; }
+  .col-other-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .col-other-card {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .col-other-card:hover {
+    border-color: var(--border-hover);
+    transform: translateY(-2px);
+  }
+  .col-other-card b { display: block; font-size: 0.9rem; font-weight: 680; }
+  .col-other-card small { display: block; margin-top: 0.18rem; color: var(--text-3); font-size: 0.77rem; }
+
+  @media (max-width: 700px) {
+    .col-wrap { width: calc(100% - 1.25rem); }
+    .col-hero { padding: 1.2rem 1.15rem; border-radius: 18px; }
+    .col-step-link {
+      grid-template-columns: 1fr;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.95rem 1rem;
+    }
+    .col-step-open { align-self: flex-start; }
+    .col-other-grid { grid-template-columns: 1fr; }
+  }
+</style>

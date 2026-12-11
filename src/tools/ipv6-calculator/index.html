@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>IPv6 子网计算器 - 在线 IPv6 地址压缩展开、前缀范围与子网划分 | zktool</title>
+    <meta name="description" content="免费在线 IPv6 子网计算器与地址格式转换工具：基于 128 位 BigInt 精确实现 RFC 5952 零段压缩与 32 位全写展开互转，实时计算前缀起止范围、/64 子网容量、ip6.arpa 反向域名、三大运营商前缀类型，并支持归属判断与子网切分。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="IPv6 子网计算器 - 在线 IPv6 地址压缩展开、前缀范围与子网划分 | zktool" />
+    <meta property="og:description" content="免费在线 IPv6 子网计算器与地址格式转换工具：基于 128 位 BigInt 精确实现 RFC 5952 零段压缩与 32 位全写展开互转，实时计算前缀起止范围、/64 子网容量、ip6.arpa 反向域名、三大运营商前缀类型，并支持归属判断与子网切分。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/ipv6-calculator/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/ipv6-calculator/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"网络与协议","item":"https://tools.zktww.cn/#group-network"},{"@type":"ListItem","position":3,"name":"IPv6 子网计算器","item":"https://tools.zktww.cn/tools/ipv6-calculator/"}]}</script>
+    <style>
+        .field-label { display:block; margin-bottom:.45rem; color:var(--text-2); font-size:.84rem; font-weight:650; }
+        .sample-row { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.75rem; }
+        .res-table { display:flex; flex-direction:column; gap:.42rem; }
+        .res-row {
+            display:flex; justify-content:space-between; align-items:baseline; gap:.8rem;
+            padding:.52rem .72rem; border:1px solid var(--border); border-radius:10px;
+            background:var(--bg-soft); cursor:pointer; transition:border-color .2s, background .2s;
+        }
+        .res-row:hover, .res-row:focus-visible { border-color:var(--brand-ring); outline:none; }
+        .res-row.flash { border-color:var(--ok); }
+        .res-row .k { color:var(--text-2); font-size:.82rem; flex:0 0 auto; }
+        .res-row .v { font-family:var(--mono); font-size:.84rem; text-align:right; word-break:break-all; color:var(--text); }
+        .res-row .v.accent { color:var(--brand); font-weight:650; }
+        .sub-list { display:flex; flex-direction:column; gap:.35rem; max-height:19rem; overflow:auto; margin-top:.65rem; }
+        .sub-list .v { text-align:left; }
+        .sub-list .k { font-family:var(--mono); font-size:.76rem; white-space:normal; word-break:break-all; text-align:right; color:var(--text-3); }
+        .check-badge { margin-top:.55rem; padding:.6rem .78rem; border:1px dashed var(--border); border-radius:10px; font-size:.84rem; color:var(--text-2); line-height:1.6; }
+        .check-badge.ok { border-style:solid; border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); color:var(--ok); background:color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+        .check-badge.bad { border-style:solid; border-color:var(--danger-border); color:var(--danger); background:var(--danger-soft); }
+        @media (max-width: 600px) {
+            .res-row { flex-direction:column; align-items:flex-start; gap:.2rem; }
+            .res-row .v, .sub-list .k { text-align:left; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">RFC 5952 · IPv6</p></div>
+    <h1><span class="title">IPv6 子网计算器</span></h1>
+    <p class="lead">输入任意 IPv6 地址或 CIDR 前缀（如 240e:3a1:2080::1/48），基于 128 位整数实时完成零段压缩与全写展开、前缀范围计算、反向 PTR 生成与子网划分。</p>
+
+    <div class="tool-grid">
+        <section class="panel">
+            <h2>IPv6 地址或 CIDR 前缀</h2>
+            <label class="field-label" for="ipv6Input">支持标准缩写、完整 8 段、URL 方括号或 IPv4 映射写法（未填前缀默认按 /64 计算网段）</label>
+            <input class="mono" id="ipv6Input" data-zk-pipe data-zk-save data-zk-share spellcheck="false" autocomplete="off" placeholder="例如：2408:8207:1800::1/48 或 fe80::1" aria-label="IPv6 地址或 CIDR 前缀" />
+            <div class="sample-row">
+                <button class="btn" type="button" data-sample="240e:390:801:2300::1/56">电信 /56 家庭宽带</button>
+                <button class="btn" type="button" data-sample="2001:0db8:0000:0000:0001:0000:0000:0001/48">RFC 文档 /48</button>
+                <button class="btn" type="button" data-sample="::ffff:192.168.1.10/128">IPv4 映射地址</button>
+                <button class="btn" type="button" data-sample="fe80::1%eth0">链路本地</button>
+                <button class="btn danger" type="button" id="clearBtn">清空</button>
+            </div>
+            <p class="hint" id="statusHint" aria-live="polite">全部在浏览器本地通过 128-bit BigInt 实时运算，不发送任何请求。</p>
+
+            <h2 style="margin-top:1.25rem">IPv6 归属判断</h2>
+            <label class="field-label" for="testIpInput">测试某个 IPv6 地址是否落在上方前缀网段内</label>
+            <input class="mono" id="testIpInput" data-zk-save data-zk-share spellcheck="false" autocomplete="off" placeholder="例如：240e:390:801:23ff::abcd" aria-label="待判断归属的 IPv6 地址" />
+            <div class="check-badge" id="testResult" aria-live="polite">输入待测 IPv6 地址后实时判断网段归属。</div>
+        </section>
+
+        <aside>
+            <section class="panel">
+                <h2>解析与网段计算结果</h2>
+                <div class="res-table" id="resultTable">
+                    <p class="hint">输入有效的 IPv6 地址或前缀后在此展示结果。</p>
+                </div>
+                <p class="hint">点击任意结果行即可复制对应值。</p>
+            </section>
+
+            <section class="panel" style="margin-top:1rem">
+                <h2>子网切分规划</h2>
+                <div class="row">
+                    <label class="grow">目标子网前缀长度
+                        <select id="splitPrefix" aria-label="目标子网前缀长度" disabled></select>
+                    </label>
+                </div>
+                <div class="res-table sub-list" id="subnetList"></div>
+                <p class="hint" id="splitHint">将当前前缀进一步划分为更细的子网（最多预览前 128 个子网）。</p>
+            </section>
+        </aside>
+    </div>
+
+    <section class="seo-notes">
+        <h2>关于 IPv6 子网计算器</h2>
+        <p>IPv6 地址长度为 128 位，由 8 组 16 位十六进制数（每组 4 个十六进制字符）通过冒号分隔组成。按照 IETF RFC 5952 标准，每组的前导 0 必须省略，且全地址中最长的一段连续两个及以上全 0 组可缩写为双冒号（::，若长度并列则压缩最靠左的一段，单个全 0 组不得缩写为 ::）。本工具在浏览器本地使用原生 128 位 BigInt 完成无精度损失的前缀掩码计算、起止范围推导、ip6.arpa 反向 DNS 指针生成及国内三大运营商（电信 240e::/18、联通 2408:8000::/20、移动 2409:8000::/20）公网前缀识别。</p>
+        <h2>常见问题</h2>
+        <details><summary>家庭和云服务器的 IPv6 前缀长度（/48、/56、/64）有什么区别？</summary><p>在 IPv6 规范中，单个局域网子网（SLAAC 无状态自动配置）固定使用 /64 作为最小子网单元，后 64 位作为接口标识符。运营商会给企业或机房分配 /48（可划分 65,536 个 /64 子网），给家庭光猫通过 DHCPv6-PD 下发 /56（256 个 /64 子网）或 /60（16 个 /64 子网）。</p></details>
+        <details><summary>为什么一个 IPv6 地址里只能出现一次双冒号 ::？</summary><p>双冒号 :: 代表「自动补齐缺失的全 0 组，直到凑满 8 组（128 位）」。如果同一个地址中出现两次 ::，解析器将无法唯一确定每一处各自省略了多少组 0，因此 RFC 4291 与 RFC 5952 严格规定 :: 最多出现一次。</p></details>
+        <details><summary>什么是 ::ffff:192.168.1.1 这样的 IPv4 映射地址？</summary><p>::ffff:0:0/96 是双栈操作系统常用的 IPv4-mapped IPv6 前缀。当服务端监听双栈 IPv6 套接字（[::]:8080）并收到纯 IPv4 客户端连接时，内核常将来源地址表示为 ::ffff:x.x.x.x，其低 32 位直接对应 IPv4 地址。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"IPv6 子网计算器","url":"https://tools.zktww.cn/tools/ipv6-calculator/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线 IPv6 子网计算器：支持 RFC 5952 地址压缩与 32 位展开互转、前缀范围、/64 子网数、ip6.arpa 反向 PTR 与子网划分，纯本地计算。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"家庭和云服务器的 IPv6 前缀长度（/48、/56、/64）有什么区别？","acceptedAnswer":{"@type":"Answer","text":"在 IPv6 规范中，单个局域网子网固定使用 /64 作为标准子网单元（SLAAC 自动配置要求）。企业常分配 /48（含 65,536 个 /64 子网），家庭宽带通常通过 PD 下发 /56（256 个 /64）或 /60（16 个 /64）。"}},{"@type":"Question","name":"为什么一个 IPv6 地址里只能出现一次双冒号 ::？","acceptedAnswer":{"@type":"Answer","text":"双冒号 :: 代表自动补齐缺失的全 0 组直到凑满 8 组。若出现两次 ::，解析器无法唯一确定两处各自省略了多少组 0，因此 RFC 4291 严格规定 :: 最多出现一次。"}},{"@type":"Question","name":"什么是 ::ffff:192.168.1.1 这样的 IPv4 映射地址？","acceptedAnswer":{"@type":"Answer","text":"::ffff:0:0/96 是双栈系统常用的 IPv4-mapped IPv6 前缀。双栈套接字收到 IPv4 客户端连接时常将来源地址表示为 ::ffff:x.x.x.x，低 32 位直接对应 IPv4 地址。"}}]}]}</script>
+</main>
+<script>
+var IPv6Engine = (function () {
+    "use strict";
+    var MAX128 = (1n << 128n) - 1n;
+
+    function cleanAddress(raw) {
+        var s = String(raw || "").trim();
+        if (!s) return "";
+        if (s.charAt(0) === "[") {
+            var close = s.indexOf("]");
+            if (close > 0) s = s.slice(1, close);
+        }
+        var zoneIdx = s.indexOf("%");
+        if (zoneIdx > 0) s = s.slice(0, zoneIdx);
+        return s.trim();
+    }
+
+    function parseIPv4Tail(tail) {
+        var m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(tail);
+        if (!m) return null;
+        var oct = [];
+        for (var i = 1; i <= 4; i++) {
+            if (m[i].length > 1 && m[i].charAt(0) === "0") return null;
+            var n = parseInt(m[i], 10);
+            if (n < 0 || n > 255) return null;
+            oct.push(n);
+        }
+        return [((oct[0] << 8) | oct[1]), ((oct[2] << 8) | oct[3])];
+    }
+
+    function parseIPv6(raw) {
+        var s = cleanAddress(raw);
+        if (!s) throw new Error("请输入 IPv6 地址");
+        if (/:::/.test(s)) throw new Error("双冒号格式错误（不能出现连续三个冒号）");
+        var dbl = s.split("::");
+        if (dbl.length > 2) throw new Error("双冒号 :: 在一个 IPv6 地址中最多只能出现一次");
+
+        var leftRaw = dbl[0] ? dbl[0].split(":") : [];
+        var rightRaw = dbl.length === 2 && dbl[1] ? dbl[1].split(":") : [];
+
+        var ipv4Hextets = null;
+        var tailSource = dbl.length === 2 ? rightRaw : leftRaw;
+        if (tailSource.length && tailSource[tailSource.length - 1].indexOf(".") !== -1) {
+            ipv4Hextets = parseIPv4Tail(tailSource.pop());
+            if (!ipv4Hextets) throw new Error("末尾内嵌的 IPv4 地址格式无效");
+        }
+
+        function parseSide(arr) {
+            var out = [];
+            for (var i = 0; i < arr.length; i++) {
+                if (!/^[0-9a-fA-F]{1,4}$/.test(arr[i])) {
+                    throw new Error("分段「" + arr[i] + "」不是有效的 1~4 位十六进制数");
+                }
+                out.push(parseInt(arr[i], 16));
+            }
+            return out;
+        }
+
+        var left = parseSide(leftRaw);
+        var right = parseSide(rightRaw);
+        if (ipv4Hextets) right = right.concat(ipv4Hextets);
+
+        var groups;
+        if (dbl.length === 2) {
+            var missing = 8 - (left.length + right.length);
+            if (missing < 1) throw new Error("分段总数超过 8 组（128 位）");
+            var zeros = [];
+            for (var z = 0; z < missing; z++) zeros.push(0);
+            groups = left.concat(zeros, right);
+        } else {
+            if (left.length + right.length !== 8) {
+                throw new Error("未使用 :: 缩写时必须包含完整的 8 组十六进制数");
+            }
+            groups = left.concat(right);
+        }
+
+        var val = 0n;
+        for (var g = 0; g < 8; g++) {
+            val = (val << 16n) | BigInt(groups[g]);
+        }
+        return val;
+    }
+
+    function toHextets(big) {
+        var arr = new Array(8);
+        var cur = big;
+        for (var i = 7; i >= 0; i--) {
+            arr[i] = Number(cur & 0xffffn);
+            cur >>= 16n;
+        }
+        return arr;
+    }
+
+    function formatExpanded(big) {
+        return toHextets(big).map(function (n) {
+            return n.toString(16).padStart(4, "0");
+        }).join(":");
+    }
+
+    function formatCompressed(big) {
+        var h = toHextets(big);
+        var bestStart = -1, bestLen = 0;
+        var curStart = -1, curLen = 0;
+        for (var i = 0; i < 8; i++) {
+            if (h[i] === 0) {
+                if (curStart === -1) { curStart = i; curLen = 1; }
+                else curLen++;
+                if (curLen >= 2 && curLen > bestLen) {
+                    bestStart = curStart;
+                    bestLen = curLen;
+                }
+            } else {
+                curStart = -1;
+                curLen = 0;
+            }
+        }
+        if (bestStart === -1) {
+            return h.map(function (n) { return n.toString(16); }).join(":");
+        }
+        var left = h.slice(0, bestStart).map(function (n) { return n.toString(16); }).join(":");
+        var right = h.slice(bestStart + bestLen).map(function (n) { return n.toString(16); }).join(":");
+        return left + "::" + right;
+    }
+
+    function formatIPv4Mapped(big) {
+        if ((big >> 32n) !== 0xffffn) return null;
+        var low = Number(big & 0xffffffffn) >>> 0;
+        var v4 = [(low >>> 24) & 255, (low >>> 16) & 255, (low >>> 8) & 255, low & 255].join(".");
+        return "::ffff:" + v4;
+    }
+
+    function formatPtr(big) {
+        var hex = toHextets(big).map(function (n) { return n.toString(16).padStart(4, "0"); }).join("");
+        return hex.split("").reverse().join(".") + ".ip6.arpa";
+    }
+
+    function maskOf(prefix) {
+        if (prefix <= 0) return 0n;
+        if (prefix >= 128) return MAX128;
+        return (MAX128 << BigInt(128 - prefix)) & MAX128;
+    }
+
+    function classifyIPv6(big) {
+        if (big === 0n) return "未指定地址 (::/128)";
+        if (big === 1n) return "本地环回地址 (::1/128)";
+        if ((big >> 32n) === 0xffffn) return "IPv4 映射地址 (::ffff:0:0/96)";
+        if ((big >> 32n) === (0x0064ff9bn << 64n)) return "NAT64 转换地址 (64:ff9b::/96)";
+        if ((big >> 96n) === 0x20010db8n) return "文档与示例保留地址 (2001:db8::/32)";
+        if ((big >> 118n) === 0x3fan) return "链路本地单播 (fe80::/10)";
+        if ((big >> 121n) === 0x7en) return "唯一本地内网地址 (ULA fc00::/7)";
+        if ((big >> 120n) === 0xffn) return "组播地址 (ff00::/8)";
+        if ((big >> 125n) === 0x1n) {
+            var top20 = Number(big >> 108n);
+            var top18 = Number(big >> 110n);
+            var top32 = Number(big >> 96n) >>> 0;
+            if (top18 === (0x240e0 >> 2)) return "公网全局单播 · 中国电信 (240e::/18)";
+            if (top20 === 0x24088) return "公网全局单播 · 中国联通 (2408:8000::/20)";
+            if (top20 === 0x24098) return "公网全局单播 · 中国移动 (2409:8000::/20)";
+            if (top32 === 0x20010da8) return "公网全局单播 · 中国教育网 CERNET (2001:da8::/32)";
+            return "公网全局单播 (2000::/3)";
+        }
+        return "IETF 保留或其他特殊地址段";
+    }
+
+    function formatPowerCount(bits) {
+        if (bits === 0) return "1";
+        if (bits <= 53) return (1n << BigInt(bits)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return "2^" + bits + "（约 " + Math.pow(2, bits).toExponential(2) + "）";
+    }
+
+    function analyze(input) {
+        var raw = String(input || "").trim();
+        if (!raw) throw new Error("请输入 IPv6 地址或 CIDR");
+        var slashIdx = raw.indexOf("/");
+        var addrPart = slashIdx === -1 ? raw : raw.slice(0, slashIdx);
+        var hasExplicitPrefix = slashIdx !== -1;
+        var prefix = 64;
+        if (hasExplicitPrefix) {
+            var pStr = raw.slice(slashIdx + 1).trim();
+            if (!/^\d{1,3}$/.test(pStr)) throw new Error("前缀长度必须是 0 到 128 之间的整数");
+            prefix = parseInt(pStr, 10);
+            if (prefix < 0 || prefix > 128) throw new Error("前缀长度超出范围（0 ~ 128）");
+        }
+        var addr = parseIPv6(addrPart);
+        if (!hasExplicitPrefix && (addr === 0n || addr === 1n || (addr >> 32n) === 0xffffn)) {
+            prefix = 128;
+        }
+        var mask = maskOf(prefix);
+        var netStart = addr & mask;
+        var netEnd = netStart | (~mask & MAX128);
+        var hostBits = 128 - prefix;
+
+        return {
+            addr: addr,
+            prefix: prefix,
+            hasExplicitPrefix: hasExplicitPrefix,
+            compressed: formatCompressed(addr),
+            expanded: formatExpanded(addr),
+            mappedV4: formatIPv4Mapped(addr),
+            networkCompressed: formatCompressed(netStart) + "/" + prefix,
+            startExpanded: formatExpanded(netStart),
+            endExpanded: formatExpanded(netEnd),
+            startCompressed: formatCompressed(netStart),
+            endCompressed: formatCompressed(netEnd),
+            maskExpanded: formatExpanded(mask),
+            netStart: netStart,
+            netEnd: netEnd,
+            hostBits: hostBits,
+            totalAddresses: formatPowerCount(hostBits),
+            slash64Count: prefix <= 64 ? formatPowerCount(64 - prefix) + " 个 /64 标准子网" : "小于单个 /64 子网",
+            ptr: formatPtr(addr),
+            typeLabel: classifyIPv6(addr)
+        };
+    }
+
+    function splitSubnets(netStart, prefix, targetPrefix, limit) {
+        var maxItems = limit || 128;
+        if (targetPrefix <= prefix || targetPrefix > 128) return { totalText: "0", list: [], truncated: false };
+        var bits = targetPrefix - prefix;
+        var total = 1n << BigInt(bits);
+        var count = total > BigInt(maxItems) ? maxItems : Number(total);
+        var step = 1n << BigInt(128 - targetPrefix);
+        var list = [];
+        for (var i = 0; i < count; i++) {
+            var subStart = netStart + BigInt(i) * step;
+            var subEnd = subStart + step - 1n;
+            list.push({
+                cidr: formatCompressed(subStart) + "/" + targetPrefix,
+                range: formatCompressed(subStart) + " ~ " + formatCompressed(subEnd)
+            });
+        }
+        return {
+            totalText: formatPowerCount(bits),
+            list: list,
+            truncated: total > BigInt(maxItems)
+        };
+    }
+
+    return {
+        parseIPv6: parseIPv6,
+        formatExpanded: formatExpanded,
+        formatCompressed: formatCompressed,
+        formatPtr: formatPtr,
+        classifyIPv6: classifyIPv6,
+        analyze: analyze,
+        splitSubnets: splitSubnets
+    };
+})();
+
+if (typeof document !== "undefined") {
+    (function () {
+        "use strict";
+        var inputEl = document.getElementById("ipv6Input");
+        var testEl = document.getElementById("testIpInput");
+        var statusEl = document.getElementById("statusHint");
+        var testResEl = document.getElementById("testResult");
+        var resultEl = document.getElementById("resultTable");
+        var splitSel = document.getElementById("splitPrefix");
+        var subnetListEl = document.getElementById("subnetList");
+        var splitHintEl = document.getElementById("splitHint");
+        var currentInfo = null;
+
+        function makeRow(label, value, copyVal, accent) {
+            var row = document.createElement("div");
+            row.className = "res-row";
+            row.tabIndex = 0;
+            row.setAttribute("role", "button");
+            var k = document.createElement("span");
+            k.className = "k";
+            k.textContent = label;
+            var v = document.createElement("span");
+            v.className = "v" + (accent ? " accent" : "");
+            v.textContent = value;
+            row.appendChild(k);
+            row.appendChild(v);
+            var textToCopy = copyVal || value;
+            function doCopy() {
+                (window.copyText ? window.copyText(textToCopy) : navigator.clipboard.writeText(textToCopy)).then(function () {
+                    row.classList.add("flash");
+                    if (window.zkToast) window.zkToast("已复制：" + textToCopy);
+                    setTimeout(function () { row.classList.remove("flash"); }, 700);
+                });
+            }
+            row.addEventListener("click", doCopy);
+            row.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doCopy(); }
+            });
+            return row;
+        }
+
+        function renderSubnets() {
+            subnetListEl.innerHTML = "";
+            if (!currentInfo || currentInfo.prefix >= 128) {
+                splitSel.disabled = true;
+                splitHintEl.textContent = "当前前缀为 /128 单主机地址，无法继续划分子网。";
+                return;
+            }
+            var tp = parseInt(splitSel.value, 10);
+            if (!tp || tp <= currentInfo.prefix) return;
+            var res = IPv6Engine.splitSubnets(currentInfo.netStart, currentInfo.prefix, tp, 128);
+            res.list.forEach(function (item) {
+                var r = makeRow(item.range, item.cidr, item.cidr, false);
+                /* swap k & v order visually for subnet list */
+                r.innerHTML = "";
+                var vSpan = document.createElement("span");
+                vSpan.className = "v";
+                vSpan.textContent = item.cidr;
+                var kSpan = document.createElement("span");
+                kSpan.className = "k";
+                kSpan.textContent = item.range;
+                r.appendChild(vSpan);
+                r.appendChild(kSpan);
+                subnetListEl.appendChild(r);
+            });
+            splitHintEl.textContent = "共可划分 " + res.totalText + " 个 /" + tp + " 子网" +
+                (res.truncated ? "（下方展示前 128 个，点击即可复制）。" : "（点击任意子网即可复制）。");
+        }
+
+        function rebuildSplitOptions(prefix) {
+            var prev = parseInt(splitSel.value, 10);
+            splitSel.innerHTML = "";
+            if (prefix >= 128) {
+                splitSel.disabled = true;
+                return;
+            }
+            splitSel.disabled = false;
+            var candidates = [];
+            var maxP = Math.min(128, prefix + 16);
+            for (var p = prefix + 1; p <= maxP; p++) candidates.push(p);
+            if (prefix < 64 && candidates.indexOf(64) === -1) candidates.push(64);
+            candidates.forEach(function (p) {
+                var opt = document.createElement("option");
+                var bits = p - prefix;
+                var countTxt = bits <= 20 ? String(1 << bits) : ("2^" + bits);
+                opt.value = String(p);
+                opt.textContent = "/" + p + "（共 " + countTxt + " 个子网）";
+                splitSel.appendChild(opt);
+            });
+            var preferred = (prev > prefix && candidates.indexOf(prev) !== -1)
+                ? prev
+                : (prefix < 64 && 64 - prefix <= 8 ? 64 : Math.min(128, prefix + 4));
+            splitSel.value = String(preferred);
+        }
+
+        function checkMembership() {
+            var raw = testEl.value.trim();
+            testResEl.className = "check-badge";
+            if (!raw) {
+                testResEl.textContent = "输入待测 IPv6 地址后实时判断网段归属。";
+                return;
+            }
+            if (!currentInfo) {
+                testResEl.textContent = "请先在上方输入有效的基准 IPv6 网段。";
+                return;
+            }
+            try {
+                var ip = IPv6Engine.parseIPv6(raw);
+                var inside = ip >= currentInfo.netStart && ip <= currentInfo.netEnd;
+                testResEl.className = "check-badge " + (inside ? "ok" : "bad");
+                testResEl.textContent = inside
+                    ? ("属于该网段：" + IPv6Engine.formatCompressed(ip) + " 落在 " + currentInfo.networkCompressed + " 范围内。")
+                    : ("不属于该网段：" + IPv6Engine.formatCompressed(ip) + " 不在 " + currentInfo.networkCompressed + " 范围内。");
+            } catch (err) {
+                testResEl.className = "check-badge bad";
+                testResEl.textContent = "待测地址无效：" + err.message;
+            }
+        }
+
+        function update() {
+            var raw = inputEl.value.trim();
+            if (!raw) {
+                currentInfo = null;
+                statusEl.textContent = "全部在浏览器本地通过 128-bit BigInt 实时运算，不发送任何请求。";
+                resultEl.innerHTML = "<p class='hint'>输入有效的 IPv6 地址或前缀后在此展示结果。</p>";
+                splitSel.innerHTML = "";
+                splitSel.disabled = true;
+                subnetListEl.innerHTML = "";
+                checkMembership();
+                return;
+            }
+            try {
+                var info = IPv6Engine.analyze(raw);
+                currentInfo = info;
+                statusEl.textContent = info.hasExplicitPrefix
+                    ? ("已解析 /" + info.prefix + " 前缀，主机位共 " + info.hostBits + " bit。")
+                    : ("未指定斜杠前缀，已默认按 /" + info.prefix + " 计算网段（可追加 /48、/64、/128 等自定义前缀）。");
+                resultEl.innerHTML = "";
+                resultEl.appendChild(makeRow("RFC 5952 标准压缩格式", info.compressed, info.compressed, true));
+                resultEl.appendChild(makeRow("完整 32 位十六进制展开", info.expanded, info.expanded, false));
+                if (info.mappedV4) {
+                    resultEl.appendChild(makeRow("IPv4 映射表示法", info.mappedV4, info.mappedV4, false));
+                }
+                resultEl.appendChild(makeRow("地址类型与运营商识别", info.typeLabel, info.typeLabel, false));
+                resultEl.appendChild(makeRow("标准网络前缀 (CIDR)", info.networkCompressed, info.networkCompressed, false));
+                resultEl.appendChild(makeRow("起始地址（全写）", info.startExpanded, info.startExpanded, false));
+                resultEl.appendChild(makeRow("结束地址（全写）", info.endExpanded, info.endExpanded, false));
+                resultEl.appendChild(makeRow("前缀掩码（128 位）", info.maskExpanded, info.maskExpanded, false));
+                resultEl.appendChild(makeRow("/64 标准子网容量", info.slash64Count, info.slash64Count, false));
+                resultEl.appendChild(makeRow("包含总地址数", info.totalAddresses, info.totalAddresses, false));
+                resultEl.appendChild(makeRow("反向 DNS 指针 (PTR)", info.ptr, info.ptr, false));
+
+                rebuildSplitOptions(info.prefix);
+                renderSubnets();
+                checkMembership();
+            } catch (err) {
+                currentInfo = null;
+                statusEl.textContent = "解析错误：" + err.message;
+                resultEl.innerHTML = "<p class='hint'>请检查 IPv6 格式是否正确（例如 2001:db8::1/64）。</p>";
+                splitSel.disabled = true;
+                subnetListEl.innerHTML = "";
+                checkMembership();
+            }
+        }
+
+        inputEl.addEventListener("input", update);
+        testEl.addEventListener("input", checkMembership);
+        splitSel.addEventListener("change", renderSubnets);
+
+        document.querySelectorAll("[data-sample]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                inputEl.value = btn.getAttribute("data-sample");
+                inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+        });
+        document.getElementById("clearBtn").addEventListener("click", function () {
+            inputEl.value = "";
+            testEl.value = "";
+            inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+            inputEl.focus();
+        });
+
+        if (!inputEl.value) {
+            inputEl.value = "240e:390:801:2300::1/56";
+        }
+        update();
+    })();
+}
+</script>
+</body>
+</html>

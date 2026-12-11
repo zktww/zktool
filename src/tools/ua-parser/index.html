@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>User-Agent 在线解析与生成器 - 浏览器内核、微信/飞书 WebView 与爬虫 UA 识别 | zktool</title>
+    <meta name="description" content="免费在线 User-Agent 解析与构造工具：实时识别浏览器及渲染内核、操作系统架构、微信/企业微信/飞书/钉钉/抖音等国内主流 App WebView 容器与 Googlebot/Bingbot/GPTBot 爬虫，展示 Client Hints 对照并提供常用 UA 一键生成。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="User-Agent 在线解析与生成器 - 浏览器内核、微信/飞书 WebView 与爬虫 UA 识别 | zktool" />
+    <meta property="og:description" content="免费在线 User-Agent 解析与构造工具：实时识别浏览器及渲染内核、操作系统架构、微信/企业微信/飞书/钉钉/抖音等国内主流 App WebView 容器与 Googlebot/Bingbot/GPTBot 爬虫，展示 Client Hints 对照并提供常用 UA 一键生成。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/ua-parser/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/ua-parser/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"网络与协议","item":"https://tools.zktww.cn/#group-network"},{"@type":"ListItem","position":3,"name":"User-Agent 解析与生成","item":"https://tools.zktww.cn/tools/ua-parser/"}]}</script>
+    <style>
+        .ua-box { min-height: 6.4rem; font-family: var(--mono); font-size: .83rem; line-height: 1.55; }
+        .action-bar { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.7rem; }
+        .preset-row { display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:.55rem; align-items:end; margin-top:1.1rem; }
+        .preset-row label { display:flex; flex-direction:column; gap:.35rem; min-width:0; font-size:.83rem; font-weight:650; color:var(--text-2); }
+        .preset-row .zk-select { width:100%; }
+        .kv-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.55rem; }
+        .kv-card { padding:.68rem .82rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); }
+        .kv-card.span-2 { grid-column: 1 / -1; }
+        .kv-card .k { display:block; font-size:.76rem; color:var(--text-3); margin-bottom:.2rem; }
+        .kv-card .v { display:block; font-size:.92rem; font-weight:680; color:var(--text); word-break:break-word; }
+        .kv-card .v.brand { color:var(--brand); }
+        .kv-card .sub { display:block; margin-top:.22rem; font-size:.77rem; color:var(--text-2); line-height:1.45; }
+        .token-list { display:flex; flex-direction:column; gap:.42rem; margin-top:.65rem; }
+        .token-item { display:flex; justify-content:space-between; align-items:baseline; gap:.75rem; padding:.48rem .68rem; border:1px solid var(--border); border-radius:9px; background:var(--bg-soft); font-size:.8rem; }
+        .token-item code { font-family:var(--mono); color:var(--brand); font-weight:650; word-break:break-all; }
+        .token-item span { color:var(--text-2); text-align:right; }
+        @media (max-width: 640px) {
+            .kv-grid { grid-template-columns: 1fr; }
+            .preset-row { grid-template-columns: 1fr; }
+            .token-item { flex-direction:column; gap:.2rem; }
+            .token-item span { text-align:left; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">User-Agent · WebView · Bot</p></div>
+    <h1><span class="title">User-Agent 解析与生成</span></h1>
+    <p class="lead">解析任意 User-Agent 的浏览器内核、操作系统、微信/飞书/钉钉等国内 App WebView 宿主容器及搜索引擎/AI 爬虫身份，或一键生成主流设备 UA。</p>
+
+    <div class="tool-grid">
+        <section class="panel">
+            <h2>User-Agent 字符串</h2>
+            <textarea id="uaInput" data-zk-pipe data-zk-save data-zk-share class="ua-box" spellcheck="false" aria-label="User-Agent 字符串" placeholder="粘贴需要解析的 User-Agent 字符串…"></textarea>
+            <div class="action-bar">
+                <button class="btn primary" type="button" id="useMyUaBtn">读取本机 UA</button>
+                <button class="btn" type="button" id="copyUaBtn">复制当前 UA</button>
+                <button class="btn danger" type="button" id="clearUaBtn">清空</button>
+            </div>
+
+            <div class="preset-row">
+                <label>常用设备、WebView 与爬虫 UA 预设生成器
+                    <select id="presetSelect" aria-label="选择常用 User-Agent 预设">
+                        <option value="chrome_mac">桌面 · Chrome 131 (macOS)</option>
+                        <option value="chrome_win">桌面 · Chrome 131 (Windows 10/11)</option>
+                        <option value="safari_ios">移动 · iPhone iOS 18 Safari</option>
+                        <option value="chrome_android">移动 · Android 14 Chrome</option>
+                        <option value="wechat_ios">国内容器 · 微信内置浏览器 (iOS MicroMessenger)</option>
+                        <option value="wechat_mp">国内容器 · 微信小程序 WebView (Android)</option>
+                        <option value="feishu_mobile">国内容器 · 飞书内置 WebView (Lark)</option>
+                        <option value="dingtalk_mobile">国内容器 · 钉钉内置 WebView (DingTalk)</option>
+                        <option value="googlebot">搜索爬虫 · Googlebot Smartphone</option>
+                        <option value="bingbot">搜索爬虫 · Microsoft Bingbot</option>
+                        <option value="gptbot">AI 爬虫 · OpenAI GPTBot</option>
+                    </select>
+                </label>
+                <button class="btn" type="button" id="applyPresetBtn">填入预设</button>
+            </div>
+            <p class="hint" id="clientHintNote" aria-live="polite"></p>
+        </section>
+
+        <section class="panel" aria-live="polite">
+            <h2>结构化识别结果</h2>
+            <div class="kv-grid" id="resultGrid"></div>
+
+            <h2 style="margin-top:1.25rem">字段词元拆解</h2>
+            <div class="token-list" id="tokenList"></div>
+        </section>
+    </div>
+
+    <section class="seo-notes">
+        <h2>关于 User-Agent 解析与生成器</h2>
+        <p>由于浏览器长达三十年的历史兼容包袱，几乎所有现代桌面与移动端浏览器的 User-Agent 都以 Mozilla/5.0 开头，并同时混杂 AppleWebKit、KHTML、Chrome 与 Safari 等多个标记（例如 Edge 与微信内置浏览器同样携带 Chrome 与 Safari 字样）。此外，自 Chrome 101+ 与 Safari 16+ 起实施了「UA 信息缩减（UA Reduction）」，将桌面 macOS 版本固定冻结为 10_15_7、Windows 11 冻结为 Windows NT 10.0。本工具按高优先级特征链精确区分真实浏览器、国内宿主 App WebView（微信、企业微信、飞书、钉钉、支付宝、抖音、小红书）与主流搜索引擎及 AI 大模型爬虫。</p>
+        <h2>常见问题</h2>
+        <details><summary>为什么我的 macOS 15 或 Windows 11 在 UA 里显示为 10_15_7 或 Windows NT 10.0？</summary><p>这是现代浏览器为减少被动指纹追踪实施的 UA 冻结规范（User-Agent Reduction）。Chromium 与 Safari 已不再在传统 UA 字符串中暴露精确的操作系统大版本号，真实系统版本改由需要主动请求的 Sec-CH-UA-Platform-Version（Client Hints）提供。</p></details>
+        <details><summary>前端如何准确判断页面是否运行在微信或小程序 WebView 内？</summary><p>微信内置浏览器会在 UA 末尾附加 MicroMessenger/x.y.z 标识，并常附带 NetType/WIFI 与 Language/zh_CN；若运行在微信小程序 web-view 组件中，UA 还会额外包含 miniProgram 字样（或结合 window.__wxjs_environment === 'miniprogram' 双重确认）。</p></details>
+        <details><summary>GPTBot、ClaudeBot 和 Googlebot 有什么区别？</summary><p>Googlebot 与 Bingbot 是传统网页搜索引擎爬虫，直接决定站点在搜索结果中的自然排名；GPTBot（OpenAI）、OAI-SearchBot 与 ClaudeBot（Anthropic）则是生成式 AI 搜索引用与模型爬虫，可在站点 robots.txt 中按需放行以提升 AI 搜索曝光。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"User-Agent 解析与生成","url":"https://tools.zktww.cn/tools/ua-parser/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线 User-Agent 解析与生成器：深度识别浏览器内核、操作系统、微信/飞书/钉钉国内 WebView 容器与 Googlebot/GPTBot 爬虫，纯本地处理。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么我的 macOS 15 或 Windows 11 在 UA 里显示为 10_15_7 或 Windows NT 10.0？","acceptedAnswer":{"@type":"Answer","text":"这是现代浏览器为减少被动指纹追踪实施的 UA 冻结规范（UA Reduction）。真实系统版本号改由 User-Agent Client Hints 高熵接口按需获取。"}},{"@type":"Question","name":"前端如何准确判断页面是否运行在微信或小程序 WebView 内？","acceptedAnswer":{"@type":"Answer","text":"微信内置浏览器会在 UA 中携带 MicroMessenger/x.y.z 标识；若位于微信小程序 web-view 内，UA 通常还会附加 miniProgram 标识。"}},{"@type":"Question","name":"GPTBot、ClaudeBot 和 Googlebot 有什么区别？","acceptedAnswer":{"@type":"Answer","text":"Googlebot 与 Bingbot 是传统搜索引擎索引爬虫；GPTBot、OAI-SearchBot 与 ClaudeBot 是 AI 问答与大模型引用爬虫，均可通过 robots.txt 精细管理访问权限。"}}]}]}</script>
+</main>
+<script>
+var UAEngine = (function () {
+    "use strict";
+
+    var PRESETS = {
+        chrome_mac: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        chrome_win: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        safari_ios: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1",
+        chrome_android: "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36",
+        wechat_ios: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_6_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 MicroMessenger/8.0.54(0x1800362a) NetType/WIFI Language/zh_CN",
+        wechat_mp: "Mozilla/5.0 (Linux; Android 14; 23127PN0CC Build/UKQ1.230804.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.6478.188 Mobile Safari/537.36 XWEB/1260117 MMWEBSDK/20240802 MMWEBID/1024 MicroMessenger/8.0.53.2740(0x28003533) WeChat/arm64 Weixin NetType/5G Language/zh_CN ABI/arm64 miniProgram/wx1234567890abcdef",
+        feishu_mobile: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1 Lark/7.28.0 LarkLocale/zh_CN ChannelName/Feishu",
+        dingtalk_mobile: "Mozilla/5.0 (Linux; U; Android 14; zh-CN; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/115.0.0.0 UWS/3.22.2.9999 Mobile Safari/537.36 AliApp(DingTalk/7.6.15) com.alibaba.android.rimet/356812",
+        googlebot: "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.6778.69 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
+        bingbot: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm) Chrome/116.0.1938.76 Safari/537.36",
+        gptbot: "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko); compatible; GPTBot/1.2; +https://openai.com/gptbot"
+    };
+
+    var BOT_RULES = [
+        ["OAI-SearchBot", /OAI-SearchBot\/([\d.]+)/i, "OpenAI ChatGPT 搜索爬虫"],
+        ["GPTBot", /GPTBot\/([\d.]+)/i, "OpenAI 大模型训练与检索爬虫"],
+        ["ChatGPT-User", /ChatGPT-User\/([\d.]+)/i, "ChatGPT 用户实时网页浏览代理"],
+        ["ClaudeBot", /ClaudeBot\/([\d.]+)/i, "Anthropic Claude 网页爬虫"],
+        ["PerplexityBot", /PerplexityBot\/([\d.]+)/i, "Perplexity AI 搜索爬虫"],
+        ["Google-Extended", /Google-Extended/i, "Google Gemini AI 语料控制标识"],
+        ["Googlebot", /Googlebot(?:-Image|-Video|-News)?\/([\d.]+)/i, "Google 搜索引擎索引爬虫"],
+        ["Bingbot", /bingbot\/([\d.]+)/i, "Microsoft Bing 搜索引擎爬虫"],
+        ["Baiduspider", /Baiduspider(?:-[a-z]+)?\/([\d.]+)/i, "百度搜索引擎爬虫"],
+        ["Bytespider", /Bytespider/i, "字节跳动 / 头条搜索爬虫"],
+        ["Sogou Spider", /Sogou web spider\/([\d.]+)/i, "搜狗搜索爬虫"],
+        ["Applebot", /Applebot\/([\d.]+)/i, "Apple Siri 与 Spotlight 搜索爬虫"],
+        ["AhrefsBot", /AhrefsBot\/([\d.]+)/i, "Ahrefs SEO 外链分析爬虫"],
+        ["SemrushBot", /SemrushBot\/([\d.]+)/i, "Semrush SEO 分析爬虫"]
+    ];
+
+    var CONTAINER_RULES = [
+        ["企业微信 WebView (WeCom)", /wxwork\/([\d.]+)/i],
+        ["微信小程序 WebView", /MicroMessenger\/([\d.]+)[\s\S]*?\bminiProgram(?:\/([\w-]+))?/i],
+        ["微信内置浏览器 (WeChat)", /MicroMessenger\/([\d.]+)/i],
+        ["飞书内置容器 (Feishu / Lark)", /(?:Lark|Feishu)\/([\d.]+)/i],
+        ["钉钉内置容器 (DingTalk)", /DingTalk\/([\d.]+)/i],
+        ["支付宝内置容器 (Alipay)", /AlipayClient\/([\d.]+)/i],
+        ["抖音 / 头条内置容器", /(?:Aweme|NewsArticle|BytedanceWebview)[\/_ ]?([\d.]+)?/i],
+        ["小红书内置容器", /xhsdiscover|discover\/([\d.]+).*小红书/i],
+        ["手机 QQ 内置浏览器", /\bQQ\/([\d.]+)/i],
+        ["微博内置浏览器 (Weibo)", /Weibo\s*\(([^)]+)\)|__weibo__([\d.]+)/i],
+        ["百度 App 内置容器", /baiduboxapp\/([\d.]+)/i],
+        ["Electron 桌面容器", /Electron\/([\d.]+)/i]
+    ];
+
+    var BROWSER_RULES = [
+        ["Microsoft Edge", /Edg(?:e|A|iOS)?\/([\d.]+)/],
+        ["Opera", /(?:OPR|Opera)\/([\d.]+)/],
+        ["夸克浏览器 (Quark)", /Quark\/([\d.]+)/],
+        ["UC 浏览器", /UCBrowser\/([\d.]+)/],
+        ["QQ 浏览器", /MQQBrowser\/([\d.]+)|QQBrowser\/([\d.]+)/],
+        ["Samsung Internet", /SamsungBrowser\/([\d.]+)/],
+        ["Firefox", /(?:Firefox|FxiOS)\/([\d.]+)/],
+        ["Chrome (iOS)", /CriOS\/([\d.]+)/],
+        ["Google Chrome", /Chrome\/([\d.]+)/],
+        ["Apple Safari", /Version\/([\d.]+)[\s\S]*?Safari\/[\d.]+/],
+        ["Internet Explorer", /(?:MSIE |rv:)([\d.]+)(?:.*Trident)/],
+        ["cURL CLI", /^curl\/([\d.]+)/i],
+        ["Python Requests", /python-requests\/([\d.]+)/i],
+        ["Go net/http", /Go-http-client\/([\d.]+)/i],
+        ["Postman", /PostmanRuntime\/([\d.]+)/i],
+        ["OkHttp", /okhttp\/([\d.]+)/i]
+    ];
+
+    function detectOS(ua) {
+        var m;
+        if ((m = /(?:HarmonyOS|OpenHarmony)[\/ ]([\d._]+)/i.exec(ua))) {
+            return { name: "HarmonyOS", version: m[1].replace(/_/g, "."), note: "" };
+        }
+        if ((m = /CPU (?:iPhone )?OS ([\d_]+) like Mac OS X/.exec(ua))) {
+            var isPad = /iPad/.test(ua);
+            return { name: isPad ? "iPadOS" : "iOS", version: m[1].replace(/_/g, "."), note: "" };
+        }
+        if ((m = /Android ([\d.]+)/.exec(ua))) {
+            var kReduced = /Android 10;\s*K\)/.test(ua);
+            return {
+                name: "Android",
+                version: m[1],
+                note: kReduced ? "检测到 Android 10; K（Chromium 移动端 UA 缩减固定格式，真实机型与系统版本已隐藏）" : ""
+            };
+        }
+        if ((m = /Windows NT ([\d.]+)/.exec(ua))) {
+            var winMap = { "10.0": "10 / 11", "6.3": "8.1", "6.2": "8", "6.1": "7" };
+            var mapped = winMap[m[1]] || ("NT " + m[1]);
+            return {
+                name: "Windows",
+                version: mapped,
+                note: m[1] === "10.0" ? "Windows 10 与 Windows 11 在传统 UA 中均统一显示为 Windows NT 10.0" : ""
+            };
+        }
+        if ((m = /Mac OS X ([\d_]+|[\d.]+)/.exec(ua))) {
+            var v = m[1].replace(/_/g, ".");
+            return {
+                name: "macOS",
+                version: v,
+                note: v === "10.15.7" ? "现代浏览器已将 macOS 传统 UA 版本固定冻结为 10_15_7（macOS 11~15 均显示此值）" : ""
+            };
+        }
+        if (/CrOS/.test(ua)) return { name: "ChromeOS", version: "", note: "" };
+        if (/Linux/.test(ua)) return { name: "Linux", version: "", note: "" };
+        return { name: "未识别或通用运行时", version: "", note: "" };
+    }
+
+    function detectArch(ua) {
+        if (/\b(?:arm64|aarch64)\b/i.test(ua)) return "ARM64 (64-bit)";
+        if (/\b(?:x86_64|Win64|x64|WOW64|amd64)\b/i.test(ua)) return "x86_64 (64-bit)";
+        if (/\b(?:i686|i386)\b/i.test(ua)) return "x86 (32-bit)";
+        if (/Macintosh.*Intel Mac OS X/.test(ua)) return "Intel / Apple Silicon (UA 固定写 Intel)";
+        if (/iPhone|iPad/.test(ua)) return "Apple ARM64";
+        return "未在 UA 中声明";
+    }
+
+    function detectEngine(ua) {
+        var m;
+        if ((m = /Trident\/([\d.]+)/.exec(ua))) return { name: "Trident", version: m[1] };
+        if ((m = /Gecko\/[\d]+/.exec(ua)) && /Firefox\//.test(ua)) {
+            var rv = /rv:([\d.]+)/.exec(ua);
+            return { name: "Gecko", version: rv ? rv[1] : "" };
+        }
+        var ch = /Chrome\/(\d+)/.exec(ua);
+        if (ch && parseInt(ch[1], 10) >= 28 && !/iPhone|iPad/.test(ua)) {
+            return { name: "Blink", version: (/Chrome\/([\d.]+)/.exec(ua) || ["", ""])[1] };
+        }
+        if ((m = /AppleWebKit\/([\d.]+)/.exec(ua))) {
+            return { name: "WebKit", version: m[1] };
+        }
+        return { name: "无渲染内核（非浏览器客户端）", version: "" };
+    }
+
+    function parse(raw) {
+        var ua = String(raw || "").trim();
+        if (!ua) return null;
+
+        var bot = null;
+        for (var b = 0; b < BOT_RULES.length; b++) {
+            var bm = BOT_RULES[b][1].exec(ua);
+            if (bm) {
+                bot = { name: BOT_RULES[b][0], version: bm[1] || "", role: BOT_RULES[b][2] };
+                break;
+            }
+        }
+        if (!bot && /\b(?:bot|spider|crawler|slurp|headlesschrome)\b/i.test(ua)) {
+            bot = { name: "自动化爬虫或 Headless 浏览器", version: "", role: "检测到通用爬虫/无头标识" };
+        }
+
+        var container = null;
+        for (var c = 0; c < CONTAINER_RULES.length; c++) {
+            var cm = CONTAINER_RULES[c][1].exec(ua);
+            if (cm) {
+                container = { name: CONTAINER_RULES[c][0], version: cm[1] || "" };
+                break;
+            }
+        }
+        if (!container && /;\s*wv\)/.test(ua)) {
+            container = { name: "Android System WebView (; wv)", version: "" };
+        }
+
+        var browser = { name: "未知客户端", version: "" };
+        for (var i = 0; i < BROWSER_RULES.length; i++) {
+            var m = BROWSER_RULES[i][1].exec(ua);
+            if (m) {
+                browser = { name: BROWSER_RULES[i][0], version: m[1] || m[2] || "" };
+                break;
+            }
+        }
+
+        var os = detectOS(ua);
+        var engine = detectEngine(ua);
+        var arch = detectArch(ua);
+
+        var isCli = /^(?:curl|python-requests|Go-http-client|PostmanRuntime|okhttp|Wget)/i.test(ua);
+        var deviceType = "桌面设备 (Desktop)";
+        if (bot) deviceType = "搜索引擎与 AI 爬虫 (Bot)";
+        else if (isCli) deviceType = "命令行或服务端 SDK (CLI / HTTP)";
+        else if (/iPad|Tablet|PlayBook|Silk/i.test(ua) || (/Android/i.test(ua) && !/Mobile/i.test(ua))) deviceType = "平板设备 (Tablet)";
+        else if (/Mobile|iPhone|iPod|Android|HarmonyOS/i.test(ua)) deviceType = "移动手机 (Mobile)";
+
+        var netMatch = /NetType\/([A-Za-z0-9_]+)/i.exec(ua);
+        var tokens = [];
+        var re = /([A-Za-z0-9_.-]+\/[^\s()]+(?:\s*\([^)]*\))?|\([^)]+\))/g;
+        var tm;
+        while ((tm = re.exec(ua)) !== null) {
+            var seg = tm[1];
+            var meaning = "客户端扩展词元";
+            if (/^Mozilla\/5\.0/i.test(seg)) meaning = "历史兼容声明头（几乎所有现代浏览器固定携带）";
+            else if (/^\(/.test(seg)) meaning = "系统平台、硬件架构、兼容或爬虫注释块";
+            else if (/^AppleWebKit\//i.test(seg)) meaning = "WebKit / Blink 历史排版引擎兼容标识";
+            else if (/^Chrome\//i.test(seg)) meaning = "Chromium 内核主版本与构建号";
+            else if (/^Safari\//i.test(seg)) meaning = "Safari 渲染兼容声明（Chromium 系浏览器同样携带）";
+            else if (/^Version\//i.test(seg)) meaning = "Safari 或 Android WebView 外壳版本号";
+            else if (/^Edg/i.test(seg)) meaning = "Microsoft Edge 浏览器实际版本";
+            else if (/^Firefox|^FxiOS/i.test(seg)) meaning = "Mozilla Firefox 浏览器实际版本";
+            else if (/^MicroMessenger/i.test(seg)) meaning = "微信客户端宿主版本号";
+            else if (/^miniProgram/i.test(seg)) meaning = "微信小程序 web-view 容器标识";
+            else if (/^(?:Lark|Feishu)\//i.test(seg)) meaning = "飞书客户端宿主版本号";
+            else if (/^NetType\//i.test(seg)) meaning = "宿主 App 注入的当前网络接入类型";
+            else if (/^Mobile/i.test(seg)) meaning = "移动端视口与触屏适配标记";
+            tokens.push({ token: seg, meaning: meaning });
+        }
+
+        return {
+            ua: ua,
+            deviceType: deviceType,
+            browser: browser,
+            engine: engine,
+            os: os,
+            arch: arch,
+            container: container,
+            bot: bot,
+            networkType: netMatch ? netMatch[1] : null,
+            tokens: tokens
+        };
+    }
+
+    return {
+        PRESETS: PRESETS,
+        parse: parse
+    };
+})();
+
+if (typeof document !== "undefined") {
+    (function () {
+        "use strict";
+        var uaInput = document.getElementById("uaInput");
+        var resultGrid = document.getElementById("resultGrid");
+        var tokenList = document.getElementById("tokenList");
+        var presetSel = document.getElementById("presetSelect");
+        var chNote = document.getElementById("clientHintNote");
+
+        function addCard(label, value, sub, brand, span2) {
+            var card = document.createElement("div");
+            card.className = "kv-card" + (span2 ? " span-2" : "");
+            var k = document.createElement("span");
+            k.className = "k";
+            k.textContent = label;
+            var v = document.createElement("span");
+            v.className = "v" + (brand ? " brand" : "");
+            v.textContent = value;
+            card.appendChild(k);
+            card.appendChild(v);
+            if (sub) {
+                var s = document.createElement("span");
+                s.className = "sub";
+                s.textContent = sub;
+                card.appendChild(s);
+            }
+            resultGrid.appendChild(card);
+        }
+
+        function render() {
+            var info = UAEngine.parse(uaInput.value);
+            resultGrid.innerHTML = "";
+            tokenList.innerHTML = "";
+            if (!info) {
+                resultGrid.innerHTML = "<p class='hint'>粘贴或读取本机 User-Agent 后在此展示结构化识别结果。</p>";
+                return;
+            }
+
+            addCard(
+                "客户端 / 浏览器",
+                info.browser.name + (info.browser.version ? " " + info.browser.version : ""),
+                info.networkType ? ("宿主上报网络类型：" + info.networkType) : "",
+                true,
+                false
+            );
+            addCard("终端形态", info.deviceType, "", false, false);
+            addCard(
+                "操作系统",
+                info.os.name + (info.os.version ? " " + info.os.version : ""),
+                info.os.note,
+                false,
+                !!info.os.note
+            );
+            addCard(
+                "排版渲染内核",
+                info.engine.name + (info.engine.version ? " " + info.engine.version : ""),
+                "CPU / 架构提示：" + info.arch,
+                false,
+                false
+            );
+            addCard(
+                "App 宿主容器 / WebView",
+                info.container ? (info.container.name + (info.container.version ? " " + info.container.version : "")) : "标准独立浏览器（未检出 App 内嵌容器）",
+                "",
+                !!info.container,
+                false
+            );
+            if (info.bot) {
+                addCard(
+                    "爬虫身份识别",
+                    info.bot.name + (info.bot.version ? " / " + info.bot.version : ""),
+                    info.bot.role,
+                    true,
+                    true
+                );
+            }
+
+            info.tokens.forEach(function (t) {
+                var item = document.createElement("div");
+                item.className = "token-item";
+                var code = document.createElement("code");
+                code.textContent = t.token;
+                var desc = document.createElement("span");
+                desc.textContent = t.meaning;
+                item.appendChild(code);
+                item.appendChild(desc);
+                tokenList.appendChild(item);
+            });
+        }
+
+        function loadMyUa() {
+            var myUa = typeof navigator !== "undefined" ? navigator.userAgent : "";
+            uaInput.value = myUa;
+            uaInput.dispatchEvent(new Event("input", { bubbles: true }));
+            if (typeof navigator !== "undefined" && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+                navigator.userAgentData.getHighEntropyValues(["platform", "platformVersion", "architecture", "bitness", "model"]).then(function (ch) {
+                    var parts = [];
+                    if (ch.platform) parts.push("平台 " + ch.platform + (ch.platformVersion ? " (内核版本 " + ch.platformVersion + ")" : ""));
+                    if (ch.architecture) parts.push("真实架构 " + ch.architecture + (ch.bitness ? "-" + ch.bitness : ""));
+                    if (ch.model) parts.push("机型 " + ch.model);
+                    if (parts.length) {
+                        chNote.textContent = "本机 Client Hints 真实高熵信息对照：" + parts.join(" · ");
+                    }
+                }).catch(function () {});
+            }
+        }
+
+        uaInput.addEventListener("input", render);
+        document.getElementById("useMyUaBtn").addEventListener("click", loadMyUa);
+        document.getElementById("applyPresetBtn").addEventListener("click", function () {
+            var key = presetSel.value;
+            if (UAEngine.PRESETS[key]) {
+                chNote.textContent = "";
+                uaInput.value = UAEngine.PRESETS[key];
+                uaInput.dispatchEvent(new Event("input", { bubbles: true }));
+            }
+        });
+        document.getElementById("copyUaBtn").addEventListener("click", function () {
+            var v = uaInput.value.trim();
+            if (!v) return;
+            (window.copyText ? window.copyText(v) : navigator.clipboard.writeText(v)).then(function () {
+                if (window.zkToast) window.zkToast("已复制 User-Agent");
+            });
+        });
+        document.getElementById("clearUaBtn").addEventListener("click", function () {
+            chNote.textContent = "";
+            uaInput.value = "";
+            uaInput.dispatchEvent(new Event("input", { bubbles: true }));
+            uaInput.focus();
+        });
+
+        if (!uaInput.value) {
+            loadMyUa();
+        } else {
+            render();
+        }
+    })();
+}
+</script>
+</body>
+</html>

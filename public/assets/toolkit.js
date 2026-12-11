@@ -36,7 +36,7 @@
     }
 
     function manual() { return document.body && document.body.hasAttribute("data-zk-manual"); }
-    var sensitivePage = /\/tools\/(jwt-decoder|curl-parser|aes-tool|docker-compose-converter|id-card-checker)\/$/.test(PAGE);
+    var sensitivePage = /\/tools\/(jwt-decoder|curl-parser|aes-tool|docker-compose-converter|id-card-checker|http-header-analyzer)\/$/.test(PAGE);
     var saveSensitiveDraft = false;
 
     /* 约定 + 声明 合并出参与草稿/分享的控件 */
@@ -1064,20 +1064,26 @@
     }
 
     function init() {
-        var fromShare = manual() ? false : zkShare.restore();
-        if (!fromShare && !manual()) {
-            /* 管道数据或 PWA share_target 的 ?text= 参数，注入首个输入区 */
+        var fromShare = manual() ? /^#(code|zk)=/.test(location.hash) : zkShare.restore();
+        if (!fromShare) {
+            /* 管道数据（一次性 sessionStorage，不落盘 localStorage）或 PWA share_target 的 ?text= 参数，注入首个输入区 */
             var piped = zkPipe.receive();
-            if (piped === null) {
+            if (piped === null && !manual()) {
                 var qs = new URLSearchParams(location.search);
                 if (qs.has("text")) piped = qs.get("text");
             }
             if (piped !== null) {
-                var target = document.querySelector("[data-zk-pipe]") || document.querySelector("textarea[id]");
+                var target = document.querySelector("[data-zk-pipe]") ||
+                    document.querySelector("textarea[id]") ||
+                    document.querySelector("input[id]:not([type='checkbox']):not([type='radio']):not([type='number']):not([type='range']):not([type='file']):not([type='hidden'])");
                 if (target) {
                     target.value = piped;
                     target.dispatchEvent(new Event("input", { bubbles: true }));
                     target.dispatchEvent(new Event("change", { bubbles: true }));
+                    if (PAGE.indexOf("tools/json-formatter") !== -1) {
+                        var fmtBtn = document.getElementById("btnFormat");
+                        if (fmtBtn) fmtBtn.click();
+                    }
                 }
             }
         }

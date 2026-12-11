@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>DNS 在线查询与 DoH 多源解析工具 - A/AAAA/CNAME/MX/TXT 及 SPF/DMARC 诊断 | zktool</title>
+    <meta name="description" content="免费在线 DNS over HTTPS (DoH) 多源域名解析与邮件安全记录诊断工具：浏览器直连 Cloudflare 与 Google 公共 DNS 并发查询 A、AAAA、CNAME、MX、TXT、NS、CAA 记录对比 TTL，并支持离线校验 SPF 与 DMARC 语法。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="DNS 在线查询与 DoH 多源解析工具 - A/AAAA/CNAME/MX/TXT 及 SPF/DMARC 诊断 | zktool" />
+    <meta property="og:description" content="免费在线 DNS over HTTPS (DoH) 多源域名解析与邮件安全记录诊断工具：浏览器直连 Cloudflare 与 Google 公共 DNS 并发查询 A、AAAA、CNAME、MX、TXT、NS、CAA 记录对比 TTL，并支持离线校验 SPF 与 DMARC 语法。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/dns-lookup/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/dns-lookup/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"网络与协议","item":"https://tools.zktww.cn/#group-network"},{"@type":"ListItem","position":3,"name":"DNS / DoH 解析与记录诊断","item":"https://tools.zktww.cn/tools/dns-lookup/"}]}</script>
+    <style>
+        .dns-form { display:grid; grid-template-columns:minmax(0, 1.5fr) minmax(9.5rem, .7fr) auto; gap:.6rem; align-items:end; }
+        .dns-form label { display:flex; flex-direction:column; gap:.35rem; min-width:0; font-size:.82rem; font-weight:650; color:var(--text-2); }
+        .dns-form .zk-select { width:100%; }
+        .resolver-row { display:flex; flex-wrap:wrap; align-items:center; gap:.85rem; margin-top:.75rem; font-size:.83rem; color:var(--text-2); }
+        .resolver-row label { display:inline-flex; align-items:center; gap:.4rem; cursor:pointer; }
+        .notice-banner { margin-top:.75rem; padding:.6rem .8rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); font-size:.79rem; color:var(--text-2); line-height:1.55; }
+        .resolver-cards { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.85rem; margin-top:.9rem; }
+        .res-box { padding:.85rem .95rem; border:1px solid var(--border); border-radius:12px; background:var(--bg-soft); }
+        .res-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.65rem; padding-bottom:.5rem; border-bottom:1px solid var(--border); }
+        .res-title { font-weight:700; font-size:.9rem; color:var(--text); }
+        .res-meta { display:flex; flex-wrap:wrap; gap:.38rem; font-size:.73rem; }
+        .tag-pill { padding:.15rem .5rem; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text-2); font-family:var(--mono); }
+        .tag-pill.ok { color:var(--ok); border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); }
+        .tag-pill.bad { color:var(--danger); border-color:var(--danger-border); }
+        .rec-list { display:flex; flex-direction:column; gap:.42rem; }
+        .rec-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; padding:.48rem .65rem; border:1px solid var(--border); border-radius:9px; background:var(--surface); }
+        .rec-main { display:flex; flex-wrap:wrap; align-items:baseline; gap:.5rem; min-width:0; flex:1; }
+        .rec-type { font-family:var(--mono); font-size:.75rem; font-weight:700; color:var(--brand); padding:.1rem .42rem; border-radius:6px; background:var(--brand-soft); }
+        .rec-data { font-family:var(--mono); font-size:.82rem; color:var(--text); word-break:break-all; cursor:pointer; }
+        .rec-ttl { font-family:var(--mono); font-size:.73rem; color:var(--text-3); }
+        .rec-act { font-size:.74rem; padding:.22rem .52rem; border-radius:7px; border:1px solid var(--border); background:var(--bg-soft); color:var(--brand); cursor:pointer; font-weight:600; }
+        .rec-act:hover { border-color:var(--brand-ring); }
+        .policy-section { margin-top:1.15rem; }
+        .policy-input { min-height:5.2rem; font-family:var(--mono); font-size:.83rem; }
+        .policy-notes { display:flex; flex-direction:column; gap:.5rem; margin-top:.75rem; }
+        .p-item { padding:.62rem .8rem; border:1px solid var(--border); border-left-width:3.5px; border-radius:10px; background:var(--bg-soft); font-size:.82rem; line-height:1.55; }
+        .p-item.ok { border-left-color:var(--ok); }
+        .p-item.warn { border-left-color:var(--warn, #d97706); }
+        .p-item.bad { border-left-color:var(--danger); background:var(--danger-soft); }
+        .p-item.info { border-left-color:var(--brand); }
+        .p-item b { display:block; color:var(--text); margin-bottom:.15rem; }
+        .p-item span { color:var(--text-2); word-break:break-word; }
+        @media (max-width: 860px) {
+            .resolver-cards { grid-template-columns:1fr; }
+        }
+        @media (max-width: 680px) {
+            .dns-form { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">DoH · SPF · DMARC · CAA</p></div>
+    <h1><span class="title">DNS / DoH 解析与记录诊断</span></h1>
+    <p class="lead">通过浏览器直连 Cloudflare 与 Google 公共 DoH 服务并发查询域名解析记录、对比 TTL 与 DNSSEC 状态，并支持离线拆解校验 SPF、DMARC 与 CAA 语法。</p>
+
+    <section class="panel">
+        <h2>在线多源 DNS over HTTPS (DoH) 查询</h2>
+        <div class="dns-form">
+            <label>域名或完整网址（自动提取主机名）
+                <input id="domainInput" class="mono" spellcheck="false" autocomplete="off" placeholder="例如：cloudflare.com 或 https://tools.zktww.cn/" aria-label="要查询 DNS 记录的域名" />
+            </label>
+            <label>记录类型
+                <select id="typeSelect" aria-label="DNS 记录类型">
+                    <option value="ALL">常用全查 (A/AAAA/CNAME/MX/TXT/NS)</option>
+                    <option value="A">A (IPv4 地址)</option>
+                    <option value="AAAA">AAAA (IPv6 地址)</option>
+                    <option value="CNAME">CNAME (别名指向)</option>
+                    <option value="MX">MX (邮件交换服务器)</option>
+                    <option value="TXT">TXT (SPF / 域名验证文本)</option>
+                    <option value="NS">NS (权威域名服务器)</option>
+                    <option value="CAA">CAA (SSL 证书颁发机构授权)</option>
+                    <option value="SOA">SOA (起始授权机构)</option>
+                </select>
+            </label>
+            <button class="btn primary" type="button" id="queryBtn">立即查询</button>
+        </div>
+        <div class="resolver-row">
+            <span>公共 DoH 源：</span>
+            <label><input type="checkbox" id="useCf" data-zk-off checked /> Cloudflare (1.1.1.1)</label>
+            <label><input type="checkbox" id="useGoogle" data-zk-off checked /> Google Public DNS (8.8.8.8)</label>
+            <button class="btn" type="button" data-domain="cloudflare.com">查 cloudflare.com</button>
+            <button class="btn" type="button" data-domain="_dmarc.cloudflare.com">查 _dmarc 示例</button>
+        </div>
+        <div class="notice-banner">隐私与网络说明：点击「立即查询」时，由您当前浏览器通过 HTTPS 直接请求所选公共 DoH 接口（cloudflare-dns.com / dns.google），不经过本站服务器；若您的本地网络拦截了对应海外公共 DoH 端点，仍可直接使用下方纯离线 SPF / DMARC / CAA 语法诊断器。</div>
+
+        <div class="resolver-cards" id="dohResults" aria-live="polite"></div>
+    </section>
+
+    <section class="panel policy-section">
+        <h2>SPF / DMARC / CAA 记录离线语法诊断</h2>
+        <textarea id="policyInput" data-zk-pipe data-zk-save data-zk-share class="policy-input" spellcheck="false" aria-label="SPF、DMARC 或 CAA 记录内容" placeholder="粘贴 TXT 记录（如 v=spf1 include:_spf.google.com ~all 或 v=DMARC1; p=quarantine; rua=mailto:sec@example.com）…"></textarea>
+        <div class="row" style="margin-top:.65rem;flex-wrap:wrap;gap:.45rem">
+            <button class="btn" type="button" data-policy="v=spf1 ip4:198.51.100.0/24 include:_spf.google.com include:spf.protection.outlook.com -all">标准企业 SPF 示例</button>
+            <button class="btn" type="button" data-policy="v=spf1 ptr include:a.example include:b.example +all">高危错误 SPF 示例 (+all)</button>
+            <button class="btn" type="button" data-policy="v=DMARC1; p=reject; sp=quarantine; pct=100; rua=mailto:dmarc@example.com; adkim=s; aspf=s">严格 DMARC 示例</button>
+            <button class="btn danger" type="button" id="clearPolicyBtn">清空记录</button>
+        </div>
+        <div class="policy-notes" id="policyOutput" aria-live="polite"></div>
+    </section>
+
+    <section class="seo-notes">
+        <h2>关于 DNS / DoH 多源解析与 SPF/DMARC 诊断器</h2>
+        <p>传统命令行 dig 或 nslookup 默认通过明文 UDP 53 端口向本地运营商递归 DNS 查询，容易遇到缓存滞后或劫持干扰。DNS over HTTPS（DoH，RFC 8484）将域名查询封装在加密 HTTPS 请求中直接向权威公共解析器（如 Cloudflare 1.1.1.1 与 Google 8.8.8.8）获取实时记录与 DNSSEC 签名校验位（AD flag）。此外，针对企业邮箱防伪造最关键的 SPF（RFC 7208）与 DMARC（RFC 7489）TXT 记录，本工具内置纯本地语法分析引擎，可自动排查 SPF 超过 10 次嵌套 DNS 查询限制、误配 +all 允许全网伪造发信，以及 DMARC 报表地址格式缺失等高频隐患。</p>
+        <h2>常见问题</h2>
+        <details><summary>SPF 记录里的 -all、~all 和 +all 有什么区别？</summary><p>-all（HardFail 硬拒绝）表示除列出的白名单 IP/服务器外，其他来源伪造该域名发出的邮件应直接拒收；~all（SoftFail 软拒绝）表示标记为可疑并通常归入垃圾箱，适合过渡期；+all 则是极其危险的错误配置，等同于允许全互联网任何服务器以你的域名名义发送伪造邮件。</p></details>
+        <details><summary>为什么 SPF 记录规定嵌套 DNS 查询不能超过 10 次？</summary><p>为防止攻击者利用恶意构造的 SPF 记录触发放大拒绝服务攻击，RFC 7208 第 4.6.4 节强制规定收件方校验 SPF 时，触发额外 DNS 查询的机制（include、a、mx、ptr、exists、redirect）累计不得超过 10 次（含嵌套 include 内部的子查询），超限将直接返回 PermError 导致正常邮件被拒收。</p></details>
+        <details><summary>查询 DMARC 记录时为什么域名前面要加 _dmarc.？</summary><p>按 RFC 7489 规范，DMARC 策略并不存放在根域名（example.com）的 TXT 记录下，而是固定发布在子域名 _dmarc.example.com 的 TXT 记录中，以避免与根域名下的 SPF、站点所有权验证等众多 TXT 记录混杂。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"DNS / DoH 解析与记录诊断","url":"https://tools.zktww.cn/tools/dns-lookup/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线 DNS over HTTPS 多源域名解析与 SPF/DMARC/CAA 语法诊断工具：浏览器直连 Cloudflare 与 Google DoH 对比 A/AAAA/CNAME/MX/TXT 记录。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"SPF 记录里的 -all、~all 和 +all 有什么区别？","acceptedAnswer":{"@type":"Answer","text":"-all 为硬拒绝非白名单发信源；~all 为软拒绝（标记可疑归入垃圾箱）；+all 则是严重安全错误，等同于允许任何服务器伪造你的域名发信。"}},{"@type":"Question","name":"为什么 SPF 记录规定嵌套 DNS 查询不能超过 10 次？","acceptedAnswer":{"@type":"Answer","text":"RFC 7208 规定 include、a、mx、ptr、exists、redirect 累计触发的 DNS 查询不得超过 10 次，超过上限会直接触发 PermError 导致邮件验签失败。"}},{"@type":"Question","name":"查询 DMARC 记录时为什么域名前面要加 _dmarc.？","acceptedAnswer":{"@type":"Answer","text":"按 RFC 7489 规范，DMARC 策略固定发布在 _dmarc.你的域名 的 TXT 记录下，与根域名的 SPF 等 TXT 记录分离。"}}]}]}</script>
+</main>
+<script>
+var DnsEngine = (function () {
+    "use strict";
+
+    var TYPE_CODES = {
+        1: "A", 2: "NS", 5: "CNAME", 6: "SOA", 12: "PTR",
+        15: "MX", 16: "TXT", 28: "AAAA", 33: "SRV", 257: "CAA"
+    };
+    var RCODE_NAMES = {
+        0: "NOERROR", 1: "FORMERR", 2: "SERVFAIL", 3: "NXDOMAIN", 4: "NOTIMP", 5: "REFUSED"
+    };
+
+    function extractDomain(input) {
+        var s = String(input || "").trim();
+        if (!s) return "";
+        if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) {
+            try { s = new URL(s).hostname; } catch (e) {}
+        } else {
+            s = s.split(/[/?#]/)[0].replace(/:\d+$/, "");
+        }
+        return s.replace(/\.$/, "").trim().toLowerCase();
+    }
+
+    function formatTtl(sec) {
+        if (typeof sec !== "number" || !isFinite(sec)) return "";
+        if (sec < 60) return sec + "s";
+        if (sec < 3600) return sec + "s (" + Math.round(sec / 60) + "m)";
+        if (sec < 86400) return sec + "s (" + (sec / 3600).toFixed(sec % 3600 ? 1 : 0) + "h)";
+        return sec + "s (" + (sec / 86400).toFixed(1) + "d)";
+    }
+
+    function inspectSpf(raw) {
+        var text = raw.replace(/^"|"$/g, "").trim();
+        var tokens = text.split(/\s+/).filter(Boolean);
+        var items = [];
+        var lookupCount = 0;
+        var hasAll = false;
+
+        tokens.forEach(function (tok, idx) {
+            if (idx === 0 && /^v=spf1$/i.test(tok)) {
+                items.push({ level: "ok", title: "协议版本：v=spf1", detail: "符合 RFC 7208 SPF 记录起始标识规范。" });
+                return;
+            }
+            var qual = "+";
+            var body = tok;
+            if (/^[+\-~?]/.test(tok)) {
+                qual = tok.charAt(0);
+                body = tok.slice(1);
+            }
+            var lower = body.toLowerCase();
+            if (lower === "all") {
+                hasAll = true;
+                if (qual === "+") {
+                    items.push({ level: "bad", title: "致命风险：使用了 +all（允许全网任意 IP 伪造发信）", detail: "+all 会让所有伪造邮件无条件通过 SPF 校验，请立即改为 ~all（过渡软拒绝）或 -all（严格硬拒绝）。" });
+                } else if (qual === "?") {
+                    items.push({ level: "warn", title: "宽松结尾：?all（中立策略，无防伪造拦截效果）", detail: "建议在确认发信服务器完整后升级为 ~all 或 -all。" });
+                } else if (qual === "~") {
+                    items.push({ level: "ok", title: "结尾规则：~all（SoftFail 软拒绝）", detail: "未命中白名单的发信源将被标记为可疑（通常进入垃圾邮件箱），兼顾防伪与容错。" });
+                } else if (qual === "-") {
+                    items.push({ level: "ok", title: "结尾规则：-all（HardFail 严格拒绝）", detail: "明确通知收件服务器直接拒收非白名单 IP 伪造的邮件，安全等级最高。" });
+                }
+                return;
+            }
+            if (/^(?:include:|a(?::|\/|$)|mx(?::|\/|$)|ptr(?::|$)|exists:|redirect=)/i.test(lower)) {
+                lookupCount++;
+            }
+            if (/^ptr(?::|$)/i.test(lower)) {
+                items.push({ level: "warn", title: "已废弃机制：" + tok, detail: "RFC 7208 明确不建议使用 ptr 反向查询机制（速度慢且不可靠），建议改用 ip4 / ip6 或 include。" });
+            } else if (/^ip4:/.test(lower) || /^ip6:/.test(lower)) {
+                items.push({ level: "info", title: "直连网段授权：" + tok, detail: "静态 IP / CIDR 授权（不消耗 10 次 DNS 嵌套查询配额）。" });
+            } else if (/^include:/i.test(lower)) {
+                items.push({ level: "info", title: "第三方发信服务引用：" + tok, detail: "委托引入目标域名的 SPF 白名单（消耗 1 次顶层 DNS 查询及被引用域的内部嵌套配额）。" });
+            } else {
+                items.push({ level: "info", title: "SPF 修饰项 / 机制：" + tok, detail: "限定符为「" + qual + "」。" });
+            }
+        });
+
+        if (lookupCount > 10) {
+            items.unshift({ level: "bad", title: "超出 RFC 7208 查询上限：顶层已达 " + lookupCount + " 次 DNS 查询（上限 10 次）", detail: "超过 10 次会导致收件方直接判为 SPF PermError 拒信，请合并静态 ip4/ip6 或扁平化（SPF Flattening）。" });
+        } else {
+            items.push({ level: lookupCount >= 8 ? "warn" : "ok", title: "顶层 DNS 查询次数：" + lookupCount + " / 10", detail: lookupCount >= 8 ? "注意：若 include 的子域名内部还有嵌套查询，总次数可能逼近 10 次上限。" : "顶层查询配额充裕。" });
+        }
+        if (!hasAll && !/\bredirect=/i.test(text)) {
+            items.push({ level: "warn", title: "缺少结尾兜底机制（~all 或 -all）", detail: "未声明结尾 all 或 redirect= 时，默认等同于 ?all 中立放行，无法有效拦截伪造发信。" });
+        }
+        return items;
+    }
+
+    function inspectDmarc(raw) {
+        var text = raw.replace(/^"|"$/g, "").trim();
+        var parts = text.split(";").map(function (s) { return s.trim(); }).filter(Boolean);
+        var tags = {};
+        parts.forEach(function (part) {
+            var eq = part.indexOf("=");
+            if (eq > 0) tags[part.slice(0, eq).trim().toLowerCase()] = part.slice(eq + 1).trim();
+        });
+        var items = [];
+        if ((tags.v || "").toUpperCase() !== "DMARC1") {
+            items.push({ level: "bad", title: "DMARC 版本头缺失或无效", detail: "记录必须以 v=DMARC1; 开头。" });
+        } else {
+            items.push({ level: "ok", title: "协议版本：v=DMARC1", detail: "符合 RFC 7489 DMARC 记录格式。" });
+        }
+        var p = (tags.p || "").toLowerCase();
+        if (!p) {
+            items.push({ level: "bad", title: "缺少必填主策略标签 p=", detail: "DMARC 必须显式指定 p=none、p=quarantine 或 p=reject。" });
+        } else if (p === "none") {
+            items.push({ level: "warn", title: "主域处置策略：p=none（仅监控观察，不拦截伪造邮件）", detail: "适合初期收集 rua 聚合报表；验证正常业务邮件无误伤后建议升级至 quarantine 或 reject。" });
+        } else if (p === "quarantine") {
+            items.push({ level: "ok", title: "主域处置策略：p=quarantine（隔离进垃圾箱）", detail: "SPF 与 DKIM 均未对齐的伪造邮件将被收件方放进垃圾箱。" });
+        } else if (p === "reject") {
+            items.push({ level: "ok", title: "主域处置策略：p=reject（严格拒收伪造邮件）", detail: "最高防护级别：未通过对齐验证的伪造邮件将被收件网关直接拒收。" });
+        } else {
+            items.push({ level: "bad", title: "未知的 p= 策略值：" + tags.p, detail: "仅允许 none、quarantine 或 reject。" });
+        }
+
+        if (tags.rua) {
+            var badMailto = tags.rua.split(",").some(function (u) { return !/^mailto:[^@\s]+@[^@\s]+\.[^@\s]+$/i.test(u.trim()); });
+            items.push({
+                level: badMailto ? "bad" : "ok",
+                title: badMailto ? "聚合报告地址（rua）格式错误" : ("聚合报告接收地址（rua）：" + tags.rua),
+                detail: badMailto ? "rua 邮箱地址必须以 mailto: 前缀开头（例如 rua=mailto:dmarc@example.com）。" : "收件服务商将每日向该地址发送 XML 验签统计汇总。"
+            });
+        } else {
+            items.push({ level: "info", title: "未配置 rua 聚合报表邮箱", detail: "配置 rua=mailto:... 可接收各大邮箱服务商发送的伪造发信统计报告。" });
+        }
+        if (tags.sp) items.push({ level: "info", title: "子域名独立策略（sp）：" + tags.sp, detail: "针对所有未单独配置 DMARC 的子域名生效。" });
+        if (tags.pct && tags.pct !== "100") items.push({ level: "warn", title: "抽样生效比例：pct=" + tags.pct + "%", detail: "当前策略仅对 " + tags.pct + "% 的未通过邮件执行拦截，正式全量生效请设为 100。" });
+        if (tags.adkim || tags.aspf) {
+            items.push({
+                level: "info",
+                title: "域名对齐模式：" + [tags.adkim ? ("DKIM=" + (tags.adkim === "s" ? "严格 (s)" : "宽松 (r)")) : "", tags.aspf ? ("SPF=" + (tags.aspf === "s" ? "严格 (s)" : "宽松 (r)")) : ""].filter(Boolean).join(" · "),
+                detail: "严格模式（s）要求发信头 From 域名与 SPF/DKIM 域名完全一致；宽松模式（r）允许子域名匹配。"
+            });
+        }
+        return items;
+    }
+
+    function inspectCaa(raw) {
+        var m = /^(\d+)\s+(issue|issuewild|iodef)\s+"?([^"]+)"?$/i.exec(raw.trim());
+        if (!m) return null;
+        var flag = parseInt(m[1], 10);
+        var tag = m[2].toLowerCase();
+        var val = m[3].trim();
+        var desc = tag === "issue" ? "授权该 CA 签发普通单域名/多域名证书" : (tag === "issuewild" ? "授权该 CA 签发通配符证书（*.domain）" : "违规签发请求告警通知地址");
+        return [
+            { level: "ok", title: "识别为 CAA 证书授权记录（" + tag + "）", detail: desc + " → 目标值：" + (val === ";" ? "（分号 ; 代表禁止任何 CA 签发此类证书）" : val) },
+            { level: "info", title: "Flags 标志位：" + flag, detail: flag === 128 ? "128 (Issuer Critical)：若 CA 不识别该扩展标签则必须拒绝签发。" : "0：标准非强制扩展标志位。" }
+        ];
+    }
+
+    function inspectPolicy(raw) {
+        var s = String(raw || "").replace(/^"|"$/g, "").trim();
+        if (!s) return [];
+        if (/^v=spf1\b/i.test(s)) return inspectSpf(s);
+        if (/^v=DMARC1\b/i.test(s)) return inspectDmarc(s);
+        var caa = inspectCaa(s);
+        if (caa) return caa;
+        return [{ level: "info", title: "普通 TXT 文本记录（非 SPF / DMARC / CAA 格式）", detail: "常用于域名所有权验证（如 google-site-verification、MS=、_dnsauth 等），字符长度：" + s.length + "。" }];
+    }
+
+    return {
+        TYPE_CODES: TYPE_CODES,
+        RCODE_NAMES: RCODE_NAMES,
+        extractDomain: extractDomain,
+        formatTtl: formatTtl,
+        inspectPolicy: inspectPolicy
+    };
+})();
+
+if (typeof document !== "undefined") {
+    (function () {
+        "use strict";
+        var domainEl = document.getElementById("domainInput");
+        var typeEl = document.getElementById("typeSelect");
+        var queryBtn = document.getElementById("queryBtn");
+        var useCfEl = document.getElementById("useCf");
+        var useGoogleEl = document.getElementById("useGoogle");
+        var dohResultsEl = document.getElementById("dohResults");
+        var policyInputEl = document.getElementById("policyInput");
+        var policyOutEl = document.getElementById("policyOutput");
+
+        var RESOLVERS = [
+            { id: "cf", name: "Cloudflare DoH (1.1.1.1)", endpoint: "https://cloudflare-dns.com/dns-query" },
+            { id: "google", name: "Google DoH (8.8.8.8)", endpoint: "https://dns.google/resolve" }
+        ];
+
+        function queryOneType(endpoint, domain, rtype) {
+            var url = endpoint + "?name=" + encodeURIComponent(domain) + "&type=" + encodeURIComponent(rtype);
+            return fetch(url, { headers: { "Accept": "application/dns-json" } }).then(function (res) {
+                if (!res.ok) throw new Error("HTTP " + res.status);
+                return res.json();
+            });
+        }
+
+        function queryResolver(resolver, domain, types) {
+            var t0 = performance.now();
+            return Promise.all(types.map(function (t) { return queryOneType(resolver.endpoint, domain, t); })).then(function (responses) {
+                var elapsed = Math.round(performance.now() - t0);
+                var answers = [];
+                var seen = {};
+                var rcode = 0;
+                var ad = false;
+                responses.forEach(function (pkt) {
+                    if (typeof pkt.Status === "number" && pkt.Status !== 0) rcode = pkt.Status;
+                    if (pkt.AD) ad = true;
+                    (pkt.Answer || []).forEach(function (ans) {
+                        var tName = DnsEngine.TYPE_CODES[ans.type] || ("TYPE" + ans.type);
+                        var key = tName + "|" + ans.data;
+                        if (seen[key]) return;
+                        seen[key] = true;
+                        answers.push({ type: tName, ttl: ans.TTL, data: String(ans.data).replace(/^"|"$/g, "") });
+                    });
+                });
+                if (answers.length) rcode = 0;
+                return { ok: true, resolver: resolver, elapsed: elapsed, rcode: rcode, ad: ad, answers: answers };
+            }).catch(function (err) {
+                return { ok: false, resolver: resolver, error: err && err.message ? err.message : "网络请求失败" };
+            });
+        }
+
+        function renderPolicy() {
+            var raw = policyInputEl.value.trim();
+            policyOutEl.innerHTML = "";
+            if (!raw) {
+                policyOutEl.innerHTML = "<p class='hint'>粘贴 v=spf1、v=DMARC1 或 CAA 记录内容后，在此离线拆解校验各项语法。</p>";
+                return;
+            }
+            var list = DnsEngine.inspectPolicy(raw);
+            list.forEach(function (it) {
+                var div = document.createElement("div");
+                div.className = "p-item " + it.level;
+                var b = document.createElement("b");
+                b.textContent = it.title;
+                var sp = document.createElement("span");
+                sp.textContent = it.detail;
+                div.appendChild(b);
+                div.appendChild(sp);
+                policyOutEl.appendChild(div);
+            });
+        }
+
+        function renderResolverCard(res) {
+            var box = document.createElement("div");
+            box.className = "res-box";
+            var head = document.createElement("div");
+            head.className = "res-head";
+            var title = document.createElement("span");
+            title.className = "res-title";
+            title.textContent = res.resolver.name;
+            var meta = document.createElement("div");
+            meta.className = "res-meta";
+
+            if (!res.ok) {
+                var errTag = document.createElement("span");
+                errTag.className = "tag-pill bad";
+                errTag.textContent = "连接失败";
+                meta.appendChild(errTag);
+                head.appendChild(title);
+                head.appendChild(meta);
+                box.appendChild(head);
+                var p = document.createElement("p");
+                p.className = "hint";
+                p.textContent = "当前网络无法直连该公共 DoH 节点（" + res.error + "），可尝试仅勾选另一节点或使用下方离线记录诊断。";
+                box.appendChild(p);
+                return box;
+            }
+
+            var rcodeName = DnsEngine.RCODE_NAMES[res.rcode] || ("RCODE " + res.rcode);
+            var statusPill = document.createElement("span");
+            statusPill.className = "tag-pill " + (res.rcode === 0 ? "ok" : "bad");
+            statusPill.textContent = rcodeName;
+            meta.appendChild(statusPill);
+
+            var timePill = document.createElement("span");
+            timePill.className = "tag-pill";
+            timePill.textContent = res.elapsed + " ms";
+            meta.appendChild(timePill);
+
+            if (res.ad) {
+                var adPill = document.createElement("span");
+                adPill.className = "tag-pill ok";
+                adPill.textContent = "DNSSEC AD✓";
+                meta.appendChild(adPill);
+            }
+
+            head.appendChild(title);
+            head.appendChild(meta);
+            box.appendChild(head);
+
+            if (!res.answers.length) {
+                var emptyP = document.createElement("p");
+                emptyP.className = "hint";
+                emptyP.textContent = res.rcode === 3 ? "该域名不存在（NXDOMAIN）。" : "未返回所选类型的解析记录（NODATA）。";
+                box.appendChild(emptyP);
+                return box;
+            }
+
+            var list = document.createElement("div");
+            list.className = "rec-list";
+            res.answers.forEach(function (ans) {
+                var row = document.createElement("div");
+                row.className = "rec-row";
+                var main = document.createElement("div");
+                main.className = "rec-main";
+
+                var tBadge = document.createElement("span");
+                tBadge.className = "rec-type";
+                tBadge.textContent = ans.type;
+
+                var dSpan = document.createElement("span");
+                dSpan.className = "rec-data";
+                dSpan.title = "点击复制记录值";
+                dSpan.textContent = ans.data;
+                dSpan.addEventListener("click", function () {
+                    (window.copyText ? window.copyText(ans.data) : navigator.clipboard.writeText(ans.data)).then(function () {
+                        if (window.zkToast) window.zkToast("已复制：" + ans.data);
+                    });
+                });
+
+                var ttlSpan = document.createElement("span");
+                ttlSpan.className = "rec-ttl";
+                ttlSpan.textContent = "TTL " + DnsEngine.formatTtl(ans.ttl);
+
+                main.appendChild(tBadge);
+                main.appendChild(dSpan);
+                main.appendChild(ttlSpan);
+                row.appendChild(main);
+
+                if (ans.type === "A" && window.zkPipe) {
+                    var aBtn = document.createElement("button");
+                    aBtn.type = "button";
+                    aBtn.className = "rec-act";
+                    aBtn.textContent = "CIDR 计算 →";
+                    aBtn.addEventListener("click", function () { window.zkPipe.send("tools/cidr-calculator/", ans.data + "/24"); });
+                    row.appendChild(aBtn);
+                } else if (ans.type === "AAAA" && window.zkPipe) {
+                    var v6Btn = document.createElement("button");
+                    v6Btn.type = "button";
+                    v6Btn.className = "rec-act";
+                    v6Btn.textContent = "IPv6 计算 →";
+                    v6Btn.addEventListener("click", function () { window.zkPipe.send("tools/ipv6-calculator/", ans.data + "/64"); });
+                    row.appendChild(v6Btn);
+                } else if ((ans.type === "TXT" || ans.type === "CAA") && (/^v=(?:spf1|DMARC1)/i.test(ans.data) || ans.type === "CAA")) {
+                    var pBtn = document.createElement("button");
+                    pBtn.type = "button";
+                    pBtn.className = "rec-act";
+                    pBtn.textContent = "语法诊断 ↓";
+                    pBtn.addEventListener("click", function () {
+                        policyInputEl.value = ans.data;
+                        policyInputEl.dispatchEvent(new Event("input", { bubbles: true }));
+                        policyInputEl.scrollIntoView({ behavior: "smooth", block: "center" });
+                    });
+                    row.appendChild(pBtn);
+                }
+
+                list.appendChild(row);
+            });
+            box.appendChild(list);
+            return box;
+        }
+
+        function runQuery() {
+            var domain = DnsEngine.extractDomain(domainEl.value);
+            if (!domain) {
+                dohResultsEl.innerHTML = "<p class='hint'>请输入有效的域名（例如 example.com）。</p>";
+                return;
+            }
+            domainEl.value = domain;
+            var picked = [];
+            if (useCfEl.checked) picked.push(RESOLVERS[0]);
+            if (useGoogleEl.checked) picked.push(RESOLVERS[1]);
+            if (!picked.length) {
+                dohResultsEl.innerHTML = "<p class='hint'>请至少勾选一个公共 DoH 解析源。</p>";
+                return;
+            }
+            var types = typeEl.value === "ALL" ? ["A", "AAAA", "CNAME", "MX", "TXT", "NS"] : [typeEl.value];
+            queryBtn.disabled = true;
+            dohResultsEl.innerHTML = "<p class='hint'>正在向所选公共 DoH 节点并发查询 " + domain + " …</p>";
+
+            Promise.all(picked.map(function (r) { return queryResolver(r, domain, types); })).then(function (results) {
+                queryBtn.disabled = false;
+                dohResultsEl.innerHTML = "";
+                results.forEach(function (res) {
+                    dohResultsEl.appendChild(renderResolverCard(res));
+                });
+            });
+        }
+
+        queryBtn.addEventListener("click", runQuery);
+        domainEl.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") { e.preventDefault(); runQuery(); }
+        });
+        document.querySelectorAll("[data-domain]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                domainEl.value = btn.getAttribute("data-domain");
+                runQuery();
+            });
+        });
+
+        policyInputEl.addEventListener("input", renderPolicy);
+        document.querySelectorAll("[data-policy]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                policyInputEl.value = btn.getAttribute("data-policy");
+                policyInputEl.dispatchEvent(new Event("input", { bubbles: true }));
+            });
+        });
+        document.getElementById("clearPolicyBtn").addEventListener("click", function () {
+            policyInputEl.value = "";
+            policyInputEl.dispatchEvent(new Event("input", { bubbles: true }));
+            policyInputEl.focus();
+        });
+
+        if (!policyInputEl.value) {
+            policyInputEl.value = "v=spf1 ip4:198.51.100.0/24 include:_spf.google.com include:spf.protection.outlook.com -all";
+        }
+        renderPolicy();
+    })();
+}
+</script>
+</body>
+</html>

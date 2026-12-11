@@ -7,6 +7,7 @@
     var groups = {
         data: "Formatting & Data",
         codec: "Encoding & Characters",
+        network: "Network & Protocols",
         text: "Text Processing",
         time: "Time & Scheduling",
         gen: "Generators & Credentials",
@@ -63,7 +64,11 @@
         "tools/us-address-generator/": ["US Tax-Free Address Generator", "Generate real street addresses across the 5 US tax-free states and all 50 states with matched ZIP codes, area-code phone numbers, and batch export.", "Address"],
         "tools/credit-code-checker/": ["China Unified Social Credit Code Validator", "Calculate or verify 18-character Chinese Unified Social Credit Codes (GB 32100-2015 MOD 31 + GB 11714) with step-by-step weights and test generation.", "Identity"],
         "tools/mojibake-fixer/": ["Mojibake Fixer & Encoding Recovery", "Automatically recover garbled text across UTF-8, GBK, Windows-1252/Latin1, and Big5 single or double encoding mismatches locally in your browser.", "Encoding"],
-        "tools/screen-tester/": ["Online Screen & Refresh Rate Tester", "Full-screen dead-pixel, backlight-bleed, 32-step grayscale, and RGB gradient display test with live monitor refresh rate (60Hz–240Hz) measurement.", "Display"]
+        "tools/screen-tester/": ["Online Screen & Refresh Rate Tester", "Full-screen dead-pixel, backlight-bleed, 32-step grayscale, and RGB gradient display test with live monitor refresh rate (60Hz–240Hz) measurement.", "Display"],
+        "tools/ipv6-calculator/": ["IPv6 Subnet Calculator & Converter", "Compress and expand RFC 5952 IPv6 addresses with 128-bit BigInt precision, compute prefix ranges, /64 subnet counts, ip6.arpa PTR names, and subnet splits.", "IPv6"],
+        "tools/http-header-analyzer/": ["HTTP Header & Security Policy Analyzer", "Parse raw HTTP request and response headers locally to audit Cache-Control directives, Set-Cookie attributes, CORS conflicts, HSTS, and CSP security rules.", "HTTP"],
+        "tools/ua-parser/": ["User-Agent Parser & Generator", "Inspect browser engines, OS versions, mobile app WebViews (WeChat, Feishu, DingTalk), and search or AI crawlers (Googlebot, Bingbot, GPTBot), or build presets.", "UA"],
+        "tools/dns-lookup/": ["DNS over HTTPS Lookup & SPF/DMARC Inspector", "Query A, AAAA, CNAME, MX, TXT, NS, and CAA records directly from your browser via Cloudflare and Google DoH, and validate SPF or DMARC policies offline.", "DNS"]
     };
 
     var strings = {

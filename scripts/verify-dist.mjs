@@ -3,6 +3,7 @@ import { dirname, relative, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
 import { templatePaths } from "../src/data/mermaid-templates.mjs";
+import { collectionPaths } from "../src/data/collections.mjs";
 
 const DIST = resolve(process.cwd(), "dist");
 
@@ -33,13 +34,13 @@ const checks = [];
 const data = {};
 vm.runInNewContext(await readFile(resolve('src/data/registry.js'), 'utf8'), data);
 const toolPaths = data.ZKTOOL_REGISTRY.filter((item) => item.type === 'tool').map((item) => item.path);
-const expectedUrls = ['', ...toolPaths, ...templatePaths].flatMap(path =>
+const expectedUrls = ['', ...toolPaths, ...collectionPaths, ...templatePaths].flatMap(path =>
     ['', 'en/'].map(prefix => `https://tools.zktww.cn/${prefix}${path}`));
 const textSitemap = await readFile(resolve(DIST, 'sitemap.txt'), 'utf8');
 if (new Set(expectedUrls).size !== expectedUrls.length || textSitemap !== expectedUrls.join('\n') + '\n') {
-    checks.push('sitemap.txt must list each Chinese and English home/tool URL once, one absolute URL per line');
+    checks.push('sitemap.txt must list each Chinese and English home/tool/collection URL once, one absolute URL per line');
 }
-for (const prefix of ['', 'en/']) for (const path of [...toolPaths, ...templatePaths]) {
+for (const prefix of ['', 'en/']) for (const path of [...toolPaths, ...collectionPaths, ...templatePaths]) {
     if (!(await resolvesToPageOrFile(resolve(DIST, prefix + path)))) checks.push(`Missing route: ${prefix}${path}`);
 }
 
@@ -60,6 +61,10 @@ for (const page of pages) {
         }
         if (!/<meta\s+property="og:image"/i.test(html)) checks.push(`Missing og:image on ${rel}`);
         if (!/<meta\s+name="twitter:card"/i.test(html)) checks.push(`Missing twitter:card on ${rel}`);
+        const descMatch = /<meta\s+name="description"\s+content="([^"]*)"/i.exec(html);
+        if (!descMatch || descMatch[1].trim().length < 100) {
+            checks.push(`Meta description too short (< 100 chars) on ${rel}: ${descMatch ? descMatch[1].trim().length : 0}`);
+        }
     }
     if (/[/\\]tools[/\\]/.test(page)) {
         if ([...html.matchAll(/<a\b[^>]*class="[^"]*\bzk-lang-link\b/g)].length !== 1) checks.push(`Expected one language link: ${rel}`);
@@ -73,7 +78,7 @@ for (const page of pages) {
             }
         }
     }
-    if (relative(DIST, page).startsWith('en/tools/')) {
+    if (rel.startsWith('en/tools/') || rel.startsWith('en/collections/')) {
         const ui = html.replace(/<(script|style|textarea)\b[\s\S]*?<\/\1>/gi, '').replace(/<a\b[^>]*lang="zh-CN"[^>]*>[\s\S]*?<\/a>/g, '');
         for (const match of ui.matchAll(/>([^<>]*[\u4e00-\u9fff][^<>]*)</g)) checks.push(`Untranslated visible text in ${relative(DIST, page)}: ${match[1].trim()}`);
         const attributes = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '');

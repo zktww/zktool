@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import vm from "node:vm";
 import { templatePaths } from "../src/data/mermaid-templates.mjs";
+import { collectionPaths } from "../src/data/collections.mjs";
 
 const HOST = "tools.zktww.cn";
 const ORIGIN = `https://${HOST}`;
@@ -14,7 +15,7 @@ const KEY_LOCATION = `${ORIGIN}/${KEY}.txt`;
 const sandbox = {};
 vm.runInNewContext(await readFile(resolve(process.cwd(), "src/data/registry.js"), "utf8"), sandbox);
 const toolPaths = sandbox.ZKTOOL_REGISTRY.filter((item) => item.type === "tool").map((item) => item.path);
-const urlList = ["", ...toolPaths, ...templatePaths].flatMap((path) => [
+const urlList = ["", ...toolPaths, ...collectionPaths, ...templatePaths].flatMap((path) => [
     `${ORIGIN}/${path}`,
     `${ORIGIN}/en/${path}`
 ]);

@@ -1,6 +1,7 @@
 ---
 import type { LegacyDocument } from "../lib/legacy";
 import { groups, localizedGroup, localizedTool, tools, toolSlug } from "../data/catalog";
+import { collectionsForTool } from "../data/collections.mjs";
 import DevCacheReset from "./DevCacheReset.astro";
 import GoogleAnalytics from "./GoogleAnalytics.astro";
 import VercelAnalytics from "./VercelAnalytics.astro";
@@ -46,6 +47,10 @@ let head = document.head
     .replace(/<link\s+rel=["']canonical["'][^>]*>\s*/gi, "")
     .replace(/<link\s+rel=["']alternate["']\s+hreflang=["'][^"']+["'][^>]*>\s*/gi, "")
     .replace(/<script\s+src=(["'])([^"']*\/assets\/(?:analytics|clipboard)\.js(?:\?[^"']*)?)\1\s*><\/script>/gi, '<script defer src=$1$2$1></script>')
+    .replace(
+        /(<script\s+defer\s+src=(["'])([^"']*\/assets\/)palette\.js(?:\?[^"']*)?\2><\/script>)/i,
+        (_m, tag, q, assetDir) => `<script defer src=${q}${assetDir}smart-detect.js${q}></script>${tag}`
+    )
     .replace(
         /<link\s+rel=["']stylesheet["']\s+href=(["'])([^"']*\/assets\/)(tool-(?:page|shell)\.css)(?:\?[^"']*)?\1[^>]*>/i,
         (match, _quote, assetDir, file) => file.toLowerCase() === "tool-page.css"
@@ -124,10 +129,17 @@ if (currentTool) {
             href: `${homeHref}${it.path}`
         }));
         const relatedHeading = (currentGroup ? `${escapeAttr(currentGroup.title)} · ` : "") + (isEn ? "Related tools" : "相关工具");
+        const matchedCollections = collectionsForTool(slug);
+        const toolkitBarHtml = matchedCollections.length
+            ? `<div class="zk-toolkit-links"><span class="zk-toolkit-label">${isEn ? "Featured in toolkit:" : "所属场景工具集："}</span>${matchedCollections.map((c) => {
+                const cc = c[locale];
+                return `<a class="zk-toolkit-pill" href="${homeHref}collections/${c.slug}/">${escapeAttr(cc.name)} →</a>`;
+            }).join("")}</div>`
+            : "";
         const cardsHtml = relatedList.map(({ raw, loc, href }) =>
             `<a href="${href}"><span class="zk-related-icon" style="--c1:${raw.c1};--c2:${raw.c2}" aria-hidden="true">${raw.icon}</span><span><b>${escapeAttr(loc.name)}</b><small>${escapeAttr(loc.desc)}</small></span></a>`
         ).join("");
-        const relatedSection = `<section class="zk-related"><h2>${relatedHeading}</h2><nav class="zk-related-grid">${cardsHtml}</nav></section>\n    `;
+        const relatedSection = `<section class="zk-related"><h2>${relatedHeading}</h2>${toolkitBarHtml}<nav class="zk-related-grid">${cardsHtml}</nav></section>\n    `;
         body = body.replace(/<section\s+class=["']seo-notes["']>/i, (m) => `${relatedSection}${m}`);
     }
 }

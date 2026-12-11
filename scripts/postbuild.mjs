@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import vm from "node:vm";
 import { versionAssets } from "./version-assets.mjs";
 import { templatePaths } from "../src/data/mermaid-templates.mjs";
+import { collectionPaths, collections } from "../src/data/collections.mjs";
 
 const ROOT = resolve(process.cwd());
 const DIST = resolve(ROOT, "dist");
@@ -32,7 +33,7 @@ function escapeXml(value) {
     })[character]);
 }
 
-const sitemapPairs = ["", ...tools.map((tool) => tool.path), ...templatePaths]
+const sitemapPairs = ["", ...tools.map((tool) => tool.path), ...collectionPaths, ...templatePaths]
     .map((path) => [url(path, "zh-CN"), url(path, "en")]);
 const sitemapEntries = sitemapPairs
     .flatMap((pair) => {
@@ -60,8 +61,15 @@ function list(locale) {
     }).join("\n");
 }
 
-await writeFile(resolve(DIST, "llms.txt"), `# zktool\n\n## Tools\n\n${list("zh-CN")}\n`);
-await writeFile(resolve(DIST, "en/llms.txt"), `# zktool\n\n> Free online developer tools that run locally in your browser.\n\n## Tools\n\n${list("en")}\n`);
+function collectionList(locale) {
+    return collections.map((col) => {
+        const copy = col[locale];
+        return `- [${copy.name}](${url(`collections/${col.slug}/`, locale)}): ${copy.description}`;
+    }).join("\n");
+}
+
+await writeFile(resolve(DIST, "llms.txt"), `# zktool\n\n## Toolkits\n\n${collectionList("zh-CN")}\n\n## Tools\n\n${list("zh-CN")}\n`);
+await writeFile(resolve(DIST, "en/llms.txt"), `# zktool\n\n> Free online developer tools that run locally in your browser.\n\n## Toolkits\n\n${collectionList("en")}\n\n## Tools\n\n${list("en")}\n`);
 
 const manifest = JSON.parse(await readFile(resolve(ROOT, "public/manifest.webmanifest"), "utf8"));
 await writeFile(resolve(DIST, "en/manifest.webmanifest"), `${JSON.stringify({

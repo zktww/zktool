@@ -780,6 +780,7 @@
 <script>
     (function () {
         "use strict";
+        var IS_EN = document.documentElement.lang === "en" || /^\/en(?:\/|$)/.test(location.pathname);
 
         /* ===================== 常量与数据源（保持不变） ===================== */
         var GROUP_LABELS = {
@@ -881,6 +882,10 @@
         var ICON_INFO = '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>';
 
         function labelForSlug(slug) {
+            if (IS_EN && state.groups) {
+                var found = state.groups.find(function (x) { return x.slug === slug; });
+                if (found && found.name) return found.name;
+            }
             return GROUP_LABELS[slug] || String(slug || "").replace(/_/g, " ");
         }
 
@@ -1482,8 +1487,8 @@
             groups.forEach(function (g) {
                 (g.emojis || []).forEach(function (e) {
                     if (!e.emoji) return;
-                    var zhHit = lookupZh(map, e.emoji);
-                    var nameZh = e.nameZh != null && e.nameZh !== "" ? e.nameZh : (zhHit ? zhHit.label : "");
+                    var zhHit = IS_EN ? null : lookupZh(map, e.emoji);
+                    var nameZh = IS_EN ? "" : (e.nameZh != null && e.nameZh !== "" ? e.nameZh : (zhHit ? zhHit.label : ""));
                     out.push({
                         emoji: e.emoji,
                         name: e.name || "",
@@ -1545,7 +1550,7 @@
         function startLoad() {
             $("loadingState").hidden = false;
             $("contentRoot").hidden = true;
-            Promise.all([loadRemote(), loadZhAnnotations()]).then(function (pair) {
+            Promise.all([loadRemote(), IS_EN ? Promise.resolve(null) : loadZhAnnotations()]).then(function (pair) {
                 var data = pair[0];
                 var cldr = pair[1];
                 if (!Array.isArray(data) || !data.length) throw new Error("数据格式异常");

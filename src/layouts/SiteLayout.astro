@@ -89,6 +89,14 @@ const siteJsonLd = isHome
     )}
     {siteJsonLd && <script is:inline type="application/ld+json" set:html={siteJsonLd} />}
     {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+    {!isHome && (
+      <>
+        <script is:inline defer src="/assets/registry.js"></script>
+        <script is:inline defer src="/assets/i18n.js"></script>
+        <script is:inline defer src="/assets/smart-detect.js"></script>
+        <script is:inline defer src="/assets/palette.js"></script>
+      </>
+    )}
   </head>
   <body>
     <div class="site-ambient" aria-hidden="true"></div>

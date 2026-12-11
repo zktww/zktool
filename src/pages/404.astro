@@ -5,11 +5,40 @@ import SiteLayout from "../layouts/SiteLayout.astro";
   <main class="not-found">
     <div class="not-found-card">
       <span class="badge">404</span>
-      <h1>页面不存在</h1>
-      <p>你访问的链接可能已移动或输入有误，请返回首页浏览全部本地工具。</p>
-      <a class="home-btn" href="/">返回工具首页</a>
+      <h1 id="nf-title">页面不存在</h1>
+      <p id="nf-desc">你访问的链接可能已移动或输入有误，请返回首页浏览全部本地工具。</p>
+      <a class="home-btn" id="nf-btn" href="/">返回工具首页</a>
     </div>
   </main>
+  <script is:inline>
+    if (/^\/en(?:\/|$)/.test(location.pathname)) {
+      document.documentElement.lang = "en";
+      document.title = "404 Page Not Found | zktool";
+      var t = document.getElementById("nf-title");
+      var d = document.getElementById("nf-desc");
+      var b = document.getElementById("nf-btn");
+      if (t) t.textContent = "Page not found";
+      if (d) d.textContent = "The link you followed may have moved or does not exist. Head back to explore all local tools.";
+      if (b) { b.href = "/en/"; b.textContent = "Browse tools"; }
+      var brand = document.querySelector(".site-brand");
+      if (brand) { brand.setAttribute("href", "/en/"); brand.setAttribute("aria-label", "zktool home"); }
+      var lang = document.querySelector(".zk-lang-link");
+      if (lang) {
+        lang.textContent = "中文";
+        lang.setAttribute("lang", "zh-CN");
+        lang.setAttribute("href", location.pathname.replace(/^\/en(?=\/|$)/, "") || "/");
+      }
+      var fm = document.querySelector(".footer-main span");
+      if (fm) fm.textContent = fm.textContent.replace("个本地工具", "local tools").replace("个外部服务", "external service");
+      var fa = document.querySelector(".footer-main a");
+      if (fa) fa.textContent = "Feedback on GitHub";
+      var fs = document.querySelector(".site-footer summary");
+      if (fs) fs.textContent = "Privacy & local storage";
+      var fps = document.querySelectorAll(".site-footer details p");
+      if (fps[0]) fps[0].textContent = "We use Google Analytics 4 to measure visits to the home and tool pages on the production site.";
+      if (fps[1]) fps[1].textContent = "Tool inputs are processed locally. Some tools save drafts in this browser. Sensitive tools require opt-in; shared links may contain your input.";
+    }
+  </script>
 </SiteLayout>
 
 <style>

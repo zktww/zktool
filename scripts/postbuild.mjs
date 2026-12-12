@@ -69,14 +69,14 @@ function collectionList(locale) {
 }
 
 await writeFile(resolve(DIST, "llms.txt"), `# zktool\n\n## Toolkits\n\n${collectionList("zh-CN")}\n\n## Tools\n\n${list("zh-CN")}\n`);
-await writeFile(resolve(DIST, "en/llms.txt"), `# zktool\n\n> Free online developer tools that run locally in your browser.\n\n## Toolkits\n\n${collectionList("en")}\n\n## Tools\n\n${list("en")}\n`);
+await writeFile(resolve(DIST, "en/llms.txt"), `# zktool\n\n> Free, local-first developer tools. Online DNS lookups send the domain and record type to the selected resolvers.\n\n## Toolkits\n\n${collectionList("en")}\n\n## Tools\n\n${list("en")}\n`);
 
 const manifest = JSON.parse(await readFile(resolve(ROOT, "public/manifest.webmanifest"), "utf8"));
 await writeFile(resolve(DIST, "en/manifest.webmanifest"), `${JSON.stringify({
     ...manifest,
     name: "zktool Developer Tools",
     short_name: "zktool",
-    description: "Privacy-friendly developer tools that run locally in your browser.",
+    description: "Local-first developer tools for your browser.",
     lang: "en",
     start_url: "/en/",
     scope: "/en/"

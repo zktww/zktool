@@ -20,6 +20,8 @@ const localToolEntries = tools.filter((tool) => tool.type === "tool");
 const localTools = localToolEntries.length;
 const externalTools = tools.filter((tool) => tool.type === "external").length;
 const alternate = locale === "en" ? (path.replace(/^\/en/, "") || "/") : (path === "/" ? "/en/" : `/en${path}`);
+const privacyEn = "Most tools process inputs locally. Online DNS lookups send the domain and record type directly to the selected resolvers (Cloudflare or Google). Some tools save drafts in this browser. Sensitive tools require opt-in; shared links may contain your input. Production tool pages use Baidu Analytics for visit statistics. External services have their own policies.";
+const privacyZh = "大多数工具在浏览器本地处理输入。在线 DNS 查询会将域名和记录类型直接发送给所选的 Cloudflare 或 Google 解析器。部分工具会保存本地草稿，敏感工具需主动开启；分享链接可能包含输入内容。线上工具页使用百度统计记录访问情况，外部服务适用其自身隐私规则。";
 const isHome = path === "/" || path === "/en/";
 const navGroups = isHome
     ? groups
@@ -132,14 +134,14 @@ const siteJsonLd = isHome
     <footer class="site-footer">
       <div class="footer-card">
         <div class="footer-main">
-          <span>{locale === "en" ? `${localTools} local tools · ${externalTools} external service` : `${localTools} 个本地工具 · ${externalTools} 个外部服务`}</span>
+          <span>{locale === "en" ? `${localTools} built-in tools · ${externalTools} external service` : `${localTools} 个站内工具 · ${externalTools} 个外部服务`}</span>
           <span class="footer-dot" aria-hidden="true">·</span>
           <a href="https://github.com/zktww/zktool/issues" target="_blank" rel="noopener noreferrer">{locale === "en" ? "Feedback on GitHub" : "GitHub 问题反馈"}</a>
         </div>
         <details>
           <summary>{locale === "en" ? "Privacy & local storage" : "隐私与本地存储说明"}</summary>
           <p>{locale === "en" ? "We use Google Analytics 4 to measure visits to the home and tool pages on the production site." : "本站使用 Google Analytics 4 统计正式站中英文首页和工具页的访问情况。"}</p>
-          <p>{locale === "en" ? "Tool inputs are processed locally. Some tools save drafts in this browser. Sensitive tools require opt-in; shared links may contain your input. Production tool pages use Baidu Analytics for visit statistics. External services have their own policies." : "工具输入在浏览器本地处理。部分工具会保存本地草稿，敏感工具需主动开启；分享链接可能包含输入内容。线上工具页使用百度统计记录访问情况，外部服务适用其自身隐私规则。"}</p>
+          <p data-en={path === "/404.html" ? privacyEn : undefined}>{locale === "en" ? privacyEn : privacyZh}</p>
         </details>
       </div>
     </footer>

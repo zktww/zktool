@@ -2,7 +2,7 @@
   "name": "zktool",
   "private": true,
   "version": "1.0.0",
-  "description": "Privacy-first, browser-only developer toolbox with 44+ local utilities in Chinese and English (tools.zktww.cn).",
+  "description": "Privacy-first, bilingual developer toolbox with local-first utilities in Chinese and English (tools.zktww.cn).",
   "homepage": "https://tools.zktww.cn/",
   "repository": {
     "type": "git",

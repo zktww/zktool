@@ -367,18 +367,19 @@ test('404 inline script localizes header synchronously and footer after DOMConte
 
   const els = {
     '#nf-title': mkEl('页面不存在'),
-    '#nf-desc': mkEl('你访问的链接可能已移动或输入有误，请返回首页浏览全部本地工具。'),
+    '#nf-desc': mkEl('你访问的链接可能已移动或输入有误，请返回首页浏览全部工具。'),
     '#nf-btn': mkEl('返回工具首页'),
     '.site-brand': mkEl(),
     '.site-header .zk-actions': mkEl(),
     '.zk-lang-link': mkEl('EN')
   };
   let footerMounted = false;
-  const footerSpan = mkEl('51 个本地工具 · 1 个外部服务');
+  const footerSpan = mkEl('51 个站内工具 · 1 个外部服务');
   const footerLink = mkEl('GitHub 问题反馈');
   const footerSummary = mkEl('隐私与本地存储说明');
   const footerP0 = mkEl('本站使用 Google Analytics 4');
-  const footerP1 = mkEl('工具输入在浏览器本地处理');
+  const footerP1 = mkEl('大多数工具在浏览器本地处理输入。');
+  footerP1.setAttribute('data-en', 'Online DNS lookups, Baidu Analytics');
   const listeners = new Map();
 
   const doc = {
@@ -408,14 +409,14 @@ test('404 inline script localizes header synchronously and footer after DOMConte
   assert.equal(els['#nf-btn'].href, '/en/');
   assert.equal(els['.site-header .zk-actions'].getAttribute('aria-label'), 'Site settings');
   assert.equal(els['.zk-lang-link'].getAttribute('href'), '/tools/non-existent/');
-  assert.equal(footerSpan.textContent, '51 个本地工具 · 1 个外部服务', 'footer not parsed yet before DOMContentLoaded');
+  assert.equal(footerSpan.textContent, '51 个站内工具 · 1 个外部服务', 'footer not parsed yet before DOMContentLoaded');
 
   footerMounted = true;
   assert.ok(listeners.has('DOMContentLoaded'), 'expected DOMContentLoaded listener when footer is not yet parsed');
   listeners.get('DOMContentLoaded')();
 
-  assert.equal(footerSpan.textContent, '51 local tools · 1 external service');
+  assert.equal(footerSpan.textContent, '51 built-in tools · 1 external service');
   assert.equal(footerLink.textContent, 'Feedback on GitHub');
   assert.equal(footerSummary.textContent, 'Privacy & local storage');
-  assert.match(footerP1.textContent, /Baidu Analytics/);
+  assert.equal(footerP1.textContent, footerP1.getAttribute('data-en'));
 });

@@ -30,8 +30,8 @@ function buildSection({ groups, items, i18n, locale }) {
     const extCount = items.filter((it) => it.type === "external").length;
 
     const summary = isEn
-        ? `Currently **${localCount}** built-in browser-only tools${extCount ? ` (+ ${extCount} companion service)` : ""} across **${groups.length}** categories:`
-        : `当前共收录 **${localCount}** 款纯浏览器本地工具${extCount ? `（另附 ${extCount} 个独立配套服务）` : ""}，按 **${groups.length}** 个研发领域分组：`;
+        ? `Currently **${localCount}** built-in tools${extCount ? ` (+ ${extCount} companion service)` : ""} across **${groups.length}** categories:`
+        : `当前共收录 **${localCount}** 款站内工具${extCount ? `（另附 ${extCount} 个独立配套服务）` : ""}，按 **${groups.length}** 个研发领域分组：`;
 
     const blocks = [summary, ""];
 

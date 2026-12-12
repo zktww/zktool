@@ -32,7 +32,9 @@
         .resolver-row label { display:inline-flex; align-items:center; gap:.4rem; cursor:pointer; }
         .notice-banner { margin-top:.75rem; padding:.6rem .8rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); font-size:.79rem; color:var(--text-2); line-height:1.55; }
         .resolver-cards { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.85rem; margin-top:.9rem; }
-        .res-box { padding:.85rem .95rem; border:1px solid var(--border); border-radius:12px; background:var(--bg-soft); }
+        .res-box { min-width:0; padding:.85rem .95rem; border:1px solid var(--border); border-radius:12px; background:var(--bg-soft); }
+        .res-errors { color:var(--danger); font-size:.82rem; overflow-wrap:anywhere; margin:0 0 .65rem; }
+        .resolver-cards > :only-child { grid-column:1 / -1; }
         .res-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.65rem; padding-bottom:.5rem; border-bottom:1px solid var(--border); }
         .res-title { font-weight:700; font-size:.9rem; color:var(--text); }
         .res-meta { display:flex; flex-wrap:wrap; gap:.38rem; font-size:.73rem; }
@@ -100,7 +102,7 @@
             <button class="btn" type="button" data-domain="cloudflare.com">查 cloudflare.com</button>
             <button class="btn" type="button" data-domain="_dmarc.cloudflare.com">查 _dmarc 示例</button>
         </div>
-        <div class="notice-banner">隐私与网络说明：点击「立即查询」时，由您当前浏览器通过 HTTPS 直接请求所选公共 DoH 接口（cloudflare-dns.com / dns.google），不经过本站服务器；若您的本地网络拦截了对应海外公共 DoH 端点，仍可直接使用下方纯离线 SPF / DMARC / CAA 语法诊断器。</div>
+        <div class="notice-banner">在线查询时，浏览器会将域名和记录类型直接发送给所选的 Cloudflare 或 Google 解析器，不经过本站服务器。下方的 SPF、DMARC 和 CAA 语法诊断完全离线。</div>
 
         <div class="resolver-cards" id="dohResults" aria-live="polite"></div>
     </section>
@@ -142,12 +144,13 @@ var DnsEngine = (function () {
     function extractDomain(input) {
         var s = String(input || "").trim();
         if (!s) return "";
-        if (/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) {
-            try { s = new URL(s).hostname; } catch (e) {}
-        } else {
-            s = s.split(/[/?#]/)[0].replace(/:\d+$/, "");
-        }
-        return s.replace(/\.$/, "").trim().toLowerCase();
+        try {
+            var url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : "https://" + s);
+            var host = url.hostname.replace(/\.$/, "").toLowerCase();
+            return host.length <= 253 && host.split(".").every(function (label) {
+                return /^[a-z0-9_-]{1,63}$/.test(label);
+            }) ? host : "";
+        } catch (e) { return ""; }
     }
 
     function formatTtl(sec) {
@@ -313,38 +316,51 @@ if (typeof document !== "undefined") {
             { id: "google", name: "Google DoH (8.8.8.8)", endpoint: "https://dns.google/resolve" }
         ];
 
-        function queryOneType(endpoint, domain, rtype) {
+        var activeQuery = null;
+
+        async function queryOneType(endpoint, domain, rtype, signal) {
             var url = endpoint + "?name=" + encodeURIComponent(domain) + "&type=" + encodeURIComponent(rtype);
-            return fetch(url, { headers: { "Accept": "application/dns-json" } }).then(function (res) {
-                if (!res.ok) throw new Error("HTTP " + res.status);
-                return res.json();
-            });
+            try {
+                var res = await fetch(url, { headers: { "Accept": "application/dns-json" }, signal: signal });
+                if (!res.ok) return { type: rtype, error: "HTTP " + res.status };
+                var pkt = await res.json();
+                if (!pkt || !Number.isInteger(pkt.Status)) return { type: rtype, error: "响应格式错误" };
+                if (pkt.Status !== 0) {
+                    return { type: rtype, error: DnsEngine.RCODE_NAMES[pkt.Status] || ("RCODE " + pkt.Status) };
+                }
+                var answers = (pkt.Answer || []).map(function (ans) {
+                    return {
+                        type: DnsEngine.TYPE_CODES[ans.type] || ("TYPE" + ans.type),
+                        ttl: ans.TTL,
+                        data: String(ans.data).replace(/^"|"$/g, "")
+                    };
+                });
+                return { type: rtype, answers: answers, ad: pkt.AD === true };
+            } catch (err) {
+                return { type: rtype, error: signal.aborted ? "查询超时" : "网络请求失败" };
+            }
         }
 
-        function queryResolver(resolver, domain, types) {
+        async function queryResolver(resolver, domain, types, signal) {
             var t0 = performance.now();
-            return Promise.all(types.map(function (t) { return queryOneType(resolver.endpoint, domain, t); })).then(function (responses) {
-                var elapsed = Math.round(performance.now() - t0);
-                var answers = [];
-                var seen = {};
-                var rcode = 0;
-                var ad = false;
-                responses.forEach(function (pkt) {
-                    if (typeof pkt.Status === "number" && pkt.Status !== 0) rcode = pkt.Status;
-                    if (pkt.AD) ad = true;
-                    (pkt.Answer || []).forEach(function (ans) {
-                        var tName = DnsEngine.TYPE_CODES[ans.type] || ("TYPE" + ans.type);
-                        var key = tName + "|" + ans.data;
-                        if (seen[key]) return;
-                        seen[key] = true;
-                        answers.push({ type: tName, ttl: ans.TTL, data: String(ans.data).replace(/^"|"$/g, "") });
-                    });
+            var responses = await Promise.all(types.map(function (t) {
+                return queryOneType(resolver.endpoint, domain, t, signal);
+            }));
+            var records = new Map();
+            responses.forEach(function (response) {
+                if (response.error) return;
+                response.answers.forEach(function (ans) {
+                    records.set(ans.type + "|" + ans.data, ans);
                 });
-                if (answers.length) rcode = 0;
-                return { ok: true, resolver: resolver, elapsed: elapsed, rcode: rcode, ad: ad, answers: answers };
-            }).catch(function (err) {
-                return { ok: false, resolver: resolver, error: err && err.message ? err.message : "网络请求失败" };
             });
+            return {
+                resolver: resolver,
+                elapsed: Math.round(performance.now() - t0),
+                errors: responses.filter(function (r) { return r.error; }),
+                total: types.length,
+                ad: responses.every(function (r) { return r.ad; }),
+                answers: Array.from(records.values())
+            };
         }
 
         function renderPolicy() {
@@ -379,25 +395,10 @@ if (typeof document !== "undefined") {
             var meta = document.createElement("div");
             meta.className = "res-meta";
 
-            if (!res.ok) {
-                var errTag = document.createElement("span");
-                errTag.className = "tag-pill bad";
-                errTag.textContent = "连接失败";
-                meta.appendChild(errTag);
-                head.appendChild(title);
-                head.appendChild(meta);
-                box.appendChild(head);
-                var p = document.createElement("p");
-                p.className = "hint";
-                p.textContent = "当前网络无法直连该公共 DoH 节点（" + res.error + "），可尝试仅勾选另一节点或使用下方离线记录诊断。";
-                box.appendChild(p);
-                return box;
-            }
-
-            var rcodeName = DnsEngine.RCODE_NAMES[res.rcode] || ("RCODE " + res.rcode);
+            var failed = res.errors.length;
             var statusPill = document.createElement("span");
-            statusPill.className = "tag-pill " + (res.rcode === 0 ? "ok" : "bad");
-            statusPill.textContent = rcodeName;
+            statusPill.className = "tag-pill " + (failed ? "bad" : "ok");
+            statusPill.textContent = !failed ? "NOERROR" : failed === res.total ? "查询失败" : "部分失败";
             meta.appendChild(statusPill);
 
             var timePill = document.createElement("span");
@@ -416,10 +417,19 @@ if (typeof document !== "undefined") {
             head.appendChild(meta);
             box.appendChild(head);
 
+            if (failed) {
+                var issues = document.createElement("p");
+                issues.className = "res-errors";
+                issues.textContent = res.errors.map(function (item) {
+                    return item.type + ": " + item.error;
+                }).join(" · ");
+                box.appendChild(issues);
+                if (failed === res.total) return box;
+            }
             if (!res.answers.length) {
                 var emptyP = document.createElement("p");
                 emptyP.className = "hint";
-                emptyP.textContent = res.rcode === 3 ? "该域名不存在（NXDOMAIN）。" : "未返回所选类型的解析记录（NODATA）。";
+                emptyP.textContent = "成功的查询未返回记录（NODATA）。";
                 box.appendChild(emptyP);
                 return box;
             }
@@ -488,7 +498,15 @@ if (typeof document !== "undefined") {
             return box;
         }
 
-        function runQuery() {
+        function resetQuery() {
+            if (activeQuery) activeQuery.abort();
+            activeQuery = null;
+            queryBtn.disabled = false;
+            dohResultsEl.textContent = "";
+        }
+
+        async function runQuery() {
+            resetQuery();
             var domain = DnsEngine.extractDomain(domainEl.value);
             if (!domain) {
                 dohResultsEl.innerHTML = "<p class='hint'>请输入有效的域名（例如 example.com）。</p>";
@@ -503,19 +521,32 @@ if (typeof document !== "undefined") {
                 return;
             }
             var types = typeEl.value === "ALL" ? ["A", "AAAA", "CNAME", "MX", "TXT", "NS"] : [typeEl.value];
+            var controller = new AbortController();
+            activeQuery = controller;
+            var timeout = setTimeout(function () { controller.abort(); }, 10000);
             queryBtn.disabled = true;
-            dohResultsEl.innerHTML = "<p class='hint'>正在向所选公共 DoH 节点并发查询 " + domain + " …</p>";
-
-            Promise.all(picked.map(function (r) { return queryResolver(r, domain, types); })).then(function (results) {
-                queryBtn.disabled = false;
-                dohResultsEl.innerHTML = "";
-                results.forEach(function (res) {
-                    dohResultsEl.appendChild(renderResolverCard(res));
-                });
-            });
+            dohResultsEl.textContent = "正在向所选公共 DoH 节点并发查询 " + domain + " …";
+            try {
+                var results = await Promise.all(picked.map(function (r) {
+                    return queryResolver(r, domain, types, controller.signal);
+                }));
+                // A timeout still has useful partial results. Superseded queries do not.
+                if (activeQuery !== controller) return;
+                dohResultsEl.replaceChildren(...results.map(renderResolverCard));
+            } finally {
+                clearTimeout(timeout);
+                if (activeQuery === controller) {
+                    activeQuery = null;
+                    queryBtn.disabled = false;
+                }
+            }
         }
 
         queryBtn.addEventListener("click", runQuery);
+        domainEl.addEventListener("input", resetQuery);
+        [typeEl, useCfEl, useGoogleEl].forEach(function (el) {
+            el.addEventListener("change", resetQuery);
+        });
         domainEl.addEventListener("keydown", function (e) {
             if (e.key === "Enter") { e.preventDefault(); runQuery(); }
         });

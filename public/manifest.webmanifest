@@ -1,7 +1,7 @@
 {
     "name": "zktool 开发者工具",
     "short_name": "zktool",
-    "description": "纯静态本地处理的开发者小工具集",
+    "description": "优先在本地处理数据的开发者工具箱",
     "lang": "zh-CN",
     "start_url": "./",
     "scope": "./",

@@ -3,7 +3,7 @@
 
   <h1>zktool</h1>
 
-  <p><strong>A fast, privacy-first developer toolbox that runs 100% locally in your browser — bilingual in English and Chinese.</strong></p>
+  <p><strong>A local-first developer toolbox in English and Chinese.</strong></p>
 
   <p>
     <a href="https://tools.zktww.cn/en/"><strong>🌐 Live Site (English)</strong></a> ·
@@ -17,7 +17,7 @@
     <a href="https://github.com/zktww/zktool/actions/workflows/check.yml"><img src="https://github.com/zktww/zktool/actions/workflows/check.yml/badge.svg" alt="CI Status" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
     <a href="https://astro.build"><img src="https://img.shields.io/badge/Astro-4.x_Static-ff5d01.svg" alt="Astro Static" /></a>
-    <a href="https://tools.zktww.cn/en/"><img src="https://img.shields.io/badge/privacy-100%25_client--side-10b981.svg" alt="100% Client-Side" /></a>
+    <a href="https://tools.zktww.cn/en/"><img src="https://img.shields.io/badge/privacy-local--first-10b981.svg" alt="Local-first" /></a>
   </p>
 </div>
 
@@ -25,10 +25,10 @@
 
 ## ✨ Highlights
 
-Most online utility sites are cluttered with ads or send your payloads, tokens, and files to a remote backend. **zktool** compiles to a pure static `dist/` bundle (`Astro` + native Web APIs) so every calculation stays inside your browser tab — offline-capable, zero login, zero server uploads.
+Most online utility sites are cluttered with ads or send your payloads, tokens, and files to a remote backend. **zktool** compiles to a pure static `dist/` bundle (`Astro` + native Web APIs) and runs most tools locally without sign-in. Online DNS lookups send only the domain and record type, not the full URL, to the selected resolvers (Cloudflare or Google). SPF, DMARC and CAA inspection works offline.
 
-- 🔒 **100% Client-Side & Privacy-Hardened**: Powered by native `Web Crypto API`, `Intl`, `Canvas`, and `BigInt`. Credential-sensitive tools (`jwt-decoder`, `aes-tool`, `curl-parser`, `docker-compose-converter`, `id-card-checker`) disable automatic `localStorage` drafts and share links by default, and secret fields (`data-zk-off`) are permanently excluded.
-- 🍱 **Unified Craft Bento Design**: Consistent warm Bento layout across all 44+ utilities, 3-tier adaptive workspace widths (`960px` / `1120px` / `1220px` + `1640px` wide workbench toggle), light/dark themes, and searchable custom `<select>` controls.
+- 🔒 **Local-first processing**: Powered by native `Web Crypto API`, `Intl`, `Canvas`, and `BigInt`. Credential-sensitive tools (`jwt-decoder`, `aes-tool`, `curl-parser`, `docker-compose-converter`, `id-card-checker`, `http-header-analyzer`) disable automatic `localStorage` drafts and share links by default, and secret fields (`data-zk-off`) are permanently excluded.
+- 🍱 **Unified Craft Bento Design**: Consistent warm Bento layout across all utilities, 3-tier adaptive workspace widths (`960px` / `1120px` / `1220px` + `1640px` wide workbench toggle), light/dark themes, and searchable custom `<select>` controls.
 - ⌨️ **Keyboard-First & Composable**: Press `⌘K` / `Ctrl+K` anywhere to jump between tools, pipe output from one tool directly into another (`zkPipe`), or share reproducible non-sensitive states via `#zk=` URL hashes.
 - 🌐 **Verified Bilingual Static Build**: Hand-maintained source pages compile into parallel Chinese (`/tools/<slug>/`) and English (`/en/tools/<slug>/`) static routes with `hreflang`, `/sitemap.txt`, `/sitemap.xml`, and `/llms.txt`, verified at build time for zero untranslated CJK residue.
 - 📴 **Installable PWA**: Content-hashed assets paired with a Service Worker for instant repeat loads and offline use.
@@ -42,7 +42,7 @@ Most online utility sites are cluttered with ads or send your payloads, tokens, 
 ## 🧰 Tool Catalog
 
 <!-- TOOLS:START -->
-Currently **51** built-in browser-only tools (+ 1 companion service) across **9** categories:
+Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 
 ### Formatting & Data (6)
 
@@ -183,7 +183,7 @@ zktool/
 │   │   ├── tool-help-en.mjs English SEO introductions and structured FAQs
 │   │   └── i18n/            Shared English dictionary (common-en.mjs)
 │   ├── lib/                 Legacy HTML tool loader (legacy.ts)
-│   └── tools/               44 hand-maintained source tools (one directory per tool)
+│   └── tools/               Hand-maintained tool sources (one directory per tool)
 ├── public/
 │   ├── assets/              Craft Bento CSS tokens, command palette, and runtime toolkit
 │   ├── tools/               Static runtime datasets (e.g., Emoji groups & annotations)

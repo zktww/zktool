@@ -3,7 +3,7 @@
 
   <h1>zktool</h1>
 
-  <p><strong>把复杂留给工具——纯浏览器本地运行、零数据上传的中英双语开发者工具箱。</strong></p>
+  <p><strong>把复杂留给工具——优先在浏览器本地处理数据的中英双语开发者工具箱。</strong></p>
 
   <p>
     <a href="https://tools.zktww.cn/"><strong>🌐 在线使用 tools.zktww.cn</strong></a> ·
@@ -17,7 +17,7 @@
     <a href="https://github.com/zktww/zktool/actions/workflows/check.yml"><img src="https://github.com/zktww/zktool/actions/workflows/check.yml/badge.svg" alt="CI Status" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
     <a href="https://astro.build"><img src="https://img.shields.io/badge/Astro-4.x_Static-ff5d01.svg" alt="Astro Static" /></a>
-    <a href="https://tools.zktww.cn/"><img src="https://img.shields.io/badge/privacy-100%25_client--side-10b981.svg" alt="100% Client-Side" /></a>
+    <a href="https://tools.zktww.cn/"><img src="https://img.shields.io/badge/privacy-local--first-10b981.svg" alt="Local-first" /></a>
   </p>
 </div>
 
@@ -25,10 +25,10 @@
 
 ## ✨ 为什么做 zktool
 
-日常排查接口、核对证书、转换时区或处理格式时，许多在线工具站充斥广告弹窗，甚至会把输入的 JSON、JWT、cURL 或照片上传到后端服务器。**zktool** 采用纯静态架构（`Astro` + 原生 Web API），所有计算 100% 在本地浏览器内完成，断网可用、打开即用。
+日常排查接口、核对证书、转换时区或处理格式时，许多在线工具站充斥广告弹窗，甚至会把输入的 JSON、JWT、cURL 或照片上传到后端服务器。**zktool** 采用纯静态架构（`Astro` + 原生 Web API），大多数工具在浏览器本地运行，无需登录。在线 DNS 查询需要联网，记录语法诊断可离线使用。
 
-- 🔒 **隐私优先，零后端上传**：基于原生 `Web Crypto API`、`Intl`、`Canvas`、`BigInt` 等浏览器能力本地运行；涉及凭证/密钥/证件校验的敏感工具默认关闭本地草稿落盘与一键分享，密码与验签密钥字段永久隔离（`data-zk-off`）。
-- 🍱 **统一 Craft Bento 体验**：全站 44+ 款工具共享温润便当盒视觉体系、三档自适应工作台宽度（`960px` / `1120px` / `1220px` + `1640px` 宽屏切换）、深浅色主题与可搜索下拉框。
+- 🔒 **本地处理优先**：基于原生 `Web Crypto API`、`Intl`、`Canvas`、`BigInt` 等浏览器能力本地运行；涉及凭证/密钥/证件校验的敏感工具默认关闭本地草稿落盘与一键分享，密码与验签密钥字段永久隔离（`data-zk-off`）。
+- 🍱 **统一 Craft Bento 体验**：全站工具共享温润便当盒视觉体系、三档自适应工作台宽度（`960px` / `1120px` / `1220px` + `1640px` 宽屏切换）、深浅色主题与可搜索下拉框。
 - ⌨️ **高效键盘流与工具联动**：全局 `⌘K` / `Ctrl+K` 命令面板支持名称、标签与拼音缩写速查；支持工具间一键管道传递结果（`zkPipe`）与 `#zk=` 状态分享链接。
 - 🌐 **完整中英双语与 SEO / AI 友好**：一份中文源页自动生成 `/en/` 英文镜像站，构建期自动产出 `hreflang` 双向标注、`/sitemap.txt`、`/sitemap.xml` 与 `/llms.txt`。
 - 📴 **PWA 离线就绪**：内置版本化静态资源缓存与 Service Worker，支持安装到桌面离线使用。
@@ -42,7 +42,7 @@
 ## 🧰 工具一览
 
 <!-- TOOLS:START -->
-当前共收录 **51** 款纯浏览器本地工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
+当前共收录 **51** 款站内工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
 
 ### 格式化与数据 (6)
 
@@ -179,7 +179,7 @@ flowchart LR
     C --> E
     D --> E
     E --> F["scripts/postbuild.mjs (资源哈希 + Sitemap + llms.txt)"]
-    F --> G["scripts/verify-dist.mjs (98 页完整性与双语零漏翻校验)"]
+    F --> G["scripts/verify-dist.mjs (页面完整性与双语校验)"]
 ```
 
 ```text
@@ -195,7 +195,7 @@ zktool/
 │   │   ├── tool-help-en.mjs 英文版 SEO 导语与 FAQ 问答定义
 │   │   └── i18n/            跨工具复用的英文公共词典 (common-en.mjs)
 │   ├── lib/                 传统 HTML 工具页解析器 (legacy.ts)
-│   └── tools/               手写维护的 44 款中文工具源码（每个工具独立目录）
+│   └── tools/               手写维护的中文工具源码（每个工具独立目录）
 ├── public/
 │   ├── assets/              Craft Bento 样式体系、命令面板、工具栏与本地运行时脚本
 │   ├── tools/               工具按需读取的纯静态数据集（如 Emoji 分组与中文注释）
@@ -218,8 +218,8 @@ zktool/
 
 ## 🔒 隐私与安全承诺
 
-- **零内容上报**：所有转换、解析、压缩与加解密均在本地浏览器完成；站内分析事件仅记录页面访问与模板标识，绝不包含任何用户输入内容。
-- **敏感工具二次确认**：`jwt-decoder`、`aes-tool`、`curl-parser`、`docker-compose-converter`、`id-card-checker` 默认禁止写入 `localStorage` 草稿与生成带参分享链接，由单元测试逐路由强制守护。
+- **在线查询范围**：DNS 查询会将域名和记录类型直接发送给所选的 Cloudflare 或 Google 解析器，不发送完整网址。SPF、DMARC 和 CAA 语法诊断在本地完成。
+- **敏感工具二次确认**：`jwt-decoder`、`aes-tool`、`curl-parser`、`docker-compose-converter`、`id-card-checker`、`http-header-analyzer` 默认禁止写入 `localStorage` 草稿与生成带参分享链接，由单元测试逐路由强制守护。
 - 如发现安全隐患，请参阅 **[`SECURITY.md`](./SECURITY.md)** 私密反馈。
 
 ## 🤝 贡献与许可

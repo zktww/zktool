@@ -349,3 +349,73 @@ test('toolkit custom select enhances native selects, filters long lists, and dis
   assert.equal(trigger.children[0].textContent, 'OR · Oregon (免税)');
   assert.equal(trigger.getAttribute('aria-expanded'), 'false');
 });
+
+test('404 inline script localizes header synchronously and footer after DOMContentLoaded on /en/ routes', async () => {
+  const astro = await readFile(new URL('../src/pages/404.astro', import.meta.url), 'utf8');
+  const scriptMatch = /<script is:inline>([\s\S]*?)<\/script>/.exec(astro);
+  assert.ok(scriptMatch, 'expected inline localization script in 404.astro');
+
+  const mkEl = (text = '') => {
+    const attrs = new Map();
+    return {
+      textContent: text,
+      href: '',
+      setAttribute: (k, v) => attrs.set(k, String(v)),
+      getAttribute: (k) => attrs.get(k) ?? null
+    };
+  };
+
+  const els = {
+    '#nf-title': mkEl('页面不存在'),
+    '#nf-desc': mkEl('你访问的链接可能已移动或输入有误，请返回首页浏览全部本地工具。'),
+    '#nf-btn': mkEl('返回工具首页'),
+    '.site-brand': mkEl(),
+    '.site-header .zk-actions': mkEl(),
+    '.zk-lang-link': mkEl('EN')
+  };
+  let footerMounted = false;
+  const footerSpan = mkEl('51 个本地工具 · 1 个外部服务');
+  const footerLink = mkEl('GitHub 问题反馈');
+  const footerSummary = mkEl('隐私与本地存储说明');
+  const footerP0 = mkEl('本站使用 Google Analytics 4');
+  const footerP1 = mkEl('工具输入在浏览器本地处理');
+  const listeners = new Map();
+
+  const doc = {
+    documentElement: { lang: 'zh-CN' },
+    title: '404 页面不存在 | zktool',
+    getElementById: (id) => els[`#${id}`] || null,
+    querySelector: (sel) => {
+      if (els[sel]) return els[sel];
+      if (!footerMounted) return null;
+      if (sel === '.site-footer') return {};
+      if (sel === '.footer-main span') return footerSpan;
+      if (sel === '.footer-main a') return footerLink;
+      if (sel === '.site-footer summary') return footerSummary;
+      return null;
+    },
+    querySelectorAll: (sel) => (footerMounted && sel === '.site-footer details p' ? [footerP0, footerP1] : []),
+    addEventListener: (ev, fn) => listeners.set(ev, fn)
+  };
+
+  vm.runInNewContext(scriptMatch[1], {
+    document: doc,
+    location: { pathname: '/en/tools/non-existent/' }
+  });
+
+  assert.equal(doc.documentElement.lang, 'en');
+  assert.equal(els['#nf-title'].textContent, 'Page not found');
+  assert.equal(els['#nf-btn'].href, '/en/');
+  assert.equal(els['.site-header .zk-actions'].getAttribute('aria-label'), 'Site settings');
+  assert.equal(els['.zk-lang-link'].getAttribute('href'), '/tools/non-existent/');
+  assert.equal(footerSpan.textContent, '51 个本地工具 · 1 个外部服务', 'footer not parsed yet before DOMContentLoaded');
+
+  footerMounted = true;
+  assert.ok(listeners.has('DOMContentLoaded'), 'expected DOMContentLoaded listener when footer is not yet parsed');
+  listeners.get('DOMContentLoaded')();
+
+  assert.equal(footerSpan.textContent, '51 local tools · 1 external service');
+  assert.equal(footerLink.textContent, 'Feedback on GitHub');
+  assert.equal(footerSummary.textContent, 'Privacy & local storage');
+  assert.match(footerP1.textContent, /Baidu Analytics/);
+});

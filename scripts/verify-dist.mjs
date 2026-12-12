@@ -78,14 +78,15 @@ for (const page of pages) {
             }
         }
     }
-    if (rel.startsWith('en/tools/') || rel.startsWith('en/collections/')) {
+    if (rel.startsWith('en/')) {
+        const cjkOrFullwidth = /[\u4e00-\u9fff\u3001\u3002\uff01\uff08\uff09\uff0c\uff1a\uff1b\uff1f]/;
         const ui = html.replace(/<(script|style|textarea)\b[\s\S]*?<\/\1>/gi, '').replace(/<a\b[^>]*lang="zh-CN"[^>]*>[\s\S]*?<\/a>/g, '');
-        for (const match of ui.matchAll(/>([^<>]*[\u4e00-\u9fff][^<>]*)</g)) checks.push(`Untranslated visible text in ${relative(DIST, page)}: ${match[1].trim()}`);
+        for (const match of ui.matchAll(/>([^<>]*[\u4e00-\u9fff\u3001\u3002\uff01\uff08\uff09\uff0c\uff1a\uff1b\uff1f][^<>]*)</g)) checks.push(`Untranslated visible text in ${relative(DIST, page)}: ${match[1].trim()}`);
         const attributes = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '');
-        for (const match of attributes.matchAll(/\b(aria-label|placeholder|title)=(["'])(.*?)\2/g)) {
+        for (const match of attributes.matchAll(/\b(aria-label|placeholder|title|data-label|data-group)=(["'])(.*?)\2/g)) {
             // A Chinese uppercase amount is intentional example data, not UI copy.
             const currencyExample = page.includes('/rmb-uppercase/') && match[1] === 'placeholder' && match[3].startsWith('For example: ');
-            if (!currencyExample && /[\u4e00-\u9fff]/.test(match[3])) checks.push(`Untranslated ${match[1]} in ${relative(DIST, page)}: ${match[3]}`);
+            if (!currencyExample && cjkOrFullwidth.test(match[3])) checks.push(`Untranslated ${match[1]} in ${relative(DIST, page)}: ${match[3]}`);
         }
     }
     for (const match of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {

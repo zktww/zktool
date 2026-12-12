@@ -48,13 +48,19 @@ export const toolUiEn = {
   'chmod-calculator': {
     '试算 umask：新建文件与目录': 'Try umask for new files and directories',
     '读 r (4)': 'Read r (4)', '写 w (2)': 'Write w (2)', '执行 x (1)': 'Execute x (1)',
+    '普通文件默认：所有者可读写，其他人只读': 'Common file default: owner can read and write; others can read',
+    '目录与脚本常用：所有者全权，其他人可读可执行': 'Common for directories and scripts: owner has full access; others can read and execute',
+    '私密文件：仅所有者可读写（SSH 私钥必须）': 'Private file: only the owner can read and write (required for SSH private keys)',
+    '私密目录：仅所有者可进入访问': 'Private directory: only the owner can enter and access',
+    '协作目录：同组成员可写入': 'Shared directory: group members can write',
+    '协作文件：同组成员可编辑': 'Shared file: group members can edit',
     'umask 模拟器：新建文件和目录的默认权限': 'umask simulator: permissions for new files and directories',
     '为什么同一个 022 会得到 644 和 755？普通文件通常请求 666，没有执行位；目录通常请求 777。umask 只移除权限位，不会添加执行权限，也不是八进制减法。': 'Why does 022 give both 644 and 755? Regular files usually start with 666 (no execute bits); directories usually start with 777. A umask clears bits. It never adds execute permission and is not octal subtraction.',
     '请输入三位八进制数字（0–7），也可加前导零，如 0022。': 'Enter three octal digits (0–7), optionally with a leading zero, such as 0022.',
     '新建对象': 'New object', '请求权限': 'Requested mode', '实际权限': 'Result', '普通文件': 'Regular file', '目录': 'Directory',
     '计算式：请求权限 &amp; ~umask。此示例假设父目录没有默认 ACL。程序可以请求更少的权限；umask 不会修改已存在的文件。': 'Formula: requested mode &amp; ~umask. This assumes no default ACL on the parent directory. A program can request fewer permissions; umask does not change existing files.'
   },
-  'cron-tool': { 'Cron 表达式（5 段）': 'Cron expression (5 fields)', 'Cron 表达式': 'Cron expression' },
+  'cron-tool': { 'Cron 表达式（5 段）': 'Cron expression (5 fields)', 'Cron 表达式（5 字段）': 'Cron expression (5 fields)', 'Cron 表达式': 'Cron expression' },
   'css-length-unit': {
     '单位对照表': 'Unit reference', '绝对单位': 'Absolute units', '相对单位': 'Relative units',
     '计算值 (px)': 'Computed value (px)', '英寸 (1in = 96px)': 'Inch (1in = 96px)', '派卡 (1pc = 16px)': 'Pica (1pc = 16px)',
@@ -63,14 +69,17 @@ export const toolUiEn = {
   },
   'device-info': { 'screen 尺寸': 'Screen dimensions', '屏幕刷新率（实测）': 'Refresh rate (measured)', '测算中…': 'Measuring…', '色域 / HDR': 'Color gamut / HDR', 'safe-area 安全区': 'Safe-area insets', '语言 language(s)': 'Languages', '触点数 maxTouchPoints': 'Maximum touch points', '网络 connection': 'Network connection' },
   'drag-and-drop-playground': {
-    '把左侧标签拖到右侧容器。关键点：': 'Drag a chip from the left into the target container. Key points: set ',
-    '中设置': ' in ',
-    '；': '; ',
-    '才能成为放置目标。': ' to become a valid drop target.',
+    '把左侧标签拖到右侧容器。关键点：': 'Drag a chip from the left into the target container. Key points: during ',
+    '中设置': 'set',
+    '；': '; during ',
+    '必须': 'call',
+    '才能成为放置目标。': 'to become a valid drop target.',
     '上下拖动以重排。核心是用': 'Drag items to reorder. Use',
     '计算光标相对每个兄弟元素的位置，配合': 'to locate the pointer relative to each sibling, and',
     '排除自身，在': 'to exclude the dragged item. During', '中实时': 'events, reorder with',
-    '把任意文件拖入下方虚线区域，或点击选择。示例': 'Drop files below or click to select. This demonstrates',
+    '。': '.',
+    '把任意文件拖入下方虚线区域，或点击选择。示例': 'Drop files below or click to select. Demonstrates',
+    '的读取与展示（不会上传到服务器，仅本地显示）。': 'inspection and display (files are never uploaded and stay local).',
     '所有交互均在浏览器本地运行。拖动上方元素或文件即可观察实时事件触发顺序。': 'All interactions run locally in your browser. Drag items or files above to watch the live DragEvent sequence.'
   },
   'id-card-checker': {
@@ -113,19 +122,35 @@ export const toolUiEn = {
   'http-reference': { '共': 'Total:', '条 · 点击条目复制': 'entries · Click an entry to copy' },
   'json-formatter': {
     '快捷键：': 'Shortcut: ', '美化当前输入 · 输入内容自动保存至本地，刷新不丢失。': 'Format input · Drafts are saved locally and survive a refresh.',
-    '仅使用浏览器原生': 'Uses the browser-native', '，数据全程本地处理，不上传服务器；不支持 JSON5 / 尾逗号等非标准语法。': 'parser. All processing is local. JSON5, trailing commas, and other non-standard syntax are not supported.'
+    '仅使用浏览器原生': 'Uses the browser-native', '，数据全程本地处理，不上传服务器；不支持 JSON5 / 尾逗号等非标准语法。': ' parser. All processing is local. JSON5, trailing commas, and other non-standard syntax are not supported.'
   },
   'jwt-decoder': { '复制 Header': 'Copy header', '复制 Payload': 'Copy payload' },
-  'keypair-generator': { '选择算法后点击「生成密钥对」。': 'Choose an algorithm, then click Generate key pair.', '复制 SSH 公钥': 'Copy SSH public key', 'OpenSSH 公钥输出': 'OpenSSH public key output' },
+  'keypair-generator': {
+    '选择算法后点击「生成密钥对」。': 'Choose an algorithm, then click Generate key pair.',
+    '复制 SSH 公钥': 'Copy SSH public key',
+    'OpenSSH 公钥输出': 'OpenSSH public key output',
+    'PEM（SPKI / PKCS#8）': 'PEM (SPKI / PKCS#8)',
+    'JWK（JSON Web Key）': 'JWK (JSON Web Key)'
+  },
   'curl-parser': { 'Go net/http 代码': 'Go net/http code', '复制 Go': 'Copy Go' },
   'mermaid-editor': {
     '实战模板': 'Worked templates', '登录时序图': 'Login sequence diagram', 'CI/CD 发布流程': 'CI/CD release pipeline', 'AI Agent 工具调用': 'AI agent tool call',
     'default（浅色）': 'default (light)', 'dark（深色）': 'dark (dark)', '也可以从上方模板库选择一个示例': 'Or choose an example from the templates above.',
-    '，支持流程图、时序图、类图、状态图、ER 图、甘特图、饼图、思维导图等。': 'Supports flowcharts, sequence, class, state and ER diagrams, Gantt charts, pie charts, mind maps, and more.',
+    '基于': 'Built on',
+    '，支持流程图、时序图、类图、状态图、ER 图、甘特图、饼图、思维导图等。': '. Supports flowcharts, sequence, class, state and ER diagrams, Gantt charts, pie charts, mind maps, and more.',
     '缩进 · 滚轮缩放预览 · 拖拽平移': 'Indent · Mouse wheel to zoom · Drag to pan'
   },
   'radix-converter': { '八进制 (Base 8)': 'Octal (Base 8)', '自定义进制结果': 'Custom base result' },
-  'sensor-viewer': { '方向 DeviceOrientation': 'Orientation · DeviceOrientation', '加速度 DeviceMotion': 'Acceleration · DeviceMotion', '含重力 x / y / z（m/s²）': 'Including gravity x / y / z (m/s²)', '不含重力 x / y / z（m/s²）': 'Excluding gravity x / y / z (m/s²)' },
+  'sensor-viewer': {
+    '方向 DeviceOrientation': 'Orientation · DeviceOrientation',
+    '加速度 DeviceMotion': 'Acceleration · DeviceMotion',
+    '含重力 x / y / z（m/s²）': 'Including gravity x / y / z (m/s²)',
+    '不含重力 x / y / z（m/s²）': 'Excluding gravity x / y / z (m/s²)',
+    'alpha · 绕 Z 轴（0~360°）': 'alpha · around the Z axis (0–360°)',
+    'beta · 绕 X 轴（-180~180°）': 'beta · around the X axis (-180–180°)',
+    'gamma · 绕 Y 轴（-90~90°）': 'gamma · around the Y axis (-90–90°)',
+    'alpha / beta / gamma（°/s）': 'alpha / beta / gamma (°/s)'
+  },
   'timestamp-converter': {
     '一': 'Mon', '二': 'Tue', '三': 'Wed', '四': 'Thu', '五': 'Fri', '六': 'Sat', '日': 'Sun',
     '为什么时间戳会被转成 1970 年？': 'Why does my timestamp convert to a date in 1970?',

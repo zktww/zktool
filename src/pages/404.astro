@@ -22,21 +22,27 @@ import SiteLayout from "../layouts/SiteLayout.astro";
       if (b) { b.href = "/en/"; b.textContent = "Browse tools"; }
       var brand = document.querySelector(".site-brand");
       if (brand) { brand.setAttribute("href", "/en/"); brand.setAttribute("aria-label", "zktool home"); }
+      var actions = document.querySelector(".site-header .zk-actions");
+      if (actions) actions.setAttribute("aria-label", "Site settings");
       var lang = document.querySelector(".zk-lang-link");
       if (lang) {
         lang.textContent = "中文";
         lang.setAttribute("lang", "zh-CN");
         lang.setAttribute("href", location.pathname.replace(/^\/en(?=\/|$)/, "") || "/");
       }
-      var fm = document.querySelector(".footer-main span");
-      if (fm) fm.textContent = fm.textContent.replace("个本地工具", "local tools").replace("个外部服务", "external service");
-      var fa = document.querySelector(".footer-main a");
-      if (fa) fa.textContent = "Feedback on GitHub";
-      var fs = document.querySelector(".site-footer summary");
-      if (fs) fs.textContent = "Privacy & local storage";
-      var fps = document.querySelectorAll(".site-footer details p");
-      if (fps[0]) fps[0].textContent = "We use Google Analytics 4 to measure visits to the home and tool pages on the production site.";
-      if (fps[1]) fps[1].textContent = "Tool inputs are processed locally. Some tools save drafts in this browser. Sensitive tools require opt-in; shared links may contain your input.";
+      var localizeFooter = function () {
+        var fm = document.querySelector(".footer-main span");
+        if (fm) fm.textContent = fm.textContent.replace("个本地工具", "local tools").replace("个外部服务", "external service");
+        var fa = document.querySelector(".footer-main a");
+        if (fa) fa.textContent = "Feedback on GitHub";
+        var fs = document.querySelector(".site-footer summary");
+        if (fs) fs.textContent = "Privacy & local storage";
+        var fps = document.querySelectorAll(".site-footer details p");
+        if (fps[0]) fps[0].textContent = "We use Google Analytics 4 to measure visits to the home and tool pages on the production site.";
+        if (fps[1]) fps[1].textContent = "Tool inputs are processed locally. Some tools save drafts in this browser. Sensitive tools require opt-in; shared links may contain your input. Production tool pages use Baidu Analytics for visit statistics. External services have their own policies.";
+      };
+      if (document.querySelector(".site-footer")) localizeFooter();
+      else document.addEventListener("DOMContentLoaded", localizeFooter, { once: true });
     }
   </script>
 </SiteLayout>

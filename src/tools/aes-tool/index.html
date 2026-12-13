@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>AES加密解密 - 在线AES-GCM文本加解密工具 | zktool</title>
-    <meta name="description" content="免费在线 AES-256-GCM 文本加密与解密工具：采用 Web Crypto API 与 PBKDF2-SHA256 密钥派生，每次自动生成随机 16 字节 salt 与 12 字节 IV 并附带完整性认证标签，全程浏览器本地加解密，密码与明文绝不上传。" />
+    <title>AES 在线加密解密 - AES-256-GCM 文本与 zkaes1 密文 | zktool</title>
+    <meta name="description" content="在浏览器本地使用密码加密文本，或解密本工具生成的 zkaes1: 密文。使用 AES-256-GCM 与 PBKDF2-SHA256，每次生成随机盐和 IV。可直接将加密结果带回输入框验证解密，不支持任意 Base64、ECB 或 CBC 密文。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="AES加密解密 - 在线AES-GCM文本加解密工具 | zktool" />
-    <meta property="og:description" content="免费在线 AES-256-GCM 文本加密与解密工具：采用 Web Crypto API 与 PBKDF2-SHA256 密钥派生，每次自动生成随机 16 字节 salt 与 12 字节 IV 并附带完整性认证标签，全程浏览器本地加解密，密码与明文绝不上传。" />
+    <meta property="og:title" content="AES 在线加密解密 - AES-256-GCM 文本与 zkaes1 密文 | zktool" />
+    <meta property="og:description" content="在浏览器本地使用密码加密文本，或解密本工具生成的 zkaes1: 密文。使用 AES-256-GCM 与 PBKDF2-SHA256，每次生成随机盐和 IV。可直接将加密结果带回输入框验证解密，不支持任意 Base64、ECB 或 CBC 密文。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/aes-tool/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/aes-tool/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -31,7 +31,7 @@
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">AES-256-GCM</p></div>
     <h1><span class="title">AES 加解密</span></h1>
-    <p class="lead">使用密码对文本进行 AES-256-GCM 加密/解密，基于浏览器 Web Crypto 全程本地处理。</p>
+    <p class="lead">使用密码在浏览器内加密文本。解密仅支持本工具生成的 zkaes1: 密文，不能直接解密普通 Base64、AES-CBC 或 ECB 数据。</p>
     <div class="tool-grid">
         <section class="panel">
             <h2>输入</h2>
@@ -52,7 +52,10 @@
             <section class="panel">
                 <h2>结果</h2>
                 <pre class="output" id="output"></pre>
-                <div class="row"><button class="btn primary" id="copy">复制结果</button></div>
+                <div class="row">
+                    <button class="btn primary" id="copy" disabled>复制结果</button>
+                    <button class="btn" id="reuse" disabled>将密文填入输入框</button>
+                </div>
                 <p class="hint" id="status" aria-live="polite">密码与数据均在本地处理，不会上传。</p>
             </section>
             <section class="panel">
@@ -68,6 +71,11 @@
         </aside>
     </div>
 
+<section class="panel">
+    <h2>如何验证 AES 加密和解密结果？</h2>
+    <p>输入 Hello zktool 和一个临时测试密码，点击「加密」。选择「将密文填入输入框」，保留原密码并点击「解密」，应得到 Hello zktool。</p>
+    <p class="hint">同样的文字加密两次会产生不同密文。解密时要保留 zkaes1: 前缀和完整内容；密码错误或内容被修改都会导致认证失败。</p>
+</section>
 <section class="seo-notes">
     <h2>关于AES加解密</h2>
     <p>AES 是目前应用最广的对称加密算法，本工具采用 AES-256-GCM 认证加密模式：不仅加密内容，还能校验数据完整性，密文被篡改会直接解密失败。密钥由你输入的密码经 PBKDF2-SHA256 迭代 200000 轮派生，每次加密使用随机生成的 16 字节 salt 和 12 字节 IV，相同明文每次加密结果都不同。全部运算通过浏览器内置的 Web Crypto API 在本地完成，适合加密备忘、口令、配置片段等敏感文本。</p>
@@ -87,7 +95,19 @@
     var encBtn = document.getElementById("encBtn"), decBtn = document.getElementById("decBtn"),
         togglePw = document.getElementById("togglePw");
     var enc = new TextEncoder(), dec = new TextDecoder("utf-8", { fatal: true });
-    var busy = false;
+    var busy = false, action;
+    var reuse = document.getElementById("reuse"), copy = document.getElementById("copy");
+    function clearResult() {
+        output.textContent = "";
+        reuse.disabled = copy.disabled = true;
+    }
+    input.addEventListener("input", clearResult);
+    reuse.onclick = function () {
+        input.value = output.textContent;
+        clearResult();
+        status.textContent = "";
+        input.focus();
+    };
 
     function toB64(arr) {
         var bin = "";
@@ -109,19 +129,32 @@
             );
         });
     }
-    function ok(text, msg) { output.textContent = text; status.textContent = msg; status.className = "hint ok"; }
-    function fail(msg) { status.textContent = msg; status.className = "hint bad"; }
+    function ok(text, msg) {
+        output.textContent = text; status.textContent = msg; status.className = "hint ok";
+        reuse.disabled = action !== "encrypt";
+        copy.disabled = false;
+        window.zkUsage?.result(action, "success");
+    }
+    function fail(msg) {
+        status.textContent = msg; status.className = "hint bad";
+        window.zkUsage?.result(action, "error");
+    }
     function pending(msg) { status.textContent = msg; status.className = "hint"; }
-    function check() {
+    function check(nextAction) {
         if (busy) return false;
+        action = nextAction;
+        clearResult();
         if (!input.value) { fail("请先输入内容"); return false; }
         if (!passwd.value) { fail("请输入密码"); return false; }
         return true;
     }
-    function lock(v) { busy = v; encBtn.disabled = v; decBtn.disabled = v; }
+    function lock(v) {
+        busy = v;
+        input.readOnly = passwd.readOnly = encBtn.disabled = decBtn.disabled = document.getElementById("clear").disabled = v;
+    }
 
     encBtn.onclick = function () {
-        if (!check()) return;
+        if (!check("encrypt")) return;
         lock(true); pending("加密中（PBKDF2 派生密钥需片刻）...");
         var salt = crypto.getRandomValues(new Uint8Array(SALT_LEN));
         var iv = crypto.getRandomValues(new Uint8Array(IV_LEN));
@@ -138,7 +171,7 @@
     };
 
     decBtn.onclick = function () {
-        if (!check()) return;
+        if (!check("decrypt")) return;
         var raw = input.value.trim();
         if (raw.indexOf(PREFIX) !== 0) { fail("格式不正确：应以 " + PREFIX + " 开头（仅支持本工具加密的内容）"); return; }
         var packed;
@@ -163,10 +196,10 @@
         togglePw.textContent = show ? "隐藏" : "显示";
     };
     document.getElementById("clear").onclick = function () {
-        input.value = ""; passwd.value = ""; output.textContent = "";
+        input.value = ""; passwd.value = ""; clearResult();
         status.textContent = "已清空"; status.className = "hint";
     };
-    document.getElementById("copy").onclick = function () {
+    copy.onclick = function () {
         copyText(output.textContent || "").then(function () { status.textContent = "结果已复制"; status.className = "hint ok"; },
             function () { status.textContent = "复制失败，请手动选择复制"; status.className = "hint bad"; });
     };

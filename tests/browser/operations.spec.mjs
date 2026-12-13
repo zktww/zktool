@@ -36,7 +36,10 @@ const cases = {
     await fill('passwd', 'fixture-only');
     await click('encBtn');
     await text('output', /^zkaes1:/);
-    await fill('input', await el('output').textContent());
+    const ciphertext = await el('output').textContent();
+    await click('reuse');
+    await expect(el('input')).toHaveValue(ciphertext);
+    await expect(el('reuse')).toBeDisabled();
     await click('decBtn');
     await text('output', /^Test ✓$/);
   },
@@ -49,10 +52,23 @@ const cases = {
   'cert-decoder': async ({ run, click, bad, page }) => {
     await click('sample');
     await expect(page.locator('[id^="fp256-"]').first()).toHaveText(/^[A-F0-9:]{95}$/i);
+    const fingerprint = page.locator('#expected-fp');
+    await fingerprint.fill('368f4ee80f83d0603d13a8cd5ff0c20d3d9c0b93b634f4b36a28957165c35d42');
+    await click('compare-fp');
+    await expect(page.locator('#fp-status')).toHaveClass(/\bok\b/);
+    await fingerprint.fill('37:8F:4E:E8:0F:83:D0:60:3D:13:A8:CD:5F:F0:C2:0D:3D:9C:0B:93:B6:34:F4:B3:6A:28:95:71:65:C3:5D:42');
+    await click('compare-fp');
+    await expect(page.locator('#fp-status')).toHaveClass(/\bbad\b/);
     await run('not a certificate', 'parse');
+    await expect(page.locator('#comparison')).toBeHidden();
     await bad();
   },
-  'chmod-calculator': async ({ fill, text, bad }) => {
+  'chmod-calculator': async ({ fill, text, bad, page }) => {
+    for (const [mask, file, dir] of [['027', '640', '750'], ['033', '644', '744']]) {
+      await page.locator('[data-mask="' + mask + '"]').click();
+      await text('mask-file', new RegExp('^' + file));
+      await text('mask-dir', new RegExp('^' + dir));
+    }
     await fill('octal', '640');
     await text('cmd', /chmod 0?640 file/);
     await fill('octal', '888');

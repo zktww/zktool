@@ -113,7 +113,11 @@
         var kw = input.value.trim().toLowerCase();
         active = 0;
         var pool = items.concat(ACTIONS);
-        if (!kw && !rawText.trim()) { filtered = defaultList(); return; }
+        if (!kw && !rawText.trim()) {
+            filtered = defaultList();
+            window.zkUsage?.search("palette", null, false);
+            return;
+        }
         /* 名称命中的排在描述/关键词命中的前面 */
         filtered = pool.filter(function (it) {
             return (it.name + " " + it.desc + " " + it.kw + " " + it.tag).toLowerCase().indexOf(kw) >= 0;
@@ -132,6 +136,7 @@
                 if (targetTool) {
                     filtered = [{
                         name: targetTool.name,
+                        smartPath: hit.path,
                         desc: hit.label + " — " + text("Open with pasted input", "带入当前内容直接打开"),
                         tag: text("Smart", "智能识别"),
                         run: function () { window.zkSmartOpen(hit, root + (window.zkLocalePrefix || "")); }
@@ -139,6 +144,7 @@
                 }
             }
         }
+        window.zkUsage?.search("palette", filtered.length, Boolean(filtered[0]?.smartPath));
     }
 
     function render() {
@@ -153,6 +159,7 @@
 
     function go(it) {
         if (!it) return;
+        window.zkUsage?.select(it.smartPath || it.path, it.smartPath ? "smart" : "palette");
         if (it.run) { close(); it.run(); return; }
         if (it.type === "external") window.open(it.path, "_blank", "noopener");
         else location.href = /^https?:/.test(it.path) ? it.path : root + (window.zkLocalePrefix || "") + it.path;

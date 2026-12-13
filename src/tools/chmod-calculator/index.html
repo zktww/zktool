@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>chmod 权限计算器与 umask 模拟器 | zktool</title>
-    <meta name="description" content="免费在线 Linux 与 macOS chmod 权限计算器及 umask 模拟器：支持所有者、所属组、其他人 rwx 勾选框与三位/四位八进制（如 755、644、600、4755）实时互转，并排演示新建文件与目录默认权限及常用命令速查。" />
+    <title>chmod 权限计算器 - 755、644 与 rwx 互转及 umask 模拟 | zktool</title>
+    <meta name="description" content="在线换算 Linux 与 macOS 的 chmod 八进制权限和 rwx 符号，勾选所有者、所属组与其他人的读写执行权限，生成可复制命令。对比 755、644 与 600，并用 umask 022、027、077 模拟新建文件和目录的权限。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="chmod 权限计算器与 umask 模拟器 | zktool" />
-    <meta property="og:description" content="免费在线 Linux 与 macOS chmod 权限计算器及 umask 模拟器：支持所有者、所属组、其他人 rwx 勾选框与三位/四位八进制（如 755、644、600、4755）实时互转，并排演示新建文件与目录默认权限及常用命令速查。" />
+    <meta property="og:title" content="chmod 权限计算器 - 755、644 与 rwx 互转及 umask 模拟 | zktool" />
+    <meta property="og:description" content="在线换算 Linux 与 macOS 的 chmod 八进制权限和 rwx 符号，勾选所有者、所属组与其他人的读写执行权限，生成可复制命令。对比 755、644 与 600，并用 umask 022、027、077 模拟新建文件和目录的权限。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/chmod-calculator/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/chmod-calculator/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -70,7 +70,7 @@
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Linux / chmod</p></div>
     <h1><span class="title">chmod 权限计算器</span></h1>
-    <p class="lead">勾选权限矩阵、输入八进制数字或符号表示（-rwxr-xr-x），三处任改一处其余实时同步，并生成可复制的 chmod 命令。</p>
+    <p class="lead">勾选读、写、执行权限，或输入 755、644 等八进制数字，实时换算 rwx 和 chmod 命令。下方还可以比较不同 umask 对新文件和目录的影响。</p>
     <p class="row"><a href="#umask">试算 umask：新建文件与目录</a></p>
     <div class="tool-grid">
         <section class="panel">
@@ -130,6 +130,8 @@
     <div class="row">
         <label>umask <input id="mask-input" class="mono" value="022" inputmode="numeric" spellcheck="false" aria-describedby="mask-error" /></label>
         <button type="button" class="btn" data-mask="022">022</button>
+        <button type="button" class="btn" data-mask="027">027</button>
+        <button type="button" class="btn" data-mask="033">033</button>
         <button type="button" class="btn" data-mask="077">077</button>
     </div>
     <p id="mask-error" class="hint bad" role="status" hidden>请输入三位八进制数字（0–7），也可加前导零，如 0022。</p>
@@ -138,6 +140,9 @@
         <tbody><tr><th scope="row">普通文件</th><td>666</td><td><code id="mask-file">644 · -rw-r--r--</code></td></tr>
         <tr><th scope="row">目录</th><td>777</td><td><code id="mask-dir">755 · drwxr-xr-x</code></td></tr></tbody>
     </table>
+    <h3>umask 027 和 033 为什么结果不同？</h3>
+    <p>选择 027：文件为 640，目录为 750。同组成员可以读取文件、进入目录，其他人没有权限。</p>
+    <p>再选 033：文件为 644 而非 633，目录为 744。文件原本就没有执行位，移除它并不会扣掉额外的权限。目录只有读权限时可以列出名称，但不能穿过它访问子项。</p>
     <p class="hint">计算式：请求权限 &amp; ~umask。此示例假设父目录没有默认 ACL。程序可以请求更少的权限；umask 不会修改已存在的文件。</p>
 </section>
 <section class="seo-notes">
@@ -215,8 +220,12 @@
     }
 
     /* 以 source 标记来源，避免同步时覆盖正在输入的控件 */
+    function report(action, valid) {
+        globalThis.zkUsage?.result(action, valid ? "success" : "error");
+    }
     function render(source, msg) {
         var d = readState();
+        if (source !== "initial") report("convert", true);
         var oct = (d[0] ? String(d[0]) : "") + String(d[1]) + String(d[2]) + String(d[3]);
         if (source !== "octal") octal.value = oct;
         if (source !== "symbolic") symbolic.value = toSymbolic(d);
@@ -232,7 +241,7 @@
     /* ② 八进制输入 → 其余同步 */
     octal.addEventListener("input", function () {
         var v = octal.value.trim();
-        if (!/^[0-7]{3,4}$/.test(v)) { fail("八进制应为 3-4 位 0-7 数字，如 755 或 4755"); return; }
+        if (!/^[0-7]{3,4}$/.test(v)) { report("convert", false); fail("八进制应为 3-4 位 0-7 数字，如 755 或 4755"); return; }
         var d = v.length === 4 ? [+v[0], +v[1], +v[2], +v[3]] : [0, +v[0], +v[1], +v[2]];
         applyState(d);
         render("octal");
@@ -243,7 +252,7 @@
         try {
             applyState(parseSymbolic(symbolic.value));
             render("symbolic");
-        } catch (e) { fail(e.message); }
+        } catch (e) { report("convert", false); fail(e.message); }
     });
 
     /* 命令 chip 点击复制 */
@@ -274,16 +283,20 @@
         }
         document.getElementById("mask-file").textContent = format(0o666, "-");
         document.getElementById("mask-dir").textContent = format(0o777, "d");
+        return valid;
     }
-    maskInput.addEventListener("input", showMask);
+    function updateMask() {
+        report("umask", showMask());
+    }
+    maskInput.addEventListener("input", updateMask);
     document.querySelectorAll("[data-mask]").forEach(function (button) {
-        button.addEventListener("click", function () { maskInput.value = button.dataset.mask; showMask(); });
+        button.addEventListener("click", function () { maskInput.value = button.dataset.mask; updateMask(); });
     });
     showMask();
 
     /* 初始值：755 */
-    octal.value = "755";
-    octal.dispatchEvent(new Event("input"));
+    applyState([0, 7, 5, 5]);
+    render("initial");
     status.className = "hint";
     status.textContent = "纯本地计算，八进制支持 3 位（755）或 4 位带特殊位（4755）。";
 })();

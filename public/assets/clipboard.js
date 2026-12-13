@@ -13,10 +13,19 @@
         document.body.removeChild(ta);
         return ok ? Promise.resolve() : Promise.reject(new Error("复制失败"));
     }
-    window.copyText = function (text) {
+    function write(text) {
         if (navigator.clipboard && window.isSecureContext) {
             return navigator.clipboard.writeText(text).catch(function () { return fallback(text); });
         }
         return fallback(text);
+    }
+    window.copyText = async function (text) {
+        try {
+            await write(text);
+        } catch (error) {
+            window.zkUsage?.copy(false);
+            throw error;
+        }
+        window.zkUsage?.copy(true);
     };
 })();

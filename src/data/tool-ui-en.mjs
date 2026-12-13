@@ -28,6 +28,11 @@ export const toolUiEn = {
     '在末尾按一次回车再比较：看起来只多了一行，实际参与计算的字节已经变了。': 'Now press Enter after the c and compare. The newline adds a byte, so the digest changes.'
   },
   'cert-decoder': {
+    '首张证书的预期 SHA-256 指纹': 'Expected SHA-256 fingerprint of the first certificate',
+    '比对指纹': 'Compare fingerprint',
+    '如何核对 PEM 证书的 SHA-256 指纹？': 'How do I check a PEM certificate’s SHA-256 fingerprint?',
+    '点击「示例」，从 OpenSSL 示例复制完整指纹，粘贴到结果下方并比对。将首字节 36 改为 37 再试，结果应变为不匹配。': 'Choose Example, copy the full fingerprint from the OpenSSL example and compare it below the results. Change the first byte from 36 to 37 and try again to see a mismatch.',
+    '实际核对时，请从独立可信的渠道获取预期值。比对仅针对第一张证书的 DER 字节，不是整个 PEM 文件的摘要，也不验证域名、吊销状态或信任链。': 'For a real check, obtain the expected value from an independent, trusted source. This compares the DER bytes of the first certificate, not the entire PEM file. It does not verify the hostname, revocation status or chain of trust.',
     '用 OpenSSL 复核示例证书的指纹': 'Verify the sample fingerprint with OpenSSL',
     '点击「示例」，将完整 PEM 保存为 demo.pem，运行以下命令。它对解码后的证书计算指纹，而不是对文本文件求摘要。': 'Choose Example, save the entire PEM as demo.pem, and run this command. It fingerprints the decoded certificate, not the text file.',
     '示例证书的 SHA-256 指纹应为：': 'Expected SHA-256 fingerprint for the sample certificate:',
@@ -49,9 +54,16 @@ export const toolUiEn = {
     '+7 天': '+7 days', '+30 天': '+30 days', '+60 天': '+60 days', '+90 天': '+90 days', '+180 天': '+180 days', '+1 年': '+1 year'
   },
   'aes-tool': {
+    '将密文填入输入框': 'Use ciphertext as input',
+    '如何验证 AES 加密和解密结果？': 'How do I test AES encryption and decryption?',
+    '输入 Hello zktool 和一个临时测试密码，点击「加密」。选择「将密文填入输入框」，保留原密码并点击「解密」，应得到 Hello zktool。': 'Enter Hello zktool and a temporary test password. Choose Encrypt, then Use ciphertext as input. Keep the same password and choose Decrypt. The output should be Hello zktool.',
+    '同样的文字加密两次会产生不同密文。解密时要保留 zkaes1: 前缀和完整内容；密码错误或内容被修改都会导致认证失败。': 'Encrypting the same text twice produces different ciphertext. Keep the zkaes1: prefix and the full payload. A different password or a modified payload will fail authentication.',
     '输出格式：zkaes1: + Base64(salt ‖ iv ‖ 密文)，自包含参数，凭同一密码即可解密。': 'Output format: zkaes1: + Base64(salt ‖ iv ‖ ciphertext). All parameters are included; use the same password to decrypt.'
   },
   'chmod-calculator': {
+    'umask 027 和 033 为什么结果不同？': 'How do umask 027 and 033 differ?',
+    '选择 027：文件为 640，目录为 750。同组成员可以读取文件、进入目录，其他人没有权限。': 'Choose 027: files get 640 and directories get 750. Group members can read the file and enter the directory. Others have no access.',
+    '再选 033：文件为 644 而非 633，目录为 744。文件原本就没有执行位，移除它并不会扣掉额外的权限。目录只有读权限时可以列出名称，但不能穿过它访问子项。': 'Choose 033: files get 644, not 633, and directories get 744. Removing execute bits that were never requested has no effect. Read permission alone lets you list names in a directory but not traverse it to access entries.',
     '试算 umask：新建文件与目录': 'Try umask for new files and directories',
     '读 r (4)': 'Read r (4)', '写 w (2)': 'Write w (2)', '执行 x (1)': 'Execute x (1)',
     '普通文件默认：所有者可读写，其他人只读': 'Common file default: owner can read and write; others can read',
@@ -529,6 +541,9 @@ export const toolScriptEn = {
     '修复-闪退': 'Fix crash'
   },
   'cert-decoder': {
+    '请提供 64 位十六进制指纹，可含冒号或空格。': 'Enter 64 hexadecimal digits, optionally separated by colons or spaces.',
+    '首张证书的指纹匹配。': 'The first certificate’s fingerprint matches.',
+    '首张证书的指纹不匹配。': 'The first certificate’s fingerprint does not match.',
     'DER 数据不完整（偏移 ': 'Incomplete DER data (offset ', '不支持多字节 tag': 'Multi-byte tags are not supported',
     '非法的 length 编码': 'Invalid length encoding', '长度越界：声明 ': 'Length out of bounds: ', ' 字节超出数据范围': ' bytes exceed the input',
     '（空）': '(empty)', '不是有效的 X.509 证书结构': 'Invalid X.509 certificate structure',

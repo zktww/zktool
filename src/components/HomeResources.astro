@@ -21,6 +21,21 @@ const examples = [
     slug: "hash-tool", state: { input: "abc" },
     "zh-CN": ["同一段文本，摘要为什么不同？", "小写 abc 的 SHA-256 以 ba7816bf 开头。末尾加一个换行再算一次，哪怕只多一个字节，摘要也会改变。"],
     en: ["Why do two hashes differ?", "The SHA-256 digest of lowercase abc starts with ba7816bf. Add a line break at the end and compare the new digest. A single extra byte changes the result."]
+  },
+  {
+    slug: "cert-decoder", code: "36:8F:4E:E8:…",
+    "zh-CN": ["两份证书是同一张吗？", "打开示例证书，用 OpenSSL 示例中的完整 SHA-256 指纹比对。改动一个字节再试，看看结果如何变化。"],
+    en: ["Is this the same certificate?", "Load the sample PEM and compare its full SHA-256 fingerprint with the OpenSSL example. Change one byte to see a mismatch."]
+  },
+  {
+    slug: "chmod-calculator", code: "umask 027", anchor: "#umask",
+    "zh-CN": ["怎样让同组成员只读文件？", "在模拟器选择 027。请求 666 的新文件变为 640，请求 777 的目录变为 750。同组成员保留了进入目录的权限。"],
+    en: ["Read-only files for a group?", "Choose 027 in the simulator. New files requested as 666 become 640. Directories requested as 777 become 750, so the group can still enter them."]
+  },
+  {
+    slug: "aes-tool", code: "Hello zktool",
+    "zh-CN": ["密文不同，还能解出同一段话吗？", "用临时密码加密示例文字，将密文填回输入框，再用相同密码解密。每次加密的结果不同，但原文应当一致。"],
+    en: ["Different ciphertext, same message?", "Encrypt the sample text with a temporary password. Use the ciphertext as input and decrypt with the same password. Repeat to compare the outputs."]
   }
 ];
 ---
@@ -29,13 +44,15 @@ const examples = [
   <div class="examples">
     {examples.map(example => {
       const tool = localizedTool(getTool(example.slug), locale);
-      const state = Buffer.from(JSON.stringify(example.state)).toString("base64url");
-      return <a class="example" href={root + tool.path + "#zk=" + state} data-example={example.slug}>
+      const fragment = example.state
+        ? "#zk=" + Buffer.from(JSON.stringify(example.state)).toString("base64url")
+        : example.anchor ?? "";
+      return <a class="example" href={root + tool.path + fragment} data-example={example.slug}>
         <span class="tool">{tool.name}</span>
         <h3>{example[locale][0]}</h3>
-        <code>{Object.values(example.state)[0]}</code>
+        <code>{example.state ? Object.values(example.state)[0] : example.code}</code>
         <p>{example[locale][1]}</p>
-        <b>{en ? "Open with example" : "带入工具试算"} →</b>
+        <b>{example.state ? (en ? "Open with example" : "带入工具试算") : (en ? "Open tool" : "打开工具")} →</b>
       </a>;
     })}
   </div>

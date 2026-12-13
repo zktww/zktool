@@ -230,6 +230,10 @@ const tasks = [
     interface Window {
       zkSmartDetect?: (raw: string, locale: string) => SmartHit | null;
       zkSmartOpen?: (hit: SmartHit, rootPrefix: string) => void;
+      zkUsage?: {
+        search: (surface: string, count: number | null, smart: boolean) => void;
+        select: (path: string, surface: string) => void;
+      };
     }
   }
 
@@ -339,6 +343,7 @@ const tasks = [
     });
     if (count) count.textContent = query ? `${visible} ${resultLabel}` : availableLabel;
     if (empty) empty.hidden = visible > 0 || Boolean(activeSmartHit);
+    window.zkUsage?.search("home", query ? visible : null, Boolean(activeSmartHit));
     if (clear) clear.hidden = !query;
     if (kbd) kbd.hidden = !!query;
     syncActiveCategory();
@@ -389,6 +394,7 @@ const tasks = [
 
   smartBtn?.addEventListener("click", () => {
     if (activeSmartHit && window.zkSmartOpen) {
+      window.zkUsage?.select(activeSmartHit.path, "smart");
       window.zkSmartOpen(activeSmartHit, rootPrefix);
     }
   });
@@ -408,6 +414,7 @@ const tasks = [
   search?.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && activeSmartHit && window.zkSmartOpen) {
       event.preventDefault();
+      window.zkUsage?.select(activeSmartHit.path, "smart");
       window.zkSmartOpen(activeSmartHit, rootPrefix);
       return;
     }

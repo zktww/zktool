@@ -194,6 +194,11 @@ for (const prefix of ['/', '/en/']) {
       await expect(page.locator(field)).toHaveValue(value);
       await expect(page.locator(result)).toContainText(expected);
     }
+    await page.goto(prefix);
+    for (const slug of ['cert-decoder', 'aes-tool', 'chmod-calculator']) {
+      const fragment = slug === 'chmod-calculator' ? '#umask' : '';
+      await expect(page.locator('[data-example="' + slug + '"]')).toHaveAttribute('href', prefix + 'tools/' + slug + '/' + fragment);
+    }
   });
 
   test('information pages and changelog ' + prefix, async ({ page }) => {

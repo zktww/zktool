@@ -254,7 +254,7 @@ export const toolHelpEn = {
     ]
   },
   'chmod-calculator': {
-    title: 'chmod Calculator & umask Simulator - Linux File Permissions | zktool',
+    title: 'chmod Calculator – Linux Permissions, rwx & umask | zktool',
     intro: 'Convert Linux and macOS file permissions interactively between owner/group/others rwx checkboxes, 3-digit or 4-digit octal modes (such as 755, 644, 600, 4755), symbolic notation (-rwxr-xr-x), and ready-to-copy chmod CLI commands including setuid, setgid, and sticky bits.',
     faqs: [
       ['What is the difference between chmod 644 and chmod 755?', '644 (rw-r--r--) lets the owner read/write and everyone else read—the standard for regular files. 755 (rwxr-xr-x) adds execute permission, which directories need so users can cd into them and scripts/binaries need to run.'],
@@ -326,7 +326,7 @@ export const toolHelpEn = {
     ]
   },
   'aes-tool': {
-    title: 'Online AES-256-GCM Encrypt & Decrypt Tool - Local PBKDF2 | zktool',
+    title: 'AES Encrypt & Decrypt Online – AES-256-GCM Text | zktool',
     intro: 'Encrypt and decrypt sensitive text notes or configuration snippets in your browser using authenticated AES-256-GCM encryption and PBKDF2-HMAC-SHA256 key derivation with a fresh random 16-byte salt and 12-byte IV on every run — zero server involvement.',
     faqs: [
       ['Why does encrypting the exact same text twice produce different ciphertext?', 'Every encryption generates a fresh cryptographic 16-byte salt and 12-byte IV via crypto.getRandomValues, preventing attackers from detecting identical messages.'],
@@ -335,7 +335,7 @@ export const toolHelpEn = {
     ]
   },
   'cert-decoder': {
-    title: 'X.509 Certificate Decoder - Online PEM Inspector & Public Key Extractor | zktool',
+    title: 'Certificate Decoder – SSL/TLS PEM & SHA-256 Fingerprints | zktool',
     intro: 'Decode PEM-encoded X.509 SSL/TLS certificates and multi-certificate chains locally in your browser. Inspect Subject, Issuer, Serial Number, Not Before / Not After validity status, Subject Alternative Names (SANs), public key algorithm, and SHA-256 / SHA-1 fingerprints, or extract and copy the public key in SPKI PEM format.',
     faqs: [
       ['Is it safe to inspect internal or production TLS certificates here?', 'Yes—only paste public certificates (-----BEGIN CERTIFICATE-----), which are already public during TLS handshakes. Parsing runs 100% locally in your browser; never paste a private key.'],

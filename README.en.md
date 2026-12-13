@@ -106,8 +106,8 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | [JWT Decoder & Verifier](https://tools.zktww.cn/en/tools/jwt-decoder/) | `Token` | Decode JWT headers and payloads, inspect expiration, and verify HS, RS, and ES signatures locally. |
 | [QR Code Generator](https://qc.zktww.cn/) | `External` | Generate QR codes for links, text, and sharing in a separate service. |
 | [Key Pair Generator](https://tools.zktww.cn/en/tools/keypair-generator/) | `Keys` | Generate Ed25519, RSA, and ECDSA key pairs locally via Web Crypto and export PEM (SPKI/PKCS#8), JWK, and OpenSSH public keys. |
-| [AES Encrypt & Decrypt](https://tools.zktww.cn/en/tools/aes-tool/) | `Encryption` | Encrypt and decrypt text with AES-256-GCM and PBKDF2 password derivation entirely in your browser. |
-| [X.509 Certificate Decoder](https://tools.zktww.cn/en/tools/cert-decoder/) | `Certificates` | Decode PEM SSL/TLS certificates and chains locally to inspect validity, SANs, fingerprints, and Subject/Issuer DNs, or copy public key PEM. |
+| [AES Encrypt & Decrypt](https://tools.zktww.cn/en/tools/aes-tool/) | `Encryption` | Encrypt text locally with AES-256-GCM and a password. Decrypt zktool’s zkaes1: output in the same browser tool. Raw Base64, CBC and ECB inputs are not supported. |
+| [X.509 Certificate Decoder](https://tools.zktww.cn/en/tools/cert-decoder/) | `Certificates` | Decode an X.509 PEM certificate or chain in your browser. Check expiry and SANs, extract the public key and compare the first certificate’s SHA-256 fingerprint. |
 | [US Tax-Free Address Generator](https://tools.zktww.cn/en/tools/us-address-generator/) | `Address` | Generate real street addresses across the 5 US tax-free states and all 50 states with matched ZIP codes, area-code phone numbers, and batch export. |
 
 ### Charts & Images (6)
@@ -137,7 +137,7 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
 | [Emoji Library](https://tools.zktww.cn/en/tools/emoji-tool/) | `Unicode` | Browse and search Emoji by category, keep favorites and recents, switch skin tones, and copy with one click. |
-| [chmod Permission Calculator](https://tools.zktww.cn/en/tools/chmod-calculator/) | `Linux` | Convert Linux file permissions between octal and rwx modes, or simulate a umask for new files and directories. |
+| [chmod Permission Calculator](https://tools.zktww.cn/en/tools/chmod-calculator/) | `Linux` | Convert chmod 755, 644 or 600 to rwx permissions and copy the Linux command. Compare what umask 022, 027 and 077 do to new files and directories. |
 | [Chinese ID Checksum Calculator](https://tools.zktww.cn/en/tools/id-card-checker/) | `Identity` | Calculate or verify the 18th checksum character of a mainland Chinese ID using GB 11643-1999 with step-by-step weights and modulo-11 tables. Input is never stored. |
 | [China Unified Social Credit Code Validator](https://tools.zktww.cn/en/tools/credit-code-checker/) | `Identity` | Calculate or verify 18-character Chinese Unified Social Credit Codes (GB 32100-2015 MOD 31 + GB 11714) with step-by-step weights and test generation. |
 <!-- TOOLS:END -->

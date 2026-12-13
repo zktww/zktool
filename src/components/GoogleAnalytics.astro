@@ -1,3 +1,6 @@
+---
+import { localTools, toolSlug } from "../data/catalog";
+---
 <script is:inline>
     if (location.origin === "https://tools.zktww.cn") {
         window.dataLayer = window.dataLayer || [];
@@ -34,3 +37,4 @@
         else window.addEventListener("load", injectGtm, { once: true });
     }
 </script>
+<script is:inline defer src="/assets/usage.js" data-tools={localTools.map(toolSlug).join(" ")}></script>

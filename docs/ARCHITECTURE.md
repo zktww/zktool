@@ -66,6 +66,26 @@ sequenceDiagram
 
 <a id="quality"></a>
 
+### GA4 行为分析
+
+正式域名共用 `GoogleAnalytics.astro` 的 GTM 容器。`public/assets/usage.js` 复用同一个 dataLayer，将事件发给现有 GA4 数据流，不额外执行 config 或发送 page_view。切换数据流时同时核对 send_to 和测试中的衡量 ID。页面语言 `site_locale` 为 zh-CN 或 en；`tool_id` 只能取构建时工具目录里的 slug。
+
+| 事件 | 统计口径 | 事件参数（除语言外） |
+| --- | --- | --- |
+| tool_search | 首页和命令面板停止输入 600 ms 或选择工具时；不记录搜索词 | surface: home / palette；result_bucket: none / one / few (2–5) / many (6+) / smart（识别优先） |
+| tool_select | 选择站内工具，记录目的工具，不代表页面已加载 | tool_id、surface: home / example / search / palette / smart / related / menu / link |
+| tool_start | 工具页首次真实输入、修改或点击操作控件，每次文档加载最多一次；不代表操作成功 | tool_id |
+| tool_result | 证书解析与比对、权限换算与 umask（停止输入 500 ms）、AES 加解密 | tool_id、tool_action: parse / compare / convert / umask / encrypt / decrypt、outcome: success / error / partial / mismatch |
+| tool_copy | 共用 copyText 最终完成或失败，包含回退复制，不区分复制对象 | tool_id、outcome: success / error |
+
+发布后用正式站做一次示例，在实时报告核对事件。需按参数分析时先检查 GA4 是否已有对应的[事件级自定义维度](https://support.google.com/analytics/answer/14239696?hl=zh-Hans)，按需注册上表参数。用相同工具、语言和时间窗分别看：
+
+- 站内查找：tool_search 中 none 的占比；另建按用户统计的搜索 → 选择 → 开始漏斗，不能直接用事件次数相除。
+- 自然搜索：GSC 按规范网址查看展示、点击；GA4 按自然搜索着陆页查看进入工具后有 tool_start 的会话。直接落地无需 tool_select。
+- 操作体验：按 tool_action 查看错误占比。证书比对不匹配是有效业务结果，不是系统错误。未接入结果事件的工具不要按零成功率处理。
+
+测试见 `tests/browser/usage.spec.mjs`：生产域名请求映射到本地静态文件，阻断第三方网络，只检查数据层。禁止传入搜索词、文件名、密码、输入输出、错误原文或分享片段。
+
 ### 质量检查与故障定位
 
 首次运行 `pnpm exec playwright install --only-shell chromium`。执行 `pnpm quality` 复现 CI 主检查；额外的 Firefox 与 WebKit 检查在独立的 Linux 作业中执行。Vercel 保持 `pnpm build`，不启动浏览器、不访问线上网站。

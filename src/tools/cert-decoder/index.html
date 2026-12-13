@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>SSL/X.509 证书解析 - 在线 PEM 证书查看器（有效期/SAN/指纹/提取公钥） | zktool</title>
-    <meta name="description" content="免费在线 SSL/TLS 与 X.509 证书解析查看器：粘贴 PEM 证书或证书链，一键查看主体、签发者、有效期剩余天数、SAN 备用域名、SHA-1/SHA-256 指纹并提取复制公钥 PEM，纯浏览器本地解析不上传。" />
+    <title>X.509 证书解析与 SHA-256 指纹比对 - SSL/TLS PEM | zktool</title>
+    <meta name="description" content="在线解析 SSL/TLS 的 X.509 证书和 PEM 证书链，逐张查看主体、签发者、有效期和 SAN 域名，提取公钥，核对第一张证书的 SHA-256 指纹。提供示例证书和 OpenSSL 复核命令，浏览器本地处理，不验证信任链。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="SSL/X.509 证书解析 - 在线 PEM 证书查看器（有效期/SAN/指纹/提取公钥） | zktool" />
-    <meta property="og:description" content="免费在线 SSL/TLS 与 X.509 证书解析查看器：粘贴 PEM 证书或证书链，一键查看主体、签发者、有效期剩余天数、SAN 备用域名、SHA-1/SHA-256 指纹并提取复制公钥 PEM，纯浏览器本地解析不上传。" />
+    <meta property="og:title" content="X.509 证书解析与 SHA-256 指纹比对 - SSL/TLS PEM | zktool" />
+    <meta property="og:description" content="在线解析 SSL/TLS 的 X.509 证书和 PEM 证书链，逐张查看主体、签发者、有效期和 SAN 域名，提取公钥，核对第一张证书的 SHA-256 指纹。提供示例证书和 OpenSSL 复核命令，浏览器本地处理，不验证信任链。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/cert-decoder/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/cert-decoder/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -40,7 +40,7 @@
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">X.509 / SSL</p></div>
     <h1><span class="title">X.509 证书解析</span></h1>
-    <p class="lead">粘贴 PEM 格式证书，本地解析主体、签发者、有效期、SAN 域名、SHA-1/SHA-256 指纹，支持一键提取复制公钥 PEM 与整条证书链逐张查看。证书不会离开浏览器。</p>
+    <p class="lead">粘贴 PEM 证书或证书链，查看有效期、SAN 域名与公钥，或比对首张证书的 SHA-256 指纹。仅在浏览器内解析，请勿粘贴私钥。</p>
     <div class="tool-grid">
         <section class="panel">
             <h2>证书输入</h2>
@@ -70,10 +70,24 @@
             <section class="panel">
                 <h2>解析结果</h2>
                 <div id="result" aria-live="polite"><p class="hint">粘贴证书后点击「解析」，或点「示例」查看效果。</p></div>
+                <div id="comparison" hidden>
+                    <div class="row">
+                        <label class="grow">首张证书的预期 SHA-256 指纹
+                            <input type="text" class="mono" id="expected-fp" autocomplete="off" data-zk-off spellcheck="false" placeholder="36:8F:4E:…"/>
+                        </label>
+                        <button class="btn" id="compare-fp" type="button" disabled>比对指纹</button>
+                    </div>
+                    <p class="hint" id="fp-status" role="status"></p>
+                </div>
             </section>
         </aside>
     </div>
 
+<section class="panel">
+    <h2>如何核对 PEM 证书的 SHA-256 指纹？</h2>
+    <p>点击「示例」，从 OpenSSL 示例复制完整指纹，粘贴到结果下方并比对。将首字节 36 改为 37 再试，结果应变为不匹配。</p>
+    <p class="hint">实际核对时，请从独立可信的渠道获取预期值。比对仅针对第一张证书的 DER 字节，不是整个 PEM 文件的摘要，也不验证域名、吊销状态或信任链。</p>
+</section>
 <section class="seo-notes">
     <h2>关于X.509证书解析</h2>
     <p>X.509 是 SSL/TLS（HTTPS）证书的标准格式，一张证书包含主体与签发者的可分辨名称（DN）、有效期、SAN 备用域名、公钥、签名算法、序列号等字段。本工具内置一个最小 ASN.1/DER 解析器，在浏览器本地解码 PEM 证书并分块展示：概要区用红绿标注是否过期与剩余天数，SAN 区列出证书覆盖的全部域名，公钥区显示 RSA 位数或 EC 曲线，指纹区用 Web Crypto 对 DER 计算 SHA-1 与 SHA-256 摘要。粘贴整条证书链（多个 BEGIN CERTIFICATE 段）会逐张解析，方便排查链不完整、域名不匹配、证书过期等常见 HTTPS 问题。全程本地处理，证书不会上传到任何服务器。</p>
@@ -349,6 +363,26 @@
         html += field("SHA-256 指纹", "<span class='mono' id='fp256-" + idx + "'>计算中...</span>");
         return html;
     }
+    var comparison = document.getElementById("comparison");
+    var compare = document.getElementById("compare-fp");
+    var expected = document.getElementById("expected-fp");
+    var feedback = document.getElementById("fp-status");
+    function resetComparison() {
+        comparison.hidden = true;
+        compare.disabled = true;
+        feedback.textContent = "";
+    }
+    input.addEventListener("input", resetComparison);
+    expected.oninput = function () { feedback.textContent = ""; };
+    compare.onclick = function () {
+        var value = expected.value.replace(/[:\s]/g, "").toUpperCase();
+        var valid = /^[A-F0-9]{64}$/.test(value);
+        var match = valid && value === document.getElementById("fp256-0").textContent.replace(/:/g, "").toUpperCase();
+        feedback.textContent = !valid ? "请提供 64 位十六进制指纹，可含冒号或空格。" : match ? "首张证书的指纹匹配。" : "首张证书的指纹不匹配。";
+        feedback.className = match ? "hint ok" : "hint bad";
+        window.zkUsage?.result("compare", !valid ? "error" : match ? "success" : "mismatch");
+    };
+
     function fillFingerprints(cert, idx) {
         // 指纹 = 对整张证书 DER 的摘要，冒号分隔大写十六进制
         if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) {
@@ -358,24 +392,27 @@
             return;
         }
         [["SHA-1", "fp1-"], ["SHA-256", "fp256-"]].forEach(function (spec) {
+            // Capture the original element so a previous digest cannot overwrite a later result.
+            var el = document.getElementById(spec[1] + idx);
             crypto.subtle.digest(spec[0], cert.der).then(function (buf) {
-                var el = document.getElementById(spec[1] + idx);
-                if (el) el.textContent = toHex(new Uint8Array(buf), ":");
+                if (!el || !el.isConnected) return;
+                el.textContent = toHex(new Uint8Array(buf), ":");
+                if (el.id === "fp256-0") compare.disabled = false;
             }, function () {
-                var el = document.getElementById(spec[1] + idx);
                 if (el) el.textContent = "指纹计算失败";
             });
         });
     }
 
     function run() {
+        resetComparison();
         var text = input.value;
         result.innerHTML = "";
-        if (!text.trim()) { status.textContent = "请先粘贴 PEM 证书内容"; status.className = "hint warn"; return; }
-        if (/-----BEGIN[A-Z ]*PRIVATE KEY-----/.test(text)) { status.textContent = "检测到私钥内容——本工具只解析公开证书，请不要粘贴私钥"; status.className = "hint bad"; return; }
+        if (!text.trim()) { status.textContent = "请先粘贴 PEM 证书内容"; status.className = "hint warn"; window.zkUsage?.result("parse", "error"); return; }
+        if (/-----BEGIN[A-Z ]*PRIVATE KEY-----/.test(text)) { status.textContent = "检测到私钥内容——本工具只解析公开证书，请不要粘贴私钥"; status.className = "hint bad"; window.zkUsage?.result("parse", "error"); return; }
         var blocks = [], re = /-----BEGIN CERTIFICATE-----([\s\S]*?)-----END CERTIFICATE-----/g, m;
         while ((m = re.exec(text)) !== null) blocks.push(m[1]);
-        if (!blocks.length) { status.textContent = "未找到 -----BEGIN CERTIFICATE----- 块，请确认是 PEM 格式（DER 需先用 openssl 转 PEM）"; status.className = "hint bad"; return; }
+        if (!blocks.length) { status.textContent = "未找到 -----BEGIN CERTIFICATE----- 块，请确认是 PEM 格式（DER 需先用 openssl 转 PEM）"; status.className = "hint bad"; window.zkUsage?.result("parse", "error"); return; }
         var html = "", certs = [], errors = 0;
         blocks.forEach(function (b64, i) {
             try {
@@ -406,6 +443,8 @@
                 });
             };
         });
+        comparison.hidden = !certs.some(function (item) { return item.idx === 0; });
+        window.zkUsage?.result("parse", !errors ? "success" : certs.length ? "partial" : "error");
         certs.forEach(function (c) { fillFingerprints(c.cert, c.idx); });
         if (errors === 0) { status.textContent = "解析成功：共 " + blocks.length + " 张证书"; status.className = "hint ok"; }
         else { status.textContent = "解析完成：" + (blocks.length - errors) + " 张成功，" + errors + " 张失败"; status.className = "hint warn"; }
@@ -437,6 +476,7 @@
     document.getElementById("parse").onclick = run;
     document.getElementById("sample").onclick = function () { input.value = SAMPLE; run(); };
     document.getElementById("clear").onclick = function () {
+        resetComparison(); expected.value = "";
         input.value = ""; result.innerHTML = "<p class='hint'>粘贴证书后点击「解析」，或点「示例」查看效果。</p>";
         status.textContent = "已清空"; status.className = "hint";
     };

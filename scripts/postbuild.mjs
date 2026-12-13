@@ -1,27 +1,11 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import vm from "node:vm";
 import { versionAssets } from "./version-assets.mjs";
-import { templatePaths } from "../src/data/mermaid-templates.mjs";
-import { collectionPaths, collections } from "../src/data/collections.mjs";
+import { collections } from "../src/data/collections.mjs";
+import { localTools as tools, i18n, localeUrl as url, urlPairs as sitemapPairs } from "../src/data/site.mjs";
 
 const ROOT = resolve(process.cwd());
 const DIST = resolve(ROOT, "dist");
-const ORIGIN = "https://tools.zktww.cn";
-
-async function loadData(file) {
-    const sandbox = {};
-    vm.runInNewContext(await readFile(resolve(ROOT, file), "utf8"), sandbox, { filename: file });
-    return sandbox;
-}
-
-const registry = await loadData("src/data/registry.js");
-const i18n = await loadData("src/data/i18n.js");
-const tools = registry.ZKTOOL_REGISTRY.filter((item) => item.type === "tool");
-
-function url(path, locale = "zh-CN") {
-    return `${ORIGIN}/${locale === "en" ? "en/" : ""}${path}`;
-}
 
 function escapeXml(value) {
     return value.replace(/[&<>"']/g, (character) => ({
@@ -33,8 +17,6 @@ function escapeXml(value) {
     })[character]);
 }
 
-const sitemapPairs = ["", ...tools.map((tool) => tool.path), ...collectionPaths, ...templatePaths]
-    .map((path) => [url(path, "zh-CN"), url(path, "en")]);
 const sitemapEntries = sitemapPairs
     .flatMap((pair) => {
         const [zhLoc, enLoc] = pair.map(escapeXml);
@@ -54,7 +36,7 @@ await Promise.all([
 
 function list(locale) {
     return tools.map((tool) => {
-        const translated = locale === "en" ? i18n.ZKTOOL_I18N.tools[tool.path] : null;
+        const translated = locale === "en" ? i18n.tools[tool.path] : null;
         const name = translated?.[0] || tool.name;
         const desc = translated?.[1] || tool.desc;
         return `- [${name}](${url(tool.path, locale)}): ${desc}`;

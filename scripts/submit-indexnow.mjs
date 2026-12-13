@@ -1,24 +1,11 @@
 // Submits all canonical Chinese & English URLs to Bing / IndexNow search engines.
 // Usage: pnpm indexnow (run after deploying so https://tools.zktww.cn/<KEY>.txt is live).
 
-import { readFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import vm from "node:vm";
-import { templatePaths } from "../src/data/mermaid-templates.mjs";
-import { collectionPaths } from "../src/data/collections.mjs";
+import { ORIGIN, urls as urlList } from "../src/data/site.mjs";
 
-const HOST = "tools.zktww.cn";
-const ORIGIN = `https://${HOST}`;
+const HOST = new URL(ORIGIN).host;
 const KEY = "8f4e2b9c6d1a7e3f5c0b8a2d4e6f1c9a";
 const KEY_LOCATION = `${ORIGIN}/${KEY}.txt`;
-
-const sandbox = {};
-vm.runInNewContext(await readFile(resolve(process.cwd(), "src/data/registry.js"), "utf8"), sandbox);
-const toolPaths = sandbox.ZKTOOL_REGISTRY.filter((item) => item.type === "tool").map((item) => item.path);
-const urlList = ["", ...toolPaths, ...collectionPaths, ...templatePaths].flatMap((path) => [
-    `${ORIGIN}/${path}`,
-    `${ORIGIN}/en/${path}`
-]);
 
 const keyRes = await fetch(KEY_LOCATION);
 if (!keyRes.ok || (await keyRes.text()).trim() !== KEY) {

@@ -166,6 +166,8 @@ pnpm build
 pnpm preview
 ```
 
+For the full suite, install Chromium once with `pnpm exec playwright install --only-shell chromium`, then run `pnpm quality`. Run `pnpm audit:live` separately after deployment to check production without submitting URLs. See [quality checks](docs/ARCHITECTURE.md#quality).
+
 Deployment: `pnpm build` outputs a standalone static `dist/` folder ready for Vercel, Cloudflare Pages, Netlify, GitHub Pages, or any static CDN/Nginx host with zero backend runtime.
 
 ## 🏗️ Project Layout

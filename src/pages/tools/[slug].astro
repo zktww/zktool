@@ -1,10 +1,10 @@
 ---
 import LegacyDocument from "../../components/LegacyDocument.astro";
-import { tools, toolSlug } from "../../data/catalog";
+import { localTools, toolSlug } from "../../data/catalog";
 import { legacyToolPath, loadLegacyDocument } from "../../lib/legacy";
 
 export function getStaticPaths() {
-    return tools.filter((tool) => tool.type === "tool").map((tool) => ({ params: { slug: toolSlug(tool) } }));
+    return localTools.map((tool) => ({ params: { slug: toolSlug(tool) } }));
 }
 
 const slug = Astro.params.slug!;

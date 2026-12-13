@@ -1,5 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import { ORIGIN } from '../data/site.mjs';
 import { mermaidTemplates } from '../data/mermaid-templates.mjs';
 
 interface Props {
@@ -14,8 +15,19 @@ const path = root + 'templates/mermaid/' + template.slug + '/';
 const editor = root + 'tools/mermaid-editor/';
 const code = template.diagram(en);
 const editUrl = editor + '#code=' + Buffer.from(code, 'utf8').toString('base64url');
+const jsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+        { '@type': 'CreativeWork', name: title, description, url: ORIGIN + path, inLanguage: locale, isAccessibleForFree: true },
+        { '@type': 'BreadcrumbList', itemListElement: [
+            { '@type': 'ListItem', position: 1, name: en ? 'Home' : '首页', item: ORIGIN + root },
+            { '@type': 'ListItem', position: 2, name: en ? 'Mermaid editor' : 'Mermaid 编辑器', item: ORIGIN + editor },
+            { '@type': 'ListItem', position: 3, name: title, item: ORIGIN + path }
+        ] }
+    ]
+}).replace(/</g, '\\u003c');
 ---
-<SiteLayout title={`${title} · Mermaid ${en ? 'Template' : '实战模板'} | zktool`} description={description} {locale} {path}>
+<SiteLayout title={`${title} · Mermaid ${en ? 'Template' : '实战模板'} | zktool`} description={description} {locale} {path} {jsonLd}>
   <main class="guide" data-template={template.slug}>
     <a href={editor}>← {en ? 'Mermaid editor' : 'Mermaid 编辑器'}</a>
     <h1>{title}</h1>

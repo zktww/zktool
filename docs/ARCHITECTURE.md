@@ -9,7 +9,7 @@
 1. **纯静态产物（Zero Backend）**：整站最终编译为纯静态 `dist/` 目录，无服务端 API、无数据库、无会话登录，可部署到任意静态托管平台。
 2. **渐进增强的工具微页面架构**：
    - 首页（`/`、`/en/`）、404 与 Mermaid 实战模板由 Astro 组件直接渲染；Vue 仅在语言切换器等极小交互岛（Island）按需水合。
-   - 44 款工具的交互源码维护在 `src/tools/<slug>/index.html`，通过 `src/lib/legacy.ts` 与 `src/components/LegacyDocument.astro` 注入统一的 SEO 头、面包屑、双语互链、`data-layout` 宽度档位与底部相关工具内链网格。
+   - 工具交互源码维护在 `src/tools/<slug>/index.html`，通过 `src/lib/legacy.ts` 与 `src/components/LegacyDocument.astro` 注入统一的 SEO 头、面包屑、双语互链、`data-layout` 宽度档位与底部相关工具内链网格。
    - 这样既保留了每款工具「单文件原生 JS 零框架包体积」的轻量优势，又在构建期统一了全站外壳、结构化数据（JSON-LD）与静态内链。
 
 ---
@@ -18,6 +18,7 @@
 
 | 数据源 | 作用 | 自动派生产物（勿手改） |
 | --- | --- | --- |
+| `src/data/site.mjs` | 构建期读取注册表、词典、场景和模板，生成双语 URL 清单（排除外部服务与 404） | Astro 工具路由、Sitemap、IndexNow 列表、静态和浏览器巡检 |
 | `src/data/registry.js` | 全站工具唯一注册表：名称、路径、分组 `group`、宽度档位 `layout`、搜索词 `kw`、渐变图标 | `public/assets/registry.js`、`README.md` 工具表、`sitemap.*`、`llms.txt` |
 | `src/data/i18n.js` | 英文版分组名、工具三元组 `[name, desc, tag]` 与公共导航文案 | `public/assets/i18n.js`、`README.en.md` 工具表、`dist/en/manifest.webmanifest` |
 | `src/tools/<slug>/index.html` | 手写维护的中文工具交互源码 | `src/locales/en/tools/<slug>/index.html`、`dist/tools/**`、`dist/en/tools/**` |
@@ -41,7 +42,7 @@ sequenceDiagram
     Src->>Gen: 读取中文工具页 + registry.js + 英文词典
     Gen->>Gen: 同步 registry.js/i18n.js 至 public/assets/
     Gen->>Astro: 生成 src/locales/en/tools/*/index.html
-    Astro->>Post: 输出中英双语静态 HTML 至 dist/ (共 98 页)
+    Astro->>Post: 输出中英双语静态 HTML 至 dist/
     Post->>Post: 递归计算 CSS/JS/图标 SHA-256 (12位) 并重写 ?v=hash
     Post->>Verify: 生成 sitemap.txt / sitemap.xml / llms.txt / en manifest
     Verify->>Verify: 校验路由覆盖、canonical/hreflang、英文页零残留中文、内联脚本语法与资源哈希
@@ -59,7 +60,25 @@ sequenceDiagram
    - 对 `dist/assets/` 下所有资源执行拓扑序内容哈希（含 CSS `url(...)` 传递依赖），将 HTML 与 CSS 引用重写为 `?v=<12位sha256>`，源文件本身保持干净无冗余哈希噪音。
    - 生成 `/sitemap.txt`（`robots.txt` 主声明，每行一个完整 URL）、`/sitemap.xml` 与 `/sitemap-v2.xml`（带中英 `xhtml:link` `hreflang` 对照）、`/llms.txt` 以及 `/en/manifest.webmanifest`。
 4. **`scripts/verify-dist.mjs`**
-   - 门禁式静态检查：验证 98 个页面的路由存在性、唯一 `canonical`、三向 `hreflang`（`zh-CN` / `en` / `x-default`）、英文工具页可见文本与属性**零中文字符残留**、全部内联 `<script>` 与 `application/ld+json` 通过 `vm.Script` / `JSON.parse` 语法检查，以及所有 `/assets/` 链接 `?v=` 参数与文件真实 SHA-256 一致。
+   - 根据路由清单反查实际 HTML，检查站点地图、资源哈希、静态内链、双语文案、内联脚本与 SEO。错误会使构建失败；报告不进入 `dist/`。
+
+<a id="quality"></a>
+
+### 质量检查与故障定位
+
+首次运行 `pnpm exec playwright install --only-shell chromium`。执行 `pnpm quality` 与 PR、main 上的 CI 使用相同流程。Vercel 保持 `pnpm build`，不启动浏览器、不访问线上网站。
+
+| 命令 | 范围与结果 |
+| --- | --- |
+| `pnpm audit:site` | 对已有 `dist/` 重跑静态校验，不会重建。查看 `quality-reports/static.json`。 |
+| `pnpm test:e2e` | 在 127.0.0.1:4399 启动独立生产预览，遍历两种语言的桌面、手机 Chromium 视口。检查首屏、菜单、溢出、异常、资源和重点工具的样例输出。阻止第三方请求，模拟 DNS。用 `pnpm test:e2e --grep http-reference` 定位单个页面。 |
+| `pnpm audit:live` | 只读访问正式站，最多 4 个并发请求，单次超时 15 秒，不跟随重定向。核对所有预期 URL、SEO、站点地图及资源。查看 `quality-reports/live.json`。不调用 GSC 或 IndexNow，不判断实际收录。 |
+
+静态规则使用真实 HTML 元素与 XML 节点。规范网址必须自指，三向 hreflang 必须对应同一内容。标题和描述不得重复；从中英文首页到每个内容页最多两次静态链接跳转。描述至少 100 字符和两次跳转均为本项目约定，并非搜索引擎硬性要求。
+
+体积预算按 HTML 与直接引用的站内 JS、CSS、图片去重估算 gzip 体积，普通页面 250 KiB，Mermaid 工作台与模板 1300 KiB。不含运行时加载项，不代表真实用户性能指标。
+
+用 `pnpm exec playwright show-report` 查看浏览器报告、失败截图与跟踪记录。CI 保留报告 7 天。只有手动运行 main 上的 check 工作流才额外检查生产站；请等部署完成，避免新规则与旧版本产生差异。
 
 ---
 
@@ -81,7 +100,7 @@ sequenceDiagram
 `toolkit.js` 根据路径自动区分**普通工具**与**敏感工具**：
 
 - **普通工具**：输入内容防抖写入本机 `localStorage`（键名前缀 `zktool.draft:<path>:<id>`），刷新不丢失，并支持将非空字段编码进 URL `#zk=` 片段生成分享链接。
-- **敏感工具隔离名单**（`jwt-decoder`、`aes-tool`、`curl-parser`、`docker-compose-converter`、`id-card-checker`）：
+- **敏感工具隔离名单**（`jwt-decoder`、`aes-tool`、`curl-parser`、`docker-compose-converter`、`id-card-checker`、`http-header-analyzer`）：
   1. 默认**不读取、不写入**任何 `localStorage` 草稿，也不静默生成带参分享链接；
   2. 页面顶部展示隐私提示条，仅在用户主动勾选「本次访问允许保存输入到本机」后才在当前访问期间启用草稿，并支持一键清除中英文双语草稿；
   3. 标记了 `data-zk-off` 的密码框、验签密钥框与只读输出框永久排除在草稿与 `#zk=` 分享数据之外；

@@ -1,36 +1,20 @@
 // 从中文工具源码和集中翻译文案生成英文工具页。
 // 这些页面是构建中间产物，不应直接编辑。
 import { copyFile, readFile, writeFile, mkdir } from "node:fs/promises";
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import vm from "node:vm";
+import { ORIGIN, localTools as tools, groups as domains, i18n, localeUrl } from "../src/data/site.mjs";
 import { COMMON_TEXT_EN, COMMON_SCRIPT_TEXT_EN, SCRIPT_TEXT_EN } from "../src/data/i18n/common-en.mjs";
 import { toolUiEn, toolScriptEn, attributeUiEn } from "../src/data/tool-ui-en.mjs";
 import { toolHelpEn } from "../src/data/tool-help-en.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-function loadLegacyData(file) {
-    const sandbox = {};
-    vm.runInNewContext(readFileSync(resolve(ROOT, file), "utf8"), sandbox, { filename: file });
-    return sandbox;
-}
-
-const { ZKTOOL_REGISTRY: items, ZKTOOL_GROUPS: domains } = loadLegacyData("src/data/registry.js");
-const { ZKTOOL_I18N: i18n } = loadLegacyData("src/data/i18n.js");
-
-const ORIGIN = "https://tools.zktww.cn";
-const tools = items.filter((it) => it.type === "tool");
 
 function localizedItem(it, locale) {
     if (locale !== "en") return it;
     const translated = i18n.tools[it.path];
     if (!translated) throw new Error(`缺少英文注册文案: ${it.path}`);
     return { ...it, name: translated[0], desc: translated[1], tag: translated[2], kw: it.kw + " " + translated.join(" ") };
-}
-
-function localeUrl(path, locale) {
-    return ORIGIN + "/" + (locale === "en" ? "en/" : "") + path;
 }
 
 function ensureI18nScript(html) {

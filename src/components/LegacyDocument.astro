@@ -6,6 +6,7 @@ import DevCacheReset from "./DevCacheReset.astro";
 import GoogleAnalytics from "./GoogleAnalytics.astro";
 import VercelAnalytics from "./VercelAnalytics.astro";
 import BrandHead from "./BrandHead.astro";
+import { ORIGIN } from "../data/site.mjs";
 
 interface Props {
     document: LegacyDocument;
@@ -14,7 +15,6 @@ interface Props {
 }
 
 const { document, alternatePath, slug } = Astro.props;
-const ORIGIN = "https://tools.zktww.cn";
 const isEn = document.lang.startsWith("en");
 const locale = isEn ? "en" : "zh-CN";
 const language = isEn ? "中文" : "EN";

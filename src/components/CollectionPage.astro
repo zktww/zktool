@@ -2,6 +2,7 @@
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { localizedTool, tools, toolSlug } from "../data/catalog";
 import { collections } from "../data/collections.mjs";
+import { ORIGIN as origin } from "../data/site.mjs";
 
 interface Props {
   locale: "zh-CN" | "en";
@@ -13,7 +14,6 @@ const en = locale === "en";
 const copy = collection[locale];
 const root = en ? "/en/" : "/";
 const path = `${root}collections/${collection.slug}/`;
-const origin = "https://tools.zktww.cn";
 
 const resolvedSteps = collection.steps.map((step, index) => {
   const rawTool = tools.find((t) => t.type === "tool" && toolSlug(t) === step.slug);

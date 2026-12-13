@@ -4,6 +4,9 @@
 node_modules/
 dist/
 .astro/
+playwright-report/
+test-results/
+quality-reports/
 src/locales/en/tools/
 public/assets/registry.js
 public/assets/i18n.js

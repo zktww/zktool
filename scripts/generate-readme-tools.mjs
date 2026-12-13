@@ -6,19 +6,12 @@
 
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import vm from "node:vm";
+import { ORIGIN, groups, items, i18n } from "../src/data/site.mjs";
 
 const ROOT = resolve(process.cwd());
-const ORIGIN = "https://tools.zktww.cn";
 const START = "<!-- TOOLS:START -->";
 const END = "<!-- TOOLS:END -->";
 const checkOnly = process.argv.includes("--check");
-
-async function loadGlobalData(relPath) {
-    const sandbox = {};
-    vm.runInNewContext(await readFile(resolve(ROOT, relPath), "utf8"), sandbox, { filename: relPath });
-    return sandbox;
-}
 
 function escCell(text) {
     return String(text).replaceAll("|", "\\|").replace(/\r?\n/g, " ").trim();
@@ -75,9 +68,6 @@ async function syncFile(filename, replacement) {
     await writeFile(filePath, next, "utf8");
     return true;
 }
-
-const { ZKTOOL_GROUPS: groups, ZKTOOL_REGISTRY: items } = await loadGlobalData("src/data/registry.js");
-const { ZKTOOL_I18N: i18n } = await loadGlobalData("src/data/i18n.js");
 
 const zhDirty = await syncFile("README.md", buildSection({ groups, items, i18n, locale: "zh-CN" }));
 const enDirty = await syncFile("README.en.md", buildSection({ groups, items, i18n, locale: "en" }));

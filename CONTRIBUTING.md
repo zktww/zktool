@@ -21,11 +21,13 @@ pnpm check        # Astro / TypeScript 严格类型检查
 pnpm test         # 运行单元测试与词典/注册表完整性校验
 pnpm docs:tools   # 从 registry.js 同步更新 README.md 与 README.en.md 的工具清单
 pnpm build        # 生成英文页 + 静态构建 + 资源哈希版本化 + 全量产物校验
+pnpm exec playwright install --only-shell chromium  # 首次使用或升级 Playwright 时
+pnpm quality      # 文档、类型、单测、构建、静态检查与浏览器回归
 ```
 
 ## 设计与隐私原则
 
-1. **纯本地计算（Zero Upload）**：所有工具必须在浏览器端完成解析、转换或生成，不得将用户输入发送到远端接口。
+1. **本地处理优先**：转换、解析、生成默认在浏览器内完成。确需联网的功能（如 DNS 查询）必须明确展示接收方和发送字段，由用户主动触发；测试使用模拟响应。
 2. **敏感数据默认不落盘**：涉及密钥、凭证、Token、证书或个人身份规则校验的工具（如 `jwt-decoder`、`aes-tool`、`curl-parser`、`docker-compose-converter`、`id-card-checker`）必须关闭默认自动草稿保存，或在敏感输入控件上标注 `data-zk-off`。
 3. **统一视觉体系（Craft Bento）**：工具页复用 `public/assets/tool-page.css` 与 `public/assets/toolkit.js`，自动获得毛玻璃顶栏、⌘K 命令面板、深浅色主题、自定义下拉搜索与相关工具推荐。
 4. **双语零遗漏**：中文源页位于 `src/tools/<slug>/index.html`（唯一手写源），英文页在构建时自动生成并由 `scripts/verify-dist.mjs` 强制检查残留中文字符与内联脚本语法。
@@ -41,11 +43,11 @@ pnpm build        # 生成英文页 + 静态构建 + 资源哈希版本化 + 全
 4. **更新文档并完整验证**：
    ```bash
    pnpm docs:tools
-   pnpm check && pnpm test && pnpm build
+   pnpm quality
    ```
    切勿直接手动编辑 `src/locales/en/tools/` 或 `public/assets/registry.js`、`public/assets/i18n.js`（它们由构建脚本自动生成）。
 
 ## 提交规范
 
 - 提交信息使用清晰简洁的祈使句（英文或中文均可，建议一句话说明变更意图与范围）。
-- 提交 PR 前请确认 `pnpm check`、`pnpm test`、`pnpm docs:check` 与 `pnpm build` 全部通过。
+- 提交 PR 前请确认 `pnpm quality` 通过。新增工具将自动进入双语路由巡检，还应为核心运算和交互增加断言。

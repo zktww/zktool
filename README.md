@@ -166,6 +166,8 @@ pnpm build
 pnpm preview
 ```
 
+完整巡检：首次运行 `pnpm exec playwright install --only-shell chromium`，之后执行 `pnpm quality`。部署后可手动运行 `pnpm audit:live` 只读检查正式站。参见[巡检说明](docs/ARCHITECTURE.md#quality)。
+
 部署说明：`pnpm build` 的输出是纯静态目录 `dist/`，可直接托管在 Vercel、Cloudflare Pages、Netlify、GitHub Pages 或任意 Nginx/CDN 静态服务器，无需任何服务端运行时。
 
 ## 🏗️ 项目结构与构建流水线
@@ -212,7 +214,7 @@ zktool/
 1. 在 `src/tools/<slug>/index.html` 编写工具交互（唯一手写源，切勿直接编辑 `src/locales/en/tools/`）。
 2. 在 [`src/data/registry.js`](./src/data/registry.js) 注册工具元数据（可选设置 `layout: "compact" | "workbench"`）。
 3. 在 [`src/data/i18n.js`](./src/data/i18n.js)、[`src/data/tool-help-en.mjs`](./src/data/tool-help-en.mjs) 与 [`src/data/tool-ui-en.mjs`](./src/data/tool-ui-en.mjs) 补充英文文案。
-4. 运行 `pnpm docs:tools && pnpm check && pnpm test && pnpm build` 完成文档同步与全量构建校验。
+4. 运行 `pnpm docs:tools` 同步文档，再执行 `pnpm quality` 进行全量检查。
 
 详细规范请阅读 **[`CONTRIBUTING.md`](./CONTRIBUTING.md)**。
 

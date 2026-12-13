@@ -238,7 +238,8 @@
         el.textContent = msg;
         el.setAttribute("role", "status");
         el.style.cssText = "position:fixed;left:50%;bottom:2rem;transform:translateX(-50%);z-index:1200;" +
-            "padding:.55rem 1.1rem;border-radius:999px;font-size:.85rem;" +
+            "width:max-content;max-width:min(32rem,calc(100% - 2rem));overflow-wrap:anywhere;" +
+            "padding:.55rem 1.1rem;border-radius:1.25rem;font-size:.85rem;" +
             "background:var(--text,#1e293b);color:var(--bg,#fff);box-shadow:0 8px 24px -8px rgba(0,0,0,.4);" +
             "opacity:0;transition:opacity .25s";
         document.body.appendChild(el);

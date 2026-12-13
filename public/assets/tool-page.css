@@ -72,6 +72,7 @@
 .row:has(> label > input:not([type="checkbox"]):not([type="radio"]), > label > select, > label > .zk-select) { align-items: flex-end; }
 .row:last-child { margin-bottom: 0; }
 textarea + .drop { margin-top: 1rem; }
+.drop > .mono { max-width: 100%; padding-inline: 0.65rem; text-align: center; }
 .row .hint { margin-top: 0; }
 .row > * { max-width: 100%; }
 .row > :is(.hint, .status) { overflow-wrap: anywhere; }
@@ -219,7 +220,7 @@ input:disabled, textarea:disabled, select:disabled, .btn:disabled {
     line-height: 1.7;
     white-space: pre-wrap;
     overflow: auto;
-    word-break: break-word;
+    overflow-wrap: anywhere;
 }
 
 .output:empty::before {
@@ -238,15 +239,54 @@ input:disabled, textarea:disabled, select:disabled, .btn:disabled {
 .chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
 .chip {
     display: inline-flex;
+    min-width: 0;
+    max-width: 100%;
     align-items: center;
     gap: 0.35rem;
     padding: 0.3rem 0.68rem;
     border: 1px solid var(--border);
-    border-radius: 999px;
+    border-radius: 1rem;
     background: var(--bg-soft);
     color: var(--text-2);
     font-family: var(--mono);
     font-size: 0.76rem;
+}
+
+/* Network results: a value that does not fit beside its label gets a full
+   line. Keep the original string intact for selection and clipboard actions. */
+.res-table, .sub-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    container: network-results / inline-size;
+}
+.sub-list { max-height: 19rem; overflow: auto; }
+.res-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.2rem 0.8rem;
+    padding: 0.52rem 0.72rem;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-soft);
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+.res-row:hover, .res-row:focus-visible { border-color: var(--brand-ring); }
+.res-row.flash { border-color: var(--ok); }
+.res-row > :is(.k, .v) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: normal;
+}
+.res-row .k { color: var(--text-2); font-size: 0.83rem; }
+.res-row .v { font-family: var(--mono); font-size: 0.85rem; color: var(--text); }
+.sub-list .k { font-family: var(--mono); font-size: 0.78rem; }
+@container network-results (max-width: 23rem) {
+    .res-row { flex-direction: column; align-items: stretch; }
 }
 
 .hint { margin-top: 0.7rem; color: var(--text-2); font-size: 0.82rem; line-height: 1.6; }

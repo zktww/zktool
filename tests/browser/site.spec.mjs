@@ -74,7 +74,11 @@ for (const url of urls) {
     const overflow = await page.evaluate(async () => {
       await document.fonts.ready;
       const root = document.documentElement;
-      if (root.scrollWidth <= root.clientWidth + 1) return [];
+      // A value can cross a card's edge without reaching the viewport edge.
+      const spills = Array.from(document.querySelectorAll('.panel, .res-row, .seo-notes'))
+        .filter(el => el.clientWidth && getComputedStyle(el).overflowX === 'visible'
+          && el.scrollWidth > el.clientWidth + 2);
+      if (root.scrollWidth <= root.clientWidth + 1 && !spills.length) return [];
       return [root.scrollWidth, root.clientWidth, ...Array.from(document.querySelectorAll('main *'))
         .filter(el => el.getBoundingClientRect().right > root.clientWidth + 1 || el.scrollWidth > el.clientWidth + 1)
         .slice(0, 6).map(el => el.id || el.className || el.tagName)];

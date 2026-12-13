@@ -26,7 +26,8 @@
         .perm-table td:first-child, .perm-table th:first-child { text-align: left; }
         .preset-table tr[data-octal] { cursor: pointer; transition: background 0.2s; }
         .preset-table tr[data-octal]:hover td { background: var(--brand-soft); }
-        .preset-table .mono { white-space: nowrap; }
+        .preset-table .mono { overflow-wrap: anywhere; }
+        .preset-table .mono:nth-child(2) { min-width: calc(9ch + 1.3rem); }
         .cmd-chip { cursor: pointer; font-size: 0.95rem; padding: 0.45rem 0.9rem; user-select: all; }
         .cmd-chip:hover { border-color: var(--brand-ring); color: var(--text); }
         #umask { margin-top: 1.05rem; scroll-margin-top: 5rem; }

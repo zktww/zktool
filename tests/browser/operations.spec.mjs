@@ -1,6 +1,31 @@
 import { test, expect } from './fixture.mjs';
 import { localTools } from '../../src/data/site.mjs';
 
+const longToken = 'abcdef0123456789'.repeat(12);
+const longFile = longToken + '.png';
+const longUrl = 'https://example.org/' + longToken;
+const longTextTools = new Set([
+  'curl-parser', 'docker-compose-converter', 'exif-viewer', 'hash-tool',
+  'http-header-analyzer', 'image-compressor', 'ipv6-calculator',
+]);
+
+// Check the actual lines, not just scrollWidth on the page: a clipped or
+// ellipsized child must not count as a wrapped result.
+async function expectWrapped(locator, expected) {
+  await expect(locator).toContainText(expected);
+  const spills = await locator.evaluate(async element => {
+    await document.fonts.ready;
+    const range = document.createRange();
+    range.selectNodeContents(element);
+    const card = element.closest('.res-row, .hdr-card, .panel') || element;
+    const boxes = [element, card, document.documentElement].map(el => el.getBoundingClientRect());
+    return Array.from(range.getClientRects()).filter(line =>
+      line.width && boxes.some(box => line.left < box.left - 1 || line.right > box.right + 1)
+    ).map(line => [line.left, line.right]);
+  });
+  expect(spills, 'text exceeds its field, container or viewport').toEqual([]);
+}
+
 // Each tool gets a normal operation and a failure, boundary or recovery check.
 // Exercise the shipped UI and its actual outputs, not a second implementation.
 const cases = {
@@ -74,8 +99,9 @@ const cases = {
     await text('compare-result-ratio', /0\.5|2\.0|1\s*:\s*2/);
   },
   'curl-parser': async ({ run, text, bad, el }) => {
-    await run("curl 'https://example.com/a?b=1' -H 'X-Test: hello world'", 'parse');
+    await run("curl '" + longUrl + "?b=1' -H 'X-Test: hello world'", 'parse');
     await text('output', 'hello world');
+    await expectWrapped(el('status'), longUrl);
     for (const invalid of ["curl 'unterminated", 'curl "unterminated', 'curl https://example.com -H', 'curl https://example.com \\']) {
       await run(invalid, 'parse');
       await bad();
@@ -111,9 +137,10 @@ const cases = {
     await click('queryBtn');
     await text('dohResults', /无效|有效|invalid|valid|格式/i);
   },
-  'docker-compose-converter': async ({ run, text, bad }) => {
-    await run('docker run --name demo -p 8080:80 nginx:alpine', 'convert');
+  'docker-compose-converter': async ({ run, text, bad, el }) => {
+    await run('docker run --name ' + longToken + ' -p 8080:80 nginx:alpine', 'convert');
     await text('output', '8080:80');
+    await expectWrapped(el('summary').locator('.chip').first(), longToken);
     await run('docker run', 'convert');
     await bad();
   },
@@ -137,14 +164,18 @@ const cases = {
     await upload(false);
     await bad();
     await upload(true);
+    await expectWrapped(el('info').locator('.chip').first(), longFile);
     await expect(el('preview')).toBeVisible();
     await expect(el('clean')).toBeEnabled();
   },
-  'hash-tool': async ({ fill, text }) => {
+  'hash-tool': async ({ fill, text, el }) => {
     await fill('input', 'abc');
     await text('results', /ba7816bf8f01cfea414140de5dae2223/i);
     await fill('input', '');
     await text('results', /e3b0c44298fc1c149afbf4c8996fb924/i);
+    await el('file').setInputFiles({ name: longFile, mimeType: 'text/plain', buffer: Buffer.from('abc') });
+    await expectWrapped(el('fileInfo'), longFile);
+    await expectWrapped(el('status'), longFile);
   },
   'html-entities': async ({ run, text }) => {
     await run('<b>&', 'encMin');
@@ -152,12 +183,16 @@ const cases = {
     await run('&#x1F680;', 'decode');
     await text('output', '🚀');
   },
-  'http-header-analyzer': async ({ click, text, el }) => {
+  'http-header-analyzer': async ({ click, text, el, fill }) => {
     await click('sampleRiskBtn');
     await text('headerList', /content-type|server|set-cookie/i);
     await click('clearBtn');
     await expect(el('rawHeaders')).toHaveValue('');
     await expect(el('headerList')).not.toContainText(/content-type|server|set-cookie/i);
+    const digits = '9'.repeat(180);
+    await fill('rawHeaders', 'X-' + digits + ': ' + longUrl);
+    await expectWrapped(el('headerList').locator('.hdr-name').first(), digits);
+    await expectWrapped(el('headerList').locator('.hdr-val').first(), longUrl);
   },
   'http-reference': async ({ fill, text, page }) => {
     await fill('q', '404');
@@ -176,9 +211,18 @@ const cases = {
     await bad();
     await upload(true);
     await text('dstDim', /24\s*[×x]\s*16/);
+    await expectWrapped(el('fileInfo'), longFile);
     await expect(el('download')).toBeEnabled();
   },
-  'ipv6-calculator': async ({ fill, el, bad }) => {
+  'ipv6-calculator': async ({ fill, el, bad, page }) => {
+    await fill('ipv6Input', '240e:390:801:2300::1/56');
+    const ptr = '240e0390080123000000000000000001'.split('').reverse().join('.') + '.ip6.arpa';
+    const value = el('resultTable').locator('.v').filter({ hasText: 'ip6.arpa' });
+    await expectWrapped(value, ptr);
+    await page.evaluate(() => { window.copyText = async text => { window.copiedPtr = text; }; });
+    await value.click();
+    expect(await page.evaluate(() => window.copiedPtr)).toBe(ptr);
+    await expectWrapped(page.getByRole('status').filter({ hasText: ptr }), ptr);
     await fill('ipv6Input', '2001:db8::1/128');
     await fill('testIpInput', '2001:db8::1');
     await expect(el('testResult')).toHaveClass(/ok/);
@@ -423,7 +467,7 @@ function controls(page) {
       return canvas.toDataURL().split(',')[1];
     });
     await el('file').setInputFiles(image
-      ? { name: 'sample.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }
+      ? { name: longFile, mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }
       : { name: 'wrong.txt', mimeType: 'text/plain', buffer: Buffer.from('wrong type') });
   }
   return { page, el, fill, click, run, bad, text, value, upload };
@@ -433,7 +477,8 @@ for (const tool of localTools) {
   const slug = tool.path.split('/')[1];
   if (!cases[slug]) throw new Error('Missing functional coverage for ' + slug);
   for (const prefix of ['/', '/en/']) {
-    test('operation ' + prefix + tool.path, async ({ page }) => {
+    const tag = longTextTools.has(slug) ? ['@long-text'] : [];
+    test('operation ' + prefix + tool.path, { tag }, async ({ page }) => {
       await page.goto(prefix + tool.path);
       await cases[slug](controls(page));
     });

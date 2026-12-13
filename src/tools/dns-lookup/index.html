@@ -45,7 +45,7 @@
         .rec-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; padding:.48rem .65rem; border:1px solid var(--border); border-radius:9px; background:var(--surface); }
         .rec-main { display:flex; flex-wrap:wrap; align-items:baseline; gap:.5rem; min-width:0; flex:1; }
         .rec-type { font-family:var(--mono); font-size:.75rem; font-weight:700; color:var(--brand); padding:.1rem .42rem; border-radius:6px; background:var(--brand-soft); }
-        .rec-data { font-family:var(--mono); font-size:.82rem; color:var(--text); word-break:break-all; cursor:pointer; }
+        .rec-data { min-width:0; max-width:100%; font-family:var(--mono); font-size:.82rem; color:var(--text); overflow-wrap:anywhere; cursor:pointer; }
         .rec-ttl { font-family:var(--mono); font-size:.73rem; color:var(--text-3); }
         .rec-act { font-size:.74rem; padding:.22rem .52rem; border-radius:7px; border:1px solid var(--border); background:var(--bg-soft); color:var(--brand); cursor:pointer; font-weight:600; }
         .rec-act:hover { border-color:var(--brand-ring); }

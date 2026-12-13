@@ -91,7 +91,7 @@
         .sv-bars { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.6rem; }
         .sv-barrow { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr) 4.6rem; align-items: center; gap: 0.55rem; }
         .sv-barrow .lbl { font-family: var(--mono); font-size: 0.78rem; font-weight: 700; text-align: center; }
-        .sv-barrow .val { font-family: var(--mono); font-size: 0.78rem; color: var(--text-2); text-align: right; white-space: nowrap; }
+        .sv-barrow .val { font-family: var(--mono); font-size: 0.78rem; color: var(--text-2); text-align: right; overflow-wrap: anywhere; }
         .sv-bar { position: relative; height: 0.85rem; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
         .sv-bar::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--border-hover); }
         .sv-bar i { position: absolute; top: 0; bottom: 0; left: 50%; width: 0; border-radius: 999px; opacity: 0.85; }

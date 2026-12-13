@@ -94,6 +94,12 @@ body {
     transition: max-width 0.24s var(--ease);
 }
 
+/* Long hostnames, file names and pasted values must contribute a shrinkable
+   min-content width. Preserve intentional pre/nowrap editor and table layouts. */
+.panel, .pane, .hint, .seo-notes, .zk-related, .zk-share-dialog {
+    overflow-wrap: anywhere;
+}
+
 body:has(> .zk-related, > .seo-notes) > .wrap {
     padding-bottom: 0.5rem;
 }

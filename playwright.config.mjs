@@ -19,7 +19,7 @@ export default defineConfig({
     { name: 'mobile', use: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } },
     {
       name: 'narrow-dark',
-      grep: /page \/(?:en\/)?tools\/|full-screen editor|Mermaid templates|keyboard navigation|certificate, leap day/,
+      grep: /page \/(?:en\/)?tools\/|full-screen editor|Mermaid templates|keyboard navigation|certificate, leap day|@long-text/,
       use: { viewport: { width: 320, height: 740 }, isMobile: true, hasTouch: true, colorScheme: 'dark' },
     },
   ],

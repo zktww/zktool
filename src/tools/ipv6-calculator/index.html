@@ -27,28 +27,13 @@
     <style>
         .field-label { display:block; margin-bottom:.45rem; color:var(--text-2); font-size:.84rem; font-weight:650; }
         .sample-row { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.75rem; }
-        .res-table { display:flex; flex-direction:column; gap:.42rem; }
-        .res-row {
-            display:flex; justify-content:space-between; align-items:baseline; gap:.8rem;
-            padding:.52rem .72rem; border:1px solid var(--border); border-radius:10px;
-            background:var(--bg-soft); cursor:pointer; transition:border-color .2s, background .2s;
-        }
-        .res-row:hover, .res-row:focus-visible { border-color:var(--brand-ring); outline:none; }
-        .res-row.flash { border-color:var(--ok); }
-        .res-row .k { color:var(--text-2); font-size:.82rem; flex:0 0 auto; }
-        .res-row .v { font-family:var(--mono); font-size:.84rem; text-align:right; word-break:break-all; color:var(--text); }
-        .res-row .v.accent { color:var(--brand); font-weight:650; }
-        .sub-list { display:flex; flex-direction:column; gap:.35rem; max-height:19rem; overflow:auto; margin-top:.65rem; }
-        .sub-list .res-row { flex-direction:column; align-items:flex-start; gap:.2rem; }
-        .sub-list .v { text-align:left; color:var(--brand); font-weight:650; }
-        .sub-list .k { font-family:var(--mono); font-size:.76rem; white-space:normal; word-break:break-all; text-align:left; color:var(--text-3); }
+        .res-row .v.accent, .sub-list .v { color:var(--brand); font-weight:650; }
+        .sub-list { margin-top:.65rem; }
+        .sub-list .res-row { flex-direction:column; align-items:stretch; }
+        .sub-list .k { color:var(--muted-ink); }
         .check-badge { margin-top:.55rem; padding:.6rem .78rem; border:1px dashed var(--border); border-radius:10px; font-size:.84rem; color:var(--text-2); line-height:1.6; }
         .check-badge.ok { border-style:solid; border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); color:var(--ok); background:color-mix(in srgb, var(--ok) 8%, var(--surface)); }
         .check-badge.bad { border-style:solid; border-color:var(--danger-border); color:var(--danger); background:var(--danger-soft); }
-        @media (max-width: 600px) {
-            .res-row { flex-direction:column; align-items:flex-start; gap:.2rem; }
-            .res-row .v, .sub-list .k { text-align:left; }
-        }
     </style>
 </head>
 <body>

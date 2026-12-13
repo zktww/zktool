@@ -98,11 +98,12 @@
         }
         .ctrl-head label { margin: 0; }
         .val-pill {
-            flex-shrink: 0;
-            white-space: nowrap;
+            max-width: 100%;
+            min-width: 0;
+            overflow-wrap: anywhere;
             padding: 0.14rem 0.52rem;
             border: 1px solid var(--border);
-            border-radius: 999px;
+            border-radius: 1rem;
             background: var(--bg-soft);
             color: var(--brand);
             font-family: var(--mono);

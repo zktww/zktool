@@ -43,14 +43,14 @@
         .hdr-list { display:flex; flex-direction:column; gap:.5rem; margin-top:.6rem; }
         .hdr-card { padding:.65rem .8rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); }
         .hdr-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.45rem; margin-bottom:.28rem; }
-        .hdr-name { font-family:var(--mono); font-size:.85rem; font-weight:700; color:var(--brand); }
+        .hdr-name { min-width:0; max-width:100%; font-family:var(--mono); font-size:.85rem; font-weight:700; color:var(--brand); }
         .hdr-cat { font-size:.71rem; padding:.14rem .5rem; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text-3); }
-        .hdr-val { font-family:var(--mono); font-size:.8rem; color:var(--text); word-break:break-all; padding:.36rem .52rem; border-radius:7px; background:var(--surface); border:1px solid var(--border); }
+        .hdr-val { font-family:var(--mono); font-size:.8rem; color:var(--text); padding:.36rem .52rem; border-radius:7px; background:var(--surface); border:1px solid var(--border); }
         .hdr-note { margin:.35rem 0 0; font-size:.78rem; color:var(--text-2); line-height:1.5; }
         .csp-grid { display:grid; gap:.4rem; margin-top:.45rem; }
         .csp-row { display:flex; flex-wrap:wrap; gap:.4rem; align-items:baseline; font-size:.77rem; padding:.32rem .5rem; border-radius:7px; background:var(--surface); border:1px solid var(--border); }
         .csp-dir { font-family:var(--mono); font-weight:700; color:var(--text); min-width:9rem; }
-        .csp-src { font-family:var(--mono); color:var(--text-2); word-break:break-all; }
+        .csp-src { min-width:0; font-family:var(--mono); color:var(--text-2); }
         .csp-risk { color:var(--danger); font-weight:700; }
     </style>
 </head>

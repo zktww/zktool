@@ -74,7 +74,8 @@ export function inspectPage(url, html, { notFound = false } = {}) {
     for (const { attrs, tag } of nodes) {
         if (attrs.id && ids.has(attrs.id)) errors.push("Duplicate id: " + attrs.id);
         if (attrs.id) ids.add(attrs.id);
-        const ref = attrs.src ?? attrs.href ?? (attrs.property === "og:image" ? attrs.content : null);
+        const ref = attrs.src ?? attrs.href ?? (tag === "template" ? attrs["data-src"] : null)
+            ?? (attrs.property === "og:image" ? attrs.content : null);
         if (!ref) continue;
         try {
             const target = new URL(ref, url);

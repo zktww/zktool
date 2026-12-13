@@ -1,5 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import { preview } from '../lib/diagram-preview.mjs';
 import { ORIGIN } from '../data/site.mjs';
 import { mermaidTemplates } from '../data/mermaid-templates.mjs';
 
@@ -38,7 +39,7 @@ const jsonLd = JSON.stringify({
       <button id="share-template" type="button">{en ? 'Copy template link' : '复制模板链接'}</button>
       <span id="copy-status" role="status"></span>
     </div>
-    <figure aria-label={title}><div id="diagram" role="img" aria-label={title}></div><figcaption>{tip}</figcaption></figure>
+    <figure aria-label={title}><div id="diagram" set:html={preview(template.slug, locale, code)} role="img" aria-label={title}></div><figcaption>{tip}</figcaption></figure>
     <h2>{en ? 'Mermaid source' : 'Mermaid 源码'}</h2>
     <pre tabindex="0"><code id="source">{code}</code></pre>
     <nav aria-label={en ? 'Other templates' : '其他模板'}>
@@ -46,7 +47,6 @@ const jsonLd = JSON.stringify({
     </nav>
   </main>
   <script is:inline defer src="/assets/clipboard.js"></script>
-  <script is:inline defer src="/assets/vendor/mermaid.min.js"></script>
   <script is:inline>
     (() => {
       const byId = id => document.getElementById(id);
@@ -68,15 +68,6 @@ const jsonLd = JSON.stringify({
       byId('copy-template').onclick = () => copy(code, 'template_copy_source');
       byId('share-template').onclick = () => copy(location.origin + location.pathname, 'template_share');
       byId('open-template').onclick = () => track('template_open_editor');
-      document.addEventListener('DOMContentLoaded', async () => {
-        try {
-          mermaid.initialize({startOnLoad:false, securityLevel:'strict', theme:'neutral', flowchart:{htmlLabels:false}});
-          const {svg} = await mermaid.render('template-svg', code);
-          byId('diagram').innerHTML = svg;
-        } catch {
-          byId('diagram').textContent = en ? 'Preview unavailable. The source is below.' : '暂时无法预览，可查看下方源码。';
-        }
-      });
     })();
   </script>
 </SiteLayout>

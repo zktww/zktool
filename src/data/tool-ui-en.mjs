@@ -499,7 +499,7 @@ export const toolUiEn = {
 export const toolScriptEn = {
   'mermaid-editor': {
     '第 ': 'Line ', ' 行 · ': ' lines · ', ' 行"': '"', ' 字符': ' characters',
-    '等待输入': 'Waiting for input', '渲染中…': 'Rendering…', '已渲染 · ': 'Rendered · ',
+    '示例预览': 'Example preview', '等待输入': 'Waiting for input', '渲染中…': 'Rendering…', '已渲染 · ': 'Rendered · ',
     '语法错误': 'Syntax error', '退出全屏 (Esc)': 'Exit full screen (Esc)',
     '全屏预览 (Esc 退出)': 'Full-screen preview (Esc to exit)',
     '请先渲染一个图表': 'Render a diagram first', 'SVG 已下载': 'SVG downloaded',
@@ -574,6 +574,8 @@ export const toolScriptEn = {
   'aes-tool': { '未知错误': 'Unknown error', '隐藏': 'Hide', '显示': 'Show' },
   'curl-parser': {
     '张三': 'Alex', 'zhangsan@example.com': 'alex@example.com',
+    '末尾的转义符缺少后续字符': 'Incomplete trailing escape', '单引号未闭合': 'Unclosed single quote',
+    '双引号未闭合': 'Unclosed double quote', '选项缺少参数：': 'Missing argument for option: ',
     '-k 跳过证书': '-k skip certificate validation', '-L 跟随跳转': '-L follow redirects', '（未识别）': '(unrecognized)', '方法: ': 'Method: ', 'Query 参数': 'Query parameters',
     '>名称<': '>Name<', '>值<': '>Value<', 'Basic 认证': 'Basic authentication', '表单字段（-F）': 'Form fields (-F)', '>字段<': '>Field<',
     ' 是文件字段（': ' is a file field (', '），请改为 File/Blob 对象': '); replace it with a File/Blob object',

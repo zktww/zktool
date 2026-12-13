@@ -98,12 +98,13 @@
                 var next = cmd.charAt(i + 1);
                 if (next === "\n") { i += 2; continue; }                        // 续行：\ + 换行直接吞掉
                 if (next === "\r" && cmd.charAt(i + 2) === "\n") { i += 3; continue; }
-                if (next === "") { i += 1; continue; }
+                if (next === "") throw new Error("末尾的转义符缺少后续字符");
                 cur += next; has = true; i += 2; continue;                       // 转义下一个字符
             }
             if (ch === "'") {
                 var j = cmd.indexOf("'", i + 1);                                 // 单引号内原样保留
-                if (j < 0) { cur += cmd.slice(i + 1); i = n; } else { cur += cmd.slice(i + 1, j); i = j + 1; }
+                if (j < 0) throw new Error("单引号未闭合");
+                cur += cmd.slice(i + 1, j); i = j + 1;
                 has = true; continue;
             }
             if (ch === '"') {
@@ -112,6 +113,7 @@
                     if (cmd.charAt(i) === "\\" && '"\\$`'.indexOf(cmd.charAt(i + 1)) >= 0) { cur += cmd.charAt(i + 1); i += 2; }
                     else { cur += cmd.charAt(i); i += 1; }
                 }
+                if (i >= n) throw new Error("双引号未闭合");
                 i += 1; has = true; continue;
             }
             if (/\s/.test(ch)) {
@@ -131,7 +133,10 @@
         var i = 0;
         if (tokens[0] === "$") i += 1;                                            // 兼容粘贴带 $ 提示符
         if (tokens[i] === "curl") i += 1;
-        function next() { i += 1; return i < tokens.length ? tokens[i] : ""; }
+        function next() {
+            if (i + 1 >= tokens.length) throw new Error("选项缺少参数：" + tokens[i]);
+            return tokens[++i];
+        }
         for (; i < tokens.length; i++) {
             var t = tokens[i];
             if (t === "-X" || t === "--request") { req.method = next().toUpperCase(); }
@@ -319,8 +324,11 @@
     }
 
     function run() {
+        clearTimeout(liveTimer);
         var cmd = input.value.trim();
-        if (!cmd) { overview.innerHTML = ""; fetchOut.textContent = ""; pyOut.textContent = ""; goOut.textContent = ""; overviewText = ""; plain("粘贴 curl 命令后自动解析，全部本地完成。"); return; }
+        overview.replaceChildren();
+        fetchOut.textContent = pyOut.textContent = goOut.textContent = overviewText = "";
+        if (!cmd) { plain("粘贴 curl 命令后自动解析，全部本地完成。"); return; }
         try {
             var req = parseCurl(cmd);
             if (!req.url) { bad("未识别到 URL，请检查命令是否完整"); return; }

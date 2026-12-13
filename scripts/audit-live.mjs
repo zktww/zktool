@@ -3,6 +3,13 @@ import { urls, ORIGIN } from "../src/data/site.mjs";
 import { inspectPage, inspectGraph } from "./quality/pages.mjs";
 import { discoveryPaths, checkDiscovery } from "./quality/discovery.mjs";
 import { report } from "./quality/report.mjs";
+import { waitForRevision } from "./quality/deployment.mjs";
+
+const expected = process.env.AUDIT_EXPECTED_SHA;
+if (expected) {
+    console.log("Waiting for production to serve commit " + expected);
+    await waitForRevision(expected);
+}
 
 const errors = [];
 const pages = [];
@@ -61,8 +68,12 @@ await checkBatch(assets, (path, headers, body) => {
     if (path.endsWith(".json") || path.endsWith(".webmanifest")) JSON.parse(body);
 });
 if (pages.length === urls.length) errors.push(...inspectGraph(pages).errors);
+if (expected) {
+    try { await waitForRevision(expected, { attempts: 1 }); }
+    catch (err) { errors.push("Cannot confirm deployment after audit: " + err.message); }
+}
 
 await report("live", errors, {
-    pages: pages.length, assets: assets.size, expectedPages: urls.length,
+    revision: expected, pages: pages.length, assets: assets.size, expectedPages: urls.length,
     responses: responses.sort((a, b) => b.ms - a.ms)
 });

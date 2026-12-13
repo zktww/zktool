@@ -1,29 +1,10 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixture.mjs';
 import { urls, localTools } from '../../src/data/site.mjs';
 import { infoPages, releases } from '../../src/data/info.mjs';
 import { buildRecommendations } from '../../src/data/related.mjs';
 
 const related = buildRecommendations(localTools);
 
-// Only local assets are needed to start the app. Do not leak CI input or send analytics.
-test.beforeEach(async ({ page, baseURL }) => {
-  await page.route('**/*', route => {
-    const url = new URL(route.request().url());
-    return url.origin === baseURL || !/^https?:$/.test(url.protocol)
-      ? route.continue() : route.abort();
-  });
-  page.on('pageerror', error => expect.soft(error, 'uncaught exception').toBeUndefined());
-  page.on('requestfailed', request => {
-    if (new URL(request.url()).origin === baseURL && request.failure()?.errorText !== 'net::ERR_ABORTED') {
-      expect.soft(request.failure(), request.url()).toBeNull();
-    }
-  });
-  page.on('response', response => {
-    if (new URL(response.url()).origin === baseURL && response.request().resourceType() !== 'document') {
-      expect.soft(response.status(), response.url()).toBeLessThan(400);
-    }
-  });
-});
 
 for (const url of urls) {
   const path = new URL(url).pathname;
@@ -38,7 +19,10 @@ for (const url of urls) {
     for (const {slug} of infoPages) {
       await expect(page.locator(`[data-info-nav] a[href="${root + slug}/"]`)).toBeVisible();
     }
-    if (path.includes('/templates/')) await expect(page.locator('#diagram svg')).toBeVisible();
+    if (path.includes('/templates/')) {
+      await expect(page.locator('#diagram svg')).toBeVisible();
+      expect(await page.evaluate(() => typeof window.mermaid)).toBe('undefined');
+    }
     if (path.includes('/http-reference/')) {
       await page.locator('#tabMime').click();
       await expect(page.locator('.code-item').first()).toContainText('/');
@@ -100,9 +84,10 @@ for (const url of urls) {
 }
 
 for (const prefix of ['/', '/en/']) {
-  test('keyboard navigation and select focus ' + prefix, async ({ page }) => {
+  test('keyboard navigation and select focus ' + prefix, async ({ page, browserName }) => {
     await page.goto(prefix + 'tools/us-address-generator/#keep');
-    await page.keyboard.press('Tab');
+    // WebKit's default keyboard mode skips links without Option.
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
     await expect(page.locator('.zk-skip')).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('#tool-workspace')).toBeFocused();
@@ -132,9 +117,20 @@ for (const prefix of ['/', '/en/']) {
   });
 
   test('Mermaid templates and preview controls ' + prefix, async ({ page }) => {
+    const engine = [];
+    page.on('request', request => {
+      if (request.url().includes('/vendor/mermaid.min.js')) engine.push(request.url());
+    });
     await page.goto(prefix + 'tools/mermaid-editor/');
     const chooser = page.locator('.zk-select:has(#exampleSel) .zk-select-btn');
     await expect(page.locator('#status.is-ok')).toBeVisible();
+    await page.locator('#btnReset').click();
+    const diagram = page.locator('#stage > svg');
+    const width = await diagram.evaluate(el => el.getBoundingClientRect().width);
+    await page.locator('#btnZoomIn').click();
+    expect(await diagram.evaluate(el => el.getBoundingClientRect().width)).toBeGreaterThan(width * 1.1);
+    await page.locator('#btnFit').click();
+    expect(engine).toHaveLength(0);
     for (let i = 1; i <= 9; i++) {
       await chooser.click();
       await page.locator('.zk-select-opt[data-opt-index="' + i + '"]').click();
@@ -142,13 +138,24 @@ for (const prefix of ['/', '/en/']) {
       await expect(page.locator('#stage > svg')).toBeVisible();
       if (prefix === '/en/') {
         await expect(page.locator('#editor')).not.toHaveValue(/\p{Script=Han}/u);
-        await expect(page.locator('#statusText')).toContainText('Rendered');
+        await expect(page.locator('#statusText')).toContainText(i === 1 ? 'Example preview' : 'Rendered');
       }
     }
+    expect(engine).toHaveLength(1);
+    expect(engine[0]).toMatch(/mermaid\.min\.js\?v=[a-f0-9]{12}$/);
     await page.locator('#btnFull').click();
     await expect(page.locator('#previewPane')).toHaveClass(/fullscreen/);
     await page.keyboard.press('Escape');
     await expect(page.locator('#previewPane')).not.toHaveClass(/fullscreen/);
+  });
+
+  test('Mermaid shares render on demand without overwriting drafts ' + prefix, async ({ page }) => {
+    const shared = 'graph TD\nInput --> SharedResult';
+    await page.addInitScript(() => localStorage.setItem('zktool.mermaid.code', 'graph TD\nDraft --> Saved'));
+    await page.goto(prefix + 'tools/mermaid-editor/#code=' + Buffer.from(shared).toString('base64url'));
+    await expect(page.locator('#editor')).toHaveValue(shared);
+    await expect(page.locator('#stage')).toContainText('SharedResult');
+    expect(await page.evaluate(() => localStorage.getItem('zktool.mermaid.code'))).toContain('Draft');
   });
 
   test('full-screen editor output is reachable ' + prefix, async ({ page }) => {

@@ -1,5 +1,6 @@
 ---
 import type { LegacyDocument } from "../lib/legacy";
+import { defaultDiagram, preview } from "../lib/diagram-preview.mjs";
 import { groups, localizedGroup, localizedTool, relatedTools, tools, toolSlug } from "../data/catalog";
 import { collectionsForTool } from "../data/collections.mjs";
 import DevCacheReset from "./DevCacheReset.astro";
@@ -110,6 +111,10 @@ head = head + "\n    " + headExtras.join("\n    ");
 
 // 2. Pre-render static breadcrumb & static related-tools internal link mesh in <body>
 let body = document.body;
+if (slug === "mermaid-editor") {
+    const svg = preview("editor", locale, defaultDiagram(body));
+    body = body.replace(/(<template id="defaultDiagram"[^>]*>)/, (_, open) => open + svg);
+}
 
 if (currentTool && sourceTool) {
     const icon = `<span class="zk-tool-icon" style="--c1:${sourceTool.c1};--c2:${sourceTool.c2}" aria-hidden="true">${sourceTool.icon}</span>`;

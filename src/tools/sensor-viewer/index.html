@@ -234,6 +234,7 @@
 
     /* 方向事件：alpha/beta/gamma + 指南针朝向（iOS 优先 webkitCompassHeading） */
     function onOrient(e) {
+        if (e.alpha == null && e.beta == null && e.gamma == null && e.webkitCompassHeading == null) return;
         gotAny = true;
         if (!running) return;
         tick(ticks.orient);
@@ -247,10 +248,13 @@
 
     /* 运动事件：含重力/不含重力加速度 + 旋转速率 */
     function onMotion(e) {
+        var g = e.accelerationIncludingGravity, a = e.acceleration, r = e.rotationRate;
+        if (g?.x == null && g?.y == null && g?.z == null &&
+            a?.x == null && a?.y == null && a?.z == null &&
+            r?.alpha == null && r?.beta == null && r?.gamma == null) return;
         gotAny = true;
         if (!running) return;
         tick(ticks.motion);
-        var g = e.accelerationIncludingGravity, a = e.acceleration, r = e.rotationRate;
         if (g) { s.gx = g.x; s.gy = g.y; s.gz = g.z; }
         if (a) { s.ax = a.x; s.ay = a.y; s.az = a.z; }
         if (r) { s.ra = r.alpha; s.rb = r.beta; s.rg = r.gamma; }

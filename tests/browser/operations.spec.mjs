@@ -1,0 +1,441 @@
+import { test, expect } from './fixture.mjs';
+import { localTools } from '../../src/data/site.mjs';
+
+// Each tool gets a normal operation and a failure, boundary or recovery check.
+// Exercise the shipped UI and its actual outputs, not a second implementation.
+const cases = {
+  'aes-tool': async ({ fill, click, text, bad, el }) => {
+    await fill('input', 'Test ✓');
+    await click('encBtn');
+    await bad();
+    await fill('passwd', 'fixture-only');
+    await click('encBtn');
+    await text('output', /^zkaes1:/);
+    await fill('input', await el('output').textContent());
+    await click('decBtn');
+    await text('output', /^Test ✓$/);
+  },
+  'base64-converter': async ({ run, text, bad }) => {
+    await run('你好', 'enc');
+    await text('output', '5L2g5aW9');
+    await run('!', 'dec');
+    await bad();
+  },
+  'cert-decoder': async ({ run, click, bad, page }) => {
+    await click('sample');
+    await expect(page.locator('[id^="fp256-"]').first()).toHaveText(/^[A-F0-9:]{95}$/i);
+    await run('not a certificate', 'parse');
+    await bad();
+  },
+  'chmod-calculator': async ({ fill, text, bad }) => {
+    await fill('octal', '640');
+    await text('cmd', /chmod 0?640 file/);
+    await fill('octal', '888');
+    await bad();
+  },
+  'cidr-calculator': async ({ fill, text, bad, el }) => {
+    await fill('cidr', '192.0.2.1/32');
+    await text('result', '192.0.2.1');
+    await fill('testip', '192.0.2.2');
+    await bad('testout');
+    await fill('testip', '192.0.2.1');
+    await expect(el('testout')).toHaveClass(/ok/);
+    await fill('cidr', '192.0.2.1/33');
+    await bad();
+  },
+  'color-tool': async ({ fill, value, text }) => {
+    await fill('text', '#abc');
+    await value('color', '#aabbcc');
+    await fill('fg', '#000000');
+    await fill('bg', '#ffffff');
+    await text('contrast', /21(\.0+)?\s*:\s*1/);
+    await fill('fg', '#ffffff');
+    await text('contrast', /1\.00/);
+  },
+  'credit-code-checker': async ({ fill, text, bad }) => {
+    await fill('codeInput', '91350100M000100Y4');
+    await text('segFull', '91350100M000100Y43');
+    await fill('codeInput', '91350100M000100Y44');
+    await bad('resultStatus');
+  },
+  'cron-tool': async ({ fill, text, bad }) => {
+    await fill('expr', '0 9 * * 1-5');
+    await text('next', '09:00');
+    await fill('expr', '61 * * * *');
+    await bad();
+  },
+  'css-length-unit': async ({ fill, click, text }) => {
+    await fill('compare-value-1', '1');
+    await fill('compare-value-2', '16');
+    await click('compare-btn');
+    await text('compare-result-ratio', /1(\.0+)?/);
+    await fill('compare-value-2', '32');
+    await click('compare-btn');
+    await text('compare-result-ratio', /0\.5|2\.0|1\s*:\s*2/);
+  },
+  'curl-parser': async ({ run, text, bad, el }) => {
+    await run("curl 'https://example.com/a?b=1' -H 'X-Test: hello world'", 'parse');
+    await text('output', 'hello world');
+    for (const invalid of ["curl 'unterminated", 'curl "unterminated', 'curl https://example.com -H', 'curl https://example.com \\']) {
+      await run(invalid, 'parse');
+      await bad();
+      await expect(el('output')).toBeEmpty();
+    }
+  },
+  'date-calculator': async ({ fill, text, bad }) => {
+    await fill('start', '2024-02-28');
+    await fill('end', '2024-03-01');
+    await text('days', /^2$/);
+    await fill('end', '2024-02-28');
+    await text('days', /^0$/);
+    await fill('start', '');
+    await bad();
+  },
+  'device-info': async ({ page, el, text }) => {
+    await text('vpInner', String(page.viewportSize().width));
+    await page.setViewportSize({ width: 363, height: 711 });
+    await text('vpInner', '363');
+    await page.evaluate(() => { window.copyText = () => Promise.reject(new Error('permission denied')); });
+    await el('vpInner').click();
+    await expect(page.getByRole('status').filter({ hasText: /失败|failed/i })).toBeVisible();
+  },
+  'dns-lookup': async ({ fill, text, click, page }) => {
+    await page.route(/^https:\/\/(dns\.google|cloudflare-dns\.com)\//, route => route.fulfill({
+      json: { Status: 0, Answer: [{ type: 1, TTL: 60, data: '192.0.2.7' }] },
+      headers: { 'Access-Control-Allow-Origin': '*' },
+    }));
+    await fill('domainInput', 'example.com');
+    await click('queryBtn');
+    await text('dohResults', '192.0.2.7');
+    await fill('domainInput', 'bad name');
+    await click('queryBtn');
+    await text('dohResults', /无效|有效|invalid|valid|格式/i);
+  },
+  'docker-compose-converter': async ({ run, text, bad }) => {
+    await run('docker run --name demo -p 8080:80 nginx:alpine', 'convert');
+    await text('output', '8080:80');
+    await run('docker run', 'convert');
+    await bad();
+  },
+  'drag-and-drop-playground': async ({ el, text }) => {
+    await el('fileInput').setInputFiles([
+      { name: 'empty.txt', mimeType: 'text/plain', buffer: Buffer.alloc(0) },
+      { name: 'demo.txt', mimeType: 'text/plain', buffer: Buffer.from('abc') },
+    ]);
+    await text('fileList', 'empty.txt');
+    await text('fileList', 'demo.txt');
+  },
+  'emoji-tool': async ({ fill, el, text, click }) => {
+    await fill('q', '🚀');
+    await text('contentRoot', '🚀');
+    await fill('q', 'nonexistent-zzzzz');
+    await expect(el('contentRoot').locator('.cell')).toHaveCount(0);
+    await click('btnClear');
+    await expect(el('contentRoot').locator('.cell').first()).toBeVisible();
+  },
+  'exif-viewer': async ({ upload, el, bad }) => {
+    await upload(false);
+    await bad();
+    await upload(true);
+    await expect(el('preview')).toBeVisible();
+    await expect(el('clean')).toBeEnabled();
+  },
+  'hash-tool': async ({ fill, text }) => {
+    await fill('input', 'abc');
+    await text('results', /ba7816bf8f01cfea414140de5dae2223/i);
+    await fill('input', '');
+    await text('results', /e3b0c44298fc1c149afbf4c8996fb924/i);
+  },
+  'html-entities': async ({ run, text }) => {
+    await run('<b>&', 'encMin');
+    await text('output', '&lt;b&gt;&amp;');
+    await run('&#x1F680;', 'decode');
+    await text('output', '🚀');
+  },
+  'http-header-analyzer': async ({ click, text, el }) => {
+    await click('sampleRiskBtn');
+    await text('headerList', /content-type|server|set-cookie/i);
+    await click('clearBtn');
+    await expect(el('rawHeaders')).toHaveValue('');
+    await expect(el('headerList')).not.toContainText(/content-type|server|set-cookie/i);
+  },
+  'http-reference': async ({ fill, text, page }) => {
+    await fill('q', '404');
+    await text('list', /Not Found/i);
+    await fill('q', 'missing-zzzz');
+    await expect(page.locator('#list .code-item')).toHaveCount(0);
+  },
+  'id-card-checker': async ({ fill, text, bad }) => {
+    await fill('idNumber', '11010519491231002');
+    await text('checkDigit', 'X');
+    await fill('idNumber', '110105194912310020');
+    await bad('result');
+  },
+  'image-compressor': async ({ upload, el, bad, text }) => {
+    await upload(false);
+    await bad();
+    await upload(true);
+    await text('dstDim', /24\s*[×x]\s*16/);
+    await expect(el('download')).toBeEnabled();
+  },
+  'ipv6-calculator': async ({ fill, el, bad }) => {
+    await fill('ipv6Input', '2001:db8::1/128');
+    await fill('testIpInput', '2001:db8::1');
+    await expect(el('testResult')).toHaveClass(/ok/);
+    await fill('testIpInput', '2001:db8::2');
+    await bad('testResult');
+  },
+  'json-converter': async ({ fill, page, text, bad }) => {
+    const yaml = page.locator('[data-to=yaml]');
+    await fill('input', '{"items":0}');
+    await yaml.click();
+    await text('output', 'items: 0');
+    await fill('input', '{');
+    await yaml.click();
+    await bad();
+  },
+  'json-diff': async ({ fill, click, el, bad }) => {
+    await fill('left', '{"key":1}');
+    await fill('right', '{"key":1}');
+    await click('run');
+    await expect(el('status')).toHaveClass(/ok/);
+    await fill('right', '{"key":2}');
+    await click('run');
+    await expect(el('status')).toHaveClass(/warn/);
+    await fill('right', '{');
+    await click('run');
+    await bad();
+  },
+  'json-formatter': async ({ run, text, el }) => {
+    await run('{ "a" : [0,false,null] }', 'btnMinify');
+    await text('outText', '{"a":[0,false,null]}');
+    await run('{', 'btnValidate');
+    await expect(el('errBox')).toBeVisible();
+  },
+  'jwt-decoder': async ({ click, text, fill, bad }) => {
+    await click('sample');
+    await text('header', 'HS256');
+    await fill('input', 'malformed');
+    await bad();
+  },
+  'keypair-generator': async ({ click, text, el }) => {
+    await click('gen');
+    await text('pubOut', 'BEGIN PUBLIC KEY');
+    await text('privOut', 'BEGIN PRIVATE KEY');
+    await el('fmt').selectOption('jwk', { force: true });
+    await click('gen');
+    await text('pubOut', '"P-256"');
+    await expect(el('pubOut')).not.toContainText('"d":');
+  },
+  'markdown-preview': async ({ fill, el }) => {
+    await fill('input', '## Example\n\n**bold**\n\n<script>window.invalid=1</script>');
+    await expect(el('preview').locator('strong')).toContainText('bold');
+    await expect(el('preview').locator('script')).toHaveCount(0);
+    await fill('input', '');
+    await expect(el('preview').locator('strong')).toHaveCount(0);
+  },
+  'mermaid-editor': async ({ fill, el, page }) => {
+    await expect(el('stage').locator('svg')).toBeVisible();
+    expect(await page.evaluate(() => typeof window.mermaid)).toBe('undefined');
+    await fill('editor', 'invalid diagram');
+    await expect(el('status')).toHaveClass(/is-err/);
+    await fill('editor', 'graph TD\nA[First] --> B[Last]');
+    await expect(el('status')).toHaveClass(/is-ok/);
+    await expect(el('stage')).toContainText('Last');
+  },
+  'mojibake-fixer': async ({ click, text, el, page }) => {
+    await page.locator('[data-sample=gbk]').click();
+    await click('recoverBtn');
+    await text('resultsArea', /你好/);
+    await click('clearBtn');
+    await expect(el('input')).toHaveValue('');
+    await expect(el('resultsArea')).not.toContainText('你好');
+  },
+  'qr-scanner': async ({ page, upload, bad, text }) => {
+    await upload(false);
+    await bad();
+    await page.addScriptTag({ url: '/assets/vendor/qrcode.min.js' });
+    const pixels = await page.evaluate(() => {
+      const qr = window.qrcode(0, 'M');
+      qr.addData('zktool-qr');
+      qr.make();
+      return qr.createDataURL(6, 24).split(',')[1];
+    });
+    await page.locator('#file').setInputFiles({ name: 'code.gif', mimeType: 'image/gif', buffer: Buffer.from(pixels, 'base64') });
+    await text('output', 'zktool-qr');
+  },
+  'radix-converter': async ({ fill, value, bad }) => {
+    await fill('dec', '9007199254740993');
+    await value('hex', '20000000000001');
+    await fill('bin', '102');
+    await bad();
+  },
+  'random-generator': async ({ el, fill, click, text, bad }) => {
+    await el('type').selectOption('custom', { force: true });
+    await fill('charset', 'Z');
+    await fill('len', '3');
+    await fill('count', '1');
+    await click('gen');
+    await text('output', /^ZZZ$/);
+    await fill('charset', '');
+    await click('gen');
+    await bad();
+  },
+  'regex-tester': async ({ fill, click, text, bad }) => {
+    await fill('pattern', '(ab)');
+    await fill('text', 'ab ab');
+    await fill('replace', '[$1]');
+    await click('run');
+    await text('replaced', '[ab] [ab]');
+    await fill('pattern', '[');
+    await click('run');
+    await bad();
+  },
+  'rmb-uppercase': async ({ fill, text, bad }) => {
+    await fill('amount', '0.01');
+    await text('upper', '壹分');
+    await fill('amount', '1.234');
+    await bad();
+  },
+  'screen-tester': async ({ page, click }) => {
+    await page.locator('.mode-btn').last().click();
+    await expect(page.locator('.mode-btn').last()).toHaveClass(/active/);
+    await click('nextBtn');
+    await expect(page.locator('.mode-btn').first()).toHaveClass(/active/);
+  },
+  'sensor-viewer': async ({ page, click, text, bad }) => {
+    await page.evaluate(() => {
+      const mock = { requestPermission: async () => 'denied' };
+      for (const key of ['DeviceOrientationEvent', 'DeviceMotionEvent']) {
+        Object.defineProperty(window, key, { configurable: true, value: mock });
+      }
+    });
+    await click('start');
+    await bad();
+    await page.evaluate(() => { window.DeviceOrientationEvent.requestPermission = async () => 'granted'; });
+    await click('start');
+    await expect(page.locator('#status')).toHaveClass(/ok/);
+    await page.evaluate(() => {
+      window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: 123, beta: 0, gamma: 0 }));
+      window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: null, beta: null, gamma: null }));
+    });
+    await text('oa', '123');
+  },
+  'sql-formatter': async ({ run, text, el }) => {
+    await run('select id from demo where id=1', 'fmt');
+    await text('output', /from\s+demo/i);
+    await run("SELECT 'a  b' -- ignored\nFROM demo", 'minify');
+    expect(await el('output').textContent()).toContain("'a  b'");
+    await expect(el('output')).not.toContainText('ignored');
+  },
+  'svg-optimizer': async ({ run, text, bad }) => {
+    await run('<svg xmlns="http://www.w3.org/2000/svg"><!--note--><circle r="7"/></svg>', 'optimize');
+    await text('output', 'circle');
+    await run('not SVG', 'optimize');
+    await bad();
+  },
+  'text-case': async ({ fill, page, text, click, el }) => {
+    await fill('input', 'Hello World');
+    await page.locator('[data-case=snake]').click();
+    await text('output', 'hello_world');
+    await click('clear');
+    await expect(el('output')).toBeEmpty();
+  },
+  'text-diff': async ({ fill, click, el, text }) => {
+    await fill('left', 'alpha');
+    await fill('right', 'beta');
+    await click('run');
+    await text('out', 'beta');
+    await fill('right', 'alpha');
+    await click('run');
+    await expect(el('status')).toHaveClass(/ok/);
+  },
+  'timestamp-converter': async ({ fill, click, text, el }) => {
+    await fill('unixInput', '0');
+    await click('btnParseUnix');
+    await text('isoStr', '1970-01-01T00:00:00');
+    await fill('unixInput', 'not-a-date');
+    await click('btnParseUnix');
+    await expect(el('unixErr')).toBeVisible();
+  },
+  'timezone-planner': async ({ fill, page, text, bad }) => {
+    await page.locator('[data-base-tz="Asia/Shanghai"]').click();
+    await fill('baseTime', '2024-01-01T01:30');
+    await text('table', '17:30');
+    await fill('baseTime', '');
+    await bad();
+  },
+  'touch-tester': async ({ el, text, click }) => {
+    await el('pad').dispatchEvent('pointerdown', { pointerType: 'pen', pointerId: 12, pressure: 0.5 });
+    await text('pType', 'pen');
+    await el('pad').dispatchEvent('pointerup', { pointerType: 'pen', pointerId: 12 });
+    await click('clearLog');
+    await expect(el('log')).toBeEmpty();
+  },
+  'ua-parser': async ({ fill, text, click, value }) => {
+    await fill('uaInput', 'Mozilla/5.0 (X11; Linux x86_64; rv:126.0) Gecko/20100101 Firefox/126.0');
+    await text('resultGrid', /Firefox/);
+    await click('clearUaBtn');
+    await value('uaInput', '');
+  },
+  'unicode-inspector': async ({ fill, click, value, text }) => {
+    await fill('input', 'A\u200b🚀');
+    await text('list', /200B/i);
+    await click('cleanBtn');
+    await value('input', 'A🚀');
+  },
+  'url-codec': async ({ run, text, bad }) => {
+    await run('a b+c', 'btnEncode');
+    await text('output', 'a%20b%2Bc');
+    await run('%GG', 'btnDecode');
+    await bad();
+  },
+  'us-address-generator': async ({ el, fill, click, value, text }) => {
+    await el('stateSelect').selectOption('OR', { force: true });
+    await click('genBtn');
+    await text('f-state', 'OR');
+    await click('toggleBatchBtn');
+    await fill('batchCount', '101');
+    await click('batchGenBtn');
+    await value('batchCount', '100');
+  },
+  'yaml-converter': async ({ run, text, bad }) => {
+    await run('count: 0', 'toJson');
+    await text('output', /"count":\s*0/);
+    await run('array: [', 'validate');
+    await bad();
+  },
+};
+
+function controls(page) {
+  const el = id => page.locator('#' + id);
+  const fill = (id, value) => el(id).fill(value);
+  const click = id => el(id).click();
+  const run = async (input, button) => { await fill('input', input); await click(button); };
+  const bad = (id = 'status') => expect(el(id)).toHaveClass(/\bbad\b/);
+  const text = (id, content) => expect(el(id)).toContainText(content);
+  const value = (id, expected) => expect(el(id)).toHaveValue(expected);
+  async function upload(image) {
+    const png = image && await page.evaluate(() => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 24;
+      canvas.height = 16;
+      return canvas.toDataURL().split(',')[1];
+    });
+    await el('file').setInputFiles(image
+      ? { name: 'sample.png', mimeType: 'image/png', buffer: Buffer.from(png, 'base64') }
+      : { name: 'wrong.txt', mimeType: 'text/plain', buffer: Buffer.from('wrong type') });
+  }
+  return { page, el, fill, click, run, bad, text, value, upload };
+}
+
+for (const tool of localTools) {
+  const slug = tool.path.split('/')[1];
+  if (!cases[slug]) throw new Error('Missing functional coverage for ' + slug);
+  for (const prefix of ['/', '/en/']) {
+    test('operation ' + prefix + tool.path, async ({ page }) => {
+      await page.goto(prefix + tool.path);
+      await cases[slug](controls(page));
+    });
+  }
+}

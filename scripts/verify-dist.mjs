@@ -54,7 +54,7 @@ for (const rel of files) {
         if (asset && !loaded.has(file)) { bytes += size; loaded.add(file); }
     }
     // Estimated gzip size for HTML and directly referenced local scripts, images and styles.
-    const limitKiB = /\/(tools\/mermaid-editor|templates\/mermaid)\//.test(url) ? 1300 : 250;
+    const limitKiB = /\/(tools\/mermaid-editor|templates\/mermaid)\//.test(url) ? 100 : 250;
     budgets.push({ url, gzipKiB: Math.ceil(bytes / 1024), limitKiB });
     if (bytes > limitKiB * 1024) checks.push(rel + ": exceeds " + limitKiB + " KiB initial gzip budget");
 

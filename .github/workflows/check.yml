@@ -23,9 +23,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps --only-shell chromium
       - run: pnpm quality
-      - name: Audit production on manual runs only
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
-        run: pnpm audit:live
       - name: Save audit reports and browser failure traces
         if: always()
         uses: actions/upload-artifact@v4
@@ -34,4 +31,57 @@ jobs:
           path: |
             quality-reports/
             playwright-report/
+          retention-days: 7
+
+  compatibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: pnpm build
+      - run: pnpm exec playwright test --project=${{ matrix.engine }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: browser-${{ matrix.engine }}
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
+  production:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 22
+    concurrency:
+      group: production-audit
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Wait for the main commit on the production domain and audit it
+        run: pnpm audit:live
+        env:
+          AUDIT_EXPECTED_SHA: ${{ github.sha }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-audit
+          path: quality-reports/live.json
           retention-days: 7

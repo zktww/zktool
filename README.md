@@ -166,7 +166,7 @@ pnpm build
 pnpm preview
 ```
 
-完整巡检：首次运行 `pnpm exec playwright install --only-shell chromium`，之后执行 `pnpm quality`。部署后可手动运行 `pnpm audit:live` 只读检查正式站。参见[巡检说明](docs/ARCHITECTURE.md#quality)。
+本地巡检：首次运行 `pnpm exec playwright install --only-shell chromium`，之后执行 `pnpm quality`。如需跨浏览器回归，另装 `pnpm exec playwright install firefox webkit`，再运行 `pnpm test:compat`。CI 在 main 推送后等待正式域名版本匹配，再执行只读巡检。参见[巡检说明](docs/ARCHITECTURE.md#quality)。
 
 部署说明：`pnpm build` 的输出是纯静态目录 `dist/`，可直接托管在 Vercel、Cloudflare Pages、Netlify、GitHub Pages 或任意 Nginx/CDN 静态服务器，无需任何服务端运行时。
 

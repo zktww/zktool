@@ -514,7 +514,6 @@
             .divider { display: none; }
         }
     </style>
-    <script defer src="../../assets/vendor/mermaid.min.js?v=74d7c46d" onerror="(function(){var c=['https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js','https://unpkg.com/mermaid@11/dist/mermaid.min.js'],i=0;(function next(){if(i>=c.length)return;var s=document.createElement('script');s.src=c[i++];s.async=true;s.onerror=next;document.head.appendChild(s);})();})()"></script>
     <script src="../../assets/analytics.js?v=3b95695b"></script>
     <script src="../../assets/theme.js?v=a8b19431"></script>
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
@@ -641,6 +640,7 @@
                     <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
                     <span>在左侧输入代码后自动渲染<br>也可以从上方模板库选择一个示例</span>
                 </div>
+                <template id="defaultDiagram" data-src="/assets/vendor/mermaid.min.js"></template>
                 <div class="stage" id="stage" hidden></div>
             </div>
             <div class="err-bar" id="errBar" hidden role="alert">
@@ -842,7 +842,34 @@
         var baseW = 0, baseH = 0;
         var zoom = 1;
 
-        function renderNow() {
+        var initial = $("defaultDiagram");
+        var enginePromise;
+        function loadEngine() {
+            if (!enginePromise) {
+                enginePromise = new Promise(function (resolve, reject) {
+                    var script = document.createElement("script");
+                    script.src = initial.dataset.src;
+                    script.onload = function () { window.mermaid ? resolve(window.mermaid) : reject(); };
+                    script.onerror = function () { script.remove(); reject(); };
+                    document.head.appendChild(script);
+                }).catch(function () {
+                    enginePromise = null; // A later edit or Ctrl+Enter can retry.
+                    throw new Error("库加载失败");
+                });
+            }
+            return enginePromise;
+        }
+
+        function showDiagram(content) {
+            stage.replaceChildren(content);
+            stage.hidden = false;
+            placeholder.style.display = "none";
+            setError("");
+            measureBase(stage.querySelector("svg"));
+            fitZoom(true);
+        }
+
+        async function renderNow() {
             var code = editor.value.trim();
             renderSeq++;
             var seq = renderSeq;
@@ -857,23 +884,24 @@
                 return;
             }
 
+            if (currentTheme === "default" && code === EXAMPLES.flowchart && initial.content.firstElementChild) {
+                showDiagram(initial.content.cloneNode(true));
+                setStatus("ok", "示例预览");
+                return;
+            }
             setStatus("busy", "渲染中…");
             var t0 = performance.now();
-
-            mermaid.render(id, code).then(function (result) {
-                if (seq !== renderSeq) return; // 已有更新的渲染请求，丢弃本次结果
-                stage.innerHTML = result.svg;
-                stage.hidden = false;
-                placeholder.style.display = "none";
-                setError("");
-
-                var svgEl = stage.querySelector("svg");
-                measureBase(svgEl);
-                fitZoom(true);
-
-                var ms = Math.round(performance.now() - t0);
-                setStatus("ok", "已渲染 · " + ms + "ms");
-            }).catch(function (err) {
+            try {
+                var engine = await loadEngine();
+                if (seq !== renderSeq) return;
+                initMermaid(currentTheme);
+                var result = await engine.render(id, code);
+                if (seq !== renderSeq) return;
+                var parsed = document.createElement("template");
+                parsed.innerHTML = result.svg;
+                showDiagram(parsed.content);
+                setStatus("ok", "已渲染 · " + Math.round(performance.now() - t0) + "ms");
+            } catch (err) {
                 // mermaid 渲染失败时可能向 body 注入残留节点，清理掉
                 var ghost = document.getElementById("d" + id) || document.getElementById(id);
                 if (ghost) ghost.remove();
@@ -881,8 +909,8 @@
                 // 保留上一次成功的图，只在底部状态条提示错误
                 var msg = err && err.message ? err.message : String(err);
                 setError(msg.split("\n").slice(0, 4).join("\n"));
-                setStatus("err", "语法错误");
-            });
+                setStatus("err", enginePromise ? "语法错误" : "库加载失败");
+            }
         }
 
         function scheduleRender() {
@@ -910,6 +938,8 @@
             var svgEl = stage.querySelector("svg");
             zoomVal.textContent = Math.round(zoom * 100) + "%";
             if (!svgEl || !baseW) return;
+            // Mermaid emits an inline max-width at 100%; the editor controls zoom.
+            svgEl.style.maxWidth = "none";
             svgEl.style.width = Math.round(baseW * zoom) + "px";
             svgEl.style.height = "auto";
         }
@@ -1191,7 +1221,6 @@
             currentTheme = this.value;
             try { localStorage.setItem(THEME_KEY, currentTheme); } catch (e) { /* ignore */ }
             previewBox.classList.toggle("light-bg", !!LIGHT_THEMES[currentTheme]);
-            initMermaid(currentTheme);
             if (debounceTimer) clearTimeout(debounceTimer);
             renderNow();
         });
@@ -1251,7 +1280,7 @@
         }
 
         function boot() {
-            initMermaid(currentTheme);
+            initEditorContent();
             renderNow();
 
             // 用户在别处修改 hash 后回车/浏览器前进后退时同步
@@ -1266,28 +1295,7 @@
             });
         }
 
-        // 首屏先立即填充源码与行号，不等待 3.4MB mermaid 渲染引擎下载
-        initEditorContent();
-
-        // 等待 defer 的本地 mermaid.min.js（或备用 CDN）就绪后立即渲染图表
-        var bootTries = 0;
-        if (typeof mermaid !== "undefined") {
-            boot();
-        } else {
-            document.addEventListener("DOMContentLoaded", function onReady() {
-                if (typeof mermaid !== "undefined") { boot(); return; }
-                (function waitMermaid() {
-                    if (typeof mermaid !== "undefined") {
-                        boot();
-                    } else if (bootTries++ < 40) {
-                        setTimeout(waitMermaid, 250);
-                    } else {
-                        placeholder.innerHTML = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--danger)" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span>Mermaid 库加载失败，请检查网络连接后刷新页面</span>';
-                        setStatus("err", "库加载失败");
-                    }
-                })();
-            });
-        }
+        boot();
     })();
 </script>
 

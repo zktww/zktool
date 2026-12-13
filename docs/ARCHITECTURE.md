@@ -68,19 +68,21 @@ sequenceDiagram
 
 ### 质量检查与故障定位
 
-首次运行 `pnpm exec playwright install --only-shell chromium`。执行 `pnpm quality` 与 PR、main 上的 CI 使用相同流程。Vercel 保持 `pnpm build`，不启动浏览器、不访问线上网站。
+首次运行 `pnpm exec playwright install --only-shell chromium`。执行 `pnpm quality` 复现 CI 主检查；额外的 Firefox 与 WebKit 检查在独立的 Linux 作业中执行。Vercel 保持 `pnpm build`，不启动浏览器、不访问线上网站。
 
 | 命令 | 范围与结果 |
 | --- | --- |
 | `pnpm audit:site` | 对已有 `dist/` 重跑静态校验，不会重建。查看 `quality-reports/static.json`。 |
-| `pnpm test:e2e` | 在 127.0.0.1:4399 启动独立生产预览，遍历两种语言的桌面、手机 Chromium 视口。检查首屏、菜单、溢出、异常、资源和重点工具的样例输出。阻止第三方请求，模拟 DNS。用 `pnpm test:e2e --grep http-reference` 定位单个页面。 |
+| `pnpm test:e2e` | 对已有 dist 启动 127.0.0.1:4399 预览。检查双语桌面、手机、窄屏深色 Chromium 页面。桌面和手机运行所有工具的正常、边界或错误恢复用例，拦截第三方请求，模拟 DNS 与传感器。 |
+| `pnpm test:compat` | 在构建后使用 Firefox 桌面与 WebKit 移动视口回归。先执行 `pnpm exec playwright install firefox webkit`。可用 `pnpm exec playwright test --project=webkit --grep http-reference` 定位。 |
+| `pnpm generate:diagrams` | 改动内置 Mermaid 流程图、模板或渲染库后，用本地 Chromium 离线生成中英文 SVG，一并提交 src/generated/diagrams。常规构建校验源码和引擎摘要，不重新渲染。 |
 | `pnpm audit:live` | 只读访问正式站，最多 4 个并发请求，单次超时 15 秒，不跟随重定向。核对所有预期 URL、SEO、站点地图及资源。查看 `quality-reports/live.json`。不调用 GSC 或 IndexNow，不判断实际收录。 |
 
 静态规则使用真实 HTML 元素与 XML 节点。规范网址必须自指，三向 hreflang 必须对应同一内容。标题和描述不得重复；从中英文首页到每个内容页最多两次静态链接跳转。描述至少 100 字符和两次跳转均为本项目约定，并非搜索引擎硬性要求。
 
-体积预算按 HTML 与直接引用的站内 JS、CSS、图片去重估算 gzip 体积，普通页面 250 KiB，Mermaid 工作台与模板 1300 KiB。不含运行时加载项，不代表真实用户性能指标。
+体积预算按 HTML 与直接引用的站内 JS、CSS、图片去重估算 gzip 体积，普通页面 250 KiB，Mermaid 工作台与模板 100 KiB。不含运行时加载项，不代表真实用户性能指标。默认图表使用预生成 SVG，非默认源码、草稿或主题按需加载带版本号的本地引擎。新增工具必须在 `tests/browser/operations.spec.mjs` 注册用例。
 
-用 `pnpm exec playwright show-report` 查看浏览器报告、失败截图与跟踪记录。CI 保留报告 7 天。只有手动运行 main 上的 check 工作流才额外检查生产站；请等部署完成，避免新规则与旧版本产生差异。
+用 `pnpm exec playwright show-report` 查看浏览器报告、失败截图与跟踪记录。CI 保留报告 7 天。推送 main 或手动运行 main 上的 check 工作流时，独立的 production 作业轮询正式域名的 `/revision.json`（间隔 15 秒，最多 40 次），命中本次提交 SHA 后才巡检，结束时再核对一次。Vercel 构建需能读取系统变量 `VERCEL_GIT_COMMIT_SHA`；标记缺失或版本不符会导致作业失败。PR 不访问正式站；本地直接运行 `pnpm audit:live` 不等待部署。
 
 ---
 

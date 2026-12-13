@@ -1,6 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { versionAssets } from "./version-assets.mjs";
+import { revision } from "./quality/deployment.mjs";
 import { collections } from "../src/data/collections.mjs";
 import { infoPages } from "../src/data/info.mjs";
 import { localTools as tools, i18n, localeUrl as url, urlPairs as sitemapPairs } from "../src/data/site.mjs";
@@ -77,3 +78,6 @@ await writeFile(resolve(DIST, "en/manifest.webmanifest"), `${JSON.stringify({
 }, null, 2)}\n`);
 
 await versionAssets(DIST);
+
+const sha = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA;
+if (sha) await writeFile(resolve(DIST, 'revision.json'), JSON.stringify({ sha: revision(sha) }) + '\n');

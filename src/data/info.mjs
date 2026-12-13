@@ -1,0 +1,84 @@
+// Shared by both locales, the footer, sitemap and SEO checks.
+export const infoPages = [
+  {
+    slug: "about", schema: "AboutPage",
+    "zh-CN": {
+      label: "关于本站", heading: "关于 zktool",
+      title: "关于 zktool｜开源的中英文开发者工具箱",
+      description: "了解 zktool 的设计与工作方式：如何在浏览器中格式化 JSON、检查文件摘要、调试接口和处理时间，怎样使用智能粘贴与场景工具集串联任务，以及如何在 GitHub 查看开源代码、提交反馈或参与中英文工具的改进。",
+      lead: "排查一个接口，往往要在请求头、JSON 和时间戳之间来回切换。zktool 把这些小工具放在一起，让你可以从手边的一段数据开始。"
+    },
+    en: {
+      label: "About", heading: "About zktool",
+      title: "About zktool | Open-source developer tools in English and Chinese",
+      description: "Learn how zktool handles common development tasks, connects tools with Smart Paste, and lets you review the source, report problems or contribute translations.",
+      lead: "Debugging an API often means switching between headers, JSON and timestamps. zktool brings those tools together so you can start with the data in front of you."
+    }
+  },
+  {
+    slug: "privacy", schema: "WebPage",
+    "zh-CN": {
+      label: "隐私政策", heading: "隐私政策",
+      title: "隐私政策｜zktool 的本地处理、网络请求与数据存储",
+      description: "查看 zktool 如何处理工具输入、文件、设备权限和浏览器本地草稿。了解 DNS 查询、访问统计和外部资源何时会联网，分享链接中可能包含哪些内容，以及如何清除最近使用记录、缓存和本机保存的数据，或联系维护者反馈隐私问题。",
+      lead: "大多数工具在浏览器中处理输入，无需注册。在线 DNS 查询需要把域名发给解析器。使用共享设备或发送分享链接前，请留意草稿和链接里的内容。"
+    },
+    en: {
+      label: "Privacy", heading: "Privacy policy",
+      title: "Privacy policy | Local processing, network requests and storage · zktool",
+      description: "See how zktool handles inputs, files, browser storage, device permissions, DNS requests and analytics, and how to clear saved data or report privacy concerns.",
+      lead: "Most tools process input in your browser without an account. Online DNS queries send a domain to a resolver. Check saved drafts and links before using a shared device or sharing results."
+    }
+  },
+  {
+    slug: "changelog", schema: "CollectionPage",
+    "zh-CN": {
+      label: "更新日志", heading: "更新日志",
+      title: "zktool 更新日志｜新工具、功能改进与问题修复",
+      description: "按时间了解 zktool 中英文工具箱的更新，包括 DNS 多源查询、网络与协议工具、智能粘贴、编码修复、场景工具集和自动化测试。每条更新都说明实际使用时有哪些变化，可直接打开相关工具体验，或查看对应的开源代码提交。",
+      lead: "这里记录影响使用体验的改动。可以直接试用相关工具，或查看每次改动的源代码。"
+    },
+    en: {
+      label: "Changelog", heading: "Changelog",
+      title: "zktool changelog | New developer tools, improvements and fixes",
+      description: "Follow new tools, features and fixes in both languages. Try the linked examples, explore workflow toolkits and inspect the commits behind each change.",
+      lead: "See what changed, try the tools and follow each update back to its source."
+    }
+  }
+];
+
+export const privacyUpdated = "2026-12-13";
+
+// Newest first. Only include shipped changes with an existing commit.
+export const releases = [
+  {
+    date: "2026-12-13", commit: "8711033", tools: ["http-reference", "mermaid-editor"],
+    "zh-CN": ["手机上更容易读懂 HTTP 状态码", "窄屏下，状态说明移到名称下方，长 MIME 类型可以换行。中英文页面现在都会在发布前检查横向溢出、菜单遮挡和站内链接。"],
+    en: ["HTTP reference fits narrow screens", "Explanations now sit below status names and long MIME types wrap. Browser tests check both languages for overflow, obscured menus and broken links."]
+  },
+  {
+    date: "2026-12-12", commit: "8d6ff4a", tools: ["dns-lookup"],
+    "zh-CN": ["DNS 查询保留成功的记录", "连续查两个域名时，前一次的结果不再覆盖后一次。部分记录超时或失败时，仍可查看其他结果，并按类型定位错误。"],
+    en: ["DNS lookups keep partial results", "A slow response can no longer overwrite a newer lookup. If one record type times out or fails, you can still read the others and see which query failed."]
+  },
+  {
+    date: "2026-12-11", commit: "6cbeaa4", tools: ["dns-lookup", "ipv6-calculator", "http-header-analyzer", "ua-parser"],
+    "zh-CN": ["新增网络工具与智能粘贴", "在首页粘贴时间戳、CIDR 或 JSON，确认建议后即可带入对应工具。场景工具集把解析域名、检查证书和查看响应头等步骤串在一起。"],
+    en: ["Network tools and Smart Paste", "Paste a timestamp, CIDR or JSON into the home search field and confirm the suggested tool. Toolkits connect DNS lookups with certificate and header inspection."]
+  },
+  {
+    date: "2026-12-10", commit: "38e2ee5", tools: ["mojibake-fixer", "screen-tester", "credit-code-checker"],
+    "zh-CN": ["恢复乱码、检查屏幕和校验信用代码", "比较不同字符编码的还原结果，切换纯色画面检查屏幕，或计算统一社会信用代码的校验位。"],
+    en: ["Recover text, test a screen and check business codes", "Compare encoding repairs, switch between solid colors to check a display, or verify the checksum of a Chinese Unified Social Credit Code."]
+  },
+  {
+    date: "2026-12-08", commit: "916ebcf", tools: ["unicode-inspector", "cert-decoder", "id-card-checker"],
+    "zh-CN": ["查看隐藏字符与计算过程", "Unicode 检查器可以识别零宽字符编码。证书解析器支持导出公钥，身份证校验工具可以逐步查看加权计算。"],
+    en: ["Inspect hidden characters and checksum steps", "Inspect zero-width text, export a public key from a certificate, or follow the weighted calculation behind a Chinese ID check digit."]
+  },
+  {
+    date: "2026-12-02", commit: "adee9ab", tools: ["timezone-planner", "timestamp-converter"],
+    "zh-CN": ["跨时区会议可以切换基准城市", "使用太平洋时间、美国其他时区或 UTC 作为基准，对照各城市的一天，找到共同可用的时间段。"],
+    en: ["Switch the reference time zone", "Use Pacific Time, other US zones or UTC as the reference and compare a full day across cities to find a meeting time."]
+  }
+];

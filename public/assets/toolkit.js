@@ -412,33 +412,11 @@
         document.addEventListener("focusin", onDoc);
     }
 
-    /* ── 相关工具：seo-notes 前注入同分组的其他工具卡片（内链 + 发现性） ── */
-    function mountRelated() {
-        var seo = document.querySelector(".seo-notes");
-        var tool = currentTool();
-        if (!seo || !tool || !window.ZKTOOL_REGISTRY || document.querySelector(".zk-related")) return;
-        var sibs = ZKTOOL_REGISTRY.filter(function (it) {
-            return it.type === "tool" && it.group === tool.group && it.path !== tool.path;
-        }).slice(0, 6);
-        if (!sibs.length) return;
-        var root = window.zkRoot || "../../";
-        var localeRoot = root + (window.zkLocalePrefix || "");
-        var grp = groupOf(tool.group);
-        var sec = document.createElement("section");
-        sec.className = "zk-related";
-        sec.innerHTML = "<h2>" + (grp ? grp.title + " · " : "") + text("Related tools", "相关工具") + "</h2>" +
-            "<nav class='zk-related-grid'>" + sibs.map(function (it) {
-                return "<a href='" + localeRoot + it.path + "'><span class='zk-related-icon' style='--c1:" + it.c1 + ";--c2:" + it.c2 + "' aria-hidden='true'>" + it.icon + "</span>" +
-                    "<span><b>" + it.name + "</b><small>" + it.desc + "</small></span></a>";
-            }).join("") + "</nav>";
-        seo.parentNode.insertBefore(sec, seo);
-    }
-
+    // Related tools are rendered at build time by LegacyDocument for both languages.
     function mountNav() {
         recordRecent();
         mountBreadcrumb();
         mountNavButtons();
-        mountRelated();
     }
 
     function mountButtons() {

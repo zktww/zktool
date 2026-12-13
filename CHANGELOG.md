@@ -4,7 +4,12 @@ All notable project milestones and structural changes are documented in this fil
 
 ## [Unreleased]
 
+### Added
+- Bilingual About, Privacy and Changelog pages linked from both the directory and the tool workspaces.
+- Runnable Cron, CIDR and SHA-256 examples and a recent updates section on both home pages.
+
 ### Changed
+- Rank related tools by shared workflows and toolkits instead of registry order.
 - Consolidated `src/data/registry.js` and `src/data/i18n.js` as single sources of truth (untracked generated copies under `public/assets/` and removed duplicate Emoji JSON datasets under `src/tools/emoji-tool/data/`).
 - Moved tool workspace width tiers (`compact` / `standard` / `workbench`) directly into `src/data/registry.js` and extracted shared English dictionaries into `src/data/i18n/common-en.mjs`.
 - Rewrote bilingual `README.md` / `README.en.md` with auto-generated tool catalogs (`pnpm docs:tools`), added `docs/ARCHITECTURE.md`, and added open-source governance files (`CONTRIBUTING.md`, `SECURITY.md`, Issue/PR templates, Dependabot).

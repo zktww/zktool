@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { versionAssets } from "./version-assets.mjs";
 import { collections } from "../src/data/collections.mjs";
+import { infoPages } from "../src/data/info.mjs";
 import { localTools as tools, i18n, localeUrl as url, urlPairs as sitemapPairs } from "../src/data/site.mjs";
 
 const ROOT = resolve(process.cwd());
@@ -50,8 +51,19 @@ function collectionList(locale) {
     }).join("\n");
 }
 
-await writeFile(resolve(DIST, "llms.txt"), `# zktool\n\n## Toolkits\n\n${collectionList("zh-CN")}\n\n## Tools\n\n${list("zh-CN")}\n`);
-await writeFile(resolve(DIST, "en/llms.txt"), `# zktool\n\n> Free, local-first developer tools. Online DNS lookups send the domain and record type to the selected resolvers.\n\n## Toolkits\n\n${collectionList("en")}\n\n## Tools\n\n${list("en")}\n`);
+for (const locale of ["zh-CN", "en"]) {
+    const en = locale === "en";
+    const intro = en
+        ? "Free, local-first developer tools. Online DNS lookups send the domain and record type to the selected resolvers."
+        : "免费开发者工具箱，优先在本地处理。在线 DNS 查询会将域名和记录类型发送给所选解析器。";
+    const links = infoPages.map(page => `- [${page[locale].label}](${url(page.slug + "/", locale)})`).join("\n");
+    await writeFile(resolve(DIST, en ? "en/llms.txt" : "llms.txt"), [
+        "# zktool", "> " + intro,
+        en ? "## Toolkits" : "## 场景工具集", collectionList(locale),
+        en ? "## Tools" : "## 工具", list(locale),
+        en ? "## Site information" : "## 网站信息", links
+    ].join("\n\n") + "\n");
+}
 
 const manifest = JSON.parse(await readFile(resolve(ROOT, "public/manifest.webmanifest"), "utf8"));
 await writeFile(resolve(DIST, "en/manifest.webmanifest"), `${JSON.stringify({

@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
 import { urls, localTools } from '../../src/data/site.mjs';
+import { infoPages, releases } from '../../src/data/info.mjs';
+import { buildRecommendations } from '../../src/data/related.mjs';
+
+const related = buildRecommendations(localTools);
 
 // Only local assets are needed to start the app. Do not leak CI input or send analytics.
 test.beforeEach(async ({ page, baseURL }) => {
@@ -30,6 +34,10 @@ for (const url of urls) {
     // The Markdown preview renders user-authored headings alongside the page title.
     await expect(page.locator('h1:not(#preview *)')).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', path.startsWith('/en/') ? 'en' : 'zh-CN');
+    const root = path.startsWith('/en/') ? '/en/' : '/';
+    for (const {slug} of infoPages) {
+      await expect(page.locator(`[data-info-nav] a[href="${root + slug}/"]`)).toBeVisible();
+    }
     if (path.includes('/templates/')) await expect(page.locator('#diagram svg')).toBeVisible();
     if (path.includes('/http-reference/')) {
       await page.locator('#tabMime').click();
@@ -38,6 +46,9 @@ for (const url of urls) {
       await page.locator('#tabStatus').click();
     }
     if (path.includes('/tools/')) {
+      const slug = path.split('/').at(-2);
+      const actual = await page.locator('.zk-related-grid a').evaluateAll(links => links.map(a => a.getAttribute('href')));
+      expect(actual).toEqual(related.get(slug).map(s => root + 'tools/' + s + '/'));
       const menu = page.locator('.zk-nav-btn');
       await menu.click();
       await expect(page.locator('#zk-nav-menu [role=menuitem]').first()).toBeVisible();
@@ -57,6 +68,38 @@ for (const url of urls) {
 }
 
 for (const prefix of ['/', '/en/']) {
+  test('worked examples ' + prefix, async ({ page }) => {
+    for (const [tool, field, value, result, expected] of [
+      ['cron-tool', '#expr', '0 9 * * 1-5', '#next', '09:00'],
+      ['cidr-calculator', '#cidr', '192.0.2.0/27', '#result', '192.0.2.31'],
+      ['hash-tool', '#input', 'abc', '#results', /ba7816bf/i],
+    ]) {
+      await page.goto(prefix);
+      await page.locator('a[href="#examples"]').click();
+      await page.locator(`[data-example="${tool}"]`).click();
+      await expect(page.locator(field)).toHaveValue(value);
+      await expect(page.locator(result)).toContainText(expected);
+    }
+  });
+
+  test('information pages and changelog ' + prefix, async ({ page }) => {
+    await page.goto(prefix);
+    await page.locator('#tool-search').fill('dns');
+    await expect(page.locator('#examples')).toBeHidden();
+    await page.locator('#tool-search').press('Escape');
+    await expect(page.locator('#examples')).toBeVisible();
+    const id = 'release-' + releases[0].date;
+    await page.locator(`a[href="${prefix}changelog/#${id}"]`).click();
+    await expect(page.locator('#' + id)).toBeInViewport();
+    await page.locator(`[data-info-nav] a[href="${prefix}about/"]`).click();
+    await expect(page.locator('#open-source')).toBeVisible();
+    await page.locator(`[data-info-nav] a[href="${prefix}privacy/"]`).click();
+    await expect(page.locator('#analytics')).toContainText('Vercel');
+    await page.locator('.site-header .zk-lang-link').click();
+    await expect(page).toHaveURL(new URL(prefix === '/' ? '/en/privacy/' : '/privacy/', page.url()).href);
+    await expect(page.locator('h1')).toHaveText(prefix === '/' ? 'Privacy policy' : '隐私政策');
+  });
+
   test('DNS keeps successful records after partial failure ' + prefix, async ({ page }) => {
     await page.route(/^https:\/\/(cloudflare-dns\.com|dns\.google)\//, route => {
       const type = new URL(route.request().url()).searchParams.get('type');

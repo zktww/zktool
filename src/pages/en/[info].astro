@@ -1,0 +1,9 @@
+---
+import InfoPage from "../../components/InfoPage.astro";
+import { infoPages } from "../../data/info.mjs";
+
+export function getStaticPaths() {
+  return infoPages.map(page => ({ params: { info: page.slug }, props: { page } }));
+}
+---
+<InfoPage locale="en" page={Astro.props.page} />

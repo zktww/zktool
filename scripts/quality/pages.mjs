@@ -1,5 +1,6 @@
 import { parse } from "parse5";
 import { ORIGIN } from "../../src/data/site.mjs";
+import { infoPages } from "../../src/data/info.mjs";
 
 function text(node) {
     return node.value ?? (node.childNodes ?? []).map(text).join("");
@@ -62,7 +63,8 @@ export function inspectPage(url, html, { notFound = false } = {}) {
         for (const key of ["og:title", "og:description", "og:image", "twitter:card"]) meta(key);
         if (meta("og:url") !== url) errors.push("Wrong og:url");
         const type = path.includes("/tools/") ? "WebApplication" : path.includes("/collections/")
-            ? "CollectionPage" : path.includes("/templates/") ? "CreativeWork" : "WebSite";
+            ? "CollectionPage" : path.includes("/templates/") ? "CreativeWork"
+            : infoPages.find(page => basePath === "/" + page.slug + "/")?.schema ?? "WebSite";
         if (!schemas.some(item => item?.["@type"] === type && item.url === url)) errors.push("Missing or incorrect " + type + " URL");
         if (type !== "WebSite" && !schemas.some(item => item?.["@type"] === "BreadcrumbList")) errors.push("Missing BreadcrumbList");
     }

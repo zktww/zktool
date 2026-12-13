@@ -1,0 +1,94 @@
+---
+import { getTool, localizedTool, type Locale } from "../data/catalog";
+import { releases } from "../data/info.mjs";
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const en = locale === "en";
+const root = en ? "/en/" : "/";
+const examples = [
+  {
+    slug: "cron-tool", state: { expr: "0 9 * * 1-5" },
+    "zh-CN": ["周一到周五，早上九点执行", "前两位分别是分钟和小时，末位 1–5 表示周一至周五。运行环境的时区不同，实际执行时间也会不同。"],
+    en: ["Run at 9 am on weekdays", "The first two fields set minutes and hours. The last field selects Monday to Friday. Check the scheduler’s time zone before using the expression."]
+  },
+  {
+    slug: "cidr-calculator", state: { cidr: "192.0.2.0/27" },
+    "zh-CN": ["一个 /27 子网有多大？", "IPv4 留下 5 位主机位，得到 32 个地址，从 192.0.2.0 到 192.0.2.31。试着改成 /28，看看边界如何变化。"],
+    en: ["How big is a /27 subnet?", "Five host bits give you 32 IPv4 addresses, from 192.0.2.0 to 192.0.2.31. Change the prefix to /28 and compare the boundaries."]
+  },
+  {
+    slug: "hash-tool", state: { input: "abc" },
+    "zh-CN": ["同一段文本，摘要为什么不同？", "小写 abc 的 SHA-256 以 ba7816bf 开头。末尾加一个换行再算一次，哪怕只多一个字节，摘要也会改变。"],
+    en: ["Why do two hashes differ?", "The SHA-256 digest of lowercase abc starts with ba7816bf. Add a line break at the end and compare the new digest. A single extra byte changes the result."]
+  }
+];
+---
+<section id="examples" aria-labelledby="examples-heading">
+  <h2 id="examples-heading">{en ? "Try a worked example" : "从实例开始"}</h2>
+  <div class="examples">
+    {examples.map(example => {
+      const tool = localizedTool(getTool(example.slug), locale);
+      const state = Buffer.from(JSON.stringify(example.state)).toString("base64url");
+      return <a class="example" href={root + tool.path + "#zk=" + state} data-example={example.slug}>
+        <span class="tool">{tool.name}</span>
+        <h3>{example[locale][0]}</h3>
+        <code>{Object.values(example.state)[0]}</code>
+        <p>{example[locale][1]}</p>
+        <b>{en ? "Open with example" : "带入工具试算"} →</b>
+      </a>;
+    })}
+  </div>
+</section>
+<div class="notes">
+  <section aria-labelledby="updates-heading">
+    <div class="section-head">
+      <h2 id="updates-heading">{en ? "Recent updates" : "最近更新"}</h2>
+      <a href={root + "changelog/"}>{en ? "All changes" : "全部日志"} →</a>
+    </div>
+    {releases.slice(0, 3).map(entry =>
+      <a class="update" href={root + "changelog/#release-" + entry.date}>
+        <time datetime={entry.date}>{entry.date}</time>
+        <span>{entry[locale][0]}</span>
+      </a>
+    )}
+  </section>
+  <section aria-labelledby="storage-heading">
+    <h2 id="storage-heading">{en ? "Where does your input go?" : "输入的数据去了哪里？"}</h2>
+    <p>{en
+      ? "File hashes and format conversions run in your browser. DNS lookups contact the resolvers you select. Some tools remember drafts on this device, and shared links can contain your input."
+      : "文件摘要和格式转换在浏览器里完成。在线 DNS 查询会联系你选择的解析器。部分工具会在本机保留草稿，分享链接也可能包含输入内容。"}</p>
+    <div class="links">
+      <a href={root + "privacy/"}>{en ? "Storage and privacy" : "存储与隐私"} →</a>
+      <a href={root + "about/"}>{en ? "About zktool" : "关于本站"} →</a>
+    </div>
+  </section>
+</div>
+<style>
+  #examples { margin-top:2.75rem; scroll-margin-top:5.6rem; }
+  h2, h3, p { margin:0; }
+  h2 { font-size:1.16rem; letter-spacing:-.02em; }
+  h3 { font-size:1.04rem; line-height:1.45; }
+  .examples, .notes { display:grid; gap:.9rem; margin-top:1rem; grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .notes { grid-template-columns:1.2fr 1fr; }
+  .example, .notes section {
+    display:flex; flex-direction:column; gap:.8rem; color:var(--text);
+    padding:clamp(1.1rem,2vw,1.55rem); border:1px solid var(--border); border-radius:var(--radius);
+    background:var(--surface); box-shadow:var(--shadow-sm);
+  }
+  .tool { font-size:.76rem; font-weight:650; color:var(--text-2); }
+  a, b { font-size:.85rem; font-weight:620; color:var(--brand); text-decoration:none; }
+  a:focus-visible { outline:2px solid var(--brand); outline-offset:3px; }
+  a:hover:not(.example) { text-decoration:underline; }
+  .example:hover { border-color:var(--border-hover); box-shadow:var(--shadow-md); }
+  .example:hover b { text-decoration:underline; }
+  .example b, .links { margin-top:auto; }
+  code { font:600 .9rem var(--mono); color:var(--brand); background:var(--brand-soft); border-radius:var(--radius-sm); padding:.66rem .85rem; }
+  p { color:var(--text-2); line-height:1.7; font-size:.88rem; font-weight:400; }
+  .links, .section-head, .update { display:flex; flex-wrap:wrap; align-items:baseline; gap:.55rem 1.2rem; }
+  .section-head { justify-content:space-between; }
+  .update { color:var(--text); padding-top:.75rem; border-top:1px solid var(--border); }
+  .update span { flex:1 1 14rem; }
+  time { font: .78rem var(--mono); color:var(--text-2); }
+  @media(max-width:800px) { .examples, .notes { grid-template-columns:1fr; } }
+</style>

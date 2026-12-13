@@ -1,0 +1,120 @@
+---
+import SiteLayout from "../layouts/SiteLayout.astro";
+import { infoPages, privacyUpdated, releases } from "../data/info.mjs";
+import { aboutSections, privacySections } from "../data/info-sections.mjs";
+import { groups, getTool, localTools, localizedTool, type Locale } from "../data/catalog";
+import { ORIGIN } from "../data/site.mjs";
+
+interface Props { locale: Locale; page: (typeof infoPages)[number] }
+const {locale, page} = Astro.props;
+const en = locale === "en";
+const root = en ? "/en/" : "/";
+const path = root + page.slug + "/";
+const log = page.slug === "changelog";
+const about = page.slug === "about";
+const copy = page[locale];
+const repo = "https://github.com/zktww/zktool";
+const sections = about ? aboutSections : privacySections;
+const entries = log
+  ? releases.map(r => ({ id: "release-" + r.date, title: r[locale][0], body: r[locale][1], tools: r.tools, date: r.date, commit: r.commit }))
+  : sections.map(s => ({ id: s.id, title: s[locale][0], body: s[locale][1], tools: s.tools, date: "", commit: "" }));
+const modified = log ? releases[0].date : about ? undefined : privacyUpdated;
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": page.schema, url: ORIGIN + path, name: copy.heading, description: copy.description,
+      inLanguage: locale, dateModified: modified,
+      isPartOf: { "@type": "WebSite", name: "zktool", url: ORIGIN + root },
+      ...(log && { mainEntity: { "@type": "ItemList", itemListElement: entries.map((r, i) => ({
+        "@type": "ListItem", position: i + 1, name: r.title, url: ORIGIN + path + "#" + r.id
+      })) } })
+    },
+    { "@type": "BreadcrumbList", itemListElement: [
+      { "@type": "ListItem", position: 1, name: en ? "Home" : "首页", item: ORIGIN + root },
+      { "@type": "ListItem", position: 2, name: copy.label, item: ORIGIN + path }
+    ] }
+  ]
+}).replace(/</g, "\\u003c");
+---
+<SiteLayout {locale} {path} title={copy.title} description={copy.description} {jsonLd}>
+  <main class="reading">
+    <nav class="trail" aria-label={en ? "Breadcrumb" : "面包屑"}>
+      <a href={root}>{en ? "Home" : "首页"}</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{copy.label}</span>
+    </nav>
+    <header>
+      <h1>{copy.heading}</h1>
+      <p>{copy.lead}</p>
+      {about && <div class="actions">
+        <a href={root + "#tools"}>{en ? `Browse ${localTools.length} tools in ${groups.length} categories` : `浏览 ${groups.length} 个分类下的 ${localTools.length} 个站内工具`} →</a>
+        <a href={root + "#toolkits"}>{en ? "Explore toolkits" : "查看场景工具集"} →</a>
+      </div>}
+      {page.slug === "privacy" && <small>{en ? "Last updated: " : "更新日期："}<time datetime={privacyUpdated}>{privacyUpdated}</time></small>}
+    </header>
+    <div class="reading-grid">
+      <nav class="contents" aria-label={en ? "On this page" : "本页目录"}>
+        <b>{en ? "On this page" : "本页目录"}</b>
+        {entries.map(entry => <a href={"#" + entry.id}>{entry.date || entry.title}</a>)}
+      </nav>
+      <article class:list={{timeline: log}}>
+        {entries.map(entry => (
+          <section id={entry.id}>
+            {entry.date && <div class="stamp">
+              <time datetime={entry.date}>{entry.date}</time>
+              <a href={repo + "/commit/" + entry.commit} aria-label={(en ? "View commit " : "查看提交 ") + entry.commit}>{entry.commit} ↗</a>
+            </div>}
+            <h2>{entry.title}</h2>
+            <p>{entry.body}</p>
+            {entry.tools.length > 0 && <div class="actions">{entry.tools.map(slug => {
+              const tool = localizedTool(getTool(slug), locale);
+              return <a href={root + tool.path}>{tool.name} →</a>;
+            })}</div>}
+            {entry.id === "local" && <a href={root + "privacy/"}>{en ? "Read the privacy policy" : "阅读隐私政策"} →</a>}
+            {(entry.id === "open-source" || entry.id === "contact") && <div class="actions">
+              {about && <a href={repo}>GitHub ↗</a>}
+              <a href={repo + "/issues"}>{en ? "Public feedback" : "公开反馈"} ↗</a>
+              <a href={repo + "/blob/main/SECURITY.md"}>{en ? "Private reporting" : "私密反馈方式"} ↗</a>
+            </div>}
+          </section>
+        ))}
+      </article>
+    </div>
+  </main>
+</SiteLayout>
+
+<style>
+  .reading { width:min(1010px, calc(100% - 2rem)); margin:1.6rem auto 4rem; }
+  .trail, .actions, .stamp { display:flex; align-items:center; flex-wrap:wrap; gap:.55rem 1rem; font-size:.85rem; color:var(--text-2); }
+  a { color:var(--brand); text-decoration:none; font-size:.88rem; font-weight:600; }
+  a:hover { text-decoration:underline; text-underline-offset:.22em; }
+  a:focus-visible { outline:2px solid var(--brand); outline-offset:3px; }
+  header { max-width:48rem; margin:2.2rem 0; }
+  h1 { font-size:clamp(2rem,4vw,3rem); letter-spacing:-.025em; line-height:1.16; margin:0; }
+  p { line-height:1.85; color:var(--text-2); margin:.65rem 0 0; overflow-wrap:anywhere; }
+  header p { font-size:1.06rem; margin:1rem 0; }
+  small, .stamp { font: .81rem var(--mono); color:var(--text-2); }
+  .reading-grid { display:grid; grid-template-columns:13rem minmax(0,1fr); gap:2.5rem; align-items:start; }
+  .contents { display:grid; gap:.9rem; position:sticky; top:6rem; padding-top:1.75rem; font-size:.88rem; }
+  .contents a { color:var(--text-2); font-weight:500; }
+  .contents a:hover { color:var(--brand); }
+  article { padding:0 clamp(1.2rem,3vw,2.2rem); border:1px solid var(--border); border-radius:var(--radius); background:var(--surface); box-shadow:var(--shadow-sm); }
+  section { padding:1.8rem 0; scroll-margin-top:5.5rem; }
+  section + section { border-top:1px solid var(--border); }
+  section:target h2 { color:var(--brand); }
+  h2 { font-size:1.2rem; line-height:1.45; letter-spacing:-.015em; margin:0; }
+  .actions { margin-top:1rem; gap:.45rem; }
+  .actions a { background:var(--brand-soft); padding:.48rem .78rem; font-size:.82rem; border-radius:var(--radius-sm); }
+  .actions a:hover { color:var(--brand-hover); text-decoration:none; box-shadow:inset 0 0 0 1px var(--border-hover); }
+  section > a { display:inline-block; margin-top:1rem; }
+  .stamp { margin-bottom:.65rem; justify-content:space-between; }
+  .stamp a { color:var(--text-2); font-size:.76rem; }
+  .timeline time { color:var(--brand); }
+  @media (max-width:760px) {
+    .reading { margin:1rem auto 3rem; }
+    .reading-grid { display:block; }
+    header { margin:1.5rem 0; }
+    .contents { position:static; display:flex; gap:.65rem 1rem; flex-wrap:wrap; padding:0 0 1.25rem; }
+    .contents b { flex-basis:100%; }
+    section { padding:1.4rem 0; }
+  }
+</style>

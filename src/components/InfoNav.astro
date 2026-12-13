@@ -1,0 +1,27 @@
+---
+import { infoPages } from "../data/info.mjs";
+import type { Locale } from "../data/catalog";
+
+interface Props { locale: Locale; path?: string; compact?: boolean }
+const {locale, path, compact = false} = Astro.props;
+const en = locale === "en";
+const root = en ? "/en/" : "/";
+---
+<nav class:list={["info-nav", {compact}]} aria-label={en ? "About zktool" : "网站信息"} data-info-nav>
+  {compact && <a href={root}>zktool</a>}
+  {infoPages.map(page => {
+    const href = root + page.slug + "/";
+    return <a href={href} data-en={path === "/404.html" ? page.en.label : undefined}
+      aria-current={path === href ? "page" : undefined}>{page[locale].label}</a>;
+  })}
+</nav>
+<style>
+  .info-nav { display:flex; flex-wrap:wrap; gap:.35rem 1.1rem; align-items:center; }
+  .info-nav.compact {
+    margin:1.5rem auto 2rem; width:min(var(--work-w, 1220px), calc(100% - 2rem));
+    justify-content:center; border-top:1px solid var(--border); padding-top:1rem;
+  }
+  .info-nav a { color:var(--text-2); font:600 .82rem/2 var(--font); text-decoration:none; }
+  .info-nav a:hover, .info-nav a[aria-current] { color:var(--brand); }
+  .info-nav a:focus-visible { outline:2px solid var(--brand); outline-offset:3px; }
+</style>

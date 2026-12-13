@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import vm from "node:vm";
 import { collectionPaths } from "./collections.mjs";
 import { templatePaths } from "./mermaid-templates.mjs";
+import { infoPages } from "./info.mjs";
 
 export const ORIGIN = "https://tools.zktww.cn";
 
@@ -21,7 +22,8 @@ export function localeUrl(path, locale = "zh-CN") {
     return ORIGIN + (locale === "en" ? "/en/" : "/") + path;
 }
 
-export const paths = ["", ...localTools.map(tool => tool.path), ...collectionPaths, ...templatePaths];
+export const paths = ["", ...localTools.map(tool => tool.path), ...collectionPaths, ...templatePaths,
+    ...infoPages.map(page => page.slug + "/")];
 if (paths.length !== new Set(paths).size || paths.some(path => path && !/^(?:[a-z0-9-]+\/)+$/.test(path))) {
     throw new Error("Duplicate or invalid local route in the site catalog");
 }

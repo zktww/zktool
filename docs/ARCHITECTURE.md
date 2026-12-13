@@ -18,7 +18,9 @@
 
 | 数据源 | 作用 | 自动派生产物（勿手改） |
 | --- | --- | --- |
-| `src/data/site.mjs` | 构建期读取注册表、词典、场景和模板，生成双语 URL 清单（排除外部服务与 404） | Astro 工具路由、Sitemap、IndexNow 列表、静态和浏览器巡检 |
+| `src/data/site.mjs` | 构建期读取注册表、词典、场景、模板和站点栏目，生成双语 URL 清单（排除外部服务与 404） | Astro 工具路由、Sitemap、IndexNow 列表、静态和浏览器巡检 |
+| `src/data/info.mjs`、`info-sections.mjs` | 中英栏目文案和已发布更新；更新按日期倒序，每日一条，关联真实 Git 提交和工具 slug | 关于本站、隐私政策、更新日志、首页最近更新和全站页脚 |
+| `src/data/related.mjs` | 按任务步骤距离、工具集和分类为站内工具打分；不读取用户行为 | 工具页静态推荐列表，中英文排序一致 |
 | `src/data/registry.js` | 全站工具唯一注册表：名称、路径、分组 `group`、宽度档位 `layout`、搜索词 `kw`、渐变图标 | `public/assets/registry.js`、`README.md` 工具表、`sitemap.*`、`llms.txt` |
 | `src/data/i18n.js` | 英文版分组名、工具三元组 `[name, desc, tag]` 与公共导航文案 | `public/assets/i18n.js`、`README.en.md` 工具表、`dist/en/manifest.webmanifest` |
 | `src/tools/<slug>/index.html` | 手写维护的中文工具交互源码 | `src/locales/en/tools/<slug>/index.html`、`dist/tools/**`、`dist/en/tools/**` |
@@ -55,7 +57,7 @@ sequenceDiagram
    - 将 `src/data/registry.js` 与 `src/data/i18n.js` 同步到 `public/assets/`（供浏览器端命令面板与运行时读取）。
    - 将每份 `src/tools/<slug>/index.html` 转换为 `src/locales/en/tools/<slug>/index.html`：替换可见文案、属性文案（`placeholder`/`aria-label`/`title`）、单遍最长优先替换 `<script>` 运行时提示词，并重写英文 `WebApplication + BreadcrumbList + FAQPage` JSON-LD。
 2. **`astro build`**
-   - 基于 `LegacyDocument.astro` 统一装配所有中英文页面，注入 Google Analytics、PWA 图标头、静态面包屑与同分组相关工具卡片。
+   - 基于 `LegacyDocument.astro` 统一装配中英文工具页，注入 Google Analytics、PWA 图标头、静态面包屑与相关工具卡片。新增工具时同时维护 `related.mjs` 任务链，保证每页有 3–6 个相关工具，并被至少 3 个不同工具推荐。
 3. **`scripts/postbuild.mjs` + `scripts/version-assets.mjs`**
    - 对 `dist/assets/` 下所有资源执行拓扑序内容哈希（含 CSS `url(...)` 传递依赖），将 HTML 与 CSS 引用重写为 `?v=<12位sha256>`，源文件本身保持干净无冗余哈希噪音。
    - 生成 `/sitemap.txt`（`robots.txt` 主声明，每行一个完整 URL）、`/sitemap.xml` 与 `/sitemap-v2.xml`（带中英 `xhtml:link` `hreflang` 对照）、`/llms.txt` 以及 `/en/manifest.webmanifest`。

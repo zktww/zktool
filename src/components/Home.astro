@@ -1,7 +1,8 @@
 ---
 import type { Locale } from "../data/catalog";
-import { groups, localizedGroup, localizedTool, tools } from "../data/catalog";
+import { groups, localTools, localizedGroup, localizedTool, tools } from "../data/catalog";
 import { collections } from "../data/collections.mjs";
+import HomeResources from "./HomeResources.astro";
 
 interface Props { locale: Locale; }
 const { locale } = Astro.props;
@@ -10,10 +11,10 @@ const labels = isEnglish
     ? {
         titleLead: "Browser-based ",
         titleTail: "developer tools",
-        intro: "Leave the complexity to the tools. Format data, debug code, and convert values in your browser.",
-        searchPlaceholder: "Search tools or paste content to auto-detect (JWT, cURL, CIDR, timestamp)…",
+        intro: "Paste JSON, a timestamp or a cURL command. Press Enter to open the suggested tool with your input.",
+        searchPlaceholder: "Search or paste data…",
         searchLabel: "Search all tools",
-        available: "tools ready",
+        available: "built-in tools",
         result: "matching tools",
         clear: "Clear search",
         emptyTitle: "No tools found",
@@ -24,7 +25,7 @@ const labels = isEnglish
         external: "External",
         browse: "All tools",
         toolkits: "Workflow Toolkits",
-        toolkitsSub: "Curated multi-tool chains for real engineering tasks",
+        toolkitsSub: "Follow a task from the first check to the final result.",
         smartBadge: "Smart Detect",
         smartOpenIn: "Open in",
         tasks: "Common tasks",
@@ -33,10 +34,10 @@ const labels = isEnglish
     : {
         titleLead: "开发者",
         titleTail: "在线工具箱",
-        intro: "把复杂，留给工具。在浏览器里格式化数据、调试代码、转换时间与编码。",
-        searchPlaceholder: "搜索工具或直接粘贴内容自动识别（如 JWT / cURL / CIDR / 时间戳 / 乱码）…",
+        intro: "输入工具名，或直接粘贴 JSON、时间戳、cURL 命令。确认识别结果后，按回车即可带入工具。",
+        searchPlaceholder: "搜索工具或粘贴内容…",
         searchLabel: "搜索全部工具",
-        available: "个工具就绪",
+        available: "个站内工具",
         result: "个匹配工具",
         clear: "清空搜索",
         emptyTitle: "没有找到相关工具",
@@ -47,20 +48,23 @@ const labels = isEnglish
         external: "外部服务",
         browse: "全部工具",
         toolkits: "场景工具集",
-        toolkitsSub: "按真实研发与运维排查链路编排的专题工作台",
+        toolkitsSub: "从接口调试到网络排查，按任务顺序找到下一步要用的工具。",
         smartBadge: "智能识别",
         smartOpenIn: "带入打开",
         tasks: "常见任务",
         recentDock: "最近使用",
     };
-const totalTools = tools.length;
+const externalCount = tools.length - localTools.length;
+const summary = isEnglish
+  ? `${localTools.length} built-in tools · ${externalCount} external service`
+  : `${localTools.length} 个站内工具 · ${externalCount} 个外部服务`;
 const homePath = isEnglish ? "/en/" : "/";
 const tasks = [
-    { slug: "unicode-inspector", "zh-CN": "解码零宽字符隐写与隐藏文本", en: "Decode zero-width steganography" },
-    { slug: "id-card-checker", "zh-CN": "算身份证第 18 位校验码公式", en: "Verify GB 11643 ID checksum" },
-    { slug: "us-address-generator", "zh-CN": "生成美国免税州地址与电话邮编", en: "Generate US tax-free state address" },
-    { slug: "mojibake-fixer", "zh-CN": "一键还原中文编码乱码", en: "Recover garbled mojibake text" },
-    { slug: "docker-compose-converter", "zh-CN": "把 docker run 转成 Compose", en: "Convert docker run to Compose" },
+    { slug: "unicode-inspector", "zh-CN": "识别零宽字符", en: "Find hidden text" },
+    { slug: "id-card-checker", "zh-CN": "计算身份证校验码", en: "ID checksum" },
+    { slug: "us-address-generator", "zh-CN": "生成美国地址", en: "US address" },
+    { slug: "mojibake-fixer", "zh-CN": "修复中文乱码", en: "Fix garbled text" },
+    { slug: "docker-compose-converter", "zh-CN": "Docker 转 Compose", en: "Docker to Compose" },
 ];
 ---
 <main
@@ -76,7 +80,9 @@ const tasks = [
           <span class="status-dot" aria-hidden="true"></span>
           {labels.local} · {labels.privacy}
         </span>
-        <span class="hero-count"><strong data-tool-count>{totalTools}</strong> {labels.available}</span>
+        <span class="hero-count"><strong data-tool-count>{localTools.length}</strong> {labels.available}
+          <span aria-hidden="true"> · </span><a href="#examples">{isEnglish ? "Try examples" : "试算示例"} ↓</a>
+        </span>
       </div>
 
       <div class="hero-copy">
@@ -162,7 +168,7 @@ const tasks = [
 
   <div class="collection-head" id="tools">
     <h2>{labels.browse}</h2>
-    <span class="result-count" data-result-count role="status" aria-live="polite" aria-atomic="true">{totalTools} {labels.available}</span>
+    <span class="result-count" data-result-count role="status" aria-live="polite" aria-atomic="true">{summary}</span>
   </div>
 
   <div class="tool-collection" id="tool-results">
@@ -212,6 +218,9 @@ const tasks = [
     <h2>{labels.emptyTitle}</h2>
     <p>{labels.emptyText}</p>
   </section>
+  <div class="home-resources">
+    <HomeResources {locale} />
+  </div>
 </main>
 
 <script is:inline defer src="/assets/smart-detect.js"></script>
@@ -238,7 +247,7 @@ const tasks = [
   const groups = home ? Array.from(home.querySelectorAll<HTMLElement>("[data-tool-group]")) : [];
   const allGroupLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-group-link]"));
   const headerSearchBtn = document.querySelector<HTMLButtonElement>("[data-header-search]");
-  const availableLabel = { available: home?.querySelector("#tools .result-count")?.textContent?.replace(/^\d+\s*/, "") || "" };
+  const availableLabel = count?.textContent ?? "";
   const resultLabel = home?.getAttribute("data-result-label") || "";
   const pageLocale = document.documentElement.lang === "en" ? "en" : "zh-CN";
   const rootPrefix = pageLocale === "en" ? "/en/" : "/";
@@ -328,7 +337,7 @@ const tasks = [
         if (link.getAttribute("data-group-link") === group.id) link.hidden = group.hidden;
       });
     });
-    if (count) count.textContent = query ? `${visible} ${resultLabel}` : `${cards.length} ${availableLabel.available}`;
+    if (count) count.textContent = query ? `${visible} ${resultLabel}` : availableLabel;
     if (empty) empty.hidden = visible > 0 || Boolean(activeSmartHit);
     if (clear) clear.hidden = !query;
     if (kbd) kbd.hidden = !!query;
@@ -339,12 +348,13 @@ const tasks = [
   let spyTicking = false;
   function syncActiveCategory() {
     const visibleGroups = groups.filter((g) => !g.hidden);
-    if (!visibleGroups.length || window.scrollY < 140) {
+    const threshold = 135;
+    if (!visibleGroups.length || visibleGroups[0].getBoundingClientRect().top > threshold ||
+        visibleGroups[visibleGroups.length - 1].getBoundingClientRect().bottom < threshold) {
       allGroupLinks.forEach((link) => link.classList.remove("is-active"));
       return;
     }
     let currentId = visibleGroups[0].id;
-    const threshold = 135;
     for (const group of visibleGroups) {
       if (group.getBoundingClientRect().top <= threshold) currentId = group.id;
       else break;
@@ -596,7 +606,9 @@ const tasks = [
   }
 
   /* 常见任务静态输出；最近使用仅在有本地记录时显示。 */
-  .is-searching .dock-bar { display: none; }
+  .hero-count a { color:var(--brand); text-decoration:none; font-weight:600; }
+  .hero-count a:hover { text-decoration:underline; }
+  .is-searching .dock-bar, .is-searching .home-resources, .is-searching .hero-count { display: none; }
   .task-link { min-height: 2.25rem; }
   .task-link span { color: var(--brand); }
   .dock-bar {

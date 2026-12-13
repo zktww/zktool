@@ -4,6 +4,7 @@ import DevCacheReset from "../components/DevCacheReset.astro";
 import GoogleAnalytics from "../components/GoogleAnalytics.astro";
 import VercelAnalytics from "../components/VercelAnalytics.astro";
 import BrandHead from "../components/BrandHead.astro";
+import InfoNav from "../components/InfoNav.astro";
 import { ORIGIN as origin } from "../data/site.mjs";
 
 interface Props {
@@ -133,14 +134,17 @@ const siteJsonLd = isHome
     <slot />
     <footer class="site-footer">
       <div class="footer-card">
-        <div class="footer-main">
-          <span>{locale === "en" ? `${localTools} built-in tools · ${externalTools} external service` : `${localTools} 个站内工具 · ${externalTools} 个外部服务`}</span>
-          <span class="footer-dot" aria-hidden="true">·</span>
-          <a href="https://github.com/zktww/zktool/issues" target="_blank" rel="noopener noreferrer">{locale === "en" ? "Feedback on GitHub" : "GitHub 问题反馈"}</a>
+        <div class="footer-row">
+          <div class="footer-main">
+            <span>{locale === "en" ? `${localTools} built-in tools · ${externalTools} external service` : `${localTools} 个站内工具 · ${externalTools} 个外部服务`}</span>
+            <span class="footer-dot" aria-hidden="true">·</span>
+            <a href="https://github.com/zktww/zktool/issues" target="_blank" rel="noopener noreferrer">{locale === "en" ? "Feedback on GitHub" : "GitHub 问题反馈"}</a>
+          </div>
+          <InfoNav {locale} {path} />
         </div>
         <details>
           <summary>{locale === "en" ? "Privacy & local storage" : "隐私与本地存储说明"}</summary>
-          <p>{locale === "en" ? "We use Google Analytics 4 to measure visits to the home and tool pages on the production site." : "本站使用 Google Analytics 4 统计正式站中英文首页和工具页的访问情况。"}</p>
+          <p>{locale === "en" ? "We use Google Analytics 4 and Vercel Web Analytics to measure site usage." : "本站使用 Google Analytics 4 和 Vercel Web Analytics 统计访问情况。"}</p>
           <p data-en={path === "/404.html" ? privacyEn : undefined}>{locale === "en" ? privacyEn : privacyZh}</p>
         </details>
       </div>
@@ -264,6 +268,7 @@ body { margin: 0; min-width: 320px; position: relative; overflow-x: hidden; }
   color: var(--text-2);
   font-size: 0.84rem;
 }
+.footer-row { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.35rem 1rem; }
 .footer-main {
   display: flex;
   flex-wrap: wrap;

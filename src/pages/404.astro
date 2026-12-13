@@ -38,8 +38,16 @@ import SiteLayout from "../layouts/SiteLayout.astro";
         var fs = document.querySelector(".site-footer summary");
         if (fs) fs.textContent = "Privacy & local storage";
         var fps = document.querySelectorAll(".site-footer details p");
-        if (fps[0]) fps[0].textContent = "We use Google Analytics 4 to measure visits to the home and tool pages on the production site.";
+        if (fps[0]) fps[0].textContent = "We use Google Analytics 4 and Vercel Web Analytics to measure site usage.";
         if (fps[1]) fps[1].textContent = fps[1].getAttribute("data-en");
+        var nav = document.querySelector("[data-info-nav]");
+        if (nav) {
+          nav.setAttribute("aria-label", "About zktool");
+          nav.querySelectorAll("a[data-en]").forEach(function (link) {
+            link.textContent = link.dataset.en;
+            link.setAttribute("href", "/en" + link.getAttribute("href"));
+          });
+        }
       };
       if (document.querySelector(".site-footer")) localizeFooter();
       else document.addEventListener("DOMContentLoaded", localizeFooter, { once: true });

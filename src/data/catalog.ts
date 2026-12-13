@@ -1,4 +1,5 @@
 import { groups as rawGroups, items, i18n } from "./site.mjs";
+import { buildRecommendations } from "./related.mjs";
 
 export type Locale = "zh-CN" | "en";
 export type ToolLayout = "compact" | "standard" | "workbench";
@@ -23,6 +24,19 @@ export const localTools = tools.filter(tool => tool.type === "tool");
 
 export function toolSlug(tool: Tool) {
     return tool.path.replace(/^tools\//, "").replace(/\/$/, "");
+}
+
+const bySlug = new Map(localTools.map(tool => [toolSlug(tool), tool]));
+const recommendations = buildRecommendations(localTools);
+
+export function getTool(slug: string): Tool {
+    const tool = bySlug.get(slug);
+    if (!tool) throw new Error("Unknown tool: " + slug);
+    return tool;
+}
+
+export function relatedTools(slug: string): Tool[] {
+    return (recommendations.get(slug) ?? []).map(getTool);
 }
 
 export function localizedTool(tool: Tool, locale: Locale): Tool {

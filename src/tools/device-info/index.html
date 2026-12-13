@@ -22,7 +22,7 @@
     <script src="../../assets/clipboard.js?v=51b0c84d"></script>
     <style>
         /* 信息行：标签 + 等宽字体值，整行可点击复制 */
-        .kv { display: flex; justify-content: space-between; align-items: baseline; gap: 0.8rem; padding: 0.45rem 0.35rem; border-bottom: 1px dashed var(--border); cursor: pointer; border-radius: 8px; transition: background 0.2s; }
+        .kv { display: flex; width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; justify-content: space-between; align-items: baseline; gap: 0.8rem; padding: 0.45rem 0.35rem; border-bottom: 1px dashed var(--border); cursor: pointer; border-radius: 8px; transition: background 0.2s; }
         .kv:last-child { border-bottom: 0; }
         .kv:hover { background: var(--bg-soft); }
         .kv .k { flex: 0 0 auto; color: var(--text-2); font-size: 0.84rem; }
@@ -31,6 +31,11 @@
         @keyframes kv-flash { from { background: var(--brand-soft); color: var(--brand); } }
         /* 点击复制后的行内提示 */
         .kv.copied::after { content: "已复制"; flex: 0 0 auto; color: var(--ok); font-size: 0.72rem; }
+        :lang(en).kv.copied::after { content: "Copied"; }
+        @media (max-width: 560px) {
+            .kv { flex-direction: column; align-items: stretch; gap: 0.14rem; overflow-wrap: anywhere; }
+            .kv .v { text-align: left; word-break: normal; padding: 0; }
+        }
         /* 能力速查小表 */
         .cap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.45rem; }
         .cap { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; padding: 0.35rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-soft); font-size: 0.8rem; color: var(--text-2); }
@@ -56,51 +61,51 @@
         <aside>
             <section class="panel" data-group="屏幕">
                 <h2>屏幕</h2>
-                <div class="kv"><span class="k">screen 尺寸</span><span class="v" id="scrSize">—</span></div>
-                <div class="kv"><span class="k">可用区域 avail</span><span class="v" id="scrAvail">—</span></div>
-                <div class="kv"><span class="k">devicePixelRatio</span><span class="v" id="scrDpr">—</span></div>
-                <div class="kv"><span class="k">物理分辨率（估算）</span><span class="v" id="scrPhysical">—</span></div>
-                <div class="kv"><span class="k">屏幕刷新率（实测）</span><span class="v" id="scrHz">测算中…</span></div>
-                <div class="kv"><span class="k">色域 / HDR</span><span class="v" id="scrGamut">—</span></div>
-                <div class="kv"><span class="k">colorDepth</span><span class="v" id="scrDepth">—</span></div>
-                <div class="kv"><span class="k">屏幕方向</span><span class="v" id="scrOrient">—</span></div>
+                <button type="button" class="kv"><span class="k">screen 尺寸</span><span class="v" id="scrSize">—</span></button>
+                <button type="button" class="kv"><span class="k">可用区域 avail</span><span class="v" id="scrAvail">—</span></button>
+                <button type="button" class="kv"><span class="k">devicePixelRatio</span><span class="v" id="scrDpr">—</span></button>
+                <button type="button" class="kv"><span class="k">物理分辨率（估算）</span><span class="v" id="scrPhysical">—</span></button>
+                <button type="button" class="kv"><span class="k">屏幕刷新率（实测）</span><span class="v" id="scrHz">测算中…</span></button>
+                <button type="button" class="kv"><span class="k">色域 / HDR</span><span class="v" id="scrGamut">—</span></button>
+                <button type="button" class="kv"><span class="k">colorDepth</span><span class="v" id="scrDepth">—</span></button>
+                <button type="button" class="kv"><span class="k">屏幕方向</span><span class="v" id="scrOrient">—</span></button>
             </section>
             <section class="panel" data-group="视口">
                 <h2>视口</h2>
-                <div class="kv"><span class="k">innerWidth×innerHeight</span><span class="v" id="vpInner">—</span></div>
-                <div class="kv"><span class="k">visualViewport</span><span class="v" id="vpVisual">—</span></div>
-                <div class="kv"><span class="k">clientWidth×clientHeight</span><span class="v" id="vpClient">—</span></div>
-                <div class="kv"><span class="k">滚动条宽度</span><span class="v" id="vpScrollbar">—</span></div>
+                <button type="button" class="kv"><span class="k">innerWidth×innerHeight</span><span class="v" id="vpInner">—</span></button>
+                <button type="button" class="kv"><span class="k">visualViewport</span><span class="v" id="vpVisual">—</span></button>
+                <button type="button" class="kv"><span class="k">clientWidth×clientHeight</span><span class="v" id="vpClient">—</span></button>
+                <button type="button" class="kv"><span class="k">滚动条宽度</span><span class="v" id="vpScrollbar">—</span></button>
             </section>
             <section class="panel" data-group="safe-area">
                 <h2>safe-area 安全区</h2>
-                <div class="kv"><span class="k">inset-top</span><span class="v" id="saTop">—</span></div>
-                <div class="kv"><span class="k">inset-right</span><span class="v" id="saRight">—</span></div>
-                <div class="kv"><span class="k">inset-bottom</span><span class="v" id="saBottom">—</span></div>
-                <div class="kv"><span class="k">inset-left</span><span class="v" id="saLeft">—</span></div>
+                <button type="button" class="kv"><span class="k">inset-top</span><span class="v" id="saTop">—</span></button>
+                <button type="button" class="kv"><span class="k">inset-right</span><span class="v" id="saRight">—</span></button>
+                <button type="button" class="kv"><span class="k">inset-bottom</span><span class="v" id="saBottom">—</span></button>
+                <button type="button" class="kv"><span class="k">inset-left</span><span class="v" id="saLeft">—</span></button>
                 <p class="hint">通过 CSS env(safe-area-inset-*) 探测，非全面屏设备通常为 0px。</p>
             </section>
         </aside>
         <aside>
             <section class="panel" data-group="环境">
                 <h2>环境</h2>
-                <div class="kv"><span class="k">userAgent</span><span class="v" id="envUa">—</span></div>
-                <div class="kv"><span class="k">语言 language(s)</span><span class="v" id="envLang">—</span></div>
-                <div class="kv"><span class="k">platform</span><span class="v" id="envPlatform">—</span></div>
-                <div class="kv"><span class="k">硬件并发 hardwareConcurrency</span><span class="v" id="envCores">—</span></div>
-                <div class="kv"><span class="k">deviceMemory</span><span class="v" id="envMemory">—</span></div>
-                <div class="kv"><span class="k">触点数 maxTouchPoints</span><span class="v" id="envTouchPoints">—</span></div>
-                <div class="kv"><span class="k">是否触屏</span><span class="v" id="envTouch">—</span></div>
-                <div class="kv"><span class="k">指针精度</span><span class="v" id="envPointer">—</span></div>
+                <button type="button" class="kv"><span class="k">userAgent</span><span class="v" id="envUa">—</span></button>
+                <button type="button" class="kv"><span class="k">语言 language(s)</span><span class="v" id="envLang">—</span></button>
+                <button type="button" class="kv"><span class="k">platform</span><span class="v" id="envPlatform">—</span></button>
+                <button type="button" class="kv"><span class="k">硬件并发 hardwareConcurrency</span><span class="v" id="envCores">—</span></button>
+                <button type="button" class="kv"><span class="k">deviceMemory</span><span class="v" id="envMemory">—</span></button>
+                <button type="button" class="kv"><span class="k">触点数 maxTouchPoints</span><span class="v" id="envTouchPoints">—</span></button>
+                <button type="button" class="kv"><span class="k">是否触屏</span><span class="v" id="envTouch">—</span></button>
+                <button type="button" class="kv"><span class="k">指针精度</span><span class="v" id="envPointer">—</span></button>
             </section>
             <section class="panel" data-group="偏好与状态">
                 <h2>偏好与状态</h2>
-                <div class="kv"><span class="k">深色模式偏好</span><span class="v" id="prefDark">—</span></div>
-                <div class="kv"><span class="k">减弱动画偏好</span><span class="v" id="prefMotion">—</span></div>
-                <div class="kv"><span class="k">网络 connection</span><span class="v" id="prefNet">—</span></div>
-                <div class="kv"><span class="k">在线状态</span><span class="v" id="prefOnline">—</span></div>
-                <div class="kv"><span class="k">电池</span><span class="v" id="prefBattery">—</span></div>
-                <div class="kv"><span class="k">cookieEnabled</span><span class="v" id="prefCookie">—</span></div>
+                <button type="button" class="kv"><span class="k">深色模式偏好</span><span class="v" id="prefDark">—</span></button>
+                <button type="button" class="kv"><span class="k">减弱动画偏好</span><span class="v" id="prefMotion">—</span></button>
+                <button type="button" class="kv"><span class="k">网络 connection</span><span class="v" id="prefNet">—</span></button>
+                <button type="button" class="kv"><span class="k">在线状态</span><span class="v" id="prefOnline">—</span></button>
+                <button type="button" class="kv"><span class="k">电池</span><span class="v" id="prefBattery">—</span></button>
+                <button type="button" class="kv"><span class="k">cookieEnabled</span><span class="v" id="prefCookie">—</span></button>
             </section>
             <section class="panel" data-group="能力速查">
                 <h2>能力速查</h2>
@@ -277,12 +282,12 @@
         copyText(val).then(function () {
             row.classList.add("copied");
             setTimeout(function () { row.classList.remove("copied"); }, 1000);
-        }, function () {});
+        }, function () { window.zkToast("复制失败，请手动选择复制"); });
     });
 
     // 复制全部信息：拼成多行文本，方便贴 Bug 报告
     document.getElementById("copyAll").onclick = function () {
-        var lines = ["zktool 设备信息（" + new Date().toLocaleString() + "）"];
+        var lines = ["zktool 设备信息（" + new Date().toLocaleString(document.documentElement.lang) + "）"];
         var panels = document.querySelectorAll(".panel[data-group]");
         for (var p = 0; p < panels.length; p++) {
             lines.push("", "【" + panels[p].getAttribute("data-group") + "】");

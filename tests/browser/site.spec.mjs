@@ -47,6 +47,37 @@ for (const url of urls) {
     }
     if (path.includes('/tools/')) {
       const slug = path.split('/').at(-2);
+      await expect(page.locator('main.wrap > #tool-workspace .zk-tool-icon svg')).toBeVisible();
+      await expect(page.locator('.zk-crumb-home')).toHaveAccessibleName(root === '/' ? '首页' : 'Home');
+      await expect(page.locator('.zk-lang-link')).toHaveAttribute('href',
+        (root === '/' ? '/en/' : '/') + 'tools/' + slug + '/');
+      const clipped = await page.locator('.zk-actions > *, .pane-head button, .panel .zk-select-btn')
+        .evaluateAll(controls => controls.filter(el => {
+          if (!el.getClientRects().length) return false;
+          const bounds = el.closest('.top, .pane-head, .panel').getBoundingClientRect();
+          const rect = el.getBoundingClientRect();
+          return rect.left < bounds.left - 1 || rect.right > bounds.right + 1;
+        }).map(el => el.id || el.className));
+      expect(clipped, 'controls outside their container').toEqual([]);
+      if (root === '/en/') {
+        const untranslated = await page.locator('main.wrap').evaluate(main => {
+          // Chinese currency and mojibake are intentional sample data, not UI strings.
+          const values = [];
+          const walker = document.createTreeWalker(main, NodeFilter.SHOW_TEXT);
+          while (walker.nextNode()) {
+            const parent = walker.currentNode.parentElement;
+            if (!parent.closest('script,style,.zk-lang-link,#upper,#resultsArea,textarea')
+                && parent.getClientRects().length) values.push(walker.currentNode.textContent);
+          }
+          for (const el of main.querySelectorAll('input, textarea, [aria-label], [title]')) {
+            if (el.matches('.zk-lang-link')) continue;
+            values.push(el.title, el.getAttribute('aria-label'));
+            if (!el.matches('#input') || !main.querySelector('#resultsArea')) values.push(el.value);
+          }
+          return values.filter(value => /\p{Script=Han}/u.test(value)).slice(0, 5);
+        });
+        expect(untranslated, 'English UI contains untranslated text').toEqual([]);
+      }
       const actual = await page.locator('.zk-related-grid a').evaluateAll(links => links.map(a => a.getAttribute('href')));
       expect(actual).toEqual(related.get(slug).map(s => root + 'tools/' + s + '/'));
       const menu = page.locator('.zk-nav-btn');
@@ -54,6 +85,7 @@ for (const url of urls) {
       await expect(page.locator('#zk-nav-menu [role=menuitem]').first()).toBeVisible();
       await page.keyboard.press('Escape');
       await expect(page.locator('#zk-nav-menu')).toBeHidden();
+      await expect(menu).toBeFocused();
     }
     const overflow = await page.evaluate(async () => {
       await document.fonts.ready;
@@ -68,6 +100,77 @@ for (const url of urls) {
 }
 
 for (const prefix of ['/', '/en/']) {
+  test('keyboard navigation and select focus ' + prefix, async ({ page }) => {
+    await page.goto(prefix + 'tools/us-address-generator/#keep');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('.zk-skip')).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#tool-workspace')).toBeFocused();
+    expect(new URL(page.url()).hash).toBe('#keep');
+    const trigger = page.locator('.opt-grid .zk-select-btn').first();
+    await trigger.press('ArrowDown');
+    const list = page.getByRole('listbox');
+    await expect(list).toBeVisible();
+    await page.keyboard.press('Home');
+    await page.keyboard.press('ArrowDown');
+    await expect(list).toHaveAttribute('aria-activedescendant', await list.locator('.is-active').getAttribute('id'));
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await expect(list).toBeHidden();
+  });
+
+  test('screen modes fit across the two-column breakpoint ' + prefix, async ({ page }) => {
+    await page.goto(prefix + 'tools/screen-tester/');
+    for (const width of [860, 861, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      const modes = page.locator('#modeGrid .mode-btn');
+      await expect(modes.first()).toBeVisible();
+      const overflow = await modes.evaluateAll(items => items
+        .filter(item => item.scrollWidth > item.clientWidth + 1).map(item => item.innerText));
+      expect(overflow, 'button labels at ' + width).toEqual([]);
+    }
+  });
+
+  test('Mermaid templates and preview controls ' + prefix, async ({ page }) => {
+    await page.goto(prefix + 'tools/mermaid-editor/');
+    const chooser = page.locator('.zk-select:has(#exampleSel) .zk-select-btn');
+    await expect(page.locator('#status.is-ok')).toBeVisible();
+    for (let i = 1; i <= 9; i++) {
+      await chooser.click();
+      await page.locator('.zk-select-opt[data-opt-index="' + i + '"]').click();
+      await expect(page.locator('#status.is-ok'), 'template ' + i).toBeVisible();
+      await expect(page.locator('#stage > svg')).toBeVisible();
+      if (prefix === '/en/') {
+        await expect(page.locator('#editor')).not.toHaveValue(/\p{Script=Han}/u);
+        await expect(page.locator('#statusText')).toContainText('Rendered');
+      }
+    }
+    await page.locator('#btnFull').click();
+    await expect(page.locator('#previewPane')).toHaveClass(/fullscreen/);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#previewPane')).not.toHaveClass(/fullscreen/);
+  });
+
+  test('full-screen editor output is reachable ' + prefix, async ({ page }) => {
+    for (const [slug, toggle] of [['json-formatter', '#btnFull'], ['mermaid-editor', '#btnWorkFull']]) {
+      await page.goto(prefix + 'tools/' + slug + '/');
+      await page.locator(toggle).click();
+      await expect(page.locator(toggle)).toHaveAttribute('aria-pressed', 'true');
+      const bounds = await page.locator('main.wrap').evaluate(el => {
+        el.scrollTop = el.scrollHeight;
+        return {
+          bottom: el.querySelector('.split .pane:last-child').getBoundingClientRect().bottom,
+          canScroll: getComputedStyle(el).overflowY === 'auto',
+          viewport: el.clientHeight
+        };
+      });
+      expect(bounds.canScroll || bounds.bottom <= bounds.viewport).toBeTruthy();
+      expect(bounds.bottom).toBeLessThanOrEqual(bounds.viewport + 1);
+      await page.keyboard.press('Escape');
+      await expect(page.locator(toggle)).toHaveAttribute('aria-pressed', 'false');
+    }
+  });
+
   test('worked examples ' + prefix, async ({ page }) => {
     for (const [tool, field, value, result, expected] of [
       ['cron-tool', '#expr', '0 9 * * 1-5', '#next', '09:00'],
@@ -130,6 +233,12 @@ for (const prefix of ['/', '/en/']) {
     await page.locator('#unixInput').fill('1704067200000');
     await page.locator('#btnParseUnix').click();
     await expect(page.locator('#isoStr')).toContainText('2024-01-01T00:00:00');
+    await expect(page.locator('#weekStr')).toHaveText(prefix === '/' ? '星期一' : 'Monday');
+    await expect(page.locator('#relStr')).toContainText(prefix === '/' ? '前' : 'ago');
+    await page.locator('#dtTrigger').click();
+    await expect(page.locator('#dtCalTitle')).toHaveText(prefix === '/' ? /年.*月/ : /[A-Za-z]+ \d{4}/);
+    await page.locator('#dtNext').click();
+    await expect(page.locator('#dtPopover')).toBeInViewport();
   });
 
   test('search and smart paste ' + prefix, async ({ page }) => {

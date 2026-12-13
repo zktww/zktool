@@ -111,13 +111,15 @@ head = head + "\n    " + headExtras.join("\n    ");
 // 2. Pre-render static breadcrumb & static related-tools internal link mesh in <body>
 let body = document.body;
 
-if (currentTool) {
+if (currentTool && sourceTool) {
+    const icon = `<span class="zk-tool-icon" style="--c1:${sourceTool.c1};--c2:${sourceTool.c2}" aria-hidden="true">${sourceTool.icon}</span>`;
+    body = body.replace("<h1>", () => `<h1 id="tool-workspace" tabindex="-1">${icon}`);
     const crumbLabel = isEn ? "Breadcrumb" : "面包屑";
     const homeLabel = isEn ? "Home" : "首页";
     const groupPart = currentGroup
         ? `<span class="zk-crumb-sep" aria-hidden="true">›</span><a href="${homeHref}#group-${currentGroup.key}">${escapeAttr(currentGroup.title)}</a>`
         : "";
-    const staticCrumb = `<nav class="zk-crumb" aria-label="${crumbLabel}"><a href="${homeHref}" class="zk-crumb-home"><span class="zk-mark" aria-hidden="true"></span><span>${homeLabel}</span></a>${groupPart}<span class="zk-crumb-sep" aria-hidden="true">›</span><span class="zk-crumb-cur" aria-current="page">${escapeAttr(currentTool.name)}</span></nav>`;
+    const staticCrumb = `<nav class="zk-crumb" aria-label="${crumbLabel}"><a href="${homeHref}" class="zk-crumb-home" aria-label="${homeLabel}"><span class="zk-mark" aria-hidden="true"></span><span>${homeLabel}</span></a>${groupPart}<span class="zk-crumb-sep" aria-hidden="true">›</span><span class="zk-crumb-cur" aria-current="page">${escapeAttr(currentTool.name)}</span></nav>`;
     body = body.replace(/<a\b[^>]*class=["'][^"']*\bback\b[^"']*["'][^>]*>[\s\S]*?<\/a>/i, () => staticCrumb);
 
     if (/<section\s+class=["']seo-notes["']>/i.test(body) && !/class=["'][^"']*\bzk-related\b/i.test(body)) {
@@ -166,6 +168,7 @@ const languageStyle = `<style>
     <VercelAnalytics />
   </head>
   <body {...bodyAttrs}>
+    {currentTool && <a class="zk-skip" href="#tool-workspace">{isEn ? "Skip to tool" : "跳到工具"}</a>}
     <Fragment set:html={body} />
     <InfoNav {locale} compact />
   </body>

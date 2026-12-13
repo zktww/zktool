@@ -29,7 +29,6 @@
         }
 
         /* ===== 顶部 ===== */
-        .top { margin-bottom: 1.2rem; }
 
         .live {
             font-family: var(--mono);
@@ -40,23 +39,6 @@
 
         .live strong { color: var(--brand-2); font-weight: 600; }
 
-        h1 {
-            font-size: clamp(1.42rem, 3.2vw, 1.9rem);
-            font-weight: 760;
-            margin-bottom: 0.35rem;
-        }
-
-        h1 .grad {
-            color: var(--brand);
-        }
-
-        h1 svg.icon { color: var(--brand-2); font-size: 0.85em; }
-
-        .lead {
-            color: var(--text-2);
-            font-size: 0.92rem;
-            margin-bottom: 1.2rem;
-        }
 
         /* ===== 卡片 ===== */
         .panel {
@@ -79,12 +61,7 @@
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--text-2);
             margin-bottom: 1rem;
-            font-weight: 600;
         }
 
         .panel h2 svg.icon { color: var(--brand-1); font-size: 1.1em; }
@@ -266,8 +243,8 @@
         }
 
         .hint {
-            font-size: 0.8rem;
-            color: var(--text-3);
+            font-size: 0.82rem;
+            color: var(--text-2);
             margin-top: 0.75rem;
         }
 
@@ -300,16 +277,15 @@
         }
 
         .seq-l {
-            font-size: 0.66rem;
-            letter-spacing: 0.08em;
-            color: var(--text-3);
+            font-size: 0.75rem;
+            color: var(--text-2);
         }
 
         .seq-v {
             font-family: var(--mono);
             font-size: 0.95rem;
             font-weight: 600;
-            color: var(--brand-2);
+            color: var(--accent-ink);
             font-variant-numeric: tabular-nums;
         }
 
@@ -318,10 +294,11 @@
             font-size: 0.82rem;
             color: var(--text-2);
             font-family: var(--mono);
-            word-break: break-all;
+            overflow-wrap: anywhere;
+            text-wrap: balance;
         }
 
-        .seq-meta strong { color: var(--brand-3); font-weight: 600; }
+        .seq-meta strong { color: var(--text); font-weight: 600; }
 
         /* ===== 时区对照 ===== */
         .tz-table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
@@ -610,10 +587,7 @@
                 padding-top: max(1rem, env(safe-area-inset-top));
                 padding-bottom: max(2rem, env(safe-area-inset-bottom));
             }
-            .top { align-items: flex-start; margin-bottom: 1.4rem; }
             .live { width: 100%; text-align: left; }
-            h1 { align-items: flex-start; }
-            .lead { margin-bottom: 1.35rem; }
             .panel { padding: 1rem; border-radius: 14px; }
             .row { align-items: stretch; }
             label { width: 100%; min-width: 0; }
@@ -626,7 +600,9 @@
         }
 
         @media (max-width: 560px) {
-            .dt-pop-inner { grid-template-columns: 1fr; }
+            .dt-popover { padding: 0.75rem; }
+            .dt-pop-inner { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
+            .dt-pop-actions .btn { flex: 1; width: auto; padding-inline: 0.35rem; }
             .dt-time {
                 border-left: none;
                 padding-left: 0;
@@ -646,19 +622,16 @@
 <body>
 <div class="bg-fx" aria-hidden="true"></div>
 
-<div class="wrap">
+<main class="wrap">
     <div class="top">
         <a class="back" href="../../">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
             返回主页
         </a>
-        <p class="live" id="liveClock" aria-live="polite"></p>
+        <p class="live" id="liveClock" role="timer"></p>
     </div>
 
-    <h1>
-        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-        <span class="grad">时间转换</span>
-    </h1>
+    <h1><span class="title">时间转换</span></h1>
     <p class="lead">Unix 时间戳与日期互转：自动识别秒 / 毫秒与日期字符串，支持批量转换、多格式输出与常用时区对照。</p>
 
     <!-- 当前时间 -->
@@ -668,7 +641,7 @@
             当前时间
         </h2>
         <p class="hint" style="margin-top:0">按本地时钟分解的当前时刻（年 → 毫秒），与页眉时间戳同步刷新。</p>
-        <div class="seq-grid" id="seqGrid" aria-live="polite"></div>
+        <div class="seq-grid" id="seqGrid" role="timer"></div>
         <p class="seq-meta" id="seqMeta"></p>
     </section>
 
@@ -842,7 +815,7 @@
             批量转换
         </h2>
         <p class="hint" style="margin-top:0">每行一个时间戳（≤11 位秒 / ≥12 位毫秒自动识别）或日期字符串，一键全部转换。</p>
-        <textarea id="batchInput" placeholder="1713206400&#10;1713206400000&#10;2025-04-15 12:00:00" spellcheck="false"></textarea>
+        <textarea aria-label="批量时间戳或日期" id="batchInput" placeholder="1713206400&#10;1713206400000&#10;2025-04-15 12:00:00" spellcheck="false"></textarea>
         <div class="row" style="margin-top:0.85rem">
             <button type="button" class="btn" id="btnBatch">
                 <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
@@ -856,7 +829,7 @@
     <footer>
         在浏览器中运行，无需联网；解析依赖本机时区。若文本无时区信息，按本地时间理解。
     </footer>
-</div>
+</main>
 
 <script>
     (function () {
@@ -978,7 +951,7 @@
         /* 相对时间：Intl.RelativeTimeFormat */
         var rtf = null;
         try {
-            rtf = new Intl.RelativeTimeFormat("zh-CN", { numeric: "auto" });
+            rtf = new Intl.RelativeTimeFormat(document.documentElement.lang, { numeric: "auto" });
         } catch (e) {}
 
         function fmtRelative(ms) {
@@ -1004,7 +977,7 @@
 
         function fmtWeekday(d) {
             try {
-                return d.toLocaleDateString("zh-CN", { weekday: "long" });
+                return d.toLocaleDateString(document.documentElement.lang, { weekday: "long" });
             } catch (e) {
                 return ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"][d.getDay()];
             }
@@ -1300,7 +1273,9 @@
         }
 
         function renderCalGrid() {
-            dtCalTitle.textContent = viewY + "年" + (viewM + 1) + "月";
+            dtCalTitle.textContent = new Date(viewY, viewM, 1).toLocaleDateString(
+                document.documentElement.lang, { year: "numeric", month: "long" }
+            );
             var cells = buildMonthCells(viewY, viewM);
             var now = new Date();
             dtCalGrid.innerHTML = cells.map(function (c) {
@@ -1332,6 +1307,7 @@
             renderCalGrid();
             dtPopover.hidden = false;
             dtTrigger.setAttribute("aria-expanded", "true");
+            dtPopover.scrollIntoView({ block: "nearest" });
         }
 
         dtCalGrid.addEventListener("click", function (e) {

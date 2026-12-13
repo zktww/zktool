@@ -31,10 +31,6 @@
         }
 
         /* ---------- 顶部 ---------- */
-        .top {
-            flex-shrink: 0;
-            margin-bottom: 1.1rem;
-        }
 
         .back svg { flex-shrink: 0; }
 
@@ -46,47 +42,8 @@
 
         .top-stat strong { color: var(--brand-2); font-weight: 600; }
 
-        h1 {
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            font-size: clamp(1.35rem, 4vw, 1.8rem);
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 0.35rem;
-        }
-
-        h1 .grad {
-            color: var(--brand);
-        }
-
-        h1 svg { color: var(--brand-2); flex-shrink: 0; }
-
-        .lead {
-            flex-shrink: 0;
-            color: var(--text-2);
-            font-size: 0.92rem;
-            margin-bottom: 1.15rem;
-        }
 
         /* ---------- 工具栏 ---------- */
-        .toolbar {
-            flex-shrink: 0;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.55rem;
-            margin-bottom: 0.9rem;
-            padding: 0.65rem 0.75rem;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            backdrop-filter: blur(8px);
-            box-shadow: var(--shadow-sm);
-        }
-
-        .toolbar .grow { flex: 1; min-width: 0.25rem; }
 
         .btn {
             display: inline-flex;
@@ -182,29 +139,6 @@
             color: var(--brand);
         }
 
-        body.jf-fullscreen { overflow: hidden; }
-        body.jf-fullscreen .wrap {
-            position: fixed;
-            inset: 0;
-            z-index: 900;
-            max-width: none;
-            height: 100dvh;
-            padding: 0.85rem clamp(0.9rem, 2vw, 1.4rem);
-            background: var(--bg);
-            overflow: hidden;
-        }
-        body.jf-fullscreen .top,
-        body.jf-fullscreen h1,
-        body.jf-fullscreen .lead,
-        body.jf-fullscreen .hint,
-        body.jf-fullscreen footer {
-            display: none;
-        }
-        body.jf-fullscreen .split {
-            flex: 1;
-            height: auto;
-            min-height: 0;
-        }
 
         .pane {
             display: flex;
@@ -230,13 +164,6 @@
             min-height: 2.85rem;
         }
 
-        .pane-title {
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            letter-spacing: 0.12em;
-            color: var(--text-3);
-            font-weight: 700;
-        }
 
         .tabs { display: inline-flex; gap: 0.25rem; }
 
@@ -539,12 +466,7 @@
                 padding-top: max(0.85rem, env(safe-area-inset-top));
                 padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
             }
-            .top { align-items: flex-start; }
             .top-stat { width: 100%; }
-            .toolbar { align-items: stretch; }
-            .toolbar .grow { display: none; }
-            .btn, .field, .chk { flex: 1 1 8rem; justify-content: center; }
-            .field select { flex: 1; min-width: 0; }
             .split { grid-template-columns: 1fr; height: auto; min-height: 0; }
             .pane { min-height: 300px; }
             textarea, pre.out-text, .out-tree { min-height: 240px; }
@@ -561,7 +483,7 @@
 <body data-zk-manual>
 <div class="bg-fx" aria-hidden="true"></div>
 
-<div class="wrap">
+<main class="wrap">
     <div class="top">
         <a class="back" href="../../">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
@@ -570,10 +492,7 @@
         <p class="top-stat" id="statLine" aria-live="polite">输入 <strong>0</strong> 字符</p>
     </div>
 
-    <h1>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12.5 8 15l2 2.5"/><path d="m14 12.5 2 2.5-2 2.5"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/></svg>
-        <span class="grad">JSON 格式化与校验</span>
-    </h1>
+    <h1><span class="title">JSON 格式化与校验</span></h1>
     <p class="lead">校验、美化、压缩 JSON；支持语法高亮、树形视图、错误精确定位、转义与统计信息，输入自动保存。</p>
 
     <div class="toolbar" role="toolbar" aria-label="操作">
@@ -682,7 +601,7 @@
     <p class="hint">快捷键：<kbd>Ctrl</kbd> + <kbd>Enter</kbd> 美化当前输入 · 输入内容自动保存至本地，刷新不丢失。</p>
 
     <footer>仅使用浏览器原生 <code>JSON.parse</code>，数据全程本地处理，不上传服务器；不支持 JSON5 / 尾逗号等非标准语法。</footer>
-</div>
+</main>
 
 <script>
     (function () {

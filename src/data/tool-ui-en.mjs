@@ -1,5 +1,6 @@
 // Tool-scoped visible copy. Short fragments must not affect other tools or code.
 export const attributeUiEn = {
+  '哈希输入文本': 'Text to hash', '批量时间戳或日期': 'Timestamps or dates, one per line',
   '明文或密文': 'Plaintext or ciphertext', '加密：输入任意明文&#10;解密：粘贴 zkaes1: 开头的密文...': 'Encrypt: enter plaintext&#10;Decrypt: paste ciphertext starting with zkaes1:...', '输入加密/解密密码': 'Enter the encryption/decryption password',
   '八进制权限': 'Octal permissions', '如 192.168.1.100': 'For example: 192.168.1.100', '应用当前示例': 'Apply this example', '单位 A 相对长度': 'Relative length in unit A', '单位 B 相对长度': 'Relative length in unit B',
   '粘贴 curl 命令': 'Paste a curl command', '搜索：红心、笑哭了、thumb、rocket、🇨🇳…': 'Search: heart, laugh, thumb, rocket, 🇨🇳…', '搜索 Emoji': 'Search emoji', '清空搜索': 'Clear search', '清空最近使用': 'Clear recent emoji',
@@ -12,6 +13,11 @@ export const attributeUiEn = {
 };
 
 export const toolUiEn = {
+  'markdown-preview': {
+    '| 功能 | 说明 | 状态 |': '| Feature | Description | Status |',
+    '| 已完成 |': '| Complete |', '"你好，"': '"Hello, "'
+  },
+  'regex-tester': { '联系 test@example.com 或 hello@zktool.dev': 'Contact test@example.com or hello@zktool.dev' },
   'hash-tool': {
     '排查 SHA-256 不一致：末尾换行': 'Diagnose a SHA-256 mismatch: the trailing newline',
     '点击「试算 abc」，对照下面两行。只在 c 后按一次回车，不要添加空格。': 'Choose Try abc and compare the two digests below. Press Enter once after the c without adding spaces.',
@@ -491,6 +497,37 @@ export const toolUiEn = {
 // Runtime messages stay tool-scoped too; do not apply these short words to data
 // algorithms such as formal Chinese currency conversion.
 export const toolScriptEn = {
+  'mermaid-editor': {
+    '第 ': 'Line ', ' 行 · ': ' lines · ', ' 行"': '"', ' 字符': ' characters',
+    '等待输入': 'Waiting for input', '渲染中…': 'Rendering…', '已渲染 · ': 'Rendered · ',
+    '语法错误': 'Syntax error', '退出全屏 (Esc)': 'Exit full screen (Esc)',
+    '全屏预览 (Esc 退出)': 'Full-screen preview (Esc to exit)',
+    '请先渲染一个图表': 'Render a diagram first', 'SVG 已下载': 'SVG downloaded',
+    'PNG 已下载': 'PNG downloaded', 'PNG 导出失败，请改用 SVG': 'PNG export failed. Try SVG instead.',
+    '复制失败': 'Copy failed', '代码已复制': 'Code copied', '没有可分享的内容': 'Nothing to share',
+    '分享链接已复制': 'Share link copied', '库加载失败': 'Could not load library',
+    'Mermaid 库加载失败，请检查网络连接后刷新页面': 'Could not load Mermaid. Check your connection and reload.',
+    '用户访问': 'Visit site', '是否已登录': 'Signed in', '|是|': '|Yes|', '|否|': '|No|',
+    '显示主页': 'Show home page', '跳转登录': 'Go to sign-in page', '输入账号密码': 'Enter credentials',
+    '验证成功': 'Valid credentials', '提示错误': 'Show error', '用户操作': 'Use app', '退出登录': 'Sign out',
+    '浏览器': 'Browser', '服务器': 'Server', '数据库': 'Database', '查询用户': 'Find user',
+    '返回用户信息': 'Return user info', '查询用户详情': 'Fetch profile', '返回用户详情': 'Return profile',
+    '用户数据': 'User data', '动物': 'Animal', '名称': 'name', '年龄': 'age', '发出叫声': 'makeSound',
+    '狗': 'Dog', '品种': 'breed', '捡球': 'fetch', '吠叫': 'bark', '猫': 'Cat', '毛色': 'coatColor',
+    '呼噜': 'purr', '抓挠': 'scratch', '主人': 'Owner', '姓名': 'name', '领养': 'adopt', '拥有': 'owns',
+    '待处理': 'Pending', '进行中': 'Active', '开始处理': 'Start', '已完成': 'Completed', '处理完成': 'Finish',
+    '已挂起': 'Paused', '暂停': 'Pause', '恢复': 'Resume', '已取消': 'Canceled', '取消': 'Cancel',
+    '用户': 'Customer', '订单': 'Order', '下单': 'places', '订单项': 'OrderItem', '包含': 'contains',
+    '商品': 'Product', '关联': 'appears_in', '邮箱': 'email', '创建时间': 'createdAt', '数量': 'quantity',
+    '标题': 'title', '价格': 'price', '用户id': 'customerId', '订单id': 'orderId', '商品id': 'productId',
+    '项目开发计划': 'Project plan', '需求阶段': 'Requirements', '需求调研': 'Research', '需求评审': 'Review',
+    '设计阶段': 'Design', '原型设计': 'Prototype', 'UI 设计': 'UI design', '开发阶段': 'Development',
+    '前端开发': 'Frontend', '后端开发': 'Backend', '测试阶段': 'Testing', '集成测试': 'Integration tests',
+    '上线部署': 'Deploy', '编程语言使用占比': 'Language usage', '其他': 'Other',
+    '前端技术栈': 'Frontend stack', '基础': 'Basics', '框架': 'Frameworks', '工程化': 'Tooling',
+    '可视化': 'Visualization', '初始化': 'Initial commit', '功能-登录': 'Sign in', '功能-注册': 'Sign up',
+    '修复-闪退': 'Fix crash'
+  },
   'cert-decoder': {
     'DER 数据不完整（偏移 ': 'Incomplete DER data (offset ', '不支持多字节 tag': 'Multi-byte tags are not supported',
     '非法的 length 编码': 'Invalid length encoding', '长度越界：声明 ': 'Length out of bounds: ', ' 字节超出数据范围': ' bytes exceed the input',
@@ -513,6 +550,8 @@ export const toolScriptEn = {
     '）': ')', '，': ', '
   },
   'json-formatter': {
+    '格式化': 'Formatting', '开发工具': 'Developer tools', '语法高亮': 'Syntax highlighting',
+    '树形视图': 'Tree view', '错误定位': 'Error location', '嵌套第 5 层': 'Nested level 5',
     '检测到超出安全整数范围的大数，数值可能已丢失精度。': 'A number exceeds the safe-integer range and may have lost precision.',
     '请输入 JSON 文本。': 'Enter JSON text.', '解析失败（第 ': 'Parse failed (line ', ' 行，第 ': ', column ', ' 列）：': '): ', '\\n出错位置附近：…': '\\nNear the error: …',
     '解析失败：': 'Parse failed: ', '…（共 ': '… (total: ', ' 字符）': ' characters)', ' 项 ]': ' items ]', ' 键 }': ' keys }', '显示更多（剩余 ': 'Show more (remaining: ', ' 项）': ' items)',
@@ -534,6 +573,7 @@ export const toolScriptEn = {
   },
   'aes-tool': { '未知错误': 'Unknown error', '隐藏': 'Hide', '显示': 'Show' },
   'curl-parser': {
+    '张三': 'Alex', 'zhangsan@example.com': 'alex@example.com',
     '-k 跳过证书': '-k skip certificate validation', '-L 跟随跳转': '-L follow redirects', '（未识别）': '(unrecognized)', '方法: ': 'Method: ', 'Query 参数': 'Query parameters',
     '>名称<': '>Name<', '>值<': '>Value<', 'Basic 认证': 'Basic authentication', '表单字段（-F）': 'Form fields (-F)', '>字段<': '>Field<',
     ' 是文件字段（': ' is a file field (', '），请改为 File/Blob 对象': '); replace it with a File/Blob object',
@@ -548,11 +588,12 @@ export const toolScriptEn = {
   },
   'cron-tool': { '分钟': 'minute', '小时': 'hour', '日期': 'day of month', '月份': 'month', '星期': 'day of week' },
   'color-tool': { '无法识别颜色': 'Unrecognized color', 'AAA 通过': 'AAA pass', 'AA 通过': 'AA pass', '不达标': 'Fail', '普通正文（≥4.5:1）：': 'Normal text (≥4.5:1): ', '大字号（≥3:1）：': 'Large text (≥3:1): ' },
-  'json-diff': { '第 ': 'Line ', ' 行附近': ' nearby', ' 解析失败': ' parse failed', '新增': 'Added', '删除': 'Removed', '修改': 'Changed', '类型变化': 'Type changed', '(根)': '(root)', '共 ': 'Total: ', ' 条差异': ' differences', ' 项差异': ' differences' },
+  'json-diff': { '张三': 'Alex', '李四': 'Sam', '第 ': 'Line ', ' 行附近': ' nearby', ' 解析失败': ' parse failed', '新增': 'Added', '删除': 'Removed', '修改': 'Changed', '类型变化': 'Type changed', '(根)': '(root)', '共 ': 'Total: ', ' 条差异': ' differences', ' 项差异': ' differences' },
   'yaml-converter': { '第 ': 'Line ', ' 行第 ': ', column ', ' 列：': ': ', '数组（': 'array (', ' 项）': ' items)', '对象（': 'object (', ' 个键）': ' keys)', 'YAML 解析失败：': 'YAML parsing failed: ', '请输入 YAML 内容': 'Enter YAML content', '顶层类型：': 'Root type: ', '输入内容后自动校验 YAML 语法。': 'Enter content to validate YAML automatically.', '，顶层为 ': '; root type: ' },
   'url-codec': { '暂无参数': 'No parameters', '未识别到查询参数': 'No query parameters found', '没有可解析的查询参数': 'No query parameters to parse', '已解析 ': 'Parsed ', ' 个参数': ' parameters', '已使用 encodeURIComponent 编码': 'Encoded with encodeURIComponent', '解码完成': 'Decoded', '解码失败：': 'Decoding failed: ' },
   'base64-converter': { '未识别到 \\\\u 转义序列': 'No Unicode escape sequence found', '完成': 'Done' },
   'device-info': {
+    '"（"': '" ("', '"）"': '")"', '"【"': '"["', '"】"': '"]"',
     '不支持': 'Unsupported', '未知': 'Unknown', ' 核': ' cores', ' GB（近似）': ' GB (approximate)', '精确（鼠标/触控板）': 'Fine (mouse/trackpad)', '粗糙（触屏）': 'Coarse (touch)', '无指针设备': 'No pointer device',
     '深色': 'Dark', '浅色': 'Light', ' / 省流量': ' / data saver', '在线': 'Online', '离线': 'Offline', '已启用': 'Enabled', '已禁用': 'Disabled', ' / 充电中': ' / charging', ' / 未充电': ' / not charging', '读取失败': 'Read failed', 'zktool 设备信息（': 'zktool device information (', '全部信息已复制到剪贴板': 'All information copied', '"是"': '"Yes"', '"否"': '"No"'
   },
@@ -949,6 +990,8 @@ export const toolScriptEn = {
     '）': ')'
   },
   'emoji-tool': {
+    '嘿嘿': 'Grinning face', '笑哭了': 'Face with tears of joy', '喜笑颜开': 'Smiling face with hearts',
+    '花痴': 'Heart eyes', '想一想': 'Thinking face', '拇指向上': 'Thumbs up', '拉炮彩带': 'Party popper', '红心': 'Red heart',
     '笑脸与情感': 'Smileys & Emotion',
     '人物与身体': 'People & Body',
     '动物与自然': 'Animals & Nature',
@@ -1132,6 +1175,7 @@ export const toolScriptEn = {
     '字符集 ': 'Charset '
   },
   'regex-tester': {
+    '联系 test@example.com 或 hello@zktool.dev': 'Contact test@example.com or hello@zktool.dev',
     '（仅展示前 5000 处）': ' (showing first 5000 matches)',
     '匹配 ': 'Matched ',
     ' 处': ' occurrences'
@@ -1289,6 +1333,8 @@ export const toolScriptEn = {
     'CSV 转换要求输入为对象数组，例如': 'CSV conversion requires an array of objects, e.g.'
   },
   'timestamp-converter': {
+    '"年"': '"Year"', '"月"': '"Month"', '"日"': '"Day"', '"时"': '"Hour"',
+    '"分"': '"Min"', '"秒"': '"Sec"', '"毫秒"': '"ms"',
     '北京': 'Beijing', '东京': 'Tokyo', '伦敦': 'London', '纽约': 'New York', '洛杉矶': 'Los Angeles',
     '星期日': 'Sunday', '星期一': 'Monday', '星期二': 'Tuesday', '星期三': 'Wednesday',
     '星期四': 'Thursday', '星期五': 'Friday', '星期六': 'Saturday',

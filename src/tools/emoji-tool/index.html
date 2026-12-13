@@ -30,28 +30,6 @@
 
         .stat strong { color: var(--brand-2); font-weight: 600; }
 
-        h1 {
-            font-size: clamp(1.45rem, 4vw, 2rem);
-            font-weight: 700;
-            letter-spacing: -0.02em;
-            margin-bottom: 0.45rem;
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-        }
-
-        h1 .grad {
-            color: var(--brand);
-        }
-
-        h1 svg { color: var(--brand-2); flex: none; }
-
-        .lead {
-            color: var(--text-2);
-            font-size: 0.93rem;
-            margin-bottom: 1.3rem;
-            max-width: 56em;
-        }
 
         .lead code {
             font-family: var(--mono);
@@ -293,11 +271,6 @@
             display: inline-flex;
             align-items: center;
             gap: 0.45rem;
-            font-size: 0.78rem;
-            font-weight: 600;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: var(--text-2);
         }
 
         .section-title svg { color: var(--brand-2); }
@@ -647,7 +620,6 @@
                 padding-top: max(1rem, env(safe-area-inset-top));
                 padding-bottom: max(2rem, env(safe-area-inset-bottom));
             }
-            .top { align-items: flex-start; }
             .stat { display: none; }
             .tone-hint { display: none; }
             .panel { padding: 0.95rem; border-radius: 14px; }
@@ -672,7 +644,7 @@
 <body>
 <div class="bg-fx" aria-hidden="true"></div>
 
-<div class="wrap">
+<main class="wrap">
     <div class="top">
         <a class="back" href="../../">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
@@ -681,10 +653,7 @@
         <p class="stat" id="statLine" aria-live="polite"><strong>—</strong></p>
     </div>
 
-    <h1>
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>
-        <span class="grad">Emoji 符号库</span>
-    </h1>
+    <h1><span class="title">Emoji 符号库</span></h1>
     <p class="lead">
         按主题分类浏览，点击即可复制到剪贴板；hover 星标可收藏，右键 / 长按查看 Unicode 详情（触屏在详情里收藏）。Emoji 列表来自
         <code>unicode-emoji-json</code>，中文名称与关键词来自 Unicode CLDR <code>annotations/zh</code>。
@@ -751,7 +720,7 @@
             若分组或中文注释 CDN 不可用，会尽量用英文名显示；完全失败时仅显示内置示例，刷新页面可重新加载。
         </span>
     </p>
-</div>
+</main>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><span class="t-text">已复制</span><span class="t-emoji"></span></div>
 

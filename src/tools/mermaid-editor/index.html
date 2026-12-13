@@ -37,47 +37,7 @@
             vertical-align: -0.12em;
         }
 
-        /* ---------- 顶部 ---------- */
-        .top {
-            flex-shrink: 0;
-            margin-bottom: 1.1rem;
-        }
-
-        h1 {
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            gap: 0.55rem;
-            margin-bottom: 0.35rem;
-            font-size: clamp(1.38rem, 3.2vw, 1.82rem);
-            font-weight: 760;
-            letter-spacing: -0.02em;
-        }
-
-        h1 .title-grad {
-            color: var(--brand);
-        }
-
-        h1 svg.ic { color: var(--brand-2); }
-
-        .lead {
-            flex-shrink: 0;
-            color: var(--text-2);
-            font-size: 0.9rem;
-            margin-bottom: 1rem;
-        }
-
         /* ---------- 工具栏 ---------- */
-        .toolbar {
-            flex-shrink: 0;
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 0.55rem;
-            margin-bottom: 0.8rem;
-        }
-
-        .toolbar .grow { flex: 1; min-width: 0; }
 
         .field {
             display: inline-flex;
@@ -208,28 +168,6 @@
             color: var(--brand);
         }
 
-        body.mm-fullscreen { overflow: hidden; }
-        body.mm-fullscreen .wrap {
-            position: fixed;
-            inset: 0;
-            z-index: 900;
-            max-width: none;
-            height: 100dvh;
-            padding: 0.85rem clamp(0.9rem, 2vw, 1.4rem);
-            background: var(--bg);
-            overflow: hidden;
-        }
-        body.mm-fullscreen .top,
-        body.mm-fullscreen h1,
-        body.mm-fullscreen .lead,
-        body.mm-fullscreen footer {
-            display: none;
-        }
-        body.mm-fullscreen .split {
-            flex: 1;
-            height: auto;
-            min-height: 0;
-        }
 
         .divider {
             cursor: col-resize;
@@ -276,6 +214,7 @@
         .pane-head {
             flex-shrink: 0;
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 0.5rem;
             padding: 0.45rem 0.75rem;
@@ -288,17 +227,21 @@
             display: inline-flex;
             align-items: center;
             gap: 0.4rem;
-            font-size: 0.72rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-2);
-            font-weight: 600;
             white-space: nowrap;
         }
 
         .pane-title svg.ic { color: var(--brand-1); font-size: 0.95rem; }
 
         .pane-head .spacer { flex: 1; }
+        .preview-pane { container-type: inline-size; }
+        @container (max-width: 510px) {
+            .pane-head { gap: 0.35rem; padding: 0.5rem; justify-content: space-between; }
+            .pane-head .spacer { flex: 0 0 100%; height: 0; }
+            .pane-head .ibtn { width: 2.25rem; height: 2.25rem; }
+        }
+        @media (max-width: 640px) {
+            .gutter pre { font-size: max(1rem, 16px); }
+        }
 
         .char-count {
             font-family: var(--mono);
@@ -559,11 +502,6 @@
                 height: auto;
                 padding-top: max(0.85rem, env(safe-area-inset-top));
             }
-            .top { align-items: flex-start; }
-            .toolbar { align-items: stretch; }
-            .toolbar .grow { display: none; }
-            .field, .btn { flex: 1 1 9rem; justify-content: center; }
-            .field select { flex: 1; min-width: 0; }
 
             .split {
                 grid-template-columns: 1fr;
@@ -588,7 +526,7 @@
 <body data-zk-manual>
 <div class="bg-fx" aria-hidden="true"></div>
 
-<div class="wrap">
+<main class="wrap">
     <div class="top">
         <a class="back" href="../../">
             <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg>
@@ -596,10 +534,7 @@
         </a>
     </div>
 
-    <h1>
-        <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
-        <span class="title-grad">Mermaid 图表编辑器</span>
-    </h1>
+    <h1><span class="title">Mermaid 图表编辑器</span></h1>
     <p class="lead">左侧编写 Mermaid 语法，右侧实时渲染；内容自动保存在本地，支持模板库、缩放平移、URL 分享与导出。</p>
 
     <div class="toolbar" role="toolbar" aria-label="操作">
@@ -725,7 +660,7 @@
         <span>基于 <code>mermaid.js</code>，支持流程图、时序图、类图、状态图、ER 图、甘特图、饼图、思维导图等。</span>
         <span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> 立即渲染 · <kbd>Ctrl</kbd>+<kbd>S</kbd> 下载 SVG · <kbd>Tab</kbd> 缩进 · 滚轮缩放预览 · 拖拽平移</span>
     </footer>
-</div>
+</main>
 
 <div class="toast" id="toast" aria-live="polite"></div>
 

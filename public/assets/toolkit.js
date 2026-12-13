@@ -372,11 +372,11 @@
             html += "<div class='zk-nav-g'>" + g.title + "</div>";
             list.forEach(function (it) {
                 var cur = PAGE.indexOf(it.path.replace(/\/$/, "")) !== -1;
-                html += "<a role='menuitem' href='" + localeRoot + it.path + "'" + (cur ? " aria-current='page'" : "") + ">" + it.name + "</a>";
+                html += "<a role='menuitem' tabindex='-1' href='" + localeRoot + it.path + "'" + (cur ? " aria-current='page'" : "") + ">" + it.name + "</a>";
             });
         });
         navMenu.innerHTML = html;
-        // Anchor to the header, not the button group (which wraps on mobile).
+        // Position the menu relative to the full header, even on narrow screens.
         anchor.closest(".top").appendChild(navMenu);
         anchor.setAttribute("aria-expanded", "true");
         anchor.setAttribute("aria-controls", navMenu.id);
@@ -397,6 +397,7 @@
         function onKey(e) {
             if (!navMenu) return;
             if (e.key === "Escape") { closeNavMenu(); anchor.focus(); return; }
+            if (e.key === "Tab") { closeNavMenu(); anchor.focus(); return; }
             var mis = Array.prototype.slice.call(navMenu.querySelectorAll("[role=menuitem]"));
             var idx = mis.indexOf(document.activeElement), to = null;
             if (e.key === "ArrowDown") to = mis[(idx + 1) % mis.length];
@@ -680,6 +681,7 @@
         var cur = activeSelect;
         activeSelect = null;
         cur.btn.setAttribute("aria-expanded", "false");
+        cur.btn.removeAttribute("aria-controls");
         if (cur.pop && cur.pop.parentNode) cur.pop.parentNode.removeChild(cur.pop);
         document.removeEventListener("mousedown", cur.onDocDown, true);
         document.removeEventListener("keydown", cur.onKeyDown, true);
@@ -741,6 +743,7 @@
             var idx = sel.selectedIndex;
             var picked = (idx >= 0 && idx < opts.length) ? opts[idx] : (opts[0] || null);
             labelSpan.textContent = picked ? picked.textContent : "";
+            btn.title = labelSpan.textContent;
             if (activeSelect && activeSelect.sel === sel) {
                 if (sel.disabled || !opts.length) closeActiveSelect(false);
                 else activeSelect.rebuild();
@@ -801,8 +804,17 @@
 
             var listEl = document.createElement("div");
             listEl.className = "zk-select-list";
+            // Only one popup is mounted at a time.
+            listEl.id = "zk-select-list";
+            listEl.tabIndex = -1;
             listEl.setAttribute("role", "listbox");
-            if (btn.getAttribute("aria-label")) listEl.setAttribute("aria-label", btn.getAttribute("aria-label"));
+            listEl.setAttribute("aria-label", btn.getAttribute("aria-label") || text("Options", "选项"));
+            btn.setAttribute("aria-controls", listEl.id);
+            if (searchInput) {
+                searchInput.setAttribute("role", "combobox");
+                searchInput.setAttribute("aria-expanded", "true");
+                searchInput.setAttribute("aria-controls", listEl.id);
+            }
             pop.appendChild(listEl);
 
             var enabledButtons = [];
@@ -813,6 +825,11 @@
                 if (nextIdx < 0) nextIdx = enabledButtons.length - 1;
                 if (nextIdx >= enabledButtons.length) nextIdx = 0;
                 activeIdx = nextIdx;
+                var current = enabledButtons[activeIdx];
+                if (current) {
+                    listEl.setAttribute("aria-activedescendant", current.id);
+                    if (searchInput) searchInput.setAttribute("aria-activedescendant", current.id);
+                }
                 enabledButtons.forEach(function (b, i) {
                     b.classList.toggle("is-active", i === activeIdx);
                 });
@@ -836,6 +853,8 @@
                 var item = document.createElement("button");
                 item.type = "button";
                 item.className = "zk-select-opt";
+                item.id = "zk-select-option-" + optIdx;
+                item.tabIndex = -1;
                 item.setAttribute("role", "option");
                 var isSelected = optIdx === sel.selectedIndex;
                 item.setAttribute("aria-selected", isSelected ? "true" : "false");
@@ -880,6 +899,8 @@
             function buildList() {
                 var q = searchInput ? searchInput.value.trim().toLowerCase() : "";
                 listEl.innerHTML = "";
+                listEl.removeAttribute("aria-activedescendant");
+                if (searchInput) searchInput.removeAttribute("aria-activedescendant");
                 enabledButtons = [];
                 activeIdx = -1;
                 var allOpts = Array.prototype.slice.call(sel.options);
@@ -969,7 +990,7 @@
 
             function onKeyDown(e) {
                 if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeActiveSelect(true); return; }
-                if (e.key === "Tab") { closeActiveSelect(false); return; }
+                if (e.key === "Tab") { closeActiveSelect(true); return; }
                 if (e.key === "ArrowDown") { e.preventDefault(); setHighlight(activeIdx + 1, true); return; }
                 if (e.key === "ArrowUp") { e.preventDefault(); setHighlight(activeIdx - 1, true); return; }
                 if (e.key === "Home" && (!searchInput || !searchInput.value)) { e.preventDefault(); setHighlight(0, true); return; }
@@ -997,9 +1018,9 @@
             if (activeIdx >= 0 && enabledButtons[activeIdx] && enabledButtons[activeIdx].scrollIntoView) {
                 enabledButtons[activeIdx].scrollIntoView({ block: "nearest" });
             }
-            if (searchInput && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
-                try { searchInput.focus({ preventScroll: true }); } catch (e) { searchInput.focus(); }
-            }
+            var focusTarget = searchInput && window.matchMedia && window.matchMedia("(pointer: fine)").matches
+                ? searchInput : listEl;
+            focusTarget.focus({ preventScroll: true });
 
             activeSelect = {
                 sel: sel,
@@ -1042,6 +1063,15 @@
     }
 
     function init() {
+        // Preserve any shared input encoded in the URL fragment.
+        var skip = document.querySelector(".zk-skip");
+        if (skip) skip.addEventListener("click", function (event) {
+            var target = document.getElementById("tool-workspace");
+            if (!target) return;
+            event.preventDefault();
+            target.focus({ preventScroll: true });
+            target.scrollIntoView({ block: "start" });
+        });
         var fromShare = manual() ? /^#(code|zk)=/.test(location.hash) : zkShare.restore();
         if (!fromShare) {
             /* 管道数据（一次性 sessionStorage，不落盘 localStorage）或 PWA share_target 的 ?text= 参数，注入首个输入区 */

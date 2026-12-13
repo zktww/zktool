@@ -55,7 +55,7 @@
                 <label class="grow">最大边长<select id="maxSize"><option value="0">不缩放</option><option value="2560">2560px</option><option value="1920">1920px</option><option value="1280">1280px</option><option value="800">800px</option></select></label>
             </div>
             <div class="row quality-row">
-                <label class="grow">质量 <output id="qOut">80</output>%<input id="quality" type="range" min="10" max="100" step="5" value="80" /></label>
+                <label class="grow" for="quality">质量 <output id="qOut" for="quality">80</output>%<input id="quality" type="range" min="10" max="100" step="5" value="80" /></label>
             </div>
             <div class="row"><button class="btn primary" id="convert" disabled>压缩转换</button><button class="btn" id="download" disabled>下载结果</button><span class="hint" id="status" aria-live="polite"></span></div>
         </section>

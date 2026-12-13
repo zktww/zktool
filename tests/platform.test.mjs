@@ -248,6 +248,7 @@ test('toolkit custom select enhances native selects, filters long lists, and dis
     set innerHTML(v) { this._html = v; if (v === '') this.children = []; }
     get innerHTML() { return this._html; }
     setAttribute(k, v) { this.attributes.set(k, String(v)); }
+    removeAttribute(k) { this.attributes.delete(k); }
     getAttribute(k) { return this.attributes.get(k) ?? null; }
     hasAttribute(k) { return this.attributes.has(k); }
     appendChild(child) {

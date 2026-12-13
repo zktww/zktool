@@ -124,7 +124,7 @@
     ];
 
     function fmtValue(key, v) {
-        if (v instanceof Date) return v.toLocaleString("zh-CN");
+        if (v instanceof Date) return v.toLocaleString(document.documentElement.lang);
         if (key === "ExposureTime" && typeof v === "number") return v >= 1 ? v + " s" : "1/" + Math.round(1 / v) + " s";
         if (key === "FNumber" && typeof v === "number") return "f/" + v;
         if ((key === "FocalLength" || key === "FocalLengthIn35mmFormat") && typeof v === "number") return v + " mm";

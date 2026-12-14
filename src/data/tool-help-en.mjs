@@ -10,7 +10,7 @@ export const toolHelpEn = {
     ]
   },
   'json-formatter': {
-    title: 'JSON Formatter & Validator - Online JSON Beautifier & Tree View | zktool',
+    title: 'JSON Formatter & Validator - Online Beautifier, Tree View | zktool',
     intro: 'Validate, pretty-print, minify, sort keys, escape, and inspect JSON payloads with syntax highlighting and an interactive collapsible tree view. Built on native browser JSON.parse with exact line-and-column error pinpointing and big-integer precision warnings; your payloads never leave your device.',
     faqs: [
       ['Why does valid JavaScript object syntax fail JSON validation?', 'Strict RFC 8259 JSON requires double-quoted keys and strings, forbids trailing commas, and does not allow comments, undefined, or single quotes.'],
@@ -19,7 +19,7 @@ export const toolHelpEn = {
     ]
   },
   'emoji-tool': {
-    title: 'Emoji Picker & Unicode Copy Tool - Browse, Skin Tones & Codes | zktool',
+    title: 'Emoji Picker & Unicode Copy - Skin Tones, Hex Codes | zktool',
     intro: 'Search and browse standard Unicode emojis by English or Chinese keywords, switch Fitzpatrick skin-tone modifiers, inspect hex code points and shortcodes, and copy characters with a single click. Favorites and recent picks are saved locally in your browser.',
     faqs: [
       ['Why does an emoji look different across Windows, macOS, iOS, and Android?', 'Unicode standardizes only the abstract code point and meaning, while each operating system ships its own color emoji font (Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji).'],
@@ -28,7 +28,7 @@ export const toolHelpEn = {
     ]
   },
   'mermaid-editor': {
-    title: 'Mermaid Live Editor - Online Flowchart & Sequence Diagram Maker | zktool',
+    title: 'Mermaid Live Editor - Flowchart & Sequence Diagram Maker | zktool',
     intro: 'Write and preview Mermaid diagrams in real time, including flowcharts, sequence diagrams, class diagrams, state machines, ER models, Gantt charts, and mind maps. Includes starter templates, pan-and-zoom canvas controls, URL state sharing, and crisp SVG or high-DPI PNG export.',
     faqs: [
       ['Should I export SVG or PNG for documentation?', 'Export SVG for web pages, wikis, and PDFs where infinite vector sharpness matters; export PNG when pasting into slide decks, chat apps, or issue trackers that block inline SVG.'],
@@ -37,7 +37,7 @@ export const toolHelpEn = {
     ]
   },
   'url-codec': {
-    title: 'URL Encoder & Decoder - Online Percent-Encoding & Query Parser | zktool',
+    title: 'URL Encoder & Decoder - Percent-Encoding, Query Parser | zktool',
     intro: 'Encode and decode URLs and URI components with full UTF-8 safety, inspect query strings in a structured key-value table, and convert between URLSearchParams strings and JSON objects. Ideal for debugging webhook callbacks, OAuth redirects, and API query parameters.',
     faqs: [
       ['What is the difference between encodeURI and encodeURIComponent?', 'encodeURI preserves reserved URL delimiters (: / ? # & =) so a full URL stays intact, whereas encodeURIComponent encodes delimiters too and should be used on individual query parameter values.'],
@@ -46,7 +46,7 @@ export const toolHelpEn = {
     ]
   },
   'base64-converter': {
-    title: 'Base64 Encoder & Decoder - UTF-8 Text, Hex & Unicode Converter | zktool',
+    title: 'Base64 Encoder & Decoder - UTF-8 Text, Hex, Unicode | zktool',
     intro: 'Encode and decode UTF-8 text to and from Base64, hexadecimal byte strings, and \\uXXXX Unicode escape sequences without garbling multi-byte characters or emojis. Displays live character and UTF-8 byte counts entirely in your browser.',
     faqs: [
       ['Why does window.btoa() throw an error on non-ASCII text?', 'Native btoa() only accepts Latin-1 single-byte characters. This tool encodes strings to UTF-8 bytes via TextEncoder first so CJK text and emojis round-trip cleanly.'],
@@ -55,7 +55,7 @@ export const toolHelpEn = {
     ]
   },
   'regex-tester': {
-    title: 'Regex Tester & Debugger - Live JavaScript Regular Expression Tool | zktool',
+    title: 'Regex Tester & Debugger - Live JavaScript RegExp Tool | zktool',
     intro: 'Test and debug JavaScript regular expressions in real time with visual match highlighting, numbered and named capture group inspection, flag toggles (g, i, m, s, u), replacement preview, and catastrophic-backtracking timeout protection.',
     faqs: [
       ['Why does my PCRE or Python regex behave differently here?', 'This tester runs on the standard ECMAScript (JavaScript) RegExp engine. Certain PCRE features like atomic groups or recursive patterns are not part of JavaScript RegExp.'],
@@ -64,7 +64,7 @@ export const toolHelpEn = {
     ]
   },
   'random-generator': {
-    title: 'UUID v4 & Password Generator - Secure Crypto Random String Tool | zktool',
+    title: 'UUID v4 & Password Generator - Secure Web Crypto Tool | zktool',
     intro: 'Generate cryptographically strong UUID v4 identifiers, high-entropy passwords, URL-safe API tokens, numeric PINs, and custom-alphabet strings in batches up to 200 items. Powered by browser Web Crypto (crypto.getRandomValues) with rejection sampling to eliminate modulo bias.',
     faqs: [
       ['Why use crypto.getRandomValues instead of Math.random()?', 'Math.random() is a predictable pseudo-random generator unsuitable for security credentials. Web Crypto draws from the operating system CSPRNG.'],
@@ -73,7 +73,7 @@ export const toolHelpEn = {
     ]
   },
   'cron-tool': {
-    title: 'Cron Expression Parser - Explain Crontab & Next 10 Run Times | zktool',
+    title: 'Cron Expression Parser - Crontab Guide & Next 10 Runs | zktool',
     intro: 'Parse standard 5-field Linux crontab expressions (minute, hour, day of month, month, day of week), inspect human-readable field breakdowns, and preview the exact next 10 scheduled execution timestamps in your local time zone.',
     faqs: [
       ['What are the five fields in a standard crontab expression?', 'From left to right: Minute (0–59), Hour (0–23), Day of Month (1–31), Month (1–12), and Day of Week (0–7, where both 0 and 7 represent Sunday).'],
@@ -82,7 +82,7 @@ export const toolHelpEn = {
     ]
   },
   'color-tool': {
-    title: 'Color Converter & WCAG Contrast Checker - HEX, RGB, HSL Shades | zktool',
+    title: 'Color Converter & WCAG Contrast Checker - HEX, RGB, HSL | zktool',
     intro: 'Convert colors seamlessly between HEX, RGB, and HSL notations, generate a 10-step tint-and-shade palette, and verify foreground/background contrast ratios against WCAG 2.1 AA and AAA accessibility thresholds for normal and large text.',
     faqs: [
       ['What contrast ratio is required for WCAG AA and AAA compliance?', 'WCAG 2.1 AA requires at least 4.5:1 for normal body text and 3:1 for large text (18pt+ or 14pt bold). AAA raises the bar to 7:1 for normal text and 4.5:1 for large text.'],
@@ -91,7 +91,7 @@ export const toolHelpEn = {
     ]
   },
   'text-diff': {
-    title: 'Online Text Diff Checker - Side-by-Side Line Comparison Tool | zktool',
+    title: 'Online Text Diff Checker - Side-by-Side Line Compare | zktool',
     intro: 'Compare two text snippets, configuration files, code blocks, or log outputs line by line to highlight added, removed, and unchanged lines. Runs 100% locally in your browser so proprietary source code and production configs never leave your machine.',
     faqs: [
       ['Are my config files or code snippets uploaded anywhere?', 'No. The LCS diff algorithm executes entirely inside your browser memory with zero server communication.'],
@@ -100,7 +100,7 @@ export const toolHelpEn = {
     ]
   },
   'hash-tool': {
-    title: 'Online Hash Calculator - MD5, SHA-1, SHA-256 & SHA-512 File Checksum | zktool',
+    title: 'Online Hash Calculator - MD5, SHA-1, SHA-256 & SHA-512 | zktool',
     intro: 'A digest is a fingerprint, not encrypted text. To check a download, drop the original file into the calculator, choose the same algorithm as the publisher, and compare the entire checksum with the value from a trusted source. No file upload is required.',
     faqs: [
       ['Can a SHA-256 or MD5 hash be decrypted back to the original text?', 'No. Cryptographic hash functions are one-way digests—not encryption. Anyone matching a hash uses precomputed rainbow tables or brute-force guessing.'],
@@ -109,7 +109,7 @@ export const toolHelpEn = {
     ]
   },
   'jwt-decoder': {
-    title: 'JWT Decoder & Verifier - Inspect Header, Payload & HS/RS/ES Signature | zktool',
+    title: 'JWT Decoder & Verifier - Inspect Claims, HS/RS/ES Keys | zktool',
     intro: 'Decode JSON Web Tokens (JWS) locally to inspect JOSE headers, payload claims, and human-readable exp/iat/nbf timestamps, and optionally verify HMAC (HS256/384/512), RSA (RS256/PS256), or ECDSA (ES256/384) signatures using Web Crypto without sending tokens over the network.',
     faqs: [
       ['Is pasting a production JWT into an online tool safe?', 'Never paste live bearer tokens into server-backed websites. This tool processes tokens strictly in local browser memory with draft saving disabled by default unless you opt in.'],
@@ -118,7 +118,7 @@ export const toolHelpEn = {
     ]
   },
   'json-converter': {
-    title: 'JSON Converter - JSON to YAML, TypeScript Interface, Go Struct & CSV | zktool',
+    title: 'JSON Converter - JSON to YAML, TypeScript, Go & CSV | zktool',
     intro: 'Transform JSON documents into clean YAML configs, TypeScript interfaces, Go struct definitions with json tags, or RFC 4180 CSV spreadsheets in one click. Everything runs locally in your browser for instant scaffolding and data export.',
     faqs: [
       ['What JSON structure is required for CSV export?', 'CSV conversion expects a top-level array of flat or consistent objects, such as [{"id":1,"name":"Ada"},{"id":2,"name":"Alan"}], where object keys become column headers.'],
@@ -127,7 +127,7 @@ export const toolHelpEn = {
     ]
   },
   'text-case': {
-    title: 'Case Converter & Line Sorter - camelCase, snake_case & Deduplicate | zktool',
+    title: 'Case Converter & Line Sorter - camelCase, snake_case | zktool',
     intro: 'Convert identifier naming styles between camelCase, PascalCase, snake_case, kebab-case, and CONSTANT_CASE, or clean up multi-line lists with A–Z / Z–A sorting, deduplication, line reversal, blank-line removal, and live character/line counts.',
     faqs: [
       ['How does word splitting handle mixed identifiers like getHTTPResponseCode?', 'The tokenizer detects boundaries between lowercase-to-uppercase transitions, acronym runs, underscores, hyphens, and spaces before rejoining words in your target convention.'],
@@ -136,7 +136,7 @@ export const toolHelpEn = {
     ]
   },
   'image-compressor': {
-    title: 'Online Image Compressor & Converter - Local WebP, JPEG & PNG Tool | zktool',
+    title: 'Image Compressor & Converter - Local WebP, JPEG, PNG | zktool',
     intro: 'Compress and convert images to WebP, JPEG, or PNG locally using the browser Canvas API, optionally downscaling maximum dimensions while comparing before-and-after file sizes side by side. Private photos and assets are never uploaded.',
     faqs: [
       ['Why did converting an image to PNG increase its file size?', 'PNG uses lossless compression and ignores the lossy quality slider. Photographs compress dramatically smaller in WebP or JPEG than in PNG.'],
@@ -145,7 +145,7 @@ export const toolHelpEn = {
     ]
   },
   'http-reference': {
-    title: 'HTTP Status Codes & MIME Types Cheat Sheet - 200, 301, 404, 502 | zktool',
+    title: 'HTTP Status Codes & MIME Types Reference - 1xx to 5xx | zktool',
     intro: 'Quickly search standard HTTP response status codes (1xx–5xx) with practical debugging hints alongside common Content-Type MIME mappings and file extensions. Click any status code or MIME string to copy it straight to your clipboard.',
     faqs: [
       ['What is the exact difference between 401 Unauthorized and 403 Forbidden?', '401 means unauthenticated—missing, invalid, or expired credentials. 403 means authenticated (or identity irrelevant) but lacking permission to access the resource.'],
@@ -154,7 +154,7 @@ export const toolHelpEn = {
     ]
   },
   'unicode-inspector': {
-    title: 'Zero-Width Character Decoder & Unicode Inspector - Steganography & Cleanup | zktool',
+    title: 'Zero-Width Character Decoder & Unicode Steganography | zktool',
     intro: 'Paste any text to automatically decode hidden zero-width steganography (compatible with 330k Unicode Steganography, zero-width-lib, binary zero-width, emoji variation selectors, and Unicode tag smuggling), inspect code points (U+XXXX) and UTF-8/UTF-16 byte sequences, strip invisible characters in one click, or hide your own secret message inside plain text locally.',
     faqs: [
       ['How does zero-width steganography work and how is it decoded?', 'Steganography tools convert each character of a secret message into base-4, base-5, or binary digits mapped to invisible characters (such as U+200C, U+200D, U+202C, and U+FEFF in 330k) and insert them into ordinary cover text. Pasting text here automatically tests common schemes and ranks readable decoded messages.'],
@@ -164,7 +164,7 @@ export const toolHelpEn = {
     ]
   },
   'sql-formatter': {
-    title: 'Online SQL Formatter & Beautifier - MySQL, PostgreSQL & Standard SQL | zktool',
+    title: 'Online SQL Formatter - MySQL, PostgreSQL & Standard SQL | zktool',
     intro: 'Beautify or minify complex SQL queries locally in your browser with support for Standard SQL, MySQL, MariaDB, PostgreSQL, SQLite, T-SQL, and BigQuery dialects, configurable indentation, and uppercase/lowercase keyword styling.',
     faqs: [
       ['Does formatting validate database table schemas or run my SQL?', 'No. The formatter parses lexical SQL structure purely for indentation and readability inside your browser without connecting to any database.'],
@@ -173,7 +173,7 @@ export const toolHelpEn = {
     ]
   },
   'yaml-converter': {
-    title: 'YAML to JSON Converter & YAML Validator - Online Syntax Checker | zktool',
+    title: 'YAML to JSON Converter & YAML Syntax Validator Online | zktool',
     intro: 'Convert seamlessly between YAML and JSON in both directions and validate YAML syntax as you type with exact line-and-column error reporting. Perfect for debugging Kubernetes manifests, GitHub Actions workflows, and Docker Compose files locally.',
     faqs: [
       ['Why does YAML reject Tab characters for indentation?', 'The YAML specification mandates spaces for indentation because tab stops vary across editors, which would make structural nesting ambiguous.'],
@@ -182,7 +182,7 @@ export const toolHelpEn = {
     ]
   },
   'curl-parser': {
-    title: 'cURL to Fetch, Python Requests & Go Converter - Online cURL Parser | zktool',
+    title: 'cURL to Fetch, Python & Go Converter - Online Parser | zktool',
     intro: 'Paste any cURL command (such as Copy as cURL from Chrome DevTools) to inspect its HTTP method, URL, query parameters, headers, cookies, Basic auth, and request body, and generate ready-to-run JavaScript fetch(), Python requests, and Go net/http snippets locally.',
     faqs: [
       ['Are Authorization headers or cookies in my pasted cURL saved or uploaded?', 'Never uploaded, and draft persistence is disabled by default on this sensitive tool so bearer tokens and session cookies are not written to localStorage unless you explicitly opt in.'],
@@ -191,7 +191,7 @@ export const toolHelpEn = {
     ]
   },
   'html-entities': {
-    title: 'HTML Entity Encoder & Decoder - Named, Decimal & Hex Reference | zktool',
+    title: 'HTML Entity Encoder & Decoder - Named, Decimal, Hex | zktool',
     intro: 'Convert reserved HTML characters (&, <, >, ", \') and non-ASCII symbols to and from named (&amp;, &copy;), decimal (&#169;), or hexadecimal (&#xA9;) HTML entities, complete with a searchable click-to-copy entity reference table.',
     faqs: [
       ['When should I use Encode (required only) vs. encoding all characters?', 'For normal HTML text and attributes, escaping only the five syntax-sensitive characters (& < > " \') keeps UTF-8 source readable while preventing markup breakage.'],
@@ -200,7 +200,7 @@ export const toolHelpEn = {
     ]
   },
   'keypair-generator': {
-    title: 'Online Ed25519, RSA & ECDSA Key Pair Generator - PEM, JWK & OpenSSH | zktool',
+    title: 'Ed25519, RSA & ECDSA Key Pair Generator - PEM, OpenSSH | zktool',
     intro: 'Generate asymmetric public/private key pairs directly in your browser using the Web Crypto API, supporting Ed25519, RSASSA-PKCS1-v1_5, RSA-PSS (2048/3072/4096-bit), and ECDSA (P-256, P-384, P-521) with one-click SPKI/PKCS#8 PEM, JWK, and OpenSSH authorized_keys export.',
     faqs: [
       ['Is my private key ever transmitted over the internet?', 'Never. Key generation uses native window.crypto.subtle.generateKey() inside your browser memory and works completely offline.'],
@@ -209,7 +209,7 @@ export const toolHelpEn = {
     ]
   },
   'markdown-preview': {
-    title: 'Online Markdown Editor & Live Preview - Styled HTML & Publisher Copy | zktool',
+    title: 'Online Markdown Editor & Live Preview - Rich HTML Copy | zktool',
     intro: 'Write GitHub-flavored Markdown with instant side-by-side live rendering, customizable typography themes and brand accent colors, Mac-style code blocks, external-link footnotes, distraction-free full-screen mode, and inline-styled HTML copy for rich-text publishers.',
     faqs: [
       ['Why does Copy to publisher inline CSS styles on every element?', 'Many rich-text CMS and newsletter editors strip <style> tags upon paste. Inlining computed styles directly onto HTML elements preserves typography, callouts, and code block formatting.'],
@@ -218,7 +218,7 @@ export const toolHelpEn = {
     ]
   },
   'timezone-planner': {
-    title: 'Time Zone Converter & Meeting Planner - PT, ET, UTC & World Clock | zktool',
+    title: 'Time Zone Converter & Meeting Planner - PT, ET, UTC | zktool',
     intro: 'Convert times and plan international meetings across Pacific Time (PT — PST/PDT), Eastern Time (ET), UTC, Beijing, London, Tokyo, and 19 global time zones. Switch any zone to be the base with one click, inspect live UTC offsets and DST status via the browser Intl API, and click cells on the 24-hour overlap timeline to pick a meeting slot.',
     faqs: [
       ['Does Pacific Time (PT) automatically switch between PST (UTC-8) and PDT (UTC-7)?', 'Yes. Pacific Time uses IANA zone America/Los_Angeles via Intl.DateTimeFormat, automatically applying PST (UTC-8) in winter and PDT (UTC-7) during Daylight Saving Time for the exact date you select.'],
@@ -227,7 +227,7 @@ export const toolHelpEn = {
     ]
   },
   'date-calculator': {
-    title: 'Date Difference Calculator - Business Days & Add/Subtract Dates | zktool',
+    title: 'Date Difference Calculator - Business Days, Add Dates | zktool',
     intro: 'Calculate the exact number of calendar days, Monday–Friday business days, weeks, and year-month-day intervals between any two dates, or add and subtract days, business days, weeks, months, and years from a base date.',
     faqs: [
       ['How do Include start date and Include end date affect the total?', 'By default, date difference measures elapsed days (end minus start, e.g., Jan 1 to Jan 2 = 1 day). Enabling both checkboxes counts inclusive span days (Jan 1 through Jan 2 = 2 days).'],
@@ -236,7 +236,7 @@ export const toolHelpEn = {
     ]
   },
   'docker-compose-converter': {
-    title: 'Docker Run to Docker Compose Converter - Online YAML Generator | zktool',
+    title: 'Docker Run to Docker Compose Converter - YAML Generator | zktool',
     intro: 'Convert a docker run command into a Compose service locally. The worked Nginx example shows how to preserve a loopback-only port binding and a read-only bind mount. Check any warnings before using the generated YAML.',
     faqs: [
       ['Are secrets passed via -e MYSQL_ROOT_PASSWORD=... safe here?', 'Commands are parsed 100% locally in your browser and draft persistence is off by default for privacy. For production Compose files, move inline secrets into a .env file or Docker secrets.'],
@@ -245,7 +245,7 @@ export const toolHelpEn = {
     ]
   },
   'rmb-uppercase': {
-    title: 'Chinese RMB Uppercase Amount Converter - Numeric to Formal Finance | zktool',
+    title: 'Chinese RMB Uppercase Converter - Formal Finance Amount | zktool',
     intro: 'Convert numeric Renminbi (CNY/RMB) figures up to 16 integer digits and 2 decimal places into formal Chinese financial uppercase numerals (yuan, jiao, fen, and whole-amount suffixes), or reverse-parse formal uppercase strings back to exact decimal numbers without floating-point rounding errors.',
     faqs: [
       ['Why do mainland Chinese invoices and contracts require formal uppercase numerals?', 'Formal financial characters have intricate stroke patterns designed to prevent forgery and manual alteration on checks, receipts, and contracts—unlike simple everyday numerals which are easy to modify.'],
@@ -263,7 +263,7 @@ export const toolHelpEn = {
     ]
   },
   'svg-optimizer': {
-    title: 'Online SVG Optimizer & Minifier - Clean SVG & Data URI Converter | zktool',
+    title: 'Online SVG Optimizer & Minifier - Clean SVG, Data URI | zktool',
     intro: 'Minify and clean up SVG vector files locally by stripping XML comments, editor metadata (Inkscape, Sodipodi, Illustrator), empty groups, and excessive coordinate decimals while previewing visual output on checkerboard/light/dark backgrounds and generating CSS-ready Data URIs.',
     faqs: [
       ['Why is URL-encoded SVG Data URI smaller than Base64?', 'SVG is already plain UTF-8 text. Percent-encoding only minimal characters (#, <, >, ") keeps CSS background-image Data URIs ~25% smaller and Gzip-friendlier than Base64 encoding.'],
@@ -290,7 +290,7 @@ export const toolHelpEn = {
     ]
   },
   'device-info': {
-    title: 'Screen Resolution & Refresh Rate (Hz) Tester - DPR, Viewport & UA | zktool',
+    title: 'Screen Resolution & Refresh Rate (Hz) Tester - DPR, UA | zktool',
     intro: 'Inspect your device screen resolution, live measured display refresh rate (60Hz/120Hz/144Hz), CSS viewport dimensions, devicePixelRatio (DPR), Display P3 / HDR color gamut, notch safe-area insets, User-Agent, and Web API support in one live dashboard — click any row to copy.',
     faqs: [
       ['Why is screen.width smaller than my monitor’s physical pixel spec?', 'CSS pixels are scaled by your OS display scaling / Retina factor (devicePixelRatio). Multiply CSS width × devicePixelRatio to estimate the underlying framebuffer resolution.'],
@@ -299,7 +299,7 @@ export const toolHelpEn = {
     ]
   },
   'touch-tester': {
-    title: 'Multi-Touch & Stylus Event Tester - Screen Touch Points & Pressure | zktool',
+    title: 'Multi-Touch & Stylus Tester - Touch Points, Pressure | zktool',
     intro: 'Test touchscreen digitizers, trackpads, and Apple Pencil / stylus input directly in your browser. Visualizes simultaneous multi-touch contact points, movement trails, peak touch count, pointer pressure, tiltX/tiltY angles, barrel twist, and live PointerEvent logs.',
     faqs: [
       ['How many simultaneous fingers should a phone or tablet detect?', 'Most modern iOS and Android phones support 5 to 10 simultaneous touch points, while iPads typically track 10+ contacts—note that OS 3-finger or 4-finger system gestures may intercept touches unless disabled.'],
@@ -308,7 +308,7 @@ export const toolHelpEn = {
     ]
   },
   'sensor-viewer': {
-    title: 'Mobile Sensor Viewer - Live Gyroscope, Accelerometer & Compass | zktool',
+    title: 'Mobile Sensor Viewer - Gyroscope, Accelerometer, Compass | zktool',
     intro: 'Visualize real-time DeviceOrientation and DeviceMotion sensor streams on smartphones and tablets, including 3D phone orientation (alpha, beta, gamma), compass heading, linear acceleration with and without gravity, and gyroscope rotation rates.',
     faqs: [
       ['Why does iOS Safari require clicking Start before showing sensor values?', 'Since iOS 13, WebKit requires an explicit user gesture to call DeviceOrientationEvent.requestPermission() over an HTTPS connection before exposing motion sensors.'],
@@ -317,7 +317,7 @@ export const toolHelpEn = {
     ]
   },
   'radix-converter': {
-    title: 'Number Base Converter - Binary, Octal, Decimal, Hex & Base 2–36 | zktool',
+    title: 'Number Base Converter - Binary, Octal, Hex, Base 2–36 | zktool',
     intro: 'Convert arbitrary-precision integers (powered by BigInt) instantaneously across Binary (Base 2), Octal (Base 8), Decimal (Base 10), Hexadecimal (Base 16), and any custom radix from Base 2 to Base 36, with bit-length, byte-size, and power-of-two inspection.',
     faqs: [
       ['Does this converter lose precision on 64-bit or 128-bit hex values?', 'No. All conversions use native JavaScript BigInt rather than 53-bit IEEE-754 floats, so 64-bit, 128-bit, and 256-bit integers convert with 100% bit-exact accuracy.'],
@@ -353,7 +353,7 @@ export const toolHelpEn = {
     ]
   },
   'cidr-calculator': {
-    title: 'IPv4 CIDR Subnet Calculator - Netmask, Host Range & Subnet Split | zktool',
+    title: 'IPv4 CIDR Subnet Calculator - Netmask, Range & Split | zktool',
     intro: 'Calculate IPv4 network address, broadcast address, subnet mask, wildcard mask, usable host range, and address class from any CIDR block (such as 192.168.1.0/24 or 10.0.0.0/16), test whether an IP belongs to the subnet, and split networks into smaller prefixes.',
     faqs: [
       ['Why does a /24 network have 254 usable hosts instead of 256?', 'A /24 block spans 256 IPv4 addresses (2^8), but the first address (all host bits 0) is the network identifier and the last address (all host bits 1) is the directed broadcast address.'],
@@ -362,7 +362,7 @@ export const toolHelpEn = {
     ]
   },
   'css-length-unit': {
-    title: 'CSS Length Unit Explorer - Interactive px, rem, em, vw & vh Guide | zktool',
+    title: 'CSS Length Unit Explorer - Compare px, rem, em, vw, vh | zktool',
     intro: 'Compare absolute (px, pt, pc, cm, mm, in) and relative (em, rem, vw, vh, vmin, vmax, ch, rlh) CSS length units side by side in a live interactive sandbox. Adjust base font size and container width sliders to visualize how responsive CSS units scale.',
     faqs: [
       ['When should I use rem instead of em or px in CSS?', 'Use rem for typography and spacing tokens so everything scales predictably with the user’s root browser font-size preference, avoiding the compounding multiplication of nested em units.'],
@@ -371,7 +371,7 @@ export const toolHelpEn = {
     ]
   },
   'drag-and-drop-playground': {
-    title: 'HTML5 Drag and Drop Playground - Live DnD API & File Drop Tester | zktool',
+    title: 'HTML5 Drag and Drop Playground - Live DnD & File Drop | zktool',
     intro: 'Explore and debug the native HTML5 Drag and Drop API through three interactive demos—container-to-container dragging, live sortable list reordering, and drag-and-drop local file inspection—paired with a real-time DragEvent stream logger.',
     faqs: [
       ['Why won’t an element accept drops unless dragover calls preventDefault()?', 'By default, browsers reject drops on most DOM elements. Calling event.preventDefault() inside both dragenter and dragover signals that the element is a valid drop target.'],
@@ -380,7 +380,7 @@ export const toolHelpEn = {
     ]
   },
   'id-card-checker': {
-    title: 'Chinese ID Checksum Calculator - GB 11643-1999 Modulo-11 Verifier | zktool',
+    title: 'Chinese ID Checksum Calculator - GB 11643 Modulo-11 | zktool',
     intro: 'Calculate or verify the 18th checksum character (0–9 or X) of a mainland Chinese 18-character resident identity number locally in your browser using the official GB 11643-1999 weighted modulo-11 formula, with zero draft storage or network transmission.',
     faqs: [
       ['How is the 18th check character calculated under GB 11643-1999?', 'Each of the first 17 digits is multiplied by its positional weight [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2], summed modulo 11, and mapped through [1, 0, X, 9, 8, 7, 6, 5, 4, 3, 2].'],
@@ -389,7 +389,7 @@ export const toolHelpEn = {
     ]
   },
   'us-address-generator': {
-    title: 'US Address Generator - Tax-Free States, Real ZIP Codes & Phone | zktool',
+    title: 'US Address Generator - Tax-Free States, ZIP & Phone | zktool',
     intro: 'Generate realistic US commercial street addresses across all 50 states, Washington D.C., and the 5 sales-tax-free states (Oregon, Delaware, Montana, New Hampshire, Alaska) locally in your browser. Every record pairs a real commercial corridor street address with its matching city, county, state code, 5-digit ZIP / ZIP+4, IANA time zone, and area-code phone number, with one-click copy and JSON/CSV batch export.',
     faqs: [
       ['Which US states have 0% state sales tax?', 'Five US states charge no state-level sales tax (often remembered as NOMAD): New Hampshire (NH), Oregon (OR), Montana (MT), Alaska (AK — specifically Anchorage and Fairbanks, which also have 0% local sales tax), and Delaware (DE).'],
@@ -398,7 +398,7 @@ export const toolHelpEn = {
     ]
   },
   'credit-code-checker': {
-    title: 'China Unified Social Credit Code Validator & Generator - GB 32100-2015 | zktool',
+    title: 'China Unified Social Credit Code Validator - GB 32100 | zktool',
     intro: 'Validate or calculate the 18th check character of a mainland Chinese Unified Social Credit Code (18-character business registration & tax ID) locally in your browser using the GB 32100-2015 MOD 31 weighted formula and embedded GB 11714 organization code check, or generate dual-compliant synthetic test codes for QA.',
     faqs: [
       ['How is the 18th check character calculated under GB 32100-2015?', 'Each of the first 17 characters maps to 0–30 in the 31-character alphabet (0–9 plus uppercase letters excluding I, O, Z, S, V), multiplies by weights Wᵢ = 3^(i−1) mod 31, sums to S, and maps V = (31 − (S mod 31)) mod 31 back to a character.'],
@@ -407,7 +407,7 @@ export const toolHelpEn = {
     ]
   },
   'mojibake-fixer': {
-    title: 'Online Mojibake Fixer - Recover Garbled UTF-8, GBK, Latin1 & Big5 Text | zktool',
+    title: 'Online Mojibake Fixer - Recover Garbled UTF-8 & GBK | zktool',
     intro: 'Paste garbled mojibake text to automatically test 20+ single and compound character-encoding mismatches across UTF-8, GBK/GB18030, Windows-1252 (ISO-8859-1), and Big5—including NBSP-to-space collapse repair and irreversible U+FFFD diagnosis—100% locally using native browser encoding tables.',
     faqs: [
       ['Why does garbled text like Ã¤Â½Â Ã¥Â¥Â½ or æˆ‘çˆ±ä½  happen?', 'It happens when UTF-8 multi-byte text is decoded using the wrong character set—such as GBK (producing rare CJK glyphs) or Windows-1252 / Latin-1 (producing accented Western European letters). Reversing the wrong decoder recovers the exact original UTF-8 bytes.'],
@@ -416,7 +416,7 @@ export const toolHelpEn = {
     ]
   },
   'screen-tester': {
-    title: 'Online Screen & Monitor Tester - Dead Pixel, Backlight Bleed & Hz Test | zktool',
+    title: 'Online Screen Tester - Dead Pixel, Backlight & Hz Test | zktool',
     intro: 'Inspect new monitors, laptops, tablets, and phones in full-screen mode with 8 pure-color dead-pixel and IPS backlight-bleed backgrounds, a 32-step grayscale contrast ramp, RGB color-banding gradients, geometry grids, and a live high-refresh-rate (60Hz/120Hz/144Hz/240Hz) frame monitor.',
     faqs: [
       ['Why does my 120Hz or 144Hz display measure 60Hz in the browser?', 'Check that your OS display settings are set to 120Hz/144Hz, disable Low Power / Battery Saver mode (which caps browser requestAnimationFrame at 60fps), and verify your HDMI/DisplayPort cable bandwidth.'],
@@ -425,7 +425,7 @@ export const toolHelpEn = {
     ]
   },
   'ipv6-calculator': {
-    title: 'IPv6 Subnet Calculator - Compress, Expand, Prefix Range & PTR | zktool',
+    title: 'IPv6 Subnet Calculator - Compress, Expand, Range, PTR | zktool',
     intro: 'Compress and expand 128-bit IPv6 addresses per RFC 5952, calculate CIDR prefix start/end ranges, available /64 subnet counts, reverse DNS (.ip6.arpa) PTR domains, IPv4-mapped forms, subnet splits, and address membership locally in your browser using BigInt.',
     faqs: [
       ['What is the difference between /48, /56, and /64 IPv6 prefixes?', 'In IPv6, a single LAN segment uses /64 as the standard subnet size required for SLAAC autoconfiguration. ISPs and cloud providers typically delegate /48 (65,536 /64 subnets) to enterprises and /56 (256 /64 subnets) or /60 (16 /64 subnets) to residential routers via DHCPv6-PD.'],
@@ -434,7 +434,7 @@ export const toolHelpEn = {
     ]
   },
   'http-header-analyzer': {
-    title: 'HTTP Header Analyzer - Online CORS, CSP, Set-Cookie & Cache Inspector | zktool',
+    title: 'HTTP Header Analyzer - CORS, CSP, Set-Cookie & Cache | zktool',
     intro: 'Paste raw HTTP/1.1 or HTTP/2 request and response headers, curl -i output, or browser DevTools header lists to decode every field locally and audit Cache-Control rules, Set-Cookie security flags, CORS misconfigurations, HSTS, and Content-Security-Policy directives.',
     faqs: [
       ['What is the difference between Cache-Control: no-cache and no-store?', 'no-cache allows browsers and CDNs to store a copy of the response, provided they revalidate it with the origin server (via ETag / If-None-Match) before reuse; no-store forbids writing the response to any browser or proxy cache at all.'],
@@ -443,7 +443,7 @@ export const toolHelpEn = {
     ]
   },
   'ua-parser': {
-    title: 'User-Agent Parser & Generator - Browser, WebView & Bot Inspector | zktool',
+    title: 'User-Agent Parser & Generator - Browser, WebView, Bot | zktool',
     intro: 'Decode any User-Agent string locally to identify the real browser, rendering engine, operating system, mobile in-app WebView container (WeChat, Feishu/Lark, DingTalk, Alipay), or search and AI crawler (Googlebot, Bingbot, GPTBot, ClaudeBot), and generate common UA presets.',
     faqs: [
       ['Why does macOS 15 show 10_15_7 and Windows 11 show Windows NT 10.0 in User-Agent strings?', 'Modern browsers enforce User-Agent Reduction to curb passive fingerprinting, freezing desktop OS tokens at macOS 10_15_7 and Windows NT 10.0 (and mobile Android tokens at Android 10; K). Exact OS versions are now exposed only on demand via User-Agent Client Hints.'],
@@ -452,7 +452,7 @@ export const toolHelpEn = {
     ]
   },
   'dns-lookup': {
-    title: 'Online DNS Lookup (DoH) & SPF / DMARC / CAA Record Inspector | zktool',
+    title: 'Online DNS Lookup (DoH) - SPF, DMARC & CAA Inspector | zktool',
     intro: 'Query A, AAAA, CNAME, MX, TXT, NS, CAA, and SOA records directly from your browser over encrypted DNS over HTTPS (Cloudflare 1.1.1.1 and Google 8.8.8.8) to compare TTLs and DNSSEC status, or validate SPF, DMARC, and CAA syntax completely offline.',
     faqs: [
       ['What is the difference between -all, ~all, and +all in an SPF record?', '-all (HardFail) instructs mail receivers to reject unauthorized senders; ~all (SoftFail) marks unlisted senders as suspicious (typically spam-foldered); +all is a critical misconfiguration that authorizes every server on the internet to send spoofed email as your domain.'],

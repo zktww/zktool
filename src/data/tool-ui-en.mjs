@@ -9,7 +9,7 @@ export const attributeUiEn = {
   'JWT Token 输入': 'JWT token input', '粘贴 JWT（xxx.yyy.zzz）...': 'Paste a JWT (xxx.yyy.zzz)...', '留空则跳过签名校验；出于安全考虑，密钥不参与草稿保存与分享链接': 'Leave empty to skip signature verification. Keys are excluded from drafts and shared links.',
   '公钥输出': 'Public key output', '私钥输出': 'Private key output', 'Markdown 文本': 'Markdown text', '排版主题': 'Publishing theme', '正文字号': 'Body text size', '图表预览': 'Diagram preview', '选择或拖入二维码图片': 'Choose or drop a QR code image',
   '如 0b101010 或 101010': 'For example: 0b101010 or 101010', '如 0o52 或 52': 'For example: 0o52 or 52', '如 42 或 -42': 'For example: 42 or -42', '如 0x2a 或 2a': 'For example: 0x2a or 2a', '在此按自定义进制输入或查看结果...': 'Enter a value or view the result in the custom base...',
-  '正则 flag': 'Regular expression flag', 'SVG 预览': 'SVG preview', '输入文本（每行一条）': 'Input text (one item per line)', '基准日期时间': 'Base date and time', '输入 YAML 或 JSON': 'Enter YAML or JSON'
+  '正则 flag': 'Regular expression flag', 'SVG 预览': 'SVG preview', '输入文本（每行一条）': 'Input text (one item per line)', '基准日期时间': 'Base date and time', '输入 YAML 或 JSON': 'Enter YAML or JSON', '延伸工具': 'Next tools'
 };
 
 export const toolUiEn = {
@@ -51,7 +51,11 @@ export const toolUiEn = {
     '试算跨周末日期': 'Try the weekend example',
     '可切换上方两个选项核对结果。这里的工作日只按周一至周五计算，不套用任何地区的节假日或调休表。': 'Toggle the checkboxes above to compare. Business days here are Monday through Friday; regional holidays and substitute workdays are not applied.',
     '需要比较不同时区的具体时刻？': 'Compare times across time zones',
-    '+7 天': '+7 days', '+30 天': '+30 days', '+60 天': '+60 days', '+90 天': '+90 days', '+180 天': '+180 days', '+1 年': '+1 year'
+    '+7 天': '+7 days', '+30 天': '+30 days', '+60 天': '+60 days', '+90 天': '+90 days', '+180 天': '+180 days', '+1 年': '+1 year',
+    '更多时间换算：': 'More time tools:',
+    'Unix 时间戳转换': 'Timestamp Converter',
+    '跨时区会议规划': 'Time Zone Planner',
+    'Cron 表达式解析': 'Cron Parser'
   },
   'aes-tool': {
     '将密文填入输入框': 'Use ciphertext as input',
@@ -133,7 +137,11 @@ export const toolUiEn = {
     '余数 Y（S mod 11）与第 18 位校验码对照表': 'Remainder Y (S mod 11) to 18th check character mapping',
     '余数与校验码映射表': 'Remainder to check character mapping table',
     '余数 Y': 'Remainder Y',
-    '校验码': 'Check char'
+    '校验码': 'Check char',
+    '常一起核验：': 'Often used next:',
+    '统一社会信用代码校验': 'Unified Social Credit Code',
+    '人民币大写转换': 'RMB Uppercase',
+    '证照与票据工具集 →': 'China ID & Finance Toolkit →'
   },
   'emoji-tool': { '收藏与最近使用保存在本机浏览器（localStorage）。': 'Favorites and recent emoji are saved in this browser (localStorage).' },
   'image-compressor': { '选择或拖入图片后，这里会显示压缩预览与体积变化。': 'Choose or drop an image to see the compressed preview and size comparison.' },
@@ -224,7 +232,11 @@ export const toolUiEn = {
     '放到上方解码验证': 'Decode above to verify',
     '隐写结果': 'Steganography output',
     '生成的文本看起来和载体文本一样，但里面藏着信息': 'The output looks identical to the cover text, with your message hidden inside',
-    '复制到微信、邮件或文档后，对方把文本粘贴到本页即可解码。部分平台会过滤零宽字符，发送前建议先自测。': 'Copy into chat, email, or docs—anyone can paste it back here to decode. Some platforms strip zero-width characters, so test your channel first.'
+    '复制到微信、邮件或文档后，对方把文本粘贴到本页即可解码。部分平台会过滤零宽字符，发送前建议先自测。': 'Copy into chat, email, or docs—anyone can paste it back here to decode. Some platforms strip zero-width characters, so test your channel first.',
+    '没解出内容或文本乱码？': 'Garbled or encoded text?',
+    '乱码恢复与编码还原': 'Mojibake Fixer',
+    'Base64 / Hex 解码': 'Base64 / Hex Decoder',
+    '编码取证工具集 →': 'Encoding Toolkit →'
   },
   'us-address-generator': {
     '筛选与生成设置': 'Filter & Generation Options',
@@ -293,7 +305,10 @@ export const toolUiEn = {
     'USPS 多行文本': 'USPS mailing text',
     '生成批量数据': 'Generate batch',
     '复制批量结果': 'Copy batch output',
-    '下载文件': 'Download file'
+    '下载文件': 'Download file',
+    '配套测试工具：': 'Companion test tools:',
+    '随机密码与 UUID 生成': 'Password & UUID Generator',
+    '美国 PT/ET 时区换算': 'US PT/ET Time Zones'
   },
   'credit-code-checker': {
     '校验与计算第 18 位': 'Verify or Calculate 18th Check Character',

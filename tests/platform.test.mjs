@@ -421,3 +421,85 @@ test('404 inline script localizes header synchronously and footer after DOMConte
   assert.equal(footerSummary.textContent, 'Privacy & local storage');
   assert.equal(footerP1.textContent, footerP1.getAttribute('data-en'));
 });
+
+test('theme.js shows Chinese switch hint only for external zh visitors on /en/ routes and remembers dismissal', async () => {
+  const source = await readFile(new URL('../public/assets/theme.js', import.meta.url), 'utf8');
+
+  function runTheme({ pathname = '/en/tools/http-header-analyzer/', search = '?q=1', hash = '#top', lang = 'zh-CN', referrer = 'https://cn.bing.com/', sessionInit = {} } = {}) {
+    const store = new Map(Object.entries(sessionInit));
+    const mkNode = (tag) => {
+      const attrs = new Map();
+      const handlers = new Map();
+      const node = {
+        tagName: tag.toUpperCase(),
+        className: '',
+        textContent: '',
+        href: '',
+        title: '',
+        innerHTML: '',
+        children: [],
+        parentNode: null,
+        setAttribute: (k, v) => attrs.set(k, String(v)),
+        getAttribute: (k) => attrs.get(k) ?? null,
+        removeAttribute: (k) => attrs.delete(k),
+        appendChild(child) { child.parentNode = this; this.children.push(child); return child; },
+        remove() {
+          if (!this.parentNode) return;
+          const idx = this.parentNode.children.indexOf(this);
+          if (idx >= 0) this.parentNode.children.splice(idx, 1);
+          this.parentNode = null;
+        },
+        addEventListener: (ev, fn) => handlers.set(ev, fn),
+        trigger: (ev) => handlers.get(ev)?.()
+      };
+      return node;
+    };
+    const head = mkNode('head');
+    const body = mkNode('body');
+    const langLink = mkNode('a');
+    langLink.setAttribute('href', '/tools/http-header-analyzer/');
+    const doc = {
+      readyState: 'complete',
+      referrer,
+      documentElement: { lang: pathname.startsWith('/en/') ? 'en' : 'zh-CN', setAttribute() {}, removeAttribute() {}, getAttribute: () => null },
+      head,
+      body,
+      createElement: mkNode,
+      querySelector: (sel) => (sel === '.zk-lang-link' ? langLink : null),
+      addEventListener() {}
+    };
+    const context = {
+      window: {},
+      document: doc,
+      navigator: { language: lang, languages: [lang] },
+      location: { origin: 'https://tools.zktww.cn', pathname, search, hash },
+      localStorage: { getItem: () => null, setItem() {}, removeItem() {} },
+      sessionStorage: {
+        getItem: (k) => store.get(k) ?? null,
+        setItem: (k, v) => store.set(k, String(v))
+      }
+    };
+    vm.runInNewContext(source, context);
+    return { body, store };
+  }
+
+  // 1. External zh-CN visitor on /en/ gets the switch hint preserving search + hash, and can dismiss it
+  const extZh = runTheme();
+  const bar = extZh.body.children.find((c) => c.className === 'zk-locale-bar');
+  assert.ok(bar, 'expected locale hint bar for external zh-CN visitor on /en/');
+  const goLink = bar.children.find((c) => c.className === 'zk-locale-go');
+  assert.equal(goLink.href, '/tools/http-header-analyzer/?q=1#top');
+  const closeBtn = bar.children.find((c) => c.className === 'zk-locale-close');
+  closeBtn.trigger('click');
+  assert.equal(extZh.store.get('zktool.keep_en'), '1');
+  assert.equal(extZh.body.children.includes(bar), false);
+
+  // 2. Deliberate switch from same-origin Chinese page suppresses the hint
+  const fromZh = runTheme({ referrer: 'https://tools.zktww.cn/tools/http-header-analyzer/' });
+  assert.equal(fromZh.body.children.some((c) => c.className === 'zk-locale-bar'), false);
+  assert.equal(fromZh.store.get('zktool.keep_en'), '1');
+
+  // 3. English browser on /en/ never sees the hint
+  const enVisitor = runTheme({ lang: 'en-US' });
+  assert.equal(enVisitor.body.children.some((c) => c.className === 'zk-locale-bar'), false);
+});

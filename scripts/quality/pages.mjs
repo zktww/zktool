@@ -59,6 +59,7 @@ export function inspectPage(url, html, { notFound = false } = {}) {
             const matches = links.filter(n => n.attrs.rel === "alternate" && n.attrs.hreflang === lang);
             if (matches.length !== 1 || !matches[0].head || matches[0].attrs.href !== href) errors.push("Wrong hreflang " + lang);
         }
+        if (title?.length > 70) errors.push("Title longer than 70 characters (" + title.length + ")");
         if (description?.length < 100) errors.push("Meta description shorter than project minimum (100)");
         for (const key of ["og:title", "og:description", "og:image", "twitter:card"]) meta(key);
         if (meta("og:url") !== url) errors.push("Wrong og:url");

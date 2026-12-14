@@ -307,6 +307,39 @@ body:has(> .zk-related, > .seo-notes) > .wrap {
     transform: translateY(-1px);
     outline: none;
 }
+.zk-next-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.42rem;
+    margin-top: 0.9rem;
+    padding-top: 0.78rem;
+    border-top: 1px dashed var(--border);
+}
+.zk-next-label {
+    font-size: 0.76rem;
+    font-weight: 620;
+    color: var(--text-3);
+}
+.zk-next-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--text-2);
+    font-size: 0.76rem;
+    font-weight: 620;
+    text-decoration: none;
+    transition: color 0.18s var(--ease), border-color 0.18s var(--ease), background 0.18s var(--ease);
+}
+.zk-next-chip:hover, .zk-next-chip:focus-visible {
+    color: var(--brand);
+    border-color: color-mix(in srgb, var(--brand) 35%, var(--border));
+    background: var(--brand-soft);
+    outline: none;
+}
 .zk-related-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

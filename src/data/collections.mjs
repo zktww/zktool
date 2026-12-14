@@ -23,7 +23,7 @@ export const collections = [
     en: {
       tag: 'Networking',
       name: 'Network & Protocol Toolkit',
-      title: 'Network & Protocol Troubleshooting Toolkit - DNS, IPv4/IPv6, TLS & HTTP | zktool',
+      title: 'Network & Protocol Toolkit - DNS, CIDR, IPv6, TLS, HTTP | zktool',
       description: 'Free browser-based Network & Protocol Toolkit: chain DNS over HTTPS lookups, IPv4/IPv6 subnet calculators, TLS certificate decoding, HTTP header audits, and cURL parsing.',
       lead: 'Follow a clean production troubleshooting flow—from multi-resolver DoH DNS and dual-stack IPv4/IPv6 subnetting to TLS certificate inspection, HTTP/CORS header audits, and cURL replay.',
       faqs: [
@@ -93,7 +93,7 @@ export const collections = [
     en: {
       tag: 'API Dev',
       name: 'API Debugging & Auth Toolkit',
-      title: 'API Debugging & Auth Toolkit - Local cURL, JWT, Headers & JSON Diff | zktool',
+      title: 'API Debugging Toolkit - cURL, JWT, HTTP Headers & JSON | zktool',
       description: 'Free local-first API Debugging Toolkit: parse cURL commands and URL queries, audit HTTP headers, verify JWT tokens, diff JSON responses, and convert timestamps.',
       lead: 'Everything needed to debug REST and webhook requests locally—unpack cURL commands and query strings, verify Bearer JWTs, audit CORS/Cookie headers, and diff JSON payloads.',
       faqs: [
@@ -158,7 +158,7 @@ export const collections = [
     en: {
       tag: 'Encoding',
       name: 'Encoding & Steganography Toolkit',
-      title: 'Character Encoding & Steganography Toolkit - Mojibake & Zero-Width Decoder | zktool',
+      title: 'Encoding Toolkit - Mojibake Fixer & Zero-Width Decoder | zktool',
       description: 'Free local Encoding & Steganography Toolkit: recover garbled UTF-8/GBK/Latin1 mojibake, decode hidden zero-width characters, and convert Base64, Hex, and URLs.',
       lead: 'Uncover invisible zero-width steganography, repair garbled multi-byte UTF-8/GBK/Latin1 mojibake, and inspect raw Base64, Hex, URL, and HTML entity layers locally.',
       faqs: [
@@ -218,7 +218,7 @@ export const collections = [
     en: {
       tag: 'Compliance',
       name: 'China Business ID & Finance Toolkit',
-      title: 'China Business ID & Finance Validators - GB 11643 ID, USCC & RMB Uppercase | zktool',
+      title: 'China ID & Finance Toolkit - GB 11643 ID, USCC & RMB | zktool',
       description: 'Free local China ID & Finance Toolkit: verify GB 11643 ID checksums and GB 32100 Unified Social Credit Codes, convert RMB uppercase amounts, and count business days.',
       lead: 'Built for ERP, fintech, and form-validation teams working with Chinese standards—step-by-step GB 11643 and GB 32100 checksum verification, synthetic QA data generation, and formal RMB invoice notation.',
       faqs: [
@@ -268,7 +268,7 @@ export const collections = [
     en: {
       tag: 'Security',
       name: 'Keys, Certificates & Crypto Toolkit',
-      title: 'Keys, Certificates & Local Crypto Toolkit - Web Crypto Keygen, TLS & AES | zktool',
+      title: 'Keys, Certificates & Crypto Toolkit - Keygen, TLS, AES | zktool',
       description: 'Free zero-upload Keys, Certificates & Crypto Toolkit: generate Ed25519/RSA PEM and OpenSSH keys, decode X.509 TLS certificates, hash files, and encrypt with AES-256-GCM.',
       lead: 'Powered by native browser Web Crypto—generate Ed25519/RSA/ECDSA PEM and OpenSSH keys, inspect X.509 certificates, verify JWT signatures, hash large files, and encrypt notes offline.',
       faqs: [

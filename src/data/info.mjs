@@ -25,7 +25,7 @@ export const infoPages = [
     },
     en: {
       label: "Privacy", heading: "Privacy policy",
-      title: "Privacy policy | Local processing, network requests and storage · zktool",
+      title: "Privacy Policy | Local Processing, Network & Storage · zktool",
       description: "See how zktool handles inputs, files, browser storage, device permissions, DNS requests and analytics, and how to clear saved data or report privacy concerns.",
       lead: "Most tools process input in your browser without an account. Online DNS queries send a domain to a resolver. Check saved drafts and links before using a shared device or sharing results."
     }

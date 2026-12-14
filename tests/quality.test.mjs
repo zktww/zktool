@@ -24,13 +24,14 @@ test('HTML audit reads actual elements, not script strings or fixed attribute or
   assert.equal(page.refs.some(ref => ref.anchor), false);
 });
 
-test('detects a wrong canonical, non-reciprocal language link, robots exclusion and invalid JSON-LD', () => {
-  const bad = fixture.replace('href="' + home + '" rel="canonical"', 'href="' + english + '" rel="canonical"')
+test('detects a wrong canonical, non-reciprocal language link, robots exclusion, overlong title and invalid JSON-LD', () => {
+  const bad = fixture.replace('<title>Tools</title>', '<title>' + 'T'.repeat(71) + '</title>')
+    .replace('href="' + home + '" rel="canonical"', 'href="' + english + '" rel="canonical"')
     .replace('href="' + english + '">', 'href="' + home + '">')
     .replace('</head>', '<meta name="googlebot" content="noindex,follow"></head>')
     .replace('{"@type"', '{invalid"@type"');
   const errors = inspectPage(home, bad).errors.join('\n');
-  for (const match of [/canonical/, /hreflang en/, /Robots/, /Invalid JSON-LD/]) assert.match(errors, match);
+  for (const match of [/Title longer than 70/, /canonical/, /hreflang en/, /Robots/, /Invalid JSON-LD/]) assert.match(errors, match);
 });
 
 test('404s cannot become indexable or claim a canonical URL', () => {

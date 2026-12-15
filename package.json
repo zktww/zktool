@@ -50,16 +50,16 @@
   },
   "dependencies": {
     "@astrojs/vue": "4.5.3",
-    "astro": "4.16.18",
-    "vue": "3.4.38"
+    "astro": "4.16.19",
+    "vue": "3.5.47"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
+    "@astrojs/check": "^0.9.12",
     "@playwright/test": "1.66.0",
-    "@types/node": "^22.20.1",
+    "@types/node": "^22.20.8",
     "parse5": "7.3.0",
     "saxes": "6.0.0",
-    "sharp": "0.33.5",
-    "typescript": "^5.6.3"
+    "sharp": "0.35.6",
+    "typescript": "^5.9.3"
   }
 }

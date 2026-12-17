@@ -129,7 +129,7 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | [EXIF Viewer & Remover](https://tools.zktww.cn/en/tools/exif-viewer/) | `EXIF` | Inspect photo metadata such as capture time, device, exposure, and GPS, then export a clean copy. |
 | [Device & Screen Inspector](https://tools.zktww.cn/en/tools/device-info/) | `Device` | Inspect screen resolution, measured refresh rate (Hz), DPR, P3/HDR color gamut, viewport, safe-area insets, User-Agent, and Web APIs. |
 | [Touch Event Tester](https://tools.zktww.cn/en/tools/touch-tester/) | `Touch` | Visualize multiple touch points, movement trails, pressure, dimensions, and pointer-event logs. |
-| [Mobile Sensor Tester](https://tools.zktww.cn/en/tools/sensor-viewer/) | `Sensors` | Test mobile gyroscope, accelerometer (with and without gravity), rotation rate, and compass live in your browser with 3D orientation. |
+| [Mobile Compass & Sensor Tester](https://tools.zktww.cn/en/tools/sensor-viewer/) | `Compass / Sensors` | Test mobile compass heading (0–360°), gyroscope, accelerometer (with and without gravity), and rotation rate live with 3D orientation. |
 | [Online Screen & Refresh Rate Tester](https://tools.zktww.cn/en/tools/screen-tester/) | `Display` | Full-screen dead-pixel, backlight-bleed, 32-step grayscale, and RGB gradient display test with live monitor refresh rate (60Hz–240Hz) measurement. |
 
 ### Quick Reference (4)

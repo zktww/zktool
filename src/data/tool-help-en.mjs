@@ -308,12 +308,13 @@ export const toolHelpEn = {
     ]
   },
   'sensor-viewer': {
-    title: 'Mobile Sensor Viewer - Gyroscope, Accelerometer, Compass | zktool',
-    intro: 'Visualize real-time DeviceOrientation and DeviceMotion sensor streams on smartphones and tablets, including 3D phone orientation (alpha, beta, gamma), compass heading, linear acceleration with and without gravity, and gyroscope rotation rates.',
+    title: 'Mobile Compass & Sensor Tester - Gyroscope & Accelerometer | zktool',
+    intro: 'Test your phone’s online compass heading (0–360° across 8 cardinal and intercardinal directions), gyroscope orientation (alpha, beta, gamma), linear acceleration with and without gravity, and rotation rates directly in your browser. Reads hardware magnetometer true magnetic north via webkitCompassHeading on iOS and deviceorientationabsolute on Android with live horizontal tilt guidance.',
     faqs: [
-      ['Why does iOS Safari require clicking Start before showing sensor values?', 'Since iOS 13, WebKit requires an explicit user gesture to call DeviceOrientationEvent.requestPermission() over an HTTPS connection before exposing motion sensors.'],
-      ['Why do sensors show unavailable on my desktop computer?', 'Desktops and most laptops lack hardware gyroscopes and accelerometers. Open this page over HTTPS on an iPhone, iPad, or Android phone to inspect live readings.'],
-      ['Why does total acceleration read ~9.8 m/s² when the phone lies flat?', 'Earth’s gravitational pull exerts roughly 9.81 m/s² along the vertical Z axis even at rest; compare the Including gravity and Excluding gravity readouts to isolate movement.']
+      ['What should I do if the online compass heading seems off or drifts?', 'First, remove magnetic phone cases or MagSafe accessories and step away from metal desks, laptops, or earbuds. Second, wave your phone slowly in a figure-8 motion two or three times to recalibrate the magnetometer. Third, hold the phone flat so the horizontal tilt stays under 5°.'],
+      ['Why does Compass source show Magnetometer vs. Relative yaw?', 'iOS Safari provides calibrated magnetic north via webkitCompassHeading, and Android Chrome/Edge provides magnetometer north via deviceorientationabsolute. If a device lacks a magnetometer or an in-app WebView blocks absolute orientation, the readout falls back to gyroscope yaw relative to when the page opened.'],
+      ['Why does iOS Safari require clicking Start before showing sensor values?', 'Since iOS 13, WebKit requires an explicit user gesture to call DeviceOrientationEvent.requestPermission() over an HTTPS connection before exposing motion and compass sensors.'],
+      ['Why do sensors show unavailable on my desktop computer?', 'Desktops and most laptops lack hardware magnetometers, gyroscopes, and accelerometers. Scan the fallback QR code to open this page over HTTPS on an iPhone, iPad, or Android phone.']
     ]
   },
   'radix-converter': {

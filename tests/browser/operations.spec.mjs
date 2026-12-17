@@ -376,10 +376,12 @@ const cases = {
     await click('start');
     await expect(page.locator('#status')).toHaveClass(/ok/);
     await page.evaluate(() => {
-      window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: 123, beta: 0, gamma: 0 }));
+      window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: 123, beta: 3, gamma: 4, absolute: true }));
       window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: null, beta: null, gamma: null }));
     });
     await text('oa', '123');
+    await text('ch', '237.0°');
+    await text('cmeta', /5\.0°/);
   },
   'sql-formatter': async ({ run, text, el }) => {
     await run('select id from demo where id=1', 'fmt');

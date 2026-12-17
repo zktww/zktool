@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>手机传感器测试 - 陀螺仪、加速度计与指南针在线检测 | zktool</title>
-    <meta name="description" content="免费在线手机传感器测试工具：实时检测手机陀螺仪方向角 alpha/beta/gamma、加速度计（含重力与不含重力 x/y/z）、旋转速率与指南针罗盘朝向，支持 3D 手机姿态模型与动态条形图，纯本地读取不上传。" />
+    <title>手机传感器与指南针测试 - 在线指南针罗盘、陀螺仪与加速度计检测 | zktool</title>
+    <meta name="description" content="免费在线手机传感器与指南针测试工具：无需安装 App，浏览器实时检测手机电子罗盘 0~360° 方位角与八方位朝向、陀螺仪 alpha/beta/gamma 姿态角、加速度计重力感应与旋转角速度，支持 iOS 与 Android 磁力计校准排查，纯本地运行。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="手机传感器测试 - 陀螺仪、加速度计与指南针在线检测 | zktool" />
-    <meta property="og:description" content="免费在线手机传感器测试工具：实时检测手机陀螺仪方向角 alpha/beta/gamma、加速度计（含重力与不含重力 x/y/z）、旋转速率与指南针罗盘朝向，支持 3D 手机姿态模型与动态条形图，纯本地读取不上传。" />
+    <meta property="og:title" content="手机传感器与指南针测试 - 在线指南针罗盘、陀螺仪与加速度计检测 | zktool" />
+    <meta property="og:description" content="免费在线手机传感器与指南针测试工具：无需安装 App，浏览器实时检测手机电子罗盘 0~360° 方位角与八方位朝向、陀螺仪 alpha/beta/gamma 姿态角、加速度计重力感应与旋转角速度，支持 iOS 与 Android 磁力计校准排查，纯本地运行。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/sensor-viewer/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/sensor-viewer/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -55,38 +55,57 @@
             border-radius: 999px; background: var(--text-3); opacity: 0.55;
         }
         /* 指南针：圆盘随朝向反向旋转，指针固定指向设备顶部方向 */
-        .sv-compass-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+        .sv-compass-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; }
         .sv-compass {
-            position: relative; width: 9rem; height: 9rem;
-            border: 1px solid var(--border-hover); border-radius: 50%;
-            background: radial-gradient(circle at 50% 40%, var(--surface-2), var(--surface));
+            position: relative; width: 9.8rem; height: 9.8rem;
+            border: 1.5px solid var(--border-hover); border-radius: 50%;
+            background:
+                radial-gradient(circle at 50% 50%, transparent 61%, color-mix(in srgb, var(--border-hover) 55%, transparent) 62%, transparent 63%),
+                radial-gradient(circle at 50% 40%, var(--surface-2), var(--surface));
             box-shadow: var(--shadow-sm);
         }
         .sv-dial { position: absolute; inset: 0; will-change: transform; }
         .sv-dial span {
             position: absolute; left: 50%; top: 50%;
-            width: 1.4rem; height: 1.4rem; margin: -0.7rem 0 0 -0.7rem;
+            width: 1.6rem; height: 1.4rem; margin: -0.7rem 0 0 -0.8rem;
             display: flex; align-items: center; justify-content: center;
             font-family: var(--mono); font-size: 0.78rem; font-weight: 700; color: var(--text-2);
         }
-        .sv-dial .dn { transform: translateY(-3.4rem); color: var(--danger); }
-        .sv-dial .de { transform: translateX(3.4rem); }
-        .sv-dial .ds { transform: translateY(3.4rem); }
-        .sv-dial .dw { transform: translateX(-3.4rem); }
+        .sv-dial .dn { transform: translateY(-3.75rem); color: var(--danger); font-size: 0.86rem; }
+        .sv-dial .de { transform: translateX(3.75rem); }
+        .sv-dial .ds { transform: translateY(3.75rem); }
+        .sv-dial .dw { transform: translateX(-3.75rem); }
+        .sv-dial .dne { transform: translate(2.65rem, -2.65rem); font-size: 0.64rem; font-weight: 600; color: var(--text-3); }
+        .sv-dial .dse { transform: translate(2.65rem, 2.65rem); font-size: 0.64rem; font-weight: 600; color: var(--text-3); }
+        .sv-dial .dsw { transform: translate(-2.65rem, 2.65rem); font-size: 0.64rem; font-weight: 600; color: var(--text-3); }
+        .sv-dial .dnw { transform: translate(-2.65rem, -2.65rem); font-size: 0.64rem; font-weight: 600; color: var(--text-3); }
         .sv-needle {
             position: absolute; left: 50%; top: 50%;
-            width: 0; height: 0; margin-left: -0.4rem;
-            border-left: 0.4rem solid transparent;
-            border-right: 0.4rem solid transparent;
-            border-bottom: 2.4rem solid var(--brand);
+            width: 0; height: 0; margin-left: -0.38rem;
+            border-left: 0.38rem solid transparent;
+            border-right: 0.38rem solid transparent;
+            border-bottom: 2.55rem solid var(--danger);
             transform: translateY(-100%);
+        }
+        .sv-needle::after {
+            content: ""; position: absolute; left: -0.38rem; top: 2.55rem;
+            width: 0; height: 0;
+            border-left: 0.38rem solid transparent;
+            border-right: 0.38rem solid transparent;
+            border-top: 1.9rem solid color-mix(in srgb, var(--text-3) 55%, transparent);
         }
         .sv-compass::after {
             content: ""; position: absolute; left: 50%; top: 50%;
-            width: 0.6rem; height: 0.6rem; margin: -0.3rem 0 0 -0.3rem;
-            border-radius: 50%; background: var(--text-2);
+            width: 0.64rem; height: 0.64rem; margin: -0.32rem 0 0 -0.32rem;
+            border-radius: 50%; background: var(--surface); border: 2px solid var(--text);
         }
-        .sv-heading { font-family: var(--mono); font-size: 0.86rem; color: var(--text); }
+        .sv-heading {
+            padding: 0.22rem 0.68rem;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--bg-soft);
+            font-family: var(--mono); font-size: 0.85rem; font-weight: 650; color: var(--text);
+        }
         /* 条形图：-max ~ +max 映射，正负从中间向两边延伸，x/y/z 三色 */
         .sv-bars { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.6rem; }
         .sv-barrow { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr) 4.6rem; align-items: center; gap: 0.55rem; }
@@ -118,15 +137,15 @@
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
     <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
     <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"手机传感器测试","item":"https://tools.zktww.cn/tools/sensor-viewer/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"手机传感器与指南针测试","item":"https://tools.zktww.cn/tools/sensor-viewer/"}]}</script>
     <link rel="alternate" hreflang="zh-CN" href="https://tools.zktww.cn/tools/sensor-viewer/" /><link rel="alternate" hreflang="en" href="https://tools.zktww.cn/en/tools/sensor-viewer/" /><link rel="alternate" hreflang="x-default" href="https://tools.zktww.cn/tools/sensor-viewer/" />
 </head>
 <body data-zk-manual>
 <div class="bg-fx" aria-hidden="true"></div>
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">设备 / 传感器</p></div>
-    <h1><span class="title">手机传感器测试</span></h1>
-    <p class="lead">在线测试手机陀螺仪、加速度计（重力感应）与指南针罗盘实时数值，3D 姿态与条形图可视化，全部本地处理不上传。</p>
+    <h1><span class="title">手机传感器与指南针测试</span></h1>
+    <p class="lead">在线指南针测试与手机传感器实时检测：免安装读取电子罗盘 0~360° 方位角与八方位朝向、陀螺仪 3D 姿态及加速度计（重力感应）数值，全部本地处理不上传。</p>
     <section class="panel" id="ctrlPanel">
         <div class="row">
             <button class="btn primary sv-start" id="start">开始读取传感器</button>
@@ -138,8 +157,10 @@
     </section>
     <div class="tool-grid" id="grid">
         <section class="panel">
-            <h2>方向 DeviceOrientation</h2>
+            <h2>指南针罗盘与方向 DeviceOrientation</h2>
             <div class="sv-nums">
+                <div class="sv-num"><span>指南针方位角（0~360°）</span><b id="ch">--</b></div>
+                <div class="sv-num"><span>罗盘信号源 / 水平倾角</span><b id="cmeta">--</b></div>
                 <div class="sv-num"><span>alpha · 绕 Z 轴（0~360°）</span><b id="oa">--</b></div>
                 <div class="sv-num"><span>beta · 绕 X 轴（-180~180°）</span><b id="ob">--</b></div>
                 <div class="sv-num"><span>gamma · 绕 Y 轴（-90~90°）</span><b id="og">--</b></div>
@@ -150,13 +171,19 @@
                 </div>
                 <div class="sv-compass-wrap">
                     <div class="sv-compass" aria-hidden="true">
-                        <div class="sv-dial" id="dial"><span class="dn">N</span><span class="de">E</span><span class="ds">S</span><span class="dw">W</span></div>
+                        <div class="sv-dial" id="dial"><span class="dn">N</span><span class="dne">NE</span><span class="de">E</span><span class="dse">SE</span><span class="ds">S</span><span class="dsw">SW</span><span class="dw">W</span><span class="dnw">NW</span></div>
                         <div class="sv-needle"></div>
                     </div>
                     <div class="sv-heading" id="headingText">-- °</div>
                 </div>
             </div>
-            <p class="hint">手机模型随设备实时转动；指南针优先使用 iOS 罗盘数据（webkitCompassHeading），否则以 360-alpha 近似。</p>
+            <p class="hint">平放手机（水平倾角小于 5°）并远离磁吸壳或金属干扰可获最佳罗盘精度；iOS 读取 webkitCompassHeading，Android 优先读取 deviceorientationabsolute 磁力计真磁北。</p>
+            <nav class="zk-next-bar" aria-label="延伸工具">
+                <span class="zk-next-label">配套手机硬件检测：</span>
+                <a class="zk-next-chip" href="../touch-tester/">屏幕多点触控测试</a>
+                <a class="zk-next-chip" href="../screen-tester/">屏幕坏点与高刷检测</a>
+                <a class="zk-next-chip" href="../device-info/">设备分辨率与参数</a>
+            </nav>
         </section>
         <aside>
             <section class="panel">
@@ -195,14 +222,16 @@
     </section>
 
 <section class="seo-notes">
-    <h2>关于手机传感器测试</h2>
-    <p>手机传感器测试是一个在浏览器里直接检测手机运动与方向传感器的在线工具：通过 DeviceOrientation 事件实时展示陀螺仪方向角 alpha/beta/gamma，并用 CSS 3D 手机模型直观还原设备姿态；通过 DeviceMotion 事件读取手机加速度计的含重力/不含重力 x/y/z 分量、重力模长与角速度旋转速率，配合条形图实时刷新；指南针面板在 iOS 上优先使用系统罗盘朝向。所有数据仅在本地读取与渲染，不会上传到任何服务器，适合排查手机陀螺仪或重力感应失灵、学习 Web 传感器 API 或做体感交互调试。</p>
+    <h2>关于手机传感器与在线指南针测试</h2>
+    <p>本工具无需下载任何 App，在手机浏览器内即可一键完成在线指南针测试、手机陀螺仪测试与加速度计（重力感应）检测。指南针罗盘模块在 iOS 上直接读取系统磁力计 webkitCompassHeading 与精度误差，在 Android 上优先监听 deviceorientationabsolute 绝对方向事件计算真磁北 0~360° 方位角与八方位朝向（北 N、东北 NE、东 E、东南 SE、南 S、西南 SW、西 W、西北 NW），并实时提示手机水平倾角；陀螺仪与加速度计模块通过 CSS 3D 手机姿态模型和动态三轴条形图实时呈现 alpha/beta/gamma 旋转角、含重力与线性加速度及角速度。所有传感器流仅在本地页面内存渲染，绝不上传服务器，适合排查二手手机指南针失灵、磁力计干扰、陀螺仪漂移或调试 Web 体感 API。</p>
     <h2>常见问题</h2>
-    <details><summary>为什么点击按钮后没有任何数据？</summary><p>台式机和大部分笔记本没有陀螺仪与加速度计，桌面浏览器虽然有 API 但不会产生事件，请扫码用手机打开本页。另外传感器 API 要求 HTTPS 安全上下文，通过 file:// 或 http 打开页面时无法读取。</p></details>
-    <details><summary>iOS 上提示权限被拒绝怎么办？</summary><p>iOS 13 及以上要求用户手势内授权，若之前点了"不允许"，Safari 会记住该选择。请到 设置 → Safari → 动作与方向访问 打开开关后刷新本页，再点击开始按钮重新授权。</p></details>
-    <details><summary>alpha、beta、gamma 分别代表什么？</summary><p>alpha 是设备绕垂直 Z 轴的偏航角（0~360°），beta 是绕横向 X 轴的俯仰角（-180~180°，前后倾斜），gamma 是绕纵向 Y 轴的横滚角（-90~90°，左右翻转）。指南针朝向在 iOS 上取 webkitCompassHeading，其他平台以 360-alpha 近似，可能存在偏差。</p></details>
+    <details><summary>手机指南针测试不准、一直打转或指向偏差大怎么办？</summary><p>常见原因有三点：① 磁场干扰——请先取下带磁铁的磁吸手机壳或 MagSafe 配件，远离金属桌面、笔记本电脑、音箱和无线耳机盒；② 磁力计未校准——手持手机在空中缓慢画“8”字翻转 2~3 圈，触发系统电子罗盘重新校准；③ 机身倾斜——测试指南针时尽量将手机水平平放，观察面板中「水平倾角」小于 5° 时方位角最准确。</p></details>
+    <details><summary>为什么有的安卓浏览器显示「相对偏航」而不是「磁力罗盘」？</summary><p>指南针识别真实南北需要手机具备磁力计硬件且浏览器开放绝对方向接口。iOS Safari 通过 webkitCompassHeading 提供磁北，主流 Android Chrome 与 Edge 通过 deviceorientationabsolute 读取磁力计真磁北；若设备本身无电子罗盘传感器或部分应用内置 WebView 屏蔽了绝对方向事件，则会回退为以打开页面瞬间朝向为 0° 的陀螺仪「相对偏航」。</p></details>
+    <details><summary>为什么点击按钮后没有任何数据？</summary><p>台式机和大部分笔记本没有陀螺仪、加速度计与磁力计，桌面浏览器虽然有 API 但不会产生事件，请扫码用手机打开本页。另外传感器 API 要求 HTTPS 安全上下文，通过 file:// 或 http 打开页面时无法读取。</p></details>
+    <details><summary>iOS 上提示权限被拒绝怎么办？</summary><p>iOS 13 及以上要求用户手势内授权，若之前点了“不允许”，Safari 会记住该选择。请到 设置 → Safari → 动作与方向访问 打开开关（或彻底关闭并重启 Safari 标签页）后刷新本页，再点击开始按钮重新授权。</p></details>
+    <details><summary>alpha、beta、gamma 分别代表什么？</summary><p>alpha 是设备绕垂直 Z 轴的偏航角（0~360°），beta 是绕横向 X 轴的俯仰角（-180~180°，前后抬头低头倾斜），gamma 是绕纵向 Y 轴的横滚角（-90~90°，左右侧倾翻转）。当手机完全水平平放时，beta 与 gamma 均接近 0°。</p></details>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"手机传感器测试","url":"https://tools.zktww.cn/tools/sensor-viewer/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线手机传感器测试工具：实时检测手机陀螺仪方向角 alpha/beta/gamma、加速度计（含重力与不含重力 x/y/z）、旋转速率与指南针罗盘朝向，支持 3D 手机姿态模型与动态条形图，纯本地读取不上传。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么点击按钮后没有任何数据？","acceptedAnswer":{"@type":"Answer","text":"台式机和大部分笔记本没有陀螺仪与加速度计，桌面浏览器虽然有 API 但不会产生事件，请扫码用手机打开本页。另外传感器 API 要求 HTTPS 安全上下文，通过 file:// 或 http 打开页面时无法读取。"}},{"@type":"Question","name":"iOS 上提示权限被拒绝怎么办？","acceptedAnswer":{"@type":"Answer","text":"iOS 13 及以上要求用户手势内授权，若之前点了\"不允许\"，Safari 会记住该选择。请到 设置 → Safari → 动作与方向访问 打开开关后刷新本页，再点击开始按钮重新授权。"}},{"@type":"Question","name":"alpha、beta、gamma 分别代表什么？","acceptedAnswer":{"@type":"Answer","text":"alpha 是设备绕垂直 Z 轴的偏航角（0~360°），beta 是绕横向 X 轴的俯仰角（-180~180°，前后倾斜），gamma 是绕纵向 Y 轴的横滚角（-90~90°，左右翻转）。指南针朝向在 iOS 上取 webkitCompassHeading，其他平台以 360-alpha 近似，可能存在偏差。"}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"手机传感器与指南针测试","url":"https://tools.zktww.cn/tools/sensor-viewer/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线手机传感器与指南针测试工具：实时检测手机电子罗盘 0~360° 方位角与八方位朝向、陀螺仪方向角 alpha/beta/gamma、加速度计重力感应与旋转角速度，支持 3D 姿态模型与磁力计校准排查。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"手机指南针测试不准、一直打转或指向偏差大怎么办？","acceptedAnswer":{"@type":"Answer","text":"常见原因有三点：① 取下磁吸手机壳或 MagSafe 配件，远离金属桌面、电脑和耳机盒等磁场干扰；② 手持手机在空中缓慢画 8 字翻转 2~3 圈完成磁力计校准；③ 测试时尽量将手机水平平放（使水平倾角小于 5°）。"}},{"@type":"Question","name":"为什么有的安卓浏览器显示「相对偏航」而不是「磁力罗盘」？","acceptedAnswer":{"@type":"Answer","text":"iOS Safari 通过 webkitCompassHeading 提供磁北，主流 Android Chrome 与 Edge 通过 deviceorientationabsolute 读取磁力计真磁北；若设备无电子罗盘硬件或部分内置 WebView 屏蔽了绝对方向事件，则会回退为陀螺仪相对偏航。"}},{"@type":"Question","name":"为什么点击按钮后没有任何数据？","acceptedAnswer":{"@type":"Answer","text":"台式机和大部分笔记本没有陀螺仪、加速度计与磁力计，请扫码用手机在 HTTPS 环境下打开本页检测。"}},{"@type":"Question","name":"iOS 上提示权限被拒绝怎么办？","acceptedAnswer":{"@type":"Answer","text":"iOS 13 及以上要求用户手势内授权。若此前拒绝过，请在 设置 → Safari → 动作与方向访问 打开开关或重开标签页后点击开始按钮重新授权。"}},{"@type":"Question","name":"alpha、beta、gamma 分别代表什么？","acceptedAnswer":{"@type":"Answer","text":"alpha 是绕垂直 Z 轴的偏航角（0~360°），beta 是绕横向 X 轴的俯仰角（-180~180°），gamma 是绕纵向 Y 轴的横滚角（-90~90°）。手机水平平放时 beta 与 gamma 接近 0°。"}}]}]}</script>
 </main>
 <script>
 (function () {
@@ -212,19 +241,20 @@
     var grid = document.getElementById("grid"), fallback = document.getElementById("fallback");
     var phone = document.getElementById("phone"), dial = document.getElementById("dial"), headingText = document.getElementById("headingText");
     var el = {};
-    ["oa", "ob", "og", "ag", "an", "amag", "rr", "bax", "bay", "baz", "vax", "vay", "vaz", "bra", "brb", "brg", "vra", "vrb", "vrg"].forEach(function (id) { el[id] = document.getElementById(id); });
+    ["ch", "cmeta", "oa", "ob", "og", "ag", "an", "amag", "rr", "bax", "bay", "baz", "vax", "vay", "vaz", "bra", "brb", "brg", "vra", "vrb", "vrg"].forEach(function (id) { el[id] = document.getElementById(id); });
     var DIRS = ["北 N", "东北 NE", "东 E", "东南 SE", "南 S", "西南 SW", "西 W", "西北 NW"];
     var running = false, started = false, gotAny = false, rafId = 0;
     var ticks = { orient: [], motion: [] };
     /* 最近一次读数快照，渲染循环与复制按钮共用 */
     var s = {
-        alpha: null, beta: null, gamma: null, heading: null, headingSrc: "",
+        alpha: null, beta: null, gamma: null, heading: null, headingSrc: "", headingAcc: null, hasAbs: false,
         gx: null, gy: null, gz: null, ax: null, ay: null, az: null,
         ra: null, rb: null, rg: null
     };
 
     function fmt(v) { return v == null ? "--" : v.toFixed(1); }
     function r1(v) { return v == null ? null : Math.round(v * 10) / 10; }
+    function normDeg(v) { return ((v % 360) + 360) % 360; }
     function setStatus(text, cls) { status.textContent = text; status.className = "hint" + (cls ? " " + cls : ""); }
     function tick(arr) {
         var now = performance.now();
@@ -232,17 +262,35 @@
         while (arr.length && now - arr[0] > 1000) arr.shift();
     }
 
-    /* 方向事件：alpha/beta/gamma + 指南针朝向（iOS 优先 webkitCompassHeading） */
+    /* Android / W3C 绝对磁力罗盘方向事件：真磁北方位角 */
+    function onAbsOrient(e) {
+        if (e.alpha == null) return;
+        gotAny = true;
+        if (!running) return;
+        s.hasAbs = true;
+        s.heading = normDeg(360 - e.alpha);
+        s.headingSrc = "磁力罗盘";
+    }
+
+    /* 方向事件：alpha/beta/gamma + 指南针朝向（iOS 优先 webkitCompassHeading，Android 优先 absolute） */
     function onOrient(e) {
         if (e.alpha == null && e.beta == null && e.gamma == null && e.webkitCompassHeading == null) return;
         gotAny = true;
         if (!running) return;
         tick(ticks.orient);
         s.alpha = e.alpha; s.beta = e.beta; s.gamma = e.gamma;
-        if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading)) {
-            s.heading = e.webkitCompassHeading; s.headingSrc = "罗盘";
-        } else if (e.alpha != null) {
-            s.heading = (360 - e.alpha) % 360; s.headingSrc = "近似";
+        if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading) && e.webkitCompassHeading >= 0) {
+            s.hasAbs = true;
+            s.heading = normDeg(e.webkitCompassHeading);
+            s.headingSrc = "磁力罗盘";
+            s.headingAcc = (typeof e.webkitCompassAccuracy === "number" && e.webkitCompassAccuracy >= 0) ? Math.round(e.webkitCompassAccuracy) : null;
+        } else if (e.absolute === true && e.alpha != null) {
+            s.hasAbs = true;
+            s.heading = normDeg(360 - e.alpha);
+            s.headingSrc = "磁力罗盘";
+        } else if (!s.hasAbs && e.alpha != null) {
+            s.heading = normDeg(360 - e.alpha);
+            s.headingSrc = "相对偏航";
         }
     }
 
@@ -274,9 +322,13 @@
         el.ob.textContent = fmt(s.beta);
         el.og.textContent = fmt(s.gamma);
         phone.style.transform = "rotateZ(" + (s.alpha || 0) + "deg) rotateX(" + (s.beta || 0) + "deg) rotateY(" + (s.gamma || 0) + "deg)";
+        var tilt = (s.beta == null && s.gamma == null) ? null : Math.min(180, Math.hypot(s.beta || 0, s.gamma || 0));
         if (s.heading != null) {
+            var dir = DIRS[Math.round(s.heading / 45) % 8];
             dial.style.transform = "rotate(" + (-s.heading) + "deg)";
-            headingText.textContent = s.heading.toFixed(1) + "° " + DIRS[Math.round(s.heading / 45) % 8] + "（" + s.headingSrc + "）";
+            headingText.textContent = s.heading.toFixed(1) + "° " + dir;
+            el.ch.textContent = s.heading.toFixed(1) + "° · " + dir;
+            el.cmeta.textContent = s.headingSrc + (s.headingAcc != null ? " ±" + s.headingAcc + "°" : "") + (tilt != null ? " · " + "倾角 " + tilt.toFixed(1) + "°" : "");
         }
         el.ag.textContent = fmt(s.gx) + " / " + fmt(s.gy) + " / " + fmt(s.gz);
         el.an.textContent = fmt(s.ax) + " / " + fmt(s.ay) + " / " + fmt(s.az);
@@ -349,7 +401,11 @@
         ]).then(function (res) {
             var any = false;
             /* granted 后才 addEventListener */
-            if (res[0] === "granted") { window.addEventListener("deviceorientation", onOrient); any = true; }
+            if (res[0] === "granted") {
+                window.addEventListener("deviceorientation", onOrient);
+                if ("ondeviceorientationabsolute" in window) window.addEventListener("deviceorientationabsolute", onAbsOrient);
+                any = true;
+            }
             if (res[1] === "granted") { window.addEventListener("devicemotion", onMotion); any = true; }
             if (!any) {
                 startBtn.disabled = false;
@@ -372,8 +428,9 @@
     };
 
     copyBtn.onclick = function () {
+        var tilt = (s.beta == null && s.gamma == null) ? null : Math.min(180, Math.hypot(s.beta || 0, s.gamma || 0));
         var data = {
-            orientation: { alpha: r1(s.alpha), beta: r1(s.beta), gamma: r1(s.gamma), heading: r1(s.heading) },
+            orientation: { alpha: r1(s.alpha), beta: r1(s.beta), gamma: r1(s.gamma), heading: r1(s.heading), headingSource: s.headingSrc || null, compassAccuracy: s.headingAcc, tiltDeg: r1(tilt) },
             accelerationIncludingGravity: { x: r1(s.gx), y: r1(s.gy), z: r1(s.gz) },
             acceleration: { x: r1(s.ax), y: r1(s.ay), z: r1(s.az) },
             rotationRate: { alpha: r1(s.ra), beta: r1(s.rb), gamma: r1(s.rg) },

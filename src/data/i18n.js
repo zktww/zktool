@@ -51,7 +51,7 @@
         "tools/exif-viewer/": ["EXIF Viewer & Remover", "Inspect photo metadata such as capture time, device, exposure, and GPS, then export a clean copy.", "EXIF"],
         "tools/device-info/": ["Device & Screen Inspector", "Inspect screen resolution, measured refresh rate (Hz), DPR, P3/HDR color gamut, viewport, safe-area insets, User-Agent, and Web APIs.", "Device"],
         "tools/touch-tester/": ["Touch Event Tester", "Visualize multiple touch points, movement trails, pressure, dimensions, and pointer-event logs.", "Touch"],
-        "tools/sensor-viewer/": ["Mobile Sensor Tester", "Test mobile gyroscope, accelerometer (with and without gravity), rotation rate, and compass live in your browser with 3D orientation.", "Sensors"],
+        "tools/sensor-viewer/": ["Mobile Compass & Sensor Tester", "Test mobile compass heading (0–360°), gyroscope, accelerometer (with and without gravity), and rotation rate live with 3D orientation.", "Compass / Sensors"],
         "tools/radix-converter/": ["Number Base Converter", "Convert binary, octal, decimal, hexadecimal, and custom bases from 2 to 36 with BigInt precision.", "Radix"],
         "tools/aes-tool/": ["AES Encrypt & Decrypt", "Encrypt text locally with AES-256-GCM and a password. Decrypt zktool’s zkaes1: output in the same browser tool. Raw Base64, CBC and ECB inputs are not supported.", "Encryption"],
         "tools/cert-decoder/": ["X.509 Certificate Decoder", "Decode an X.509 PEM certificate or chain in your browser. Check expiry and SANs, extract the public key and compare the first certificate’s SHA-256 fingerprint.", "Certificates"],

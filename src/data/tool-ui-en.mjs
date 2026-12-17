@@ -169,13 +169,21 @@ export const toolUiEn = {
   'radix-converter': { '八进制 (Base 8)': 'Octal (Base 8)', '自定义进制结果': 'Custom base result' },
   'sensor-viewer': {
     '方向 DeviceOrientation': 'Orientation · DeviceOrientation',
+    '指南针罗盘与方向 DeviceOrientation': 'Compass · DeviceOrientation',
+    '指南针方位角（0~360°）': 'Compass heading (0–360°)',
+    '罗盘信号源 / 水平倾角': 'Compass source / tilt',
     '加速度 DeviceMotion': 'Acceleration · DeviceMotion',
     '含重力 x / y / z（m/s²）': 'Including gravity x / y / z (m/s²)',
     '不含重力 x / y / z（m/s²）': 'Excluding gravity x / y / z (m/s²)',
     'alpha · 绕 Z 轴（0~360°）': 'alpha · around the Z axis (0–360°)',
     'beta · 绕 X 轴（-180~180°）': 'beta · around the X axis (-180–180°)',
     'gamma · 绕 Y 轴（-90~90°）': 'gamma · around the Y axis (-90–90°)',
-    'alpha / beta / gamma（°/s）': 'alpha / beta / gamma (°/s)'
+    'alpha / beta / gamma（°/s）': 'alpha / beta / gamma (°/s)',
+    '平放手机（水平倾角小于 5°）并远离磁吸壳或金属干扰可获最佳罗盘精度；iOS 读取 webkitCompassHeading，Android 优先读取 deviceorientationabsolute 磁力计真磁北。': 'Hold your phone flat (tilt under 5°) away from magnetic cases or metal for best compass accuracy; uses webkitCompassHeading on iOS and deviceorientationabsolute magnetometer north on Android.',
+    '配套手机硬件检测：': 'More mobile hardware tests:',
+    '屏幕多点触控测试': 'Multi-Touch Tester',
+    '屏幕坏点与高刷检测': 'Screen & Refresh Rate Test',
+    '设备分辨率与参数': 'Device & Display Info'
   },
   'timestamp-converter': {
     '一': 'Mon', '二': 'Tue', '三': 'Wed', '四': 'Thu', '五': 'Fri', '六': 'Sat', '日': 'Sun',
@@ -1254,6 +1262,9 @@ export const toolScriptEn = {
     '当前读数已复制为 JSON。': 'Copied current reading as JSON.',
     '提示：传感器 API 需要 HTTPS 安全上下文，file:// 或 http 页面读不到数据，请通过 https 访问本页。': 'Note: Device sensor APIs require a secure HTTPS context.',
     '建议用手机打开本页': 'Open this page on a smartphone with motion sensors',
+    '磁力罗盘': 'Magnetometer',
+    '相对偏航': 'Relative yaw',
+    '倾角 ': 'Tilt ',
     '罗盘': 'Compass',
     '近似': 'approx.',
     '暂停': 'Pause',

@@ -146,7 +146,7 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 
 ## 🚀 Getting Started
 
-Prerequisites: **Node.js >= 22** (see [`.nvmrc`](./.nvmrc)) and **pnpm >= 9**.
+Prerequisites: **Node.js >= 22.23.4** (see [`.nvmrc`](./.nvmrc)) and **pnpm >= 9**.
 
 ```bash
 # 1. Clone & install dependencies

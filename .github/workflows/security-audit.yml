@@ -1,0 +1,103 @@
+name: security-audit
+
+on:
+  schedule:
+    # Runs every Monday at 01:15 UTC (09:15 UTC+8) without blocking feature pushes.
+    - cron: "15 1 * * 1"
+  push:
+    branches: [main]
+    paths: &dependency-paths
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "scripts/sync-vendor.mjs"
+      - "public/assets/vendor/**"
+      - ".github/workflows/security-audit.yml"
+  pull_request:
+    paths: *dependency-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cve-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      findings: ${{ steps.audit.outputs.findings }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify browser bundles against locked dependencies
+        run: node scripts/sync-vendor.mjs --check
+      - name: Audit dependencies for High and Critical CVEs
+        id: audit
+        shell: bash
+        run: |
+          status=0
+          pnpm audit --audit-level=high --json > audit-report.json || status=$?
+          # An unavailable registry must fail CI, not open or resolve a CVE issue.
+          count=$(jq -er '.metadata.vulnerabilities | .high + .critical | numbers' audit-report.json)
+          if [ "$count" -gt 0 ]; then
+            echo "findings=true" >> "$GITHUB_OUTPUT"
+            jq -r '.advisories[] | select(.severity == "high" or .severity == "critical") | [.module_name, .severity, .url] | @tsv' audit-report.json
+            exit 1
+          fi
+          if [ "$status" -ne 0 ]; then exit "$status"; fi
+          echo "findings=false" >> "$GITHUB_OUTPUT"
+
+  notify:
+    needs: cve-audit
+    if: >-
+      !cancelled() && github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') &&
+      needs.cve-audit.outputs.findings != ''
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open or close deduplicated CVE alert issue on scheduled runs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          FINDINGS: ${{ needs.cve-audit.outputs.findings }}
+        run: |
+          node --input-type=module <<'EOF'
+          import { execFileSync } from "node:child_process";
+
+          const title = "[Security] High/Critical dependency CVE detected";
+          const repo = process.env.REPO;
+          const report = `${process.env.GITHUB_SERVER_URL}/${repo}/actions/runs/${process.env.GITHUB_RUN_ID}`;
+          const gh = (args, input) => JSON.parse(
+            execFileSync("gh", args, { input, encoding: "utf8" }) || "null"
+          );
+
+          const issues = gh(["api", `repos/${repo}/issues?state=open&creator=github-actions%5Bbot%5D&per_page=100`]) || [];
+          const openIssue = issues.find((it) => !it.pull_request && it.title === title);
+
+          if (process.env.FINDINGS === "true") {
+            const body = [
+              "Automated weekly CVE scan (`pnpm audit --audit-level=high`) detected **High** or **Critical** advisories in tracked build or browser `vendor` packages.",
+              "",
+              `[Review audit findings](${report})`,
+              "",
+              "Run `pnpm update` / `pnpm sync:vendor` locally to update affected packages and re-verify with `pnpm quality`."
+            ].join("\n");
+            if (openIssue) {
+              gh(["api", "-X", "PATCH", `repos/${repo}/issues/${openIssue.number}`, "--input", "-"], JSON.stringify({ body }));
+            } else {
+              gh(["api", "-X", "POST", `repos/${repo}/issues`, "--input", "-"], JSON.stringify({ title, body }));
+            }
+          } else if (openIssue) {
+            gh(
+              ["api", "-X", "POST", `repos/${repo}/issues/${openIssue.number}/comments`, "--input", "-"],
+              JSON.stringify({ body: "Resolved: latest `pnpm audit --audit-level=high` passed with 0 High/Critical vulnerabilities." })
+            );
+            gh(["api", "-X", "PATCH", `repos/${repo}/issues/${openIssue.number}`, "--input", "-"], JSON.stringify({ state: "closed" }));
+          }
+          EOF

@@ -8,7 +8,7 @@
 
 1. **纯静态产物（Zero Backend）**：整站最终编译为纯静态 `dist/` 目录，无服务端 API、无数据库、无会话登录，可部署到任意静态托管平台。
 2. **渐进增强的工具微页面架构**：
-   - 首页（`/`、`/en/`）、404 与 Mermaid 实战模板由 Astro 组件直接渲染；Vue 仅在语言切换器等极小交互岛（Island）按需水合。
+   - 首页（`/`、`/en/`）、404 与 Mermaid 实战模板由 Astro 组件直接渲染，语言切换使用静态链接，不依赖 Vue。
    - 工具交互源码维护在 `src/tools/<slug>/index.html`，通过 `src/lib/legacy.ts` 与 `src/components/LegacyDocument.astro` 注入统一的 SEO 头、面包屑、双语互链、`data-layout` 宽度档位与底部相关工具内链网格。
    - 这样既保留了每款工具「单文件原生 JS 零框架包体积」的轻量优势，又在构建期统一了全站外壳、结构化数据（JSON-LD）与静态内链。
 
@@ -32,6 +32,8 @@
 ---
 
 ## 3. 四阶段构建流水线（`pnpm build`）
+
+构建前，`pnpm sync:vendor` 从锁定的依赖生成浏览器脚本。新增第三方脚本时在 `package.json` 和 `scripts/sync-vendor.mjs` 同步登记。依赖升级后执行 `pnpm install --frozen-lockfile`、`pnpm sync:vendor`，一并提交更新的产物；若 Mermaid 引擎变化，重新执行 `pnpm generate:diagrams`。CI 在构建前使用 `--check` 比对完整内容，避免仅间接依赖变化时遗漏更新。
 
 ```mermaid
 sequenceDiagram

@@ -24,7 +24,7 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: 'pnpm preview --host 127.0.0.1 --port 4399',
+    command: 'pnpm preview --ignore-lock --host 127.0.0.1 --port 4399',
     url: baseURL, reuseExistingServer: false,
   }
 });

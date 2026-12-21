@@ -6,10 +6,15 @@ const origin = 'https://tools.zktww.cn';
 async function preview(page, baseURL, path) {
   await page.route(origin + '/**', async route => {
     const url = new URL(route.request().url());
-    const response = await route.fetch({ url: baseURL + url.pathname, maxRedirects: 0 });
+    // Firefox includes the production Host in intercepted requests. A fresh GET
+    // lets the local server validate its own host, without forwarding test input.
+    const response = await page.request.get(baseURL + url.pathname, { maxRedirects: 0 });
     await route.fulfill({ response });
   });
-  await page.goto(origin + path);
+  const response = await page.goto(origin + path);
+  expect(response?.status(), 'Local preview must serve the requested page').toBe(200);
+  await expect(page.locator('main')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => Array.isArray(window.dataLayer) && !!window.zkUsage)).toBe(true);
 }
 
 const events = page => page.evaluate(() => window.dataLayer

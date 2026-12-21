@@ -503,3 +503,17 @@ test('theme.js shows Chinese switch hint only for external zh visitors on /en/ r
   const enVisitor = runTheme({ lang: 'en-US' });
   assert.equal(enVisitor.body.children.some((c) => c.className === 'zk-locale-bar'), false);
 });
+
+test('all browser vendor bundles in public/assets/vendor are tracked in package.json for CVE scanning', async () => {
+  const pkg = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  const vendorDir = new URL('../public/assets/vendor/', import.meta.url);
+  const { readdir } = await import('node:fs/promises');
+  const files = (await readdir(vendorDir)).filter((f) => f.endsWith('.js')).sort();
+  assert.equal(files.length, 8, 'expected all 8 browser vendor bundles');
+  for (const file of files) {
+    const head = (await readFile(new URL(file, vendorDir), 'utf8')).slice(0, 120);
+    const match = /^\/\* zktool-vendor: (@?[a-z0-9._/-]+)@([0-9][^\s*]*) \*\//.exec(head);
+    assert.ok(match, `expected zktool-vendor provenance header in ${file}`);
+    assert.ok(pkg.dependencies[match[1]], `expected ${match[1]} (${file}) to be tracked in package.json dependencies`);
+  }
+});

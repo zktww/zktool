@@ -25,7 +25,7 @@ jobs:
       - run: pnpm quality
       - name: Save audit reports and browser failure traces
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: quality-reports
           path: |
@@ -51,7 +51,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
       - run: pnpm build
       - run: pnpm exec playwright test --project=${{ matrix.engine }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: browser-${{ matrix.engine }}
@@ -79,7 +79,7 @@ jobs:
         run: pnpm audit:live
         env:
           AUDIT_EXPECTED_SHA: ${{ github.sha }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: production-audit

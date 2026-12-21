@@ -4,7 +4,7 @@
 
 ## 环境准备
 
-- **Node.js**：`>= 22`（推荐与 `.nvmrc` 保持一致）
+- **Node.js**：`>= 22.23.4`（推荐与 `.nvmrc` 保持一致）
 - **包管理器**：`pnpm >= 9`（仓库已通过 `packageManager` 声明版本，建议启用 `corepack enable`）
 
 ```bash
@@ -23,6 +23,8 @@ pnpm docs:tools   # 从 registry.js 同步更新 README.md 与 README.en.md 的�
 pnpm build        # 生成英文页 + 静态构建 + 资源哈希版本化 + 全量产物校验
 pnpm exec playwright install --only-shell chromium  # 首次使用或升级 Playwright 时
 pnpm quality      # 文档、类型、单测、构建、静态检查与浏览器回归
+pnpm audit:cve    # 检查高危和严重依赖告警
+pnpm sync:vendor --check  # 检查浏览器使用的文件是否与已安装依赖一致
 ```
 
 ## 设计与隐私原则

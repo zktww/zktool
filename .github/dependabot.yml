@@ -3,7 +3,9 @@ updates:
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
-      interval: "monthly"
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
     groups:
       minor-and-patch:
         patterns:
@@ -12,7 +14,10 @@ updates:
           - "minor"
           - "patch"
     ignore:
-      - dependency-name: "*"
+      - dependency-name: "astro"
+        update-types:
+          - "version-update:semver-major"
+      - dependency-name: "@playwright/test"
         update-types:
           - "version-update:semver-major"
   - package-ecosystem: "github-actions"

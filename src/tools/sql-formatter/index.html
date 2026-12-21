@@ -91,8 +91,10 @@
     "use strict";
     var input = document.getElementById("input"), output = document.getElementById("output"), status = document.getElementById("status");
     var dialect = document.getElementById("dialect"), kwCase = document.getElementById("kwCase"), indent = document.getElementById("indent");
+    var t;
     function msg(t, cls) { status.textContent = t; status.className = "hint " + (cls || ""); }
     function fmt() {
+        clearTimeout(t);
         if (!window.sqlFormatter) { msg("sql-formatter 库未加载", "bad"); return; }
         try {
             output.textContent = sqlFormatter.format(input.value, {
@@ -105,6 +107,7 @@
         } catch (e) { msg("格式化失败：" + e.message, "bad"); }
     }
     function minify() {
+        clearTimeout(t);
         /* 单次字符串感知扫描：只在字符串外识别注释与压缩空白，字符串内原样保留 */
         var s = input.value, out = "", inStr = null;
         for (var i = 0; i < s.length; i++) {
@@ -137,8 +140,8 @@
     document.getElementById("fmt").onclick = fmt;
     document.getElementById("minify").onclick = minify;
     [dialect, kwCase, indent].forEach(function (el) { el.onchange = fmt; });
-    var t; input.addEventListener("input", function () { clearTimeout(t); t = setTimeout(fmt, 300); });
-    document.getElementById("clear").onclick = function () { input.value = ""; output.textContent = ""; msg("已清空"); };
+    input.addEventListener("input", function () { clearTimeout(t); t = setTimeout(fmt, 300); });
+    document.getElementById("clear").onclick = function () { clearTimeout(t); input.value = ""; output.textContent = ""; msg("已清空"); };
     document.getElementById("copy").onclick = function () {
         copyText(output.textContent || "").then(function () { msg("结果已复制", "ok"); },
             function () { msg("复制失败，请手动选择复制", "bad"); });

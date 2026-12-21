@@ -76,7 +76,7 @@
 | [CIDR 子网计算器](https://tools.zktww.cn/tools/cidr-calculator/) | `IPv4` | IPv4 CIDR 计算：网络/广播/掩码/可用范围，IP 归属判断与子网划分。 |
 | [IPv6 子网计算器](https://tools.zktww.cn/tools/ipv6-calculator/) | `IPv6` | RFC 5952 IPv6 地址压缩与 32 位全写展开互转，实时计算前缀范围、/64 容量、反向 PTR、运营商类型与子网划分。 |
 | [HTTP 报文头与安全诊断](https://tools.zktww.cn/tools/http-header-analyzer/) | `HTTP` | 本地解析原始 HTTP 请求/响应头，逐项审计 Cache-Control 缓存、Set-Cookie 属性、CORS 跨域冲突与 CSP 安全策略。 |
-| [User-Agent 解析与生成](https://tools.zktww.cn/tools/ua-parser/) | `UA` | 深度解析浏览器内核、系统版本、微信/飞书/钉钉等国内 App WebView 容器及 Googlebot/GPTBot 爬虫，支持常用 UA 生成。 |
+| [User-Agent 解析与生成](https://tools.zktww.cn/tools/ua-parser/) | `UA` | 拆解 UA 字段，生成微信、浏览器与爬虫样例，对照本机 Client Hints。 |
 | [DNS / DoH 解析与记录诊断](https://tools.zktww.cn/tools/dns-lookup/) | `DNS` | 浏览器直连 Cloudflare 与 Google DoH 多源并发查询 A/AAAA/CNAME/MX/TXT/CAA，并支持离线诊断 SPF 与 DMARC 语法。 |
 
 ### 文本处理 (4)
@@ -127,8 +127,8 @@
 | :--- | :--- | :--- |
 | [二维码扫描器](https://tools.zktww.cn/tools/qr-scanner/) | `扫码` | 在线扫一扫：摄像头实时扫码或上传、粘贴截图识别二维码，本地解码不上传。 |
 | [图片 EXIF 查看清除](https://tools.zktww.cn/tools/exif-viewer/) | `隐私` | 查看照片拍摄时间、设备与 GPS 定位等元数据，一键抹除保护隐私。 |
-| [设备信息面板](https://tools.zktww.cn/tools/device-info/) | `调试` | 实时检测设备屏幕分辨率、屏幕刷新率 Hz、DPR、色域 HDR、视口、safe-area 与 UA。 |
-| [触摸事件测试板](https://tools.zktww.cn/tools/touch-tester/) | `触屏` | 多指触点可视化、滑动轨迹与事件日志，调试触屏交互。 |
+| [设备信息面板](https://tools.zktww.cn/tools/device-info/) | `调试` | 查看分辨率、DPR 与视口，估算刷新率，对比缩放前后尺寸并导出设备报告。 |
+| [触摸事件测试板](https://tools.zktww.cn/tools/touch-tester/) | `触屏` | 全屏划线检查 48 格触控覆盖，记录多指峰值、触控笔压力与事件日志。 |
 | [手机传感器与指南针测试](https://tools.zktww.cn/tools/sensor-viewer/) | `指南针 / 传感器` | 平放、倾斜、转动手机，查看指南针方位角、陀螺仪旋转速率和加速度。对照静止读数，排查权限和方向偏差。 |
 | [在线屏幕检测](https://tools.zktww.cn/tools/screen-tester/) | `屏幕` | 全屏切换纯黑纯白与三原色排查显示器/手机坏点、漏光与烧屏，支持 32 级灰阶、色深渐变与屏幕刷新率 Hz 实测。 |
 

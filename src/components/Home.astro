@@ -939,7 +939,7 @@ const tasks = [
   }
   .toolkits-grid {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.8rem;
   }
   .toolkit-card {
@@ -1000,9 +1000,6 @@ const tasks = [
     color: var(--brand);
     font-size: 0.77rem;
     font-weight: 650;
-  }
-  @media (max-width: 1120px) {
-    .toolkits-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 760px) {
     .toolkits-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

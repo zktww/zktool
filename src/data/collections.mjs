@@ -5,6 +5,44 @@
 
 export const collections = [
   {
+    slug: 'device-toolkit',
+    c1: '#2563eb',
+    c2: '#0d9488',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M12 16v5m-5 0h10M6 10h3l2-4 2 7 2-3h3"/></svg>',
+    'zh-CN': {
+      tag: '设备检测',
+      name: '设备与浏览器检测',
+      title: '设备与浏览器在线检测：屏幕、触控、传感器和 UA 排查 | zktool',
+      description: '在手机或电脑上查看屏幕分辨率、刷新率、DPR 和浏览器视口，用纯色画面检查显示，用触摸网格排查断触，再测试指南针和加速度计。对照 User-Agent、WebView 与 CSS 单位，定位只在特定浏览器出现的布局问题。',
+      lead: '屏幕显示异常先看纯色测试，滑动中断先试触摸网格。若同一网页在微信和浏览器里表现不同，在两边分别记录视口尺寸和 UA，再对比结果。',
+      faqs: [
+        ['换了浏览器，怎样复现页面错位？', '在同一台设备上保持相同方向，先用默认缩放分别下载设备报告。对比视口、DPR 和安全区，再用 UA 解析区分宿主。若只在键盘弹出时错位，记录弹出前后的可视视口高度。'],
+        ['屏幕有一块区域点不到，先测什么？', '先全屏缓慢划过触摸网格，换方向重复。再打开纯色测试，区分画面上的固定色点和没有收到输入的区域。边缘手势可能截断轨迹，浏览器结果不能单独证明硬件故障。'],
+        ['需要授权或上传设备报告吗？', '不需要上传。传感器测试可能需要动作与方向权限，其他项目可单独打开。下载的报告含浏览器与设备参数，发给他人前请检查内容。']
+      ]
+    },
+    en: {
+      tag: 'Device testing',
+      name: 'Device & Browser Tests',
+      title: 'Device & Browser Tests: Screen, Touch, Sensors and UA | zktool',
+      description: 'Check screen resolution, refresh rate and touch coverage. Compare sensor readings, browser viewports, User-Agent strings and CSS units across devices.',
+      lead: 'Start with solid colors for display issues or the touch grid for missed swipes. If a page looks different inside an app, compare its viewport and UA with the same page in your browser.',
+      faqs: [
+        ['How do I reproduce a layout issue in two browsers?', 'Keep the same device and orientation. Reset page zoom and export a report in each browser. Compare viewport sizes, DPR and safe areas, then inspect the UA for an app container. For keyboard issues, compare visual viewport heights before and after opening it.'],
+        ['What if part of the screen does not respond?', 'Sweep the full-screen touch grid slowly in both directions. Then check solid colors to distinguish a fixed display spot from an area missing input. System gestures can interrupt a stroke. Browser tests alone cannot prove hardware failure.'],
+        ['Do I need permissions or an account?', 'No account or report upload is needed. Motion and orientation may require permission, but you can run the other tests separately. Review the device and browser details in your report before sharing it.']
+      ]
+    },
+    steps: [
+      { slug: 'device-info', 'zh-CN': '记录基线：下载设备报告，旋转屏幕或改变缩放后再测一次。', en: 'Save a baseline report, rotate the screen or change zoom, then measure again.' },
+      { slug: 'screen-tester', 'zh-CN': '切换纯色画面，观察异常亮点是否固定在同一位置。', en: 'Switch solid colors and check whether a bright spot stays in the same place.' },
+      { slug: 'touch-tester', 'zh-CN': '慢速扫过每一格，再用两指交叉滑动，核对峰值和中断事件。', en: 'Sweep each cell slowly, then cross two fingers and check the peak and cancellation log.' },
+      { slug: 'sensor-viewer', 'zh-CN': '平放、侧倾再旋转手机，比较含重力加速度、旋转速率和方向角。', en: 'Lay the phone flat, tilt it and turn it. Compare acceleration, rotation rate and heading.' },
+      { slug: 'ua-parser', 'zh-CN': '对照系统浏览器和应用内打开页面时的 UA，找出 WebView 标记。', en: 'Compare the browser and in-app UA strings for WebView markers.' },
+      { slug: 'css-length-unit', 'zh-CN': '用刚测得的视口宽度换算 vw 与 px，核对响应式布局。', en: 'Use the measured viewport width to compare vw and px in a responsive layout.' }
+    ]
+  },
+  {
     slug: 'network-toolkit',
     c1: '#0284c7',
     c2: '#14b8a6',

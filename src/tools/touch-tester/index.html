@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>触摸测试 - 多点触控触点可视化与事件日志 | zktool</title>
-    <meta name="description" content="免费在线多点触控与触控笔（Apple Pencil/手写板）事件测试画布：实时可视化多指同时触摸触点位置、滑动彩色轨迹与历史峰值触点数，精确读取 PointerEvent 压感级别（pressure）、笔尖倾角（tiltX/Y）与旋转角及实时事件流日志。" />
+    <title>在线触摸屏测试 - 多点触控、全屏划线与触控笔压力检测 | zktool</title>
+    <meta name="description" content="在手机、平板或电脑上进行在线触摸屏测试。按住划过 48 格画布，观察触点轨迹、网格覆盖率和同时按下的指针峰值。查看触控笔压力、倾角、接触面积与事件日志，定位滑动中断的位置，区分系统手势取消和未收到输入的区域。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="触摸测试 - 多点触控触点可视化与事件日志 | zktool" />
-    <meta property="og:description" content="免费在线多点触控与触控笔（Apple Pencil/手写板）事件测试画布：实时可视化多指同时触摸触点位置、滑动彩色轨迹与历史峰值触点数，精确读取 PointerEvent 压感级别（pressure）、笔尖倾角（tiltX/Y）与旋转角及实时事件流日志。" />
+    <meta property="og:title" content="在线触摸屏测试 - 多点触控、全屏划线与触控笔压力检测 | zktool" />
+    <meta property="og:description" content="在手机、平板或电脑上进行在线触摸屏测试。按住划过 48 格画布，观察触点轨迹、网格覆盖率和同时按下的指针峰值。查看触控笔压力、倾角、接触面积与事件日志，定位滑动中断的位置，区分系统手势取消和未收到输入的区域。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/touch-tester/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/touch-tester/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -36,18 +36,31 @@
             -webkit-user-select: none;
             cursor: crosshair;
         }
-        .pad-wrap:fullscreen { background: var(--bg); padding: 0.6rem; }
-        .pad-wrap:fullscreen .pad { height: calc(100% - 1.2rem); min-height: 0; }
-        .pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-        /* 左上角实时统计 */
-        .pad-stats {
-            position: absolute; top: 0.6rem; left: 0.6rem; z-index: 3;
-            padding: 0.3rem 0.7rem;
-            border: 1px solid var(--border); border-radius: 999px;
-            background: var(--surface); box-shadow: var(--shadow-sm);
-            font-family: var(--mono); font-size: 0.78rem; color: var(--text-2);
-            pointer-events: none;
+        .pad-wrap.expanded {
+            position: fixed; inset: 0; z-index: 10000; background: var(--bg);
+            display: flex; flex-direction: column; padding: max(.35rem, env(safe-area-inset-top)) env(safe-area-inset-right) max(.35rem, env(safe-area-inset-bottom)) env(safe-area-inset-left);
         }
+        body:has(.pad-wrap.expanded) { overflow: hidden; }
+        .expanded .pad { flex: 1; min-height: 0; }
+        .pad-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: .4rem 0 .75rem; }
+        .expanded .pad-tools { padding-inline: .45rem; }
+        .pad-tools .btn { font-size: .8rem; padding: .48rem .75rem; }
+        .expanded .pad-tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .expanded .pad-tools .btn { padding-inline: .2rem; white-space: normal; height: 100%; }
+        #coverageGrid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); grid-template-rows: repeat(8,minmax(0,1fr)); pointer-events: none; }
+        #coverageGrid span { box-shadow: inset 0 0 0 .5px var(--border-hover); }
+        #coverageGrid .hit { background: color-mix(in srgb, var(--ok) 17%, transparent); }
+        #coverageGrid .hit::before { content: "✓"; margin-left: .25rem; font-size: .7rem; color: var(--ok); }
+        .pad canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        /* 固定统计栏行数，避免计数变宽时改变全屏画布高度、重置覆盖率。 */
+        .pad-stats {
+            display: flex; gap: .4rem; justify-content: space-between;
+            padding: 0 .4rem .45rem; font: 600 .8rem var(--mono); color: var(--text-2);
+        }
+        @media (max-width: 420px) {
+            .pad-stats { flex-direction: column; gap: .15rem; }
+        }
+        #coverage { color: var(--brand); }
         /* 触点圆环：中心序号 + 旁侧属性小字 */
         .touch-dot { position: absolute; z-index: 2; transform: translate(-50%, -50%); pointer-events: none; }
         .touch-dot .ring {
@@ -92,22 +105,30 @@
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Touch / Pointer</p></div>
     <h1><span class="title">触摸事件测试板</span></h1>
-    <p class="lead">多点触控可视化测试：每个触点一个彩色圆环并绘制移动轨迹，实时显示坐标、压力与接触面积，附事件日志与指针属性表，触屏、触控笔、鼠标均可测试。</p>
+    <p class="lead">进入全屏，按住手指缓慢划过网格，检查哪些位置收到了输入。测试多点触控时，保持第一根手指按下，再逐个增加手指，观察峰值。</p>
     <div class="tool-grid">
         <section class="panel">
             <h2>测试画布</h2>
             <div id="tipHost"></div>
             <div class="pad-wrap" id="padWrap">
+                <div class="pad-tools">
+                    <button class="btn primary" id="fullscreen" aria-pressed="false">全屏测试</button>
+                    <button class="btn" id="toggleGrid" aria-pressed="true" aria-controls="coverageGrid">隐藏网格</button>
+                    <button class="btn danger" id="clearTrail">重置测试</button>
+                </div>
+                <div class="pad-stats"><span id="padStats">触点 0 / 峰值 0</span><span id="coverage"></span></div>
                 <div class="pad" id="pad">
+                    <div id="coverageGrid" aria-hidden="true"></div>
                     <canvas id="trail"></canvas>
-                    <div class="pad-stats" id="padStats">触点 0 / 峰值 0</div>
                 </div>
             </div>
-            <div class="row" style="margin-top:0.8rem;">
-                <button class="btn primary" id="fullscreen">全屏测试</button>
-                <button class="btn danger" id="clearTrail">清空轨迹</button>
-                <p class="hint">全屏后按 Esc 退出；按住并拖动可绘制轨迹，多指同按测试触控采样。</p>
-            </div>
+            <p class="hint">按住慢慢划过每一格。切换全屏或改变画布大小会重置测试，日志保留。按 Esc 或点退出按钮返回。</p>
+            <details class="worked-example">
+                <summary>如何复测触摸屏边缘？</summary>
+                <p>重置测试，用一根手指慢慢划过最上面两行，每行 6 格。只点亮这两行时，覆盖率应为 25%。重复划过同一格不会重复计数。</p>
+                <code>12 / 48 = 25%</code>
+                <a href="https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events">MDN · Pointer Events</a>
+            </details>
         </section>
         <aside>
             <section class="panel">
@@ -136,14 +157,14 @@
     </div>
 
 <section class="seo-notes">
-    <h2>关于触摸事件测试板</h2>
-    <p>这是一个基于 Pointer Events 的触摸测试工具：在画布上按下手指、触控笔或鼠标，每个活跃触点会显示一个不同颜色的圆环（中心标注序号，旁边实时显示坐标、pressure 压力值与 width×height 接触面积），移动时以同色线条绘制轨迹并保留至手动清空，可直观检验触屏采样率、多点触控上限与坏点。左上角实时统计当前触点数与历史最大同时触点数；侧栏提供最新在上的事件日志（pointerdown / move / up / cancel）与指针属性表（tilt 倾角、twist 旋转，方便触控笔调试）。支持全屏测试，全程本地运行不上传任何数据。</p>
+    <h2>怎样复查断线的位置？</h2>
+    <p>先用一根手指横向慢划，再纵向穿过空格。注意轨迹中断时是否出现 pointercancel。退出全屏后日志仍保留，可以对照事件类型和坐标，换一个方向复测。</p>
     <h2>常见问题</h2>
-    <details><summary>为什么我的手机最多只识别 5 个或 10 个触点？</summary><p>同时触点上限由触摸屏硬件和系统决定：多数 Android 手机为 10 点，iPhone 为 5 点，iPad 为 10 多点，普通触屏笔记本常见 10 点。可以在本页多指同按，观察"峰值"统计验证设备的实际上限。</p></details>
-    <details><summary>pressure 一直是 0 或 0.5 正常吗？</summary><p>正常。不支持压感的设备（普通鼠标按下、无压感触屏）会按规范报固定值 0.5（按下时）；未接触时为 0。只有压感触控笔（如 Apple Pencil、Surface Pen、数位板）才会给出 0~1 连续变化的真实压力值。</p></details>
-    <details><summary>Pointer Events 和 Touch Events 有什么区别？</summary><p>Pointer Events 是统一抽象，把鼠标、触摸、触控笔都归一为 pointer 事件并附带 pointerId、pressure、tilt 等属性，现代浏览器均已支持，是新项目的推荐选择；Touch Events（touchstart 等）是早期移动端专用 API，只覆盖触摸且没有压感倾角信息。本工具使用 Pointer Events，因此鼠标也能模拟单指操作。</p></details>
+    <details><summary>网格没亮就说明屏幕有坏点吗？</summary><p>不能这样判断。只有收到按下或拖动采样的格子才会点亮，快速划过可能跳过一些格子。系统接管手势也可能取消输入。放慢速度，换个应用交叉验证。</p></details>
+    <details><summary>峰值就是手机支持的最大触点数吗？</summary><p>峰值是本次测试同时按下的指针数，鼠标和触控笔也会计入。重置后只用手指测试，逐根按下并保持接触。浏览器收到的数量不等于硬件上限。</p></details>
+    <details><summary>压力一直是 0.5 正常吗？</summary><p>不支持压力的指针在按下时可能报告 0.5。用支持压感的笔轻画和重画各一次，观察 pressure 的变化，并确认 pointerType 是 pen。</p></details>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"触摸事件测试板","url":"https://tools.zktww.cn/tools/touch-tester/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线触摸事件测试板：多点触控可视化，每个触点彩色圆环加轨迹线，实时显示坐标、压力 pressure、tilt 倾角与 twist，附事件日志，触屏与触控笔调试利器，纯本地运行。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么我的手机最多只识别 5 个或 10 个触点？","acceptedAnswer":{"@type":"Answer","text":"同时触点上限由触摸屏硬件和系统决定：多数 Android 手机为 10 点，iPhone 为 5 点，iPad 为 10 多点，普通触屏笔记本常见 10 点。可以在本页多指同按，观察\"峰值\"统计验证设备的实际上限。"}},{"@type":"Question","name":"pressure 一直是 0 或 0.5 正常吗？","acceptedAnswer":{"@type":"Answer","text":"正常。不支持压感的设备（普通鼠标按下、无压感触屏）会按规范报固定值 0.5（按下时）；未接触时为 0。只有压感触控笔（如 Apple Pencil、Surface Pen、数位板）才会给出 0~1 连续变化的真实压力值。"}},{"@type":"Question","name":"Pointer Events 和 Touch Events 有什么区别？","acceptedAnswer":{"@type":"Answer","text":"Pointer Events 是统一抽象，把鼠标、触摸、触控笔都归一为 pointer 事件并附带 pointerId、pressure、tilt 等属性，现代浏览器均已支持，是新项目的推荐选择；Touch Events（touchstart 等）是早期移动端专用 API，只覆盖触摸且没有压感倾角信息。本工具使用 Pointer Events，因此鼠标也能模拟单指操作。"}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"网格没亮就说明屏幕有坏点吗？","acceptedAnswer":{"@type":"Answer","text":"不能这样判断。只有收到按下或拖动采样的格子才会点亮，快速划过可能跳过一些格子。系统接管手势也可能取消输入。放慢速度，换个应用交叉验证。"}},{"@type":"Question","name":"峰值就是手机支持的最大触点数吗？","acceptedAnswer":{"@type":"Answer","text":"峰值是本次测试同时按下的指针数，鼠标和触控笔也会计入。重置后只用手指测试，逐根按下并保持接触。浏览器收到的数量不等于硬件上限。"}},{"@type":"Question","name":"压力一直是 0.5 正常吗？","acceptedAnswer":{"@type":"Answer","text":"不支持压力的指针在按下时可能报告 0.5。用支持压感的笔轻画和重画各一次，观察 pressure 的变化，并确认 pointerType 是 pen。"}}]}</script>
 </main>
 <script>
 (function () {
@@ -154,34 +175,45 @@
     // 触点配色：不同 pointerId 循环取色，最多标 10 指
     var COLORS = ["#ef4444", "#f97316", "#eab308", "#22c55e", "#14b8a6", "#3b82f6", "#8b5cf6", "#ec4899", "#84cc16", "#06b6d4"];
     var active = {};          // pointerId -> { el, color, seq, last:{x,y} }
-    var trails = [];          // 已完成与进行中的轨迹段：{ color, points:[{x,y}] }
     var seqCounter = 0;       // 触点序号（同批按下从 1 开始）
     var maxTouches = 0;       // 历史最大同时触点数
-    var logLines = [], logPaused = false;
+    var logPaused = false;
+    var grid = document.getElementById("coverageGrid"), coverage = document.getElementById("coverage");
+    var covered = 0;
+    for (var cell = 0; cell < 48; cell++) grid.appendChild(document.createElement("span"));
+
+    function renderCoverage() {
+        coverage.textContent = "覆盖 " + covered + "/48 · " + Math.round(covered / 48 * 100) + "%";
+    }
+    function mark(pos) {
+        if (pos.x < 0 || pos.y < 0 || pos.x >= pad.clientWidth || pos.y >= pad.clientHeight) return;
+        var col = Math.floor(pos.x * 6 / pad.clientWidth), row = Math.floor(pos.y * 8 / pad.clientHeight);
+        var tile = grid.children[row * 6 + col];
+        if (tile.classList.contains("hit")) return;
+        tile.classList.add("hit");
+        covered++;
+        renderCoverage();
+    }
+    document.getElementById("toggleGrid").onclick = function () {
+        grid.hidden = !grid.hidden;
+        this.setAttribute("aria-pressed", String(!grid.hidden));
+        this.textContent = grid.hidden ? "显示网格" : "隐藏网格";
+    };
 
     function activeCount() { return Object.keys(active).length; }
     function renderStats() { padStats.textContent = "触点 " + activeCount() + " / 峰值 " + maxTouches; }
 
-    // 画布尺寸随容器与 DPR 同步，并重绘全部轨迹
+    // A changed surface invalidates the spatial coverage of the old grid.
     function resizeCanvas() {
-        var dpr = window.devicePixelRatio || 1, r = pad.getBoundingClientRect();
-        canvas.width = Math.max(1, Math.round(r.width * dpr));
-        canvas.height = Math.max(1, Math.round(r.height * dpr));
+        var dpr = window.devicePixelRatio || 1;
+        var width = Math.max(1, Math.round(pad.clientWidth * dpr));
+        var height = Math.max(1, Math.round(pad.clientHeight * dpr));
+        if (canvas.width === width && canvas.height === height) return;
+        canvas.width = width;
+        canvas.height = height;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.lineJoin = "round";
-        redraw();
-    }
-    function redraw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        for (var i = 0; i < trails.length; i++) {
-            var t = trails[i], pts = t.points;
-            if (pts.length < 2) continue;
-            ctx.strokeStyle = t.color;
-            ctx.beginPath();
-            ctx.moveTo(pts[0].x, pts[0].y);
-            for (var j = 1; j < pts.length; j++) ctx.lineTo(pts[j].x, pts[j].y);
-            ctx.stroke();
-        }
+        resetTest();
     }
     function drawSegment(color, from, to) {
         ctx.strokeStyle = color;
@@ -192,10 +224,14 @@
     function log(e, x, y) {
         if (logPaused) return;
         var cls = e.type === "pointerdown" ? "t-down" : e.type === "pointerup" ? "t-up" : e.type === "pointercancel" ? "t-cancel" : "";
-        logLines.unshift("<span class='" + cls + "'>" + e.type + "</span> #" + e.pointerId +
-            " " + e.pointerType + " (" + Math.round(x) + ", " + Math.round(y) + ") p=" + e.pressure.toFixed(2));
-        if (logLines.length > 200) logLines.length = 200;
-        logEl.innerHTML = logLines.join("\n");
+        var line = document.createElement("span");
+        var eventName = document.createElement("span");
+        eventName.className = cls;
+        eventName.textContent = e.type;
+        line.append(eventName, " #" + e.pointerId + " " + e.pointerType +
+            " (" + Math.round(x) + ", " + Math.round(y) + ") p=" + e.pressure.toFixed(2) + "\n");
+        logEl.prepend(line);
+        if (logEl.childElementCount > 200) logEl.lastElementChild.remove();
     }
 
     // 当前指针属性表（触控笔调试）
@@ -223,7 +259,7 @@
             "<br>p " + e.pressure.toFixed(2) + "<br>" + Math.round(e.width || 0) + "×" + Math.round(e.height || 0);
     }
     function local(e) {
-        var r = pad.getBoundingClientRect();
+        var r = canvas.getBoundingClientRect();
         return { x: e.clientX - r.left, y: e.clientY - r.top };
     }
 
@@ -232,9 +268,9 @@
         if (activeCount() === 0) seqCounter = 0; // 全部抬起后序号重新从 1 开始
         var seq = ++seqCounter;
         var color = COLORS[(seq - 1) % COLORS.length];
-        var rec = { color: color, seq: seq, last: pos, el: makeDot(seq, color), trail: { color: color, points: [pos] } };
+        var rec = { color: color, last: pos, el: makeDot(seq, color) };
         active[e.pointerId] = rec;
-        trails.push(rec.trail);
+        mark(pos);
         try { pad.setPointerCapture(e.pointerId); } catch (err) { /* 忽略不支持捕获的场景 */ }
         updateDot(rec, pos.x, pos.y, e);
         maxTouches = Math.max(maxTouches, activeCount());
@@ -251,8 +287,8 @@
         if (!samples.length) samples = [e];
         for (var i = 0; i < samples.length; i++) {
             var p = local(samples[i]);
-            drawSegment(rec.color, rec.last, p);
-            rec.trail.points.push(p);
+            if (rec.last) drawSegment(rec.color, rec.last, p);
+            mark(p);
             rec.last = p;
         }
         updateDot(rec, pos.x, pos.y, e);
@@ -269,6 +305,7 @@
     }
     pad.addEventListener("pointerup", release);
     pad.addEventListener("pointercancel", release);
+    pad.addEventListener("lostpointercapture", function (e) { if (active[e.pointerId]) release(e); });
     pad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
     // 侧栏按钮
@@ -276,32 +313,41 @@
         logPaused = !logPaused;
         this.textContent = logPaused ? "继续" : "暂停";
     };
-    document.getElementById("clearLog").onclick = function () { logLines = []; logEl.innerHTML = ""; };
-    document.getElementById("clearTrail").onclick = function () {
-        // 只保留仍按住的触点的后续轨迹
-        trails = [];
-        for (var id in active) {
-            active[id].trail = { color: active[id].color, points: [active[id].last] };
-            trails.push(active[id].trail);
-        }
+    document.getElementById("clearLog").onclick = function () { logEl.replaceChildren(); };
+    function resetTest() {
+        grid.querySelectorAll(".hit").forEach(function (tile) { tile.classList.remove("hit"); });
+        covered = 0;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (var id in active) active[id].last = null;
         maxTouches = activeCount();
-        redraw(); renderStats();
-    };
+        renderCoverage(); renderStats();
+    }
+    document.getElementById("clearTrail").onclick = resetTest;
 
-    // 全屏测试（退出用 Esc，浏览器原生支持）
-    document.getElementById("fullscreen").onclick = function () {
-        if (document.fullscreenElement) { document.exitFullscreen(); return; }
-        if (padWrap.requestFullscreen) padWrap.requestFullscreen();
-        else if (padWrap.webkitRequestFullscreen) padWrap.webkitRequestFullscreen();
-    };
-    document.addEventListener("fullscreenchange", function () {
-        document.getElementById("fullscreen").textContent = document.fullscreenElement ? "退出全屏" : "全屏测试";
+    var fullscreen = document.getElementById("fullscreen");
+    function expand(on) {
+        padWrap.classList.toggle("expanded", on);
+        fullscreen.setAttribute("aria-pressed", String(on));
+        fullscreen.textContent = on ? "退出全屏" : "全屏测试";
         resizeCanvas();
+    }
+    fullscreen.onclick = async function () {
+        if (document.fullscreenElement === padWrap) return document.exitFullscreen();
+        if (padWrap.classList.contains("expanded")) return expand(false);
+        if (document.fullscreenEnabled && padWrap.requestFullscreen) {
+            try { await padWrap.requestFullscreen(); return; }
+            catch (_) { /* Fall back to the browser viewport. */ }
+        }
+        expand(true);
+    };
+    document.addEventListener("fullscreenchange", function () { expand(document.fullscreenElement === padWrap); });
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !document.fullscreenElement && padWrap.classList.contains("expanded")) expand(false);
     });
 
+    if (window.ResizeObserver) new ResizeObserver(resizeCanvas).observe(pad);
     window.addEventListener("resize", resizeCanvas);
-    window.addEventListener("orientationchange", resizeCanvas);
-    resizeCanvas(); renderStats();
+    resizeCanvas(); renderStats(); renderCoverage();
 
     // PC 无触屏提示：提示条 + 本页 URL 二维码（懒加载二维码库）
     if (navigator.maxTouchPoints === 0) {

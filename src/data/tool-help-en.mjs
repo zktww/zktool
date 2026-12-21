@@ -290,21 +290,21 @@ export const toolHelpEn = {
     ]
   },
   'device-info': {
-    title: 'Screen Resolution & Refresh Rate (Hz) Tester - DPR, UA | zktool',
-    intro: 'Inspect your device screen resolution, live measured display refresh rate (60Hz/120Hz/144Hz), CSS viewport dimensions, devicePixelRatio (DPR), Display P3 / HDR color gamut, notch safe-area insets, User-Agent, and Web API support in one live dashboard — click any row to copy.',
+    title: 'Screen Resolution & Refresh Rate Test – DPR and Viewport | zktool',
+    intro: 'Use the browser viewport rather than screen resolution to check CSS breakpoints. For a clipped mobile layout, record the dimensions, rotate the phone or open the keyboard, then check the visual viewport and safe-area insets.',
     faqs: [
-      ['Why is screen.width smaller than my monitor’s physical pixel spec?', 'CSS pixels are scaled by your OS display scaling / Retina factor (devicePixelRatio). Multiply CSS width × devicePixelRatio to estimate the underlying framebuffer resolution.'],
-      ['How do I debug iPhone Dynamic Island or home-indicator safe areas?', 'Open this page on the target mobile browser in portrait and landscape modes to read live CSS env(safe-area-inset-top/right/bottom/left) pixel values.'],
-      ['Why are hardwareConcurrency or deviceMemory rounded on some browsers?', 'Privacy-hardened browsers cap or bucket hardware metrics to reduce browser-fingerprinting entropy.']
+      ['Why does a 120 Hz screen measure around 60 Hz?', 'The test uses the median of 45 animation frame intervals. At 16.67 ms per frame, 1000 ÷ 16.67 gives about 60 Hz. Power saving, browser limits and background tabs can affect the result. Retest in the foreground; this is not the hardware limit.'],
+      ['Why does the estimated pixel resolution change with zoom?', 'The estimate multiplies each CSS screen dimension by DPR. Desktop page zoom changes DPR, while pinch zoom usually changes the visual viewport without changing DPR. Compare devices at default zoom.'],
+      ['Should I share the entire report for a layout bug?', 'Viewport size, DPR, browser version and steps to reproduce are usually enough. The JSON includes the user agent and device capabilities. Remove unnecessary fields before sharing.']
     ]
   },
   'touch-tester': {
-    title: 'Multi-Touch & Stylus Tester - Touch Points, Pressure | zktool',
-    intro: 'Test touchscreen digitizers, trackpads, and Apple Pencil / stylus input directly in your browser. Visualizes simultaneous multi-touch contact points, movement trails, peak touch count, pointer pressure, tiltX/tiltY angles, barrel twist, and live PointerEvent logs.',
+    title: 'Touch Screen Test – Multi-Touch, Grid and Stylus Pressure | zktool',
+    intro: 'Draw slow horizontal lines with one finger, then move vertically across the gaps. Look for pointercancel when a stroke breaks. The log stays available after you exit full screen so you can compare event types and coordinates before retesting.',
     faqs: [
-      ['How many simultaneous fingers should a phone or tablet detect?', 'Most modern iOS and Android phones support 5 to 10 simultaneous touch points, while iPads typically track 10+ contacts—note that OS 3-finger or 4-finger system gestures may intercept touches unless disabled.'],
-      ['How can I test Apple Pencil or Wacom stylus pressure and tilt?', 'Draw across the test canvas (or enter Full-screen test mode) with your stylus to watch live pressure (0.00–1.00), tiltX/tiltY degrees, and contact area update in real time.'],
-      ['Why did multi-touch stop at 2 or 3 points on my mobile browser?', 'Browser pinch-zoom or OS screenshot/multitask gestures can claim multi-finger gestures. Use Full-screen test mode and place fingers slightly apart on the canvas.']
+      ['Does an unlit cell mean a dead spot?', 'Only cells with a recorded press or drag sample light up. Fast strokes can skip cells, and system gestures may cancel input. Slow down and check the same area in another app.'],
+      ['Is the peak the maximum number of fingers supported?', 'Peak counts simultaneous active pointers, including a mouse or pen. Reset, use fingers only and keep each finger down as you add another. This measures browser input, not a hardware limit.'],
+      ['Why does pressure stay at 0.5?', 'A pointer without pressure support can report 0.5 while pressed. Try light and firm strokes with a pressure-sensitive stylus, check for changes in pressure and verify that pointerType is pen.']
     ]
   },
   'sensor-viewer': {
@@ -445,12 +445,13 @@ export const toolHelpEn = {
     ]
   },
   'ua-parser': {
-    title: 'User-Agent Parser & Generator - Browser, WebView, Bot | zktool',
-    intro: 'Decode any User-Agent string locally to identify the real browser, rendering engine, operating system, mobile in-app WebView container (WeChat, Feishu/Lark, DingTalk, Alipay), or search and AI crawler (Googlebot, Bingbot, GPTBot, ClaudeBot), and generate common UA presets.',
+    title: 'User-Agent Parser & Generator – WebView and Client Hints | zktool',
+    intro: 'A user agent is text sent by a client. It may be reduced or modified. Inspect the tokens, then load your own UA and compare it with Client Hints on the same device. For compatibility decisions, test the feature you need directly.',
     faqs: [
-      ['Why does macOS 15 show 10_15_7 and Windows 11 show Windows NT 10.0 in User-Agent strings?', 'Modern browsers enforce User-Agent Reduction to curb passive fingerprinting, freezing desktop OS tokens at macOS 10_15_7 and Windows NT 10.0 (and mobile Android tokens at Android 10; K). Exact OS versions are now exposed only on demand via User-Agent Client Hints.'],
-      ['How can frontend code detect in-app WebViews such as WeChat or Mini-Programs?', 'Host mobile apps append custom tokens to the system WebView User-Agent—for example MicroMessenger/x.y for WeChat (plus miniProgram inside WeChat Mini-Program web-views), Lark/x.y for Feishu, and DingTalk/x.y for DingTalk.'],
-      ['What is the difference between Googlebot/Bingbot and GPTBot/ClaudeBot?', 'Googlebot and Bingbot index pages for traditional web search rankings, whereas GPTBot, OAI-SearchBot, and ClaudeBot crawl public pages for AI search citations and language models, each controllable independently in robots.txt.']
+      ['Can Android 10; K or Windows NT 10.0 identify the OS version?', 'No. Some Chromium browsers replace the Android version and model with Android 10; K. Both Windows 10 and 11 can report Windows NT 10.0.'],
+      ['How do I spot a WeChat Mini Program?', 'Look for MicroMessenger together with miniProgram. Both tokens suggest a Mini Program WebView. Missing tokens do not rule out an embedded browser.'],
+      ['Can Client Hints fill in a pasted UA?', 'No. The comparison reads only what your current browser provides when you click. Support and permissions vary, and the results cannot recover details from a remote device.'],
+      ['Does a Googlebot match prove the request came from Google?', 'No. A client can copy the string. Use the source IP in your server logs and follow Google’s instructions to check published IP ranges or verify reverse and forward DNS.']
     ]
   },
   'dns-lookup': {

@@ -89,7 +89,26 @@ export const toolUiEn = {
     'CSS 长度单位探索器': 'CSS Length Unit Explorer',
     '点击任意一行即可复制对应的像素换算值。': 'Click any row to copy its computed pixel value.'
   },
-  'device-info': { 'screen 尺寸': 'Screen dimensions', '屏幕刷新率（实测）': 'Refresh rate (measured)', '测算中…': 'Measuring…', '色域 / HDR': 'Color gamut / HDR', 'safe-area 安全区': 'Safe-area insets', '语言 language(s)': 'Languages', '触点数 maxTouchPoints': 'Maximum touch points', '网络 connection': 'Network connection' },
+  'device-info': {
+    'screen 尺寸': 'Screen dimensions',
+    '测算中…': 'Measuring…',
+    '色域 / HDR': 'Color gamut / HDR',
+    'safe-area 安全区': 'Safe-area insets',
+    '语言 language(s)': 'Languages',
+    '触点数 maxTouchPoints': 'Maximum touch points',
+    '网络 connection': 'Network connection',
+    '下载设备报告 (JSON)': 'Download report (JSON)',
+    '记录当前尺寸': 'Save dimensions',
+    '报告在本机生成，含 UA 和设备参数，分享前请检查。': 'This local report contains your UA and device details. Review it before sharing.',
+    '记录值 → 当前值': 'Saved → Current',
+    '调整窗口大小或缩放页面，对照视口与 DPR 的变化。再次记录可更新基准。': 'Resize the window or zoom to compare the viewport and DPR. Save again to update the baseline.',
+    '刷新率（浏览器估算）': 'Refresh rate (browser estimate)',
+    '帧采样进度': 'Frame sampling progress',
+    '重新测量': 'Retest',
+    '390 × 844 的屏幕为什么能显示 1170 × 2532？': 'How does a 390 × 844 screen show 1170 × 2532 pixels?',
+    '当 DPR 为 3 时，宽高各乘 3，而不是把总像素乘 3。': 'At DPR 3, multiply each dimension by 3, not the total pixel count.',
+    '点击「记录当前尺寸」，在桌面浏览器把页面缩放从 100% 调到 125%。留意 DPR 和视口的变化，屏幕硬件并没有改变。': 'Save the dimensions, then change desktop page zoom from 100% to 125%. Notice how DPR and viewport size can change on the same screen.'
+  },
   'drag-and-drop-playground': {
     '把左侧标签拖到右侧容器。关键点：': 'Drag a chip from the left into the target container. Key points: during ',
     '中设置': 'set',
@@ -231,7 +250,18 @@ export const toolUiEn = {
     '边缘 7:00-9:00 / 18:00-22:00': 'Edge 7:00–9:00 / 18:00–22:00',
     '格内数字为当地小时，列按基准时区 0-23 时排列，点击任意格可切换小时（蓝框为当前选中）': 'Cells show local hours (columns 0–23 in base zone); click any cell to jump to that hour (blue outline = selected).'
   },
-  'touch-tester': { 'pressure 压力': 'Pressure', 'tiltX / tiltY 倾角': 'Tilt X / Y', 'twist 旋转': 'Twist' },
+  'touch-tester': {
+    'pressure 压力': 'Pressure',
+    'tiltX / tiltY 倾角': 'Tilt X / Y',
+    'twist 旋转': 'Twist',
+    '全屏测试': 'Full screen',
+    '隐藏网格': 'Hide grid',
+    '重置测试': 'Reset test',
+    '触点 0 / 峰值 0': 'Pointers 0 / peak 0',
+    '按住慢慢划过每一格。切换全屏或改变画布大小会重置测试，日志保留。按 Esc 或点退出按钮返回。': 'Drag slowly across each cell. Toggling full screen or resizing the pad resets the test but keeps the log. Press Esc or use the exit button to return.',
+    '如何复测触摸屏边缘？': 'How do I retest the top edge?',
+    '重置测试，用一根手指慢慢划过最上面两行，每行 6 格。只点亮这两行时，覆盖率应为 25%。重复划过同一格不会重复计数。': 'Reset and slowly trace the top two rows of six cells with one finger. Lighting just these rows gives 25% coverage. Returning to the same cell does not increase the count.'
+  },
   'unicode-inspector': {
     '载入零宽空格示例': 'Load zero-width space',
     '清理前请保留原文。删除 U+200D 可能把 👩‍💻 拆成 👩 和 💻。': 'Keep a copy first. Removing U+200D can split 👩‍💻 into 👩 and 💻.',
@@ -505,7 +535,6 @@ export const toolUiEn = {
     '桌面 · Chrome 131 (macOS)': 'Desktop · Chrome 131 (macOS)',
     '桌面 · Chrome 131 (Windows 10/11)': 'Desktop · Chrome 131 (Windows 10/11)',
     '移动 · iPhone iOS 18 Safari': 'Mobile · iPhone iOS 18 Safari',
-    '移动 · Android 14 Chrome': 'Mobile · Android 14 Chrome',
     '国内容器 · 微信内置浏览器 (iOS MicroMessenger)': 'App WebView · WeChat In-App Browser (iOS)',
     '国内容器 · 微信小程序 WebView (Android)': 'App WebView · WeChat Mini-Program (Android)',
     '国内容器 · 飞书内置 WebView (Lark)': 'App WebView · Feishu / Lark Mobile',
@@ -515,7 +544,15 @@ export const toolUiEn = {
     'AI 爬虫 · OpenAI GPTBot': 'AI Crawler · OpenAI GPTBot',
     '填入预设': 'Load Preset',
     '结构化识别结果': 'Structured Detection Result',
-    '字段词元拆解': 'Token Breakdown'
+    '字段词元拆解': 'Token Breakdown',
+    '移动 · Android Chrome（精简 UA）': 'Mobile · Android Chrome (reduced UA)',
+    '同样带有 Chrome，怎么区分浏览器和微信小程序？': 'Both say Chrome. Which one is a WeChat Mini Program?',
+    '依次载入两个样例，比较宿主容器和字段拆解。小程序示例同时含有 MicroMessenger 和 miniProgram；Android 10; K 则是精简后的系统标记。': 'Load each example and compare the host app and tokens. The Mini Program includes both MicroMessenger and miniProgram. Android 10; K is a reduced OS token.',
+    '微信小程序': 'WeChat Mini Program',
+    'Googlebot 样例也包含 Chrome。匹配到名称并不能证明请求来自 Google。': 'The Googlebot example also includes Chrome. A name match cannot prove a request came from Google.',
+    'Google 官方爬虫验证说明': 'Google crawler verification guide',
+    '对照本机 Client Hints': 'Compare local Client Hints',
+    '仅在点击后读取本机可用的平台、架构与机型，不会把它们当作粘贴内容的设备信息。': 'Click to read available platform, architecture and model details from this browser only. These details do not describe a pasted UA.'
   },
   'dns-lookup': {
     '在线多源 DNS over HTTPS (DoH) 查询': 'Multi-Resolver DNS over HTTPS (DoH) Lookup',
@@ -652,6 +689,8 @@ export const toolScriptEn = {
   'url-codec': { '暂无参数': 'No parameters', '未识别到查询参数': 'No query parameters found', '没有可解析的查询参数': 'No query parameters to parse', '已解析 ': 'Parsed ', ' 个参数': ' parameters', '已使用 encodeURIComponent 编码': 'Encoded with encodeURIComponent', '解码完成': 'Decoded', '解码失败：': 'Decoding failed: ' },
   'base64-converter': { '未识别到 \\\\u 转义序列': 'No Unicode escape sequence found', '完成': 'Done' },
   'device-info': {
+    '帧间隔中位数：': 'Median frame interval: ',
+    '测算中…': 'Measuring…',
     '"（"': '" ("', '"）"': '")"', '"【"': '"["', '"】"': '"]"',
     '不支持': 'Unsupported', '未知': 'Unknown', ' 核': ' cores', ' GB（近似）': ' GB (approximate)', '精确（鼠标/触控板）': 'Fine (mouse/trackpad)', '粗糙（触屏）': 'Coarse (touch)', '无指针设备': 'No pointer device',
     '深色': 'Dark', '浅色': 'Light', ' / 省流量': ' / data saver', '在线': 'Online', '离线': 'Offline', '已启用': 'Enabled', '已禁用': 'Disabled', ' / 充电中': ' / charging', ' / 未充电': ' / not charging', '读取失败': 'Read failed', 'zktool 设备信息（': 'zktool device information (', '全部信息已复制到剪贴板': 'All information copied', '"是"': '"Yes"', '"否"': '"No"'
@@ -953,13 +992,12 @@ export const toolScriptEn = {
     '排版渲染内核': 'Rendering Engine',
     'CPU / 架构提示：': 'Architecture hint: ',
     'App 宿主容器 / WebView': 'Host App / WebView Container',
-    '标准独立浏览器（未检出 App 内嵌容器）': 'Standalone Browser (no in-app WebView detected)',
-    '爬虫身份识别': 'Crawler / Bot Identity',
+    '未发现已知的应用容器标记': 'No known app container token found',
+    '爬虫标记（未经验证）': 'Crawler token (unverified)',
     ' (内核版本 ': ' (kernel/platform ',
-    '本机 Client Hints 真实高熵信息对照：': 'Live Browser Client Hints (high-entropy): ',
-    '真实架构 ': 'Arch ',
-    '平台 ': 'Platform ',
-    '机型 ': 'Model ',
+    '输入的 UA': 'Input UA',
+    '本机 Client Hints': 'Local Client Hints',
+    '此浏览器未提供更多信息。': 'This browser did not provide more information.',
     '已复制 User-Agent': 'User-Agent copied'
   },
   'dns-lookup': {
@@ -1382,10 +1420,13 @@ export const toolScriptEn = {
   },
   'touch-tester': {
     '当前设备不支持触摸，可用鼠标模拟单指操作；建议用手机扫码打开本页体验多点触控。': 'Touch hardware not detected; use mouse to simulate single pointer or open on a mobile device for multi-touch.',
-    '触点 ': 'Touches ',
+    '触点 ': 'Pointers ',
+    '覆盖 ': 'Covered ',
+    '显示网格': 'Show grid',
+    '隐藏网格': 'Hide grid',
     ' / 峰值 ': ' / peak ',
     '退出全屏': 'Exit full screen',
-    '全屏测试': 'Full-screen test',
+    '全屏测试': 'Full screen',
     '继续': 'Resume',
     '暂停': 'Pause'
   },

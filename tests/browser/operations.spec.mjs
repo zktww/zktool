@@ -1,4 +1,5 @@
 import { test, expect } from './fixture.mjs';
+import { readFile } from 'node:fs/promises';
 import { localTools } from '../../src/data/site.mjs';
 
 const longToken = 'abcdef0123456789'.repeat(12);
@@ -133,10 +134,25 @@ const cases = {
     await fill('start', '');
     await bad();
   },
-  'device-info': async ({ page, el, text }) => {
+  'device-info': async ({ page, el, text, click }) => {
     await text('vpInner', String(page.viewportSize().width));
+    const initial = await el('vpInner').innerText();
+    await click('baseline');
     await page.setViewportSize({ width: 363, height: 711 });
     await text('vpInner', '363');
+    await text('sizeDiff', initial + ' → 363');
+    await click('retest');
+    await expect(el('downloadReport')).toBeEnabled();
+    await text('hzDetail', /[\d.]+ ms/);
+    const [file] = await Promise.all([page.waitForEvent('download'), click('downloadReport')]);
+    expect(file.suggestedFilename()).toBe('zktool-device.json');
+    const report = JSON.parse(await readFile(await file.path(), 'utf8'));
+    expect(report.baseline.vpInner).toBe(initial);
+    expect(report.readings.vpInner).toBe(await el('vpInner').innerText());
+    expect(report.readings.scrHz).toMatch(/\d+\.\d Hz/);
+    expect(report.readings.hzDetail).toBe(await el('hzDetail').innerText());
+    expect(report.readings.envUa).toBe(await page.evaluate(() => navigator.userAgent));
+    expect(typeof report.capabilities.WebGL2).toBe('boolean');
     await page.evaluate(() => { window.copyText = () => Promise.reject(new Error('permission denied')); });
     await el('vpInner').click();
     await expect(page.getByRole('status').filter({ hasText: /失败|failed/i })).toBeVisible();
@@ -449,17 +465,71 @@ const cases = {
     await fill('baseTime', '');
     await bad();
   },
-  'touch-tester': async ({ el, text, click }) => {
-    await el('pad').dispatchEvent('pointerdown', { pointerType: 'pen', pointerId: 12, pressure: 0.5 });
+  'touch-tester': async ({ el, text, click, page }) => {
+    await click('fullscreen');
+    await expect(el('fullscreen')).toHaveAttribute('aria-pressed', 'true');
+    const box = await el('trail').boundingBox();
+    const point = (type, id, cell) => el('pad').dispatchEvent('pointer' + type, {
+      pointerType: id === 12 ? 'pen' : 'touch', pointerId: id, pressure: 0.5,
+      clientX: box.x + (cell % 6 + 0.5) * box.width / 6,
+      clientY: box.y + (Math.floor(cell / 6) + 0.5) * box.height / 8,
+    });
+    await point('down', 12, 0);
     await text('pType', 'pen');
-    await el('pad').dispatchEvent('pointerup', { pointerType: 'pen', pointerId: 12 });
+    await point('move', 12, 11);
+    await point('down', 13, 0);
+    await text('coverage', '2/48');
+    await text('padStats', /2 .* 2/);
+    await point('cancel', 13, 0);
+    for (let i = 1; i < 11; i++) await point('move', 12, i);
+    await point('up', 12, 10);
+    await text('padStats', /0 .* 2/);
+    await text('coverage', '12/48 · 25%');
+    await click('toggleGrid');
+    await expect(el('coverageGrid')).toBeHidden();
+    await click('toggleGrid');
+    await expect(el('coverageGrid').locator('.hit')).toHaveCount(12);
+    await point('down', 14, 12);
+    for (let i = 13; i < 48; i++) await point('move', 14, i);
+    await point('up', 14, 47);
+    await text('coverage', '48/48 · 100%');
+    await click('clearTrail');
+    await text('coverage', '0/48 · 0%');
+    await click('fullscreen');
+    await expect(el('fullscreen')).toHaveAttribute('aria-pressed', 'false');
+    await expect(el('log')).not.toBeEmpty();
     await click('clearLog');
     await expect(el('log')).toBeEmpty();
+    await page.evaluate(() => Object.defineProperty(document, 'fullscreenEnabled', { value: false }));
+    await click('fullscreen');
+    await expect(el('padWrap')).toHaveClass(/expanded/);
+    await expect(el('fullscreen')).toBeInViewport();
+    await page.keyboard.press('Escape');
+    await expect(el('fullscreen')).toHaveAttribute('aria-pressed', 'false');
   },
-  'ua-parser': async ({ fill, text, click, value }) => {
+  'ua-parser': async ({ page, el, fill, text, click, value }) => {
     await fill('uaInput', 'Mozilla/5.0 (X11; Linux x86_64; rv:126.0) Gecko/20100101 Firefox/126.0');
     await text('resultGrid', /Firefox/);
+    const sample = slug => page.locator('[data-ua-sample="' + slug + '"]').click();
+    await sample('chrome_android');
+    await value('uaInput', /Android 10; K/);
+    await expect(el('clientHintNote')).toBeHidden();
+    await page.evaluate(() => Object.defineProperty(navigator, 'userAgentData', {
+      configurable: true, value: { platform: 'LocalOS', getHighEntropyValues: async () => ({ model: 'DemoPhone' }) },
+    }));
+    await click('compareHints');
+    await text('clientHintNote', /Android.*LocalOS.*DemoPhone/);
+    await sample('wechat_mp');
+    await expect(el('clientHintNote')).toBeHidden();
+    await value('uaInput', /MicroMessenger.*miniProgram/i);
+    await text('resultGrid', /小程序|Mini-Program/);
+    await sample('googlebot');
+    await text('resultGrid', /Googlebot/);
+    await page.evaluate(() => Object.defineProperty(navigator, 'userAgentData', { value: undefined }));
+    await click('compareHints');
+    await text('clientHintNote', /未提供|did not provide/);
     await click('clearUaBtn');
+    await expect(el('clientHintNote')).toBeHidden();
     await value('uaInput', '');
   },
   'unicode-inspector': async ({ page, fill, click, value, text }) => {

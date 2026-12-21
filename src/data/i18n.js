@@ -49,8 +49,8 @@
         "tools/svg-optimizer/": ["SVG Optimizer & Preview", "Optimize SVG markup locally, preview the result, and generate encoded or Base64 data URIs.", "SVG"],
         "tools/qr-scanner/": ["QR Code Scanner", "Scan QR codes online from a live camera or by dropping and pasting screenshots locally in your browser without uploading images.", "Scanner"],
         "tools/exif-viewer/": ["EXIF Viewer & Remover", "Inspect photo metadata such as capture time, device, exposure, and GPS, then export a clean copy.", "EXIF"],
-        "tools/device-info/": ["Device & Screen Inspector", "Inspect screen resolution, measured refresh rate (Hz), DPR, P3/HDR color gamut, viewport, safe-area insets, User-Agent, and Web APIs.", "Device"],
-        "tools/touch-tester/": ["Touch Event Tester", "Visualize multiple touch points, movement trails, pressure, dimensions, and pointer-event logs.", "Touch"],
+        "tools/device-info/": ["Device & Screen Inspector", "Check screen resolution, DPR and viewport size. Estimate refresh rate, compare dimensions before and after zooming, and download a JSON device report.", "Device"],
+        "tools/touch-tester/": ["Touch Event Tester", "Test your touch screen with a 48-cell grid and full-screen trails. Check simultaneous pointers, pen pressure, tilt and the event log for interrupted strokes.", "Touch"],
         "tools/sensor-viewer/": ["Mobile Compass & Sensor Tester", "Test your phone’s compass, gyroscope and accelerometer in the browser. Compare readings at rest and in motion, and troubleshoot missing sensor data.", "Compass / Sensors"],
         "tools/radix-converter/": ["Number Base Converter", "Convert binary, octal, decimal, hexadecimal, and custom bases from 2 to 36 with BigInt precision.", "Radix"],
         "tools/aes-tool/": ["AES Encrypt & Decrypt", "Encrypt text locally with AES-256-GCM and a password. Decrypt zktool’s zkaes1: output in the same browser tool. Raw Base64, CBC and ECB inputs are not supported.", "Encryption"],
@@ -67,7 +67,7 @@
         "tools/screen-tester/": ["Online Screen & Refresh Rate Tester", "Full-screen dead-pixel, backlight-bleed, 32-step grayscale, and RGB gradient display test with live monitor refresh rate (60Hz–240Hz) measurement.", "Display"],
         "tools/ipv6-calculator/": ["IPv6 Subnet Calculator & Converter", "Compress and expand RFC 5952 IPv6 addresses with 128-bit BigInt precision, compute prefix ranges, /64 subnet counts, ip6.arpa PTR names, and subnet splits.", "IPv6"],
         "tools/http-header-analyzer/": ["HTTP Header & Security Policy Analyzer", "Parse raw HTTP request and response headers locally to audit Cache-Control directives, Set-Cookie attributes, CORS conflicts, HSTS, and CSP security rules.", "HTTP"],
-        "tools/ua-parser/": ["User-Agent Parser & Generator", "Inspect browser engines, OS versions, mobile app WebViews (WeChat, Feishu, DingTalk), and search or AI crawlers (Googlebot, Bingbot, GPTBot), or build presets.", "UA"],
+        "tools/ua-parser/": ["User-Agent Parser & Generator", "Parse User-Agent strings or load Chrome, WeChat WebView and Googlebot examples. Compare reduced UA tokens with Client Hints from your current browser.", "UA"],
         "tools/dns-lookup/": ["DNS over HTTPS Lookup & SPF/DMARC Inspector", "Query A, AAAA, CNAME, MX, TXT, NS, and CAA records directly from your browser via Cloudflare and Google DoH, and validate SPF or DMARC policies offline.", "DNS"]
     };
 

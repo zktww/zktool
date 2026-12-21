@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>设备屏幕与浏览器信息检测 - 屏幕分辨率、刷新率 Hz、DPR 与视口在线查看 | zktool</title>
-    <meta name="description" content="免费在线设备屏幕与浏览器信息检测工具：实时查看设备屏幕分辨率、物理像素、实时屏幕刷新率（60Hz/120Hz/144Hz）、devicePixelRatio、广色域与 HDR、视口尺寸、safe-area 安全区与 User-Agent，点击任意行一键复制。" />
+    <title>屏幕分辨率与刷新率在线检测 - 查看 DPR、浏览器视口和设备信息 | zktool</title>
+    <meta name="description" content="在线查看屏幕分辨率、设备像素比 DPR、浏览器视口、安全区与 HDR 支持。通过连续动画帧估算刷新率和帧间隔，记录窗口尺寸，对比缩放或旋转前后的变化。可复制单项数值，或在本机下载 JSON 设备报告，方便复现网页布局问题。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="设备屏幕与浏览器信息检测 - 屏幕分辨率、刷新率 Hz、DPR 与视口在线查看 | zktool" />
-    <meta property="og:description" content="免费在线设备屏幕与浏览器信息检测工具：实时查看设备屏幕分辨率、物理像素、实时屏幕刷新率（60Hz/120Hz/144Hz）、devicePixelRatio、广色域与 HDR、视口尺寸、safe-area 安全区与 User-Agent，点击任意行一键复制。" />
+    <meta property="og:title" content="屏幕分辨率与刷新率在线检测 - 查看 DPR、浏览器视口和设备信息 | zktool" />
+    <meta property="og:description" content="在线查看屏幕分辨率、设备像素比 DPR、浏览器视口、安全区与 HDR 支持。通过连续动画帧估算刷新率和帧间隔，记录窗口尺寸，对比缩放或旋转前后的变化。可复制单项数值，或在本机下载 JSON 设备报告，方便复现网页布局问题。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/device-info/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/device-info/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -25,7 +25,13 @@
         .kv { display: flex; width: 100%; border: 0; background: transparent; font: inherit; color: inherit; text-align: left; justify-content: space-between; align-items: baseline; gap: 0.8rem; padding: 0.45rem 0.35rem; border-bottom: 1px dashed var(--border); cursor: pointer; border-radius: 8px; transition: background 0.2s; }
         .kv:last-child { border-bottom: 0; }
         .kv:hover { background: var(--bg-soft); }
-        .kv .k { flex: 0 0 auto; color: var(--text-2); font-size: 0.84rem; }
+        .kv .k { flex: 0 1 auto; color: var(--text-2); font-size: 0.84rem; overflow-wrap: anywhere; }
+        #comparison { margin: -.35rem 0 1rem; }
+        #sizeDiff { display: grid; gap: .4rem 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); font-variant-numeric: tabular-nums; }
+        #sizeDiff dt { font-size: .8rem; color: var(--text-2); }
+        #sizeDiff dd { margin: 0; color: var(--text); font-weight: 600; }
+        #hzProgress { display: block; width: 100%; height: .4rem; accent-color: var(--brand); }
+        #hzProgress.complete { visibility: hidden; }
         .kv .v { font-family: var(--mono); font-size: 0.85rem; text-align: right; word-break: break-all; border-radius: 6px; padding: 0.05rem 0.3rem; }
         .kv .v.flash { animation: kv-flash 0.9s var(--ease); }
         @keyframes kv-flash { from { background: var(--brand-soft); color: var(--brand); } }
@@ -52,11 +58,22 @@
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Device / Screen</p></div>
     <h1><span class="title">设备信息面板</span></h1>
-    <p class="lead">实时检测屏幕分辨率、DPR、视口尺寸、safe-area 安全区与浏览器能力，点击任意一行复制该值，旋转屏幕或缩放窗口时视口数据自动刷新并高亮变化。</p>
+    <p class="lead">想知道页面在另一台设备上为什么会换行？先记录当前尺寸，再缩放页面或旋转屏幕，对比视口和 DPR。点击任意参数可复制数值。</p>
     <div class="row" style="margin-bottom: 1rem;">
         <button class="btn primary" id="copyAll">复制全部信息</button>
-        <p class="hint" id="copyAllStatus" aria-live="polite">全部数据均在本地读取，不发送任何网络请求。</p>
+        <button class="btn" id="downloadReport">下载设备报告 (JSON)</button>
+        <button class="btn" id="baseline">记录当前尺寸</button>
+        <p class="hint" id="copyAllStatus" aria-live="polite">报告在本机生成，含 UA 和设备参数，分享前请检查。</p>
     </div>
+    <section class="worked-example" id="comparison" hidden>
+        <h2>记录值 → 当前值</h2>
+        <dl id="sizeDiff">
+            <div><dt>innerWidth × innerHeight</dt><dd></dd></div>
+            <div><dt>visualViewport</dt><dd></dd></div>
+            <div><dt>DPR</dt><dd></dd></div>
+        </dl>
+        <p>调整窗口大小或缩放页面，对照视口与 DPR 的变化。再次记录可更新基准。</p>
+    </section>
     <div class="tool-grid">
         <aside>
             <section class="panel" data-group="屏幕">
@@ -65,10 +82,22 @@
                 <button type="button" class="kv"><span class="k">可用区域 avail</span><span class="v" id="scrAvail">—</span></button>
                 <button type="button" class="kv"><span class="k">devicePixelRatio</span><span class="v" id="scrDpr">—</span></button>
                 <button type="button" class="kv"><span class="k">物理分辨率（估算）</span><span class="v" id="scrPhysical">—</span></button>
-                <button type="button" class="kv"><span class="k">屏幕刷新率（实测）</span><span class="v" id="scrHz">测算中…</span></button>
+                <button type="button" class="kv"><span class="k">刷新率（浏览器估算）</span><span class="v" id="scrHz">测算中…</span></button>
+                <progress id="hzProgress" max="46" value="0" aria-label="帧采样进度"></progress>
+                <div class="row">
+                    <button class="btn" id="retest">重新测量</button>
+                    <span class="hint" id="hzDetail" aria-live="polite"></span>
+                </div>
                 <button type="button" class="kv"><span class="k">色域 / HDR</span><span class="v" id="scrGamut">—</span></button>
                 <button type="button" class="kv"><span class="k">colorDepth</span><span class="v" id="scrDepth">—</span></button>
                 <button type="button" class="kv"><span class="k">屏幕方向</span><span class="v" id="scrOrient">—</span></button>
+                <details class="worked-example">
+                    <summary>390 × 844 的屏幕为什么能显示 1170 × 2532？</summary>
+                    <p>当 DPR 为 3 时，宽高各乘 3，而不是把总像素乘 3。</p>
+                    <code>390 × 3 = 1170 · 844 × 3 = 2532</code>
+                    <p>点击「记录当前尺寸」，在桌面浏览器把页面缩放从 100% 调到 125%。留意 DPR 和视口的变化，屏幕硬件并没有改变。</p>
+                    <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio">MDN · devicePixelRatio</a>
+                </details>
             </section>
             <section class="panel" data-group="视口">
                 <h2>视口</h2>
@@ -116,14 +145,14 @@
     </div>
 
 <section class="seo-notes">
-    <h2>关于设备信息面板</h2>
-    <p>这是一个纯本地运行的设备信息查询工具：打开即自动读取屏幕分辨率、devicePixelRatio、可用区域、视口尺寸（innerWidth / visualViewport / clientWidth）、滚动条宽度、safe-area 安全区四边内边距、User-Agent、语言、硬件并发数、触屏与指针精度、深色模式与减弱动画偏好、网络类型与电池状态，并附浏览器能力速查表。所有数据一行一项，点击任意一行即可复制该值；顶部「复制全部信息」按钮可一键拼成多行文本，直接粘贴到 Bug 报告或工单里。旋转屏幕、缩放窗口时视口数据实时刷新并高亮变化的值，方便调试响应式布局。</p>
+    <h2>排查布局问题时看哪个尺寸？</h2>
+    <p>判断 CSS 断点时先看浏览器视口，不要直接用屏幕分辨率。复现移动端遮挡时，再看 visualViewport 和安全区。记录尺寸后，试着旋转手机或调出软键盘，检查可见区域是否缩小。</p>
     <h2>常见问题</h2>
-    <details><summary>物理分辨率和 screen.width 为什么不一样？</summary><p>screen.width 是 CSS 像素下的逻辑分辨率，物理分辨率 = 逻辑分辨率 × devicePixelRatio。例如 iPhone 显示 screen.width 为 390，DPR 为 3，物理分辨率就是 1170。做高清图适配、@2x/@3x 切图时以 DPR 为准。</p></details>
-    <details><summary>innerWidth 和 clientWidth 为什么差几个像素？</summary><p>window.innerWidth 包含垂直滚动条的宽度，而 document.documentElement.clientWidth 不包含，两者之差就是滚动条宽度（macOS 悬浮滚动条和多数手机浏览器为 0）。写媒体查询时浏览器用的是含滚动条的宽度，与 innerWidth 一致。</p></details>
-    <details><summary>页面能读取这些信息，会泄露隐私吗？</summary><p>本页读取的都是浏览器公开暴露给任何网页的常规属性（屏幕、视口、UA、语言等），不涉及权限授权，也正因如此它们常被用于浏览器指纹。本工具完全在本地运行，不发送任何网络请求，数据不会离开你的设备。</p></details>
+    <details><summary>为什么 120 Hz 的屏幕只测到约 60 Hz？</summary><p>这里取 45 个动画帧间隔的中位数。若间隔为 16.67 毫秒，1000 ÷ 16.67 约为 60 Hz。省电模式、浏览器限帧和后台标签都会影响结果。保持页面在前台重新测量，读数不代表屏幕硬件上限。</p></details>
+    <details><summary>为什么缩放后估算的物理分辨率变了？</summary><p>估算值是屏幕的 CSS 宽高分别乘以 DPR。桌面页面缩放会影响 DPR，手机双指缩放通常会改变可见视口而不改变 DPR。请在默认缩放下比较。</p></details>
+    <details><summary>提交布局问题时需要分享整个报告吗？</summary><p>通常给出视口宽高、DPR、浏览器版本和复现步骤即可。下载的 JSON 含 UA 与设备能力，分享前请删除不需要的字段。</p></details>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"设备信息面板","url":"https://tools.zktww.cn/tools/device-info/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线设备信息面板：一键查看屏幕分辨率、devicePixelRatio、视口尺寸、safe-area 安全区、User-Agent、硬件并发与浏览器能力支持情况，点击任意一行即复制，方便贴进 Bug 报告。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"物理分辨率和 screen.width 为什么不一样？","acceptedAnswer":{"@type":"Answer","text":"screen.width 是 CSS 像素下的逻辑分辨率，物理分辨率 = 逻辑分辨率 × devicePixelRatio。例如 iPhone 显示 screen.width 为 390，DPR 为 3，物理分辨率就是 1170。做高清图适配、@2x/@3x 切图时以 DPR 为准。"}},{"@type":"Question","name":"innerWidth 和 clientWidth 为什么差几个像素？","acceptedAnswer":{"@type":"Answer","text":"window.innerWidth 包含垂直滚动条的宽度，而 document.documentElement.clientWidth 不包含，两者之差就是滚动条宽度（macOS 悬浮滚动条和多数手机浏览器为 0）。写媒体查询时浏览器用的是含滚动条的宽度，与 innerWidth 一致。"}},{"@type":"Question","name":"页面能读取这些信息，会泄露隐私吗？","acceptedAnswer":{"@type":"Answer","text":"本页读取的都是浏览器公开暴露给任何网页的常规属性（屏幕、视口、UA、语言等），不涉及权限授权，也正因如此它们常被用于浏览器指纹。本工具完全在本地运行，不发送任何网络请求，数据不会离开你的设备。"}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么 120 Hz 的屏幕只测到约 60 Hz？","acceptedAnswer":{"@type":"Answer","text":"这里取 45 个动画帧间隔的中位数。若间隔为 16.67 毫秒，1000 ÷ 16.67 约为 60 Hz。省电模式、浏览器限帧和后台标签都会影响结果。保持页面在前台重新测量，读数不代表屏幕硬件上限。"}},{"@type":"Question","name":"为什么缩放后估算的物理分辨率变了？","acceptedAnswer":{"@type":"Answer","text":"估算值是屏幕的 CSS 宽高分别乘以 DPR。桌面页面缩放会影响 DPR，手机双指缩放通常会改变可见视口而不改变 DPR。请在默认缩放下比较。"}},{"@type":"Question","name":"提交布局问题时需要分享整个报告吗？","acceptedAnswer":{"@type":"Answer","text":"通常给出视口宽高、DPR、浏览器版本和复现步骤即可。下载的 JSON 含 UA 与设备能力，分享前请删除不需要的字段。"}}]}</script>
 </main>
 <script>
 (function () {
@@ -243,32 +272,59 @@
     }
     document.getElementById("caps").innerHTML = capsHtml;
 
-    function renderAll() { renderScreen(); renderViewport(); renderSafeArea(); renderEnv(); renderPrefs(); }
+    function renderAll() { refreshLive(); renderEnv(); renderPrefs(); }
     renderAll();
     requestAnimationFrame(function () { booted = true; });
-    (function measureHz() {
-        var times = [], STANDARDS = [60, 75, 90, 100, 120, 144, 165, 240, 360];
+    var progress = document.getElementById("hzProgress");
+    var retest = document.getElementById("retest");
+    var download = document.getElementById("downloadReport");
+    var detail = document.getElementById("hzDetail");
+    function measureHz() {
+        var times = [];
+        progress.classList.remove("complete");
+        progress.value = 0;
+        retest.disabled = download.disabled = true;
+        detail.textContent = "";
+        set("scrHz", "测算中…");
         function step(ts) {
             times.push(ts);
-            if (times.length < 46) { requestAnimationFrame(step); return; }
+            progress.value = times.length;
+            if (times.length < progress.max) { requestAnimationFrame(step); return; }
             var deltas = [];
-            for (var i = 2; i < times.length; i++) deltas.push(times[i] - times[i - 1]);
+            for (var i = 1; i < times.length; i++) deltas.push(times[i] - times[i - 1]);
             deltas.sort(function (a, b) { return a - b; });
-            var mid = deltas[Math.floor(deltas.length / 2)] || 16.67;
-            var fps = 1000 / mid, best = Math.round(fps);
-            for (var j = 0; j < STANDARDS.length; j++) {
-                if (Math.abs(STANDARDS[j] - fps) <= 3.5) { best = STANDARDS[j]; break; }
-            }
-            set("scrHz", "~" + best + " Hz (" + fps.toFixed(1) + " fps)");
+            var mid = deltas[Math.floor(deltas.length / 2)];
+            set("scrHz", mid > 0 ? "≈ " + (1000 / mid).toFixed(1) + " Hz" : "读取失败");
+            detail.textContent = mid > 0 ? "帧间隔中位数：" + mid.toFixed(2) + " ms" : "读取失败";
+            progress.classList.add("complete");
+            retest.disabled = download.disabled = false;
         }
         requestAnimationFrame(step);
-    })();
+    }
+    retest.onclick = measureHz;
+    measureHz();
 
     // 视口相关数据实时刷新（旋转屏幕时 screen 与 safe-area 也会变）
-    function refreshLive() { renderScreen(); renderViewport(); renderSafeArea(); }
+    function dimensions() {
+        return ["vpInner", "vpVisual", "scrDpr"].map(function (id) { return document.getElementById(id).textContent; });
+    }
+    var baseline;
+    document.getElementById("baseline").onclick = function () {
+        baseline = dimensions();
+        document.getElementById("comparison").hidden = false;
+        refreshLive();
+    };
+    function refreshLive() {
+        renderScreen(); renderViewport(); renderSafeArea();
+        if (!baseline) return;
+        var values = dimensions();
+        document.querySelectorAll("#sizeDiff dd").forEach(function (row, i) {
+            row.textContent = baseline[i] + " → " + values[i];
+        });
+    }
     window.addEventListener("resize", refreshLive);
     window.addEventListener("orientationchange", refreshLive);
-    if (window.visualViewport) visualViewport.addEventListener("resize", renderViewport);
+    if (window.visualViewport) visualViewport.addEventListener("resize", refreshLive);
     if (screen.orientation && screen.orientation.addEventListener) screen.orientation.addEventListener("change", refreshLive);
     if (navigator.connection && navigator.connection.addEventListener) navigator.connection.addEventListener("change", renderPrefs);
     window.addEventListener("online", renderPrefs);
@@ -284,6 +340,21 @@
             setTimeout(function () { row.classList.remove("copied"); }, 1000);
         }, function () { window.zkToast("复制失败，请手动选择复制"); });
     });
+
+    download.onclick = function () {
+        renderAll();
+        var report = { capturedAt: new Date().toISOString(), readings: {}, capabilities: Object.fromEntries(CAPS) };
+        report.readings.hzDetail = detail.textContent;
+        document.querySelectorAll(".kv .v[id]").forEach(function (el) {
+            report.readings[el.id] = el.textContent;
+        });
+        if (baseline) report.baseline = { vpInner: baseline[0], vpVisual: baseline[1], scrDpr: baseline[2] };
+        var link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2)], { type: "application/json" }));
+        link.download = "zktool-device.json";
+        link.click();
+        setTimeout(function () { URL.revokeObjectURL(link.href); }, 10000);
+    };
 
     // 复制全部信息：拼成多行文本，方便贴 Bug 报告
     document.getElementById("copyAll").onclick = function () {

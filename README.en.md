@@ -76,7 +76,7 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | [CIDR Subnet Calculator](https://tools.zktww.cn/en/tools/cidr-calculator/) | `Networking` | Calculate IPv4 networks, broadcasts, masks, host ranges, membership, and subnet splits. |
 | [IPv6 Subnet Calculator & Converter](https://tools.zktww.cn/en/tools/ipv6-calculator/) | `IPv6` | Compress and expand RFC 5952 IPv6 addresses with 128-bit BigInt precision, compute prefix ranges, /64 subnet counts, ip6.arpa PTR names, and subnet splits. |
 | [HTTP Header & Security Policy Analyzer](https://tools.zktww.cn/en/tools/http-header-analyzer/) | `HTTP` | Parse raw HTTP request and response headers locally to audit Cache-Control directives, Set-Cookie attributes, CORS conflicts, HSTS, and CSP security rules. |
-| [User-Agent Parser & Generator](https://tools.zktww.cn/en/tools/ua-parser/) | `UA` | Inspect browser engines, OS versions, mobile app WebViews (WeChat, Feishu, DingTalk), and search or AI crawlers (Googlebot, Bingbot, GPTBot), or build presets. |
+| [User-Agent Parser & Generator](https://tools.zktww.cn/en/tools/ua-parser/) | `UA` | Parse User-Agent strings or load Chrome, WeChat WebView and Googlebot examples. Compare reduced UA tokens with Client Hints from your current browser. |
 | [DNS over HTTPS Lookup & SPF/DMARC Inspector](https://tools.zktww.cn/en/tools/dns-lookup/) | `DNS` | Query A, AAAA, CNAME, MX, TXT, NS, and CAA records directly from your browser via Cloudflare and Google DoH, and validate SPF or DMARC policies offline. |
 
 ### Text Processing (4)
@@ -127,8 +127,8 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | :--- | :--- | :--- |
 | [QR Code Scanner](https://tools.zktww.cn/en/tools/qr-scanner/) | `Scanner` | Scan QR codes online from a live camera or by dropping and pasting screenshots locally in your browser without uploading images. |
 | [EXIF Viewer & Remover](https://tools.zktww.cn/en/tools/exif-viewer/) | `EXIF` | Inspect photo metadata such as capture time, device, exposure, and GPS, then export a clean copy. |
-| [Device & Screen Inspector](https://tools.zktww.cn/en/tools/device-info/) | `Device` | Inspect screen resolution, measured refresh rate (Hz), DPR, P3/HDR color gamut, viewport, safe-area insets, User-Agent, and Web APIs. |
-| [Touch Event Tester](https://tools.zktww.cn/en/tools/touch-tester/) | `Touch` | Visualize multiple touch points, movement trails, pressure, dimensions, and pointer-event logs. |
+| [Device & Screen Inspector](https://tools.zktww.cn/en/tools/device-info/) | `Device` | Check screen resolution, DPR and viewport size. Estimate refresh rate, compare dimensions before and after zooming, and download a JSON device report. |
+| [Touch Event Tester](https://tools.zktww.cn/en/tools/touch-tester/) | `Touch` | Test your touch screen with a 48-cell grid and full-screen trails. Check simultaneous pointers, pen pressure, tilt and the event log for interrupted strokes. |
 | [Mobile Compass & Sensor Tester](https://tools.zktww.cn/en/tools/sensor-viewer/) | `Compass / Sensors` | Test your phone’s compass, gyroscope and accelerometer in the browser. Compare readings at rest and in motion, and troubleshoot missing sensor data. |
 | [Online Screen & Refresh Rate Tester](https://tools.zktww.cn/en/tools/screen-tester/) | `Display` | Full-screen dead-pixel, backlight-bleed, 32-step grayscale, and RGB gradient display test with live monitor refresh rate (60Hz–240Hz) measurement. |
 

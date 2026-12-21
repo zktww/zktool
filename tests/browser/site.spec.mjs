@@ -182,6 +182,21 @@ for (const prefix of ['/', '/en/']) {
     }
   });
 
+  test('device toolkit round trip ' + prefix, async ({ page }) => {
+    const path = prefix + 'collections/device-toolkit/';
+    await page.goto(prefix);
+    await page.locator('#toolkits a[href="' + path + '"]').click();
+    await expect(page).toHaveURL(new URL(path, page.url()).href);
+    const links = page.locator('.col-step-link');
+    const tools = ['device-info', 'screen-tester', 'touch-tester', 'sensor-viewer', 'ua-parser', 'css-length-unit'];
+    const routes = tools.map(slug => prefix + 'tools/' + slug + '/');
+    expect(await links.evaluateAll(nodes => nodes.map(n => n.getAttribute('href')))).toEqual(routes);
+    for (const route of routes) {
+      await page.goto(route);
+      await expect(page.locator('a.zk-toolkit-pill[href="' + path + '"]')).toBeVisible();
+    }
+  });
+
   test('worked examples ' + prefix, async ({ page }) => {
     for (const [tool, field, value, result, expected] of [
       ['cron-tool', '#expr', '0 9 * * 1-5', '#next', '09:00'],

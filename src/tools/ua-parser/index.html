@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>User-Agent 在线解析与生成器 - 浏览器内核、微信/飞书 WebView 与爬虫 UA 识别 | zktool</title>
-    <meta name="description" content="免费在线 User-Agent 解析与构造工具：实时识别浏览器及渲染内核、操作系统架构、微信/企业微信/飞书/钉钉/抖音等国内主流 App WebView 容器与 Googlebot/Bingbot/GPTBot 爬虫，展示 Client Hints 对照并提供常用 UA 一键生成。" />
+    <title>User-Agent 在线解析与生成 - 微信 WebView、爬虫与 Client Hints 对比 | zktool</title>
+    <meta name="description" content="粘贴 User-Agent 字符串，逐项查看浏览器、内核、操作系统、微信小程序 WebView 和爬虫标记。载入 Android Chrome、微信与 Googlebot 样例，识别精简 UA，按需对比本机 Client Hints，辅助排查浏览器兼容问题。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="User-Agent 在线解析与生成器 - 浏览器内核、微信/飞书 WebView 与爬虫 UA 识别 | zktool" />
-    <meta property="og:description" content="免费在线 User-Agent 解析与构造工具：实时识别浏览器及渲染内核、操作系统架构、微信/企业微信/飞书/钉钉/抖音等国内主流 App WebView 容器与 Googlebot/Bingbot/GPTBot 爬虫，展示 Client Hints 对照并提供常用 UA 一键生成。" />
+    <meta property="og:title" content="User-Agent 在线解析与生成 - 微信 WebView、爬虫与 Client Hints 对比 | zktool" />
+    <meta property="og:description" content="粘贴 User-Agent 字符串，逐项查看浏览器、内核、操作系统、微信小程序 WebView 和爬虫标记。载入 Android Chrome、微信与 Googlebot 样例，识别精简 UA，按需对比本机 Client Hints，辅助排查浏览器兼容问题。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/ua-parser/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/ua-parser/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -54,7 +54,7 @@
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">User-Agent · WebView · Bot</p></div>
     <h1><span class="title">User-Agent 解析与生成</span></h1>
-    <p class="lead">解析任意 User-Agent 的浏览器内核、操作系统、微信/飞书/钉钉等国内 App WebView 宿主容器及搜索引擎/AI 爬虫身份，或一键生成主流设备 UA。</p>
+    <p class="lead">粘贴日志里的 User-Agent，或选一个预设生成样例。对照浏览器、应用容器和爬虫标记，看看哪些信息能从字符串里读出，哪些只能由本机浏览器提供。</p>
 
     <div class="tool-grid">
         <section class="panel">
@@ -72,7 +72,7 @@
                         <option value="chrome_mac">桌面 · Chrome 131 (macOS)</option>
                         <option value="chrome_win">桌面 · Chrome 131 (Windows 10/11)</option>
                         <option value="safari_ios">移动 · iPhone iOS 18 Safari</option>
-                        <option value="chrome_android">移动 · Android 14 Chrome</option>
+                        <option value="chrome_android">移动 · Android Chrome（精简 UA）</option>
                         <option value="wechat_ios">国内容器 · 微信内置浏览器 (iOS MicroMessenger)</option>
                         <option value="wechat_mp">国内容器 · 微信小程序 WebView (Android)</option>
                         <option value="feishu_mobile">国内容器 · 飞书内置 WebView (Lark)</option>
@@ -84,7 +84,22 @@
                 </label>
                 <button class="btn" type="button" id="applyPresetBtn">填入预设</button>
             </div>
-            <p class="hint" id="clientHintNote" aria-live="polite"></p>
+            <details class="worked-example" open>
+                <summary>同样带有 Chrome，怎么区分浏览器和微信小程序？</summary>
+                <p>依次载入两个样例，比较宿主容器和字段拆解。小程序示例同时含有 MicroMessenger 和 miniProgram；Android 10; K 则是精简后的系统标记。</p>
+                <div class="action-bar">
+                    <button class="btn" data-ua-sample="chrome_android">Android Chrome</button>
+                    <button class="btn" data-ua-sample="wechat_mp">微信小程序</button>
+                    <button class="btn" data-ua-sample="googlebot">Googlebot</button>
+                </div>
+                <p>Googlebot 样例也包含 Chrome。匹配到名称并不能证明请求来自 Google。</p>
+                <a href="https://developers.google.com/crawling/docs/crawlers-fetchers/verify-google-requests">Google 官方爬虫验证说明</a>
+            </details>
+            <div class="action-bar">
+                <button class="btn" id="compareHints">对照本机 Client Hints</button>
+            </div>
+            <p class="hint">仅在点击后读取本机可用的平台、架构与机型，不会把它们当作粘贴内容的设备信息。</p>
+            <div id="clientHintNote" class="worked-example" aria-live="polite" hidden></div>
         </section>
 
         <section class="panel" aria-live="polite">
@@ -97,14 +112,15 @@
     </div>
 
     <section class="seo-notes">
-        <h2>关于 User-Agent 解析与生成器</h2>
-        <p>由于浏览器长达三十年的历史兼容包袱，几乎所有现代桌面与移动端浏览器的 User-Agent 都以 Mozilla/5.0 开头，并同时混杂 AppleWebKit、KHTML、Chrome 与 Safari 等多个标记（例如 Edge 与微信内置浏览器同样携带 Chrome 与 Safari 字样）。此外，自 Chrome 101+ 与 Safari 16+ 起实施了「UA 信息缩减（UA Reduction）」，将桌面 macOS 版本固定冻结为 10_15_7、Windows 11 冻结为 Windows NT 10.0。本工具按高优先级特征链精确区分真实浏览器、国内宿主 App WebView（微信、企业微信、飞书、钉钉、支付宝、抖音、小红书）与主流搜索引擎及 AI 大模型爬虫。</p>
+        <h2>为什么日志里的设备和实际设备不同？</h2>
+        <p>UA 是客户端发送的文本，可能经过精简或被改写。先查看字段拆解，再用本机 UA 和 Client Hints 对比同一台设备的结果。排查兼容性时，直接检测所需的浏览器功能更可靠。</p>
         <h2>常见问题</h2>
-        <details><summary>为什么我的 macOS 15 或 Windows 11 在 UA 里显示为 10_15_7 或 Windows NT 10.0？</summary><p>这是现代浏览器为减少被动指纹追踪实施的 UA 冻结规范（User-Agent Reduction）。Chromium 与 Safari 已不再在传统 UA 字符串中暴露精确的操作系统大版本号，真实系统版本改由需要主动请求的 Sec-CH-UA-Platform-Version（Client Hints）提供。</p></details>
-        <details><summary>前端如何准确判断页面是否运行在微信或小程序 WebView 内？</summary><p>微信内置浏览器会在 UA 末尾附加 MicroMessenger/x.y.z 标识，并常附带 NetType/WIFI 与 Language/zh_CN；若运行在微信小程序 web-view 组件中，UA 还会额外包含 miniProgram 字样（或结合 window.__wxjs_environment === 'miniprogram' 双重确认）。</p></details>
-        <details><summary>GPTBot、ClaudeBot 和 Googlebot 有什么区别？</summary><p>Googlebot 与 Bingbot 是传统网页搜索引擎爬虫，直接决定站点在搜索结果中的自然排名；GPTBot（OpenAI）、OAI-SearchBot 与 ClaudeBot（Anthropic）则是生成式 AI 搜索引用与模型爬虫，可在站点 robots.txt 中按需放行以提升 AI 搜索曝光。</p></details>
+        <details><summary>Android 10; K 和 Windows NT 10.0 能确定系统版本吗？</summary><p>不能。部分 Chromium 浏览器用 Android 10; K 代替真实版本和机型。Windows 10 和 11 也可能都显示 Windows NT 10.0，不能据此区分。</p></details>
+        <details><summary>怎样分辨微信内置浏览器与小程序？</summary><p>先查找 MicroMessenger，再检查是否有 miniProgram。两者同时出现是小程序 WebView 的线索，缺少标记时不能排除其他嵌入环境。</p></details>
+        <details><summary>Client Hints 能补全粘贴的 UA 吗？</summary><p>不能。点击对照按钮后，页面只能读取当前浏览器愿意提供的字段。浏览器不支持或限制访问时，可能只显示平台，无法还原日志来源设备。</p></details>
+        <details><summary>匹配到 Googlebot 就是真爬虫吗？</summary><p>不是。任何客户端都能发送相同的 UA。请使用服务器日志中的来源 IP，按 Google 官方说明核对 IP 范围，或进行反向和正向 DNS 验证。</p></details>
     </section>
-    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"User-Agent 解析与生成","url":"https://tools.zktww.cn/tools/ua-parser/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线 User-Agent 解析与生成器：深度识别浏览器内核、操作系统、微信/飞书/钉钉国内 WebView 容器与 Googlebot/GPTBot 爬虫，纯本地处理。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么我的 macOS 15 或 Windows 11 在 UA 里显示为 10_15_7 或 Windows NT 10.0？","acceptedAnswer":{"@type":"Answer","text":"这是现代浏览器为减少被动指纹追踪实施的 UA 冻结规范（UA Reduction）。真实系统版本号改由 User-Agent Client Hints 高熵接口按需获取。"}},{"@type":"Question","name":"前端如何准确判断页面是否运行在微信或小程序 WebView 内？","acceptedAnswer":{"@type":"Answer","text":"微信内置浏览器会在 UA 中携带 MicroMessenger/x.y.z 标识；若位于微信小程序 web-view 内，UA 通常还会附加 miniProgram 标识。"}},{"@type":"Question","name":"GPTBot、ClaudeBot 和 Googlebot 有什么区别？","acceptedAnswer":{"@type":"Answer","text":"Googlebot 与 Bingbot 是传统搜索引擎索引爬虫；GPTBot、OAI-SearchBot 与 ClaudeBot 是 AI 问答与大模型引用爬虫，均可通过 robots.txt 精细管理访问权限。"}}]}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Android 10; K 和 Windows NT 10.0 能确定系统版本吗？","acceptedAnswer":{"@type":"Answer","text":"不能。部分 Chromium 浏览器用 Android 10; K 代替真实版本和机型。Windows 10 和 11 也可能都显示 Windows NT 10.0，不能据此区分。"}},{"@type":"Question","name":"怎样分辨微信内置浏览器与小程序？","acceptedAnswer":{"@type":"Answer","text":"先查找 MicroMessenger，再检查是否有 miniProgram。两者同时出现是小程序 WebView 的线索，缺少标记时不能排除其他嵌入环境。"}},{"@type":"Question","name":"Client Hints 能补全粘贴的 UA 吗？","acceptedAnswer":{"@type":"Answer","text":"不能。点击对照按钮后，页面只能读取当前浏览器愿意提供的字段。浏览器不支持或限制访问时，可能只显示平台，无法还原日志来源设备。"}},{"@type":"Question","name":"匹配到 Googlebot 就是真爬虫吗？","acceptedAnswer":{"@type":"Answer","text":"不是。任何客户端都能发送相同的 UA。请使用服务器日志中的来源 IP，按 Google 官方说明核对 IP 范围，或进行反向和正向 DNS 验证。"}}]}</script>
 </main>
 <script>
 var UAEngine = (function () {
@@ -201,7 +217,7 @@ var UAEngine = (function () {
                 note: m[1] === "10.0" ? "Windows 10 与 Windows 11 在传统 UA 中均统一显示为 Windows NT 10.0" : ""
             };
         }
-        if ((m = /Mac OS X ([\d_]+|[\d.]+)/.exec(ua))) {
+        if ((m = /Mac OS X ([\d._]+)/.exec(ua))) {
             var v = m[1].replace(/_/g, ".");
             return {
                 name: "macOS",
@@ -393,14 +409,14 @@ if (typeof document !== "undefined") {
             );
             addCard(
                 "App 宿主容器 / WebView",
-                info.container ? (info.container.name + (info.container.version ? " " + info.container.version : "")) : "标准独立浏览器（未检出 App 内嵌容器）",
+                info.container ? (info.container.name + (info.container.version ? " " + info.container.version : "")) : "未发现已知的应用容器标记",
                 "",
                 !!info.container,
                 false
             );
             if (info.bot) {
                 addCard(
-                    "爬虫身份识别",
+                    "爬虫标记（未经验证）",
                     info.bot.name + (info.bot.version ? " / " + info.bot.version : ""),
                     info.bot.role,
                     true,
@@ -425,28 +441,55 @@ if (typeof document !== "undefined") {
             var myUa = typeof navigator !== "undefined" ? navigator.userAgent : "";
             uaInput.value = myUa;
             uaInput.dispatchEvent(new Event("input", { bubbles: true }));
-            if (typeof navigator !== "undefined" && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
-                navigator.userAgentData.getHighEntropyValues(["platform", "platformVersion", "architecture", "bitness", "model"]).then(function (ch) {
-                    var parts = [];
-                    if (ch.platform) parts.push("平台 " + ch.platform + (ch.platformVersion ? " (内核版本 " + ch.platformVersion + ")" : ""));
-                    if (ch.architecture) parts.push("真实架构 " + ch.architecture + (ch.bitness ? "-" + ch.bitness : ""));
-                    if (ch.model) parts.push("机型 " + ch.model);
-                    if (parts.length) {
-                        chNote.textContent = "本机 Client Hints 真实高熵信息对照：" + parts.join(" · ");
-                    }
-                }).catch(function () {});
-            }
         }
 
-        uaInput.addEventListener("input", render);
-        document.getElementById("useMyUaBtn").addEventListener("click", loadMyUa);
-        document.getElementById("applyPresetBtn").addEventListener("click", function () {
-            var key = presetSel.value;
-            if (UAEngine.PRESETS[key]) {
-                chNote.textContent = "";
-                uaInput.value = UAEngine.PRESETS[key];
-                uaInput.dispatchEvent(new Event("input", { bubbles: true }));
+        var comparison = 0;
+        uaInput.addEventListener("input", function () {
+            comparison++;
+            chNote.hidden = true;
+            chNote.replaceChildren();
+            render();
+        });
+
+        document.getElementById("compareHints").onclick = async function () {
+            var ticket = ++comparison;
+            var info = UAEngine.parse(uaInput.value);
+            chNote.hidden = false;
+            chNote.replaceChildren();
+            function line(label, value) {
+                var p = document.createElement("p");
+                var strong = document.createElement("strong");
+                strong.textContent = label + ": ";
+                p.append(strong, value);
+                chNote.appendChild(p);
             }
+            if (info) line("输入的 UA", [info.os.name, info.os.version, info.arch].filter(Boolean).join(" · "));
+            var hints = navigator.userAgentData;
+            var fallback = "此浏览器未提供更多信息。";
+            if (!hints) return line("本机 Client Hints", fallback);
+            var ch = hints;
+            if (hints.getHighEntropyValues) {
+                try {
+                    ch = await hints.getHighEntropyValues(["platformVersion", "architecture", "bitness", "model"]);
+                } catch (_) { /* Keep the platform if extra details are unavailable. */ }
+            }
+            if (ticket !== comparison) return;
+            var parts = [ch.platform || hints.platform, ch.platformVersion, ch.architecture, ch.bitness && ch.bitness + "-bit", ch.model];
+            line("本机 Client Hints", parts.filter(Boolean).join(" · ") || fallback);
+        };
+
+        function applyPreset() {
+            uaInput.value = UAEngine.PRESETS[presetSel.value];
+            uaInput.dispatchEvent(new Event("input", { bubbles: true }));
+        }
+        document.getElementById("useMyUaBtn").addEventListener("click", loadMyUa);
+        document.getElementById("applyPresetBtn").addEventListener("click", applyPreset);
+        document.querySelectorAll("[data-ua-sample]").forEach(function (button) {
+            button.onclick = function () {
+                presetSel.value = button.dataset.uaSample;
+                presetSel.dispatchEvent(new Event("change", { bubbles: true }));
+                applyPreset();
+            };
         });
         document.getElementById("copyUaBtn").addEventListener("click", function () {
             var v = uaInput.value.trim();

@@ -216,11 +216,18 @@ const cases = {
     await fill('q', 'missing-zzzz');
     await expect(page.locator('#list .code-item')).toHaveCount(0);
   },
-  'id-card-checker': async ({ fill, text, bad }) => {
-    await fill('idNumber', '11010519491231002');
+  'id-card-checker': async ({ page, el, fill, text, bad }) => {
+    await page.locator('[data-example="11010519491231002"]').click();
     await text('checkDigit', 'X');
-    await fill('idNumber', '110105194912310020');
+    await text('calcSummary', '167 mod 11 = 2');
+    await page.locator('[data-example="11010519491231002X"]').click();
+    await expect(el('result')).toHaveClass(/\bok\b/);
+    await page.locator('[data-example="110105194912310020"]').click();
     await bad('result');
+    await text('result', 'X');
+    await fill('idNumber', '11010519491231002x');
+    await expect(el('result')).toHaveClass(/\bok\b/);
+    await text('fullNumber', '11010519491231002X');
   },
   'image-compressor': async ({ upload, el, bad, text }) => {
     await upload(false);
@@ -376,6 +383,21 @@ const cases = {
     await click('start');
     await expect(page.locator('#status')).toHaveClass(/ok/);
     await page.evaluate(() => {
+      window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: 10, absolute: false }));
+      window.dispatchEvent(Object.assign(new Event('devicemotion'), { accelerationIncludingGravity: { x: 0, y: null, z: 9.8 } }));
+    });
+    await expect(page.locator('#ch')).toHaveText('350.0°');
+    await expect(page.locator('#dial')).toBeHidden();
+    await text('ag', '0.0 / -- / 9.8');
+    await expect(page.locator('#amag')).toHaveText('--');
+    await page.evaluate(() => {
+      window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: 280, absolute: true }));
+      window.dispatchEvent(Object.assign(new Event('devicemotion'), { accelerationIncludingGravity: { x: 0, y: 0, z: 9.8 } }));
+    });
+    await text('ch', /80\.0° .*E$/);
+    await expect(page.locator('#dial')).toBeVisible();
+    await text('amag', '9.8 m/s²');
+    await page.evaluate(() => {
       window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: 123, beta: 3, gamma: 4, absolute: true }));
       window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: null, beta: null, gamma: null }));
     });
@@ -440,11 +462,22 @@ const cases = {
     await click('clearUaBtn');
     await value('uaInput', '');
   },
-  'unicode-inspector': async ({ fill, click, value, text }) => {
-    await fill('input', 'A\u200b🚀');
-    await text('list', /200B/i);
+  'unicode-inspector': async ({ page, fill, click, value, text }) => {
+    await click('spaceExample');
+    await value('input', 'A\u200b🚀');
+    await text('list', /U\+200B.*E2 80 8B/);
+    await expect(page.locator('#stats .chip').first()).toContainText('3');
+    await expect(page.locator('#stats .chip').nth(2)).toContainText('8');
     await click('cleanBtn');
     await value('input', 'A🚀');
+    await expect(page.locator('#stats .chip').first()).toContainText('2');
+    await expect(page.locator('#stats .chip').nth(2)).toContainText('5');
+    await click('sampleBtn');
+    await expect(page.locator('#decoded .best .zw-text')).toContainText('💡');
+    await fill('input', '👩‍💻 \t\n');
+    await text('list', 'U+200D');
+    await click('cleanBtn');
+    await value('input', '👩💻 \t\n');
   },
   'url-codec': async ({ run, text, bad }) => {
     await run('a b+c', 'btnEncode');

@@ -195,7 +195,7 @@ for (const prefix of ['/', '/en/']) {
       await expect(page.locator(result)).toContainText(expected);
     }
     await page.goto(prefix);
-    for (const slug of ['cert-decoder', 'aes-tool', 'chmod-calculator']) {
+    for (const slug of ['cert-decoder', 'aes-tool', 'chmod-calculator', 'id-card-checker', 'sensor-viewer', 'unicode-inspector']) {
       const fragment = slug === 'chmod-calculator' ? '#umask' : '';
       await expect(page.locator('[data-example="' + slug + '"]')).toHaveAttribute('href', prefix + 'tools/' + slug + '/' + fragment);
     }

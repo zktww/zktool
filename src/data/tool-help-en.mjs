@@ -154,13 +154,13 @@ export const toolHelpEn = {
     ]
   },
   'unicode-inspector': {
-    title: 'Zero-Width Character Decoder & Unicode Steganography | zktool',
-    intro: 'Paste any text to automatically decode hidden zero-width steganography (compatible with 330k Unicode Steganography, zero-width-lib, binary zero-width, emoji variation selectors, and Unicode tag smuggling), inspect code points (U+XXXX) and UTF-8/UTF-16 byte sequences, strip invisible characters in one click, or hide your own secret message inside plain text locally.',
+    title: 'Unicode Inspector: Find & Decode Zero-Width Characters | zktool',
+    intro: 'U+200B is a zero-width space. U+FEFF at the start of a file can be a byte order mark (BOM). U+00A0 is a non-breaking space that looks like a regular space (U+0020). Check the code points before cleaning a copy.',
     faqs: [
-      ['How does zero-width steganography work and how is it decoded?', 'Steganography tools convert each character of a secret message into base-4, base-5, or binary digits mapped to invisible characters (such as U+200C, U+200D, U+202C, and U+FEFF in 330k) and insert them into ordinary cover text. Pasting text here automatically tests common schemes and ranks readable decoded messages.'],
-      ['Why were invisible characters detected when no hidden message decoded?', 'Not all zero-width characters are steganography: compound emojis require U+200D (Zero Width Joiner), editors add BOM or soft hyphens, and websites embed anti-copy watermarks. Encrypted payloads or messages truncated by chat apps also cannot be decoded generically.'],
-      ['Why did a string comparison or JSON parse fail when the text looks clean?', 'Copy-pasting from chat apps, PDFs, or rich editors often sneaks in U+200B (Zero Width Space), U+FEFF (BOM), or U+00A0 (Non-Breaking Space) that break parsers, database lookups, and string matching—use Remove invisible characters to clean them safely.'],
-      ['What is a homoglyph or prompt-smuggling attack?', 'Cyrillic or Greek homoglyphs disguise phishing identifiers, while Variation Selectors (U+FE00..FE0F, U+E0100..E01EF) and Unicode Tags (U+E0020..E007E) can smuggle invisible ASCII payloads inside emojis or AI prompts. Both are highlighted and decoded here.']
+      ['Why does 🚀 use two UTF-16 units?', 'The single code point U+1F680 uses the surrogate pair D83D DE80 in UTF-16 and four bytes F0 9F 9A 80 in UTF-8. Neither length counts the glyphs you see.'],
+      ['Does cleaning preserve spaces and line breaks?', 'Regular spaces, line breaks and tabs stay. Cleaning deletes flagged characters, including non-breaking spaces, joiners and variation selectors. Replace non-breaking spaces with ordinary spaces first if you need to keep words apart.'],
+      ['Why are invisible characters detected but no message decoded?', 'Formatting marks and emoji joiners may carry no message. Load the steganography example to see a known 330k result. The tool also tries zero-width-lib, variation selectors and Unicode tags. Forwarding can strip characters and prevent recovery.'],
+      ['Why does the list stop at 300 rows?', 'The list shows the first 300 code points to keep the page responsive. Counts and cleanup cover the entire input. Paste shorter sections to locate later characters.']
     ]
   },
   'sql-formatter': {
@@ -308,13 +308,13 @@ export const toolHelpEn = {
     ]
   },
   'sensor-viewer': {
-    title: 'Mobile Compass & Sensor Tester - Gyroscope & Accelerometer | zktool',
-    intro: 'Test your phone’s online compass heading (0–360° across 8 cardinal and intercardinal directions), gyroscope orientation (alpha, beta, gamma), linear acceleration with and without gravity, and rotation rates directly in your browser. Reads hardware magnetometer true magnetic north via webkitCompassHeading on iOS and deviceorientationabsolute on Android with live horizontal tilt guidance.',
+    title: 'Phone Sensor Test: Compass, Gyroscope & Accelerometer | zktool',
+    intro: 'Orientation (alpha, beta and gamma) describes angles around the Z, X and Y axes in degrees. Rotation rate measures degrees per second. Prop the phone on a stand: its tilt can stay nonzero while the rotation rate settles near zero.',
     faqs: [
-      ['What should I do if the online compass heading seems off or drifts?', 'First, remove magnetic phone cases or MagSafe accessories and step away from metal desks, laptops, or earbuds. Second, wave your phone slowly in a figure-8 motion two or three times to recalibrate the magnetometer. Third, hold the phone flat so the horizontal tilt stays under 5°.'],
-      ['Why does Compass source show Magnetometer vs. Relative yaw?', 'iOS Safari provides calibrated magnetic north via webkitCompassHeading, and Android Chrome/Edge provides magnetometer north via deviceorientationabsolute. If a device lacks a magnetometer or an in-app WebView blocks absolute orientation, the readout falls back to gyroscope yaw relative to when the page opened.'],
-      ['Why does iOS Safari require clicking Start before showing sensor values?', 'Since iOS 13, WebKit requires an explicit user gesture to call DeviceOrientationEvent.requestPermission() over an HTTPS connection before exposing motion and compass sensors.'],
-      ['Why do sensors show unavailable on my desktop computer?', 'Desktops and most laptops lack hardware magnetometers, gyroscopes, and accelerometers. Scan the fallback QR code to open this page over HTTPS on an iPhone, iPad, or Android phone.']
+      ['Why does the accelerometer show about 9.8 m/s² at rest?', 'The magnitude includes gravity. At rest it is usually close to 9.8 m/s², while acceleration without gravity should be near zero on each axis. Tilting redistributes gravity across the axes.'],
+      ['Can I find north with relative yaw?', 'No. Relative yaw uses a local reference, so 0° need not mean north. If an absolute heading drifts, remove magnetic accessories, move away from metal surfaces and repeat the test with the phone level.'],
+      ['Why are all or some readings missing?', 'Open this HTTPS page directly in a phone browser, tap Start sensors and allow access if prompted. If denied, check site permissions and reload. A QR code appears after two seconds without readings. A dash means data is unavailable, not zero or proof of a broken sensor.'],
+      ['How do I compare two readings?', 'Pause when the values settle and copy the readings as JSON. Repeat with the phone tilted and compare x, y and z in accelerationIncludingGravity. The timestamp records the copy time, not necessarily the sensor sample time.']
     ]
   },
   'radix-converter': {
@@ -381,12 +381,13 @@ export const toolHelpEn = {
     ]
   },
   'id-card-checker': {
-    title: 'Chinese ID Checksum Calculator - GB 11643 Modulo-11 | zktool',
-    intro: 'Calculate or verify the 18th checksum character (0–9 or X) of a mainland Chinese 18-character resident identity number locally in your browser using the official GB 11643-1999 weighted modulo-11 formula, with zero draft storage or network transmission.',
+    title: 'Chinese ID Check Digit Calculator: 17 Digits to 18 | zktool',
+    intro: 'The check digit tests whether the number is internally consistent. It cannot verify the birth date, address code, issuance or identity of the holder. Use the sample buttons to test how a form handles a missing, matching or incorrect check digit.',
     faqs: [
-      ['How is the 18th check character calculated under GB 11643-1999?', 'Each of the first 17 digits is multiplied by its positional weight [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2], summed modulo 11, and mapped through [1, 0, X, 9, 8, 7, 6, 5, 4, 3, 2].'],
-      ['Why can a valid ID number end with the letter X?', 'When the weighted sum modulo 11 equals 2, the check value is 10—written as Roman numeral X so the identifier remains fixed at exactly 18 characters.'],
-      ['Does passing the checksum prove an ID number is real?', 'No. Modulo-11 only catches single-digit typos and adjacent transpositions during form validation; it cannot verify official issuance or identity ownership.']
+      ['Why does a Chinese ID end in X? Can I enter lowercase x?', 'A remainder of 2 gives a check value of 10. The Roman numeral X fits that value into a single position. This calculator accepts lowercase x and displays uppercase X.'],
+      ['Should I replace the last character if the checksum fails?', 'No. The result assumes the first 17 digits are correct. Compare the six-digit address code, eight-digit birth date and three-digit sequence number with the original before checking the last character.'],
+      ['Why does an ID copied from a spreadsheet fail?', 'A spreadsheet may have rounded the last digits of a long number. Set the column to text and import the original data again. Changing the display format alone cannot restore lost digits.'],
+      ['Can I check an older 15-digit number?', 'No. It lacks this check digit and uses a two-digit birth year. Use the current number instead. The calculator does not guess the century.']
     ]
   },
   'us-address-generator': {

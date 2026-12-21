@@ -61,7 +61,7 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | :--- | :--- | :--- |
 | [URL Encoder & Query Parser](https://tools.zktww.cn/en/tools/url-codec/) | `URL` | Encode and decode URLs, inspect query parameters, and convert between query strings and objects. |
 | [Base64 Converter](https://tools.zktww.cn/en/tools/base64-converter/) | `Encoding` | Encode and decode UTF-8 Base64, Hex, and Unicode escapes with byte statistics. |
-| [Zero-Width Character Decoder & Inspector](https://tools.zktww.cn/en/tools/unicode-inspector/) | `Unicode` | Decode hidden zero-width steganography (330k, zero-width-lib, variation selectors, Unicode tags), inspect code points, clean invisible chars, or hide messages. |
+| [Unicode Inspector & Zero-Width Decoder](https://tools.zktww.cn/en/tools/unicode-inspector/) | `Unicode` | Inspect Unicode code points, UTF-8 bytes and UTF-16 units. Find and remove zero-width spaces, spot a BOM or decode hidden messages in pasted text. |
 | [HTML Entity Encoder & Decoder](https://tools.zktww.cn/en/tools/html-entities/) | `HTML` | Encode special characters as named, decimal, or hexadecimal HTML entities and decode them again. |
 | [Chinese RMB Uppercase Converter](https://tools.zktww.cn/en/tools/rmb-uppercase/) | `Currency` | Convert numeric RMB amounts to formal Chinese uppercase notation and convert them back to numbers. |
 | [Number Base Converter](https://tools.zktww.cn/en/tools/radix-converter/) | `Radix` | Convert binary, octal, decimal, hexadecimal, and custom bases from 2 to 36 with BigInt precision. |
@@ -129,7 +129,7 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | [EXIF Viewer & Remover](https://tools.zktww.cn/en/tools/exif-viewer/) | `EXIF` | Inspect photo metadata such as capture time, device, exposure, and GPS, then export a clean copy. |
 | [Device & Screen Inspector](https://tools.zktww.cn/en/tools/device-info/) | `Device` | Inspect screen resolution, measured refresh rate (Hz), DPR, P3/HDR color gamut, viewport, safe-area insets, User-Agent, and Web APIs. |
 | [Touch Event Tester](https://tools.zktww.cn/en/tools/touch-tester/) | `Touch` | Visualize multiple touch points, movement trails, pressure, dimensions, and pointer-event logs. |
-| [Mobile Compass & Sensor Tester](https://tools.zktww.cn/en/tools/sensor-viewer/) | `Compass / Sensors` | Test mobile compass heading (0–360°), gyroscope, accelerometer (with and without gravity), and rotation rate live with 3D orientation. |
+| [Mobile Compass & Sensor Tester](https://tools.zktww.cn/en/tools/sensor-viewer/) | `Compass / Sensors` | Test your phone’s compass, gyroscope and accelerometer in the browser. Compare readings at rest and in motion, and troubleshoot missing sensor data. |
 | [Online Screen & Refresh Rate Tester](https://tools.zktww.cn/en/tools/screen-tester/) | `Display` | Full-screen dead-pixel, backlight-bleed, 32-step grayscale, and RGB gradient display test with live monitor refresh rate (60Hz–240Hz) measurement. |
 
 ### Quick Reference (4)
@@ -138,7 +138,7 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | :--- | :--- | :--- |
 | [Emoji Library](https://tools.zktww.cn/en/tools/emoji-tool/) | `Unicode` | Browse and search Emoji by category, keep favorites and recents, switch skin tones, and copy with one click. |
 | [chmod Permission Calculator](https://tools.zktww.cn/en/tools/chmod-calculator/) | `Linux` | Convert chmod 755, 644 or 600 to rwx permissions and copy the Linux command. Compare what umask 022, 027 and 077 do to new files and directories. |
-| [Chinese ID Checksum Calculator](https://tools.zktww.cn/en/tools/id-card-checker/) | `Identity` | Calculate or verify the 18th checksum character of a mainland Chinese ID using GB 11643-1999 with step-by-step weights and modulo-11 tables. Input is never stored. |
+| [Chinese ID Checksum Calculator](https://tools.zktww.cn/en/tools/id-card-checker/) | `Identity` | Enter 17 digits of a Chinese resident ID to calculate the last digit or X, or check all 18 characters. Follow the GB 11643-1999 calculation locally. |
 | [China Unified Social Credit Code Validator](https://tools.zktww.cn/en/tools/credit-code-checker/) | `Identity` | Calculate or verify 18-character Chinese Unified Social Credit Codes (GB 32100-2015 MOD 31 + GB 11714) with step-by-step weights and test generation. |
 <!-- TOOLS:END -->
 

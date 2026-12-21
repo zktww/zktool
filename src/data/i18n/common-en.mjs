@@ -999,9 +999,9 @@ export const SCRIPT_TEXT_EN = {
   "tools/id-card-checker/": {
     "输入 17 位或 18 位号码后显示结果。": "Enter 17 or 18 characters to see the result.",
     "请输入 17 位数字，或完整的 18 位号码（末位可为 X）。": "Enter 17 digits, or a complete 18-character number (the final character may be X).",
-    "校验码已计算，请与原号码的第 18 位组合使用。": "The checksum has been calculated. Combine it with the first 17 digits to form the complete number.",
+    "已计算第 18 位，请与原号码的末位核对。": "Compare the calculated check digit with the last character on the original ID.",
     "校验通过：末位校验码正确。": "Checksum valid: the final character is correct.",
-    "校验不一致：输入末位应为 ": "Checksum mismatch: the final character should be ",
+    "校验不一致，请核对全部号码。按当前前 17 位计算，末位应为 ": "Checksum mismatch. Check all digits. For these first 17 digits, the expected character is ",
     "输入前 17 位或完整 18 位号码（也可点击上方示例按钮），即可在此展开逐位加权乘积与求和过程。": "Enter the first 17 digits or a full 18-character ID (or click Example above) to inspect step-by-step weighted products and modulo-11 mapping.",
     "<span class='eq'>查表余数 Y = <strong>": "<span class='eq'>Remainder Y = <strong>",
     "</strong> → 第 18 位校验码 = <strong>": "</strong> → 18th check character = <strong>"

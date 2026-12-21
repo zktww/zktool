@@ -36,6 +36,21 @@ const examples = [
     slug: "aes-tool", code: "Hello zktool",
     "zh-CN": ["密文不同，还能解出同一段话吗？", "用临时密码加密示例文字，将密文填回输入框，再用相同密码解密。每次加密的结果不同，但原文应当一致。"],
     en: ["Different ciphertext, same message?", "Encrypt the sample text with a temporary password. Use the ciphertext as input and decrypt with the same password. Repeat to compare the outputs."]
+  },
+  {
+    slug: "id-card-checker", code: "167 mod 11 = 2 → X",
+    "zh-CN": ["身份证末位为什么是 X？", "用 17 位示例看加权和，再试一次错误末位。对照余数表，看看为什么只改最后一位不会改变计算结果。"],
+    en: ["Why does a Chinese ID end in X?", "Try the 17-digit sample, then the incorrect check digit. Compare the remainders to see why the calculated character stays the same."]
+  },
+  {
+    slug: "sensor-viewer", code: "9.8 m/s²",
+    "zh-CN": ["手机没动，为什么加速度不为零？", "在手机上开始测试，先平放再侧倾。比较含重力和不含重力的读数，看看哪一组在静止时接近零。"],
+    en: ["Why is acceleration nonzero at rest?", "Start the test on a phone. Lay it flat, then tilt it. Compare readings with and without gravity to see which settle near zero."]
+  },
+  {
+    slug: "unicode-inspector", code: "A + U+200B + 🚀",
+    "zh-CN": ["两个看得见的字符，三个码点？", "载入零宽空格示例，找到 A 和 🚀 中间的 U+200B。清除后外观不变，UTF-8 长度却少了 3 个字节。"],
+    en: ["Two visible symbols, three code points?", "Load the zero-width space example and find U+200B between A and 🚀. Removing it saves three UTF-8 bytes without changing the visible text."]
   }
 ];
 ---

@@ -61,7 +61,7 @@
 | :--- | :--- | :--- |
 | [URL 编码与参数解析](https://tools.zktww.cn/tools/url-codec/) | `URL` | URL encode/decode、查询参数解析、参数对象互转，适合排查接口与分享链接。 |
 | [Base64 编码转换](https://tools.zktww.cn/tools/base64-converter/) | `编码` | UTF-8 文本 Base64 编码/解码，并支持 Hex、Unicode escape 与字节统计。 |
-| [零宽字符解码与检测](https://tools.zktww.cn/tools/unicode-inspector/) | `Unicode` | 粘贴即解零宽字符隐写（兼容 330k、zero-width-lib、变体选择符与 Tag），逐字符查看码点、清除不可见字符并支持隐写编码。 |
+| [Unicode 字符检查与零宽解码](https://tools.zktww.cn/tools/unicode-inspector/) | `Unicode` | 逐字检查 Unicode 码点和 UTF-8 字节，找出零宽空格、BOM 等不可见字符，清理文本或解码零宽隐写。 |
 | [HTML 实体编解码](https://tools.zktww.cn/tools/html-entities/) | `HTML` | HTML 特殊字符与命名/十进制/十六进制实体互转，附常用实体速查表。 |
 | [人民币大写转换](https://tools.zktww.cn/tools/rmb-uppercase/) | `金额` | 人民币数字金额与中文大写实时互转，精确到分并提供票据规范写法。 |
 | [进制转换器](https://tools.zktww.cn/tools/radix-converter/) | `进制` | 二/八/十/十六与自定义进制互转，BigInt 大数支持，实时联动。 |
@@ -129,7 +129,7 @@
 | [图片 EXIF 查看清除](https://tools.zktww.cn/tools/exif-viewer/) | `隐私` | 查看照片拍摄时间、设备与 GPS 定位等元数据，一键抹除保护隐私。 |
 | [设备信息面板](https://tools.zktww.cn/tools/device-info/) | `调试` | 实时检测设备屏幕分辨率、屏幕刷新率 Hz、DPR、色域 HDR、视口、safe-area 与 UA。 |
 | [触摸事件测试板](https://tools.zktww.cn/tools/touch-tester/) | `触屏` | 多指触点可视化、滑动轨迹与事件日志，调试触屏交互。 |
-| [手机传感器与指南针测试](https://tools.zktww.cn/tools/sensor-viewer/) | `指南针 / 传感器` | 在线测试手机指南针罗盘（0~360° 方位角）、陀螺仪与加速度计实时数值，3D 姿态可视化，需手机访问。 |
+| [手机传感器与指南针测试](https://tools.zktww.cn/tools/sensor-viewer/) | `指南针 / 传感器` | 平放、倾斜、转动手机，查看指南针方位角、陀螺仪旋转速率和加速度。对照静止读数，排查权限和方向偏差。 |
 | [在线屏幕检测](https://tools.zktww.cn/tools/screen-tester/) | `屏幕` | 全屏切换纯黑纯白与三原色排查显示器/手机坏点、漏光与烧屏，支持 32 级灰阶、色深渐变与屏幕刷新率 Hz 实测。 |
 
 ### 速查参考 (4)
@@ -138,7 +138,7 @@
 | :--- | :--- | :--- |
 | [Emoji 符号库](https://tools.zktww.cn/tools/emoji-tool/) | `Unicode` | 分类浏览与中英文搜索，收藏、最近使用、肤色切换与一键复制。 |
 | [chmod 权限计算器](https://tools.zktww.cn/tools/chmod-calculator/) | `Linux` | 换算 chmod 权限，或用 umask 模拟新建文件和目录的权限。 |
-| [身份证校验码计算器](https://tools.zktww.cn/tools/id-card-checker/) | `证件` | 按 GB 11643-1999 公式输入前 17 位计算第 18 位校验码或校验 18 位号码，展示逐位加权求和与模 11 映射步骤，本地处理不保存。 |
+| [身份证校验码计算器](https://tools.zktww.cn/tools/id-card-checker/) | `证件` | 输入前 17 位计算身份证末位，或输入 18 位核对校验码。用示例看懂余数与 X 的关系，无需提供真实号码。 |
 | [统一社会信用代码校验与生成](https://tools.zktww.cn/tools/credit-code-checker/) | `证件` | 按 GB 32100-2015（MOD 31）计算或校验 18 位企业税号/统一社会信用代码，展示逐位公式并生成双重合规测试代码。 |
 <!-- TOOLS:END -->
 

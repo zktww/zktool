@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>身份证校验码在线计算器 - 输入前17位算第18位·GB 11643公式表 | zktool</title>
-    <meta name="description" content="免费在线身份证校验码计算器：按国家标准 GB 11643-1999 公式输入前 17 位实时计算第 18 位校验码，或粘贴完整 18 位身份证号在线校验，直观展示权重系数、加权求和、模 11 余数与映射表逐位计算步骤，纯本地运行不保存不上传。" />
+    <title>身份证校验码计算器：前 17 位算第 18 位，末位 X 怎么算？ | zktool</title>
+    <meta name="description" content="输入身份证号码前 17 位，按 GB 11643-1999 计算第 18 位校验码，或输入完整号码核对末位。用示例逐位查看权重、加权和与模 11 余数，了解为什么余数为 2 时写 X，以及校验失败该核对哪些数字。号码仅在浏览器本地计算。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="身份证校验码在线计算器 - 输入前17位算第18位·GB 11643公式表 | zktool" />
-    <meta property="og:description" content="免费在线身份证校验码计算器：按国家标准 GB 11643-1999 公式输入前 17 位实时计算第 18 位校验码，或粘贴完整 18 位身份证号在线校验，直观展示权重系数、加权求和、模 11 余数与映射表逐位计算步骤，纯本地运行不保存不上传。" />
+    <meta property="og:title" content="身份证校验码计算器：前 17 位算第 18 位，末位 X 怎么算？ | zktool" />
+    <meta property="og:description" content="输入身份证号码前 17 位，按 GB 11643-1999 计算第 18 位校验码，或输入完整号码核对末位。用示例逐位查看权重、加权和与模 11 余数，了解为什么余数为 2 时写 X，以及校验失败该核对哪些数字。号码仅在浏览器本地计算。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/id-card-checker/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/id-card-checker/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -63,7 +63,7 @@
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">GB 11643-1999</p></div>
     <h1><span class="title">身份证校验码计算器</span></h1>
-    <p class="lead">输入前 17 位计算末位校验码，或粘贴完整 18 位号码进行校验。计算在本地完成，输入不会保存或上传。</p>
+    <p class="lead">输入前 17 位算出第 18 位，或输入完整号码核对末位。只想了解 X 怎么算？直接试用示例，无需输入真实号码。</p>
     <div class="tool-grid">
         <section class="panel">
             <h2>输入身份证号码</h2>
@@ -76,14 +76,22 @@
             <div class="example-row" aria-label="示例">
                 <button class="btn secondary" type="button" data-example="11010519491231002">示例 17 位</button>
                 <button class="btn secondary" type="button" data-example="11010519491231002X">示例 18 位</button>
+                <button class="btn secondary" type="button" data-example="110105194912310020">试试错误末位</button>
             </div>
+            <details class="worked-example" open>
+                <summary>为什么示例的第 18 位是 X？</summary>
+                <p>前 17 位为 11010519491231002，按下表逐位相乘后相加得到 167。</p>
+                <code>167 = 11 × 15 + 2 → X</code>
+                <p>余数是 2，查表得到 X。点击「试试错误末位」，把 X 换成 0，观察哪些计算步骤保持不变。</p>
+                <a href="https://openstd.samr.gov.cn/bzgk/std/newGbInfo?hcno=080D6FBF2BB468F9007657F26D60013E">GB 11643-1999《公民身份号码》</a>
+            </details>
         </section>
         <section class="panel result-panel" aria-live="polite">
             <h2>校验结果</h2>
             <div id="result" class="result-empty">输入 17 位或 18 位号码后显示结果。</div>
             <div id="details" class="details" hidden>
                 <div><span>计算出的校验码</span><strong id="checkDigit">—</strong></div>
-                <div><span>标准完整号码</span><code id="fullNumber">—</code><button class="btn small" id="copy" type="button">复制</button></div>
+                <div><span>按前 17 位推算的号码</span><code id="fullNumber">—</code><button class="btn small" id="copy" type="button">复制</button></div>
             </div>
             <nav class="zk-next-bar" aria-label="延伸工具">
                 <span class="zk-next-label">常一起核验：</span>
@@ -123,14 +131,15 @@
         </div>
     </section>
     <section class="seo-notes">
-        <h2>关于身份证校验码</h2>
-        <p>本工具依据国家标准 GB 11643-1999《公民身份号码》规定的 ISO 7064:1983, MOD 11-2 校验码算法，在线计算或核验 18 位居民身份证号码的第 18 位校验码，并逐位展示前 17 位本体码与加权因子相乘、求和取模及余数换算的完整过程。校验码用于发现单字符抄写错误或相邻位对调等录入失误，不能证明号码真实签发、归属某个人或包含有效的地址码与出生日期。所有计算均在浏览器本地完成，输入不保存、不上传。</p>
+        <h2>身份证校验码能验证什么？</h2>
+        <p>末位只用来检查号码内部是否一致。即使校验通过，也不能证明出生日期有效、地址码存在、证件已经签发或持有人身份属实。测试表单时，可以用上面的同一组示例分别检查计算、通过和不匹配三种情况。</p>
         <h2>常见问题</h2>
-        <details><summary>身份证第 18 位校验码的计算公式是什么？</summary><p>按 GB 11643-1999，前 17 位数字依次乘以权重系数 [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2] 并相加得到总和 S，计算余数 Y = S mod 11，再按余数 0~10 对应 [1, 0, X, 9, 8, 7, 6, 5, 4, 3, 2] 查出第 18 位校验码（余数为 2 时结果为 10，用罗马数字 X 表示以保持 18 位固定长度）。</p></details>
-        <details><summary>输入完整号码会发生什么？</summary><p>工具会根据前 17 位重新计算第 18 位理论校验码，并与你输入的最后一位比对，实时提示校验通过或应修正为哪一位，同时在下方表格展示完整验算过程。完整号码仅在当前页面内存中处理。</p></details>
-        <details><summary>支持 15 位身份证号吗？</summary><p>一代 15 位身份证号没有末位校验码，年份也只有两位（缺省世纪码）。需先补齐 4 位出生年份为 17 位本体码后，才能按 GB 11643-1999 计算第 18 位校验码；本工具不会替你推断或保存身份信息。</p></details>
+        <details><summary>身份证最后一位为什么是 X？小写 x 可以吗？</summary><p>第 18 位只有一个字符的位置。加权和除以 11 余 2 时，校验值是 10，用罗马数字 X 表示。本页接受小写 x，输出统一使用大写 X。</p></details>
+        <details><summary>校验失败，改掉最后一位就行吗？</summary><p>不一定。工具按你输入的前 17 位计算，不能定位哪一位抄错。请先对照原件检查前 6 位地址码、中间 8 位出生日期和后 3 位顺序码，再核对末位。</p></details>
+        <details><summary>为什么从表格复制的号码总是校验失败？</summary><p>长号码按数值保存时，末几位可能已被舍入。请把目标列设为文本，再从原始记录重新导入。事后只改显示格式无法恢复丢失的数字。</p></details>
+        <details><summary>可以直接校验 15 位旧号码吗？</summary><p>不可以。旧号码没有这位校验码，出生年份也只有两位。请核对完整年份及现用号码，本页不会推断世纪或自动补位。</p></details>
     </section>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"身份证第 18 位校验码的计算公式是什么？","acceptedAnswer":{"@type":"Answer","text":"按 GB 11643-1999，前 17 位数字依次乘以权重系数 [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2] 并相加得到总和 S，计算余数 Y = S mod 11，再按余数 0~10 对应 [1, 0, X, 9, 8, 7, 6, 5, 4, 3, 2] 查出第 18 位校验码（余数为 2 时结果为 10，用罗马数字 X 表示）。"}},{"@type":"Question","name":"输入完整号码会发生什么？","acceptedAnswer":{"@type":"Answer","text":"工具会根据前 17 位重新计算第 18 位理论校验码，并与你输入的最后一位比对，实时提示校验通过或应修正为哪一位，同时在下方表格展示完整验算过程。"}},{"@type":"Question","name":"支持 15 位身份证号吗？","acceptedAnswer":{"@type":"Answer","text":"一代 15 位身份证号没有末位校验码。需先补齐 4 位出生年份为 17 位本体码后，才能按 GB 11643-1999 计算第 18 位校验码。"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"身份证最后一位为什么是 X？小写 x 可以吗？","acceptedAnswer":{"@type":"Answer","text":"第 18 位只有一个字符的位置。加权和除以 11 余 2 时，校验值是 10，用罗马数字 X 表示。本页接受小写 x，输出统一使用大写 X。"}},{"@type":"Question","name":"校验失败，改掉最后一位就行吗？","acceptedAnswer":{"@type":"Answer","text":"不一定。工具按你输入的前 17 位计算，不能定位哪一位抄错。请先对照原件检查前 6 位地址码、中间 8 位出生日期和后 3 位顺序码，再核对末位。"}},{"@type":"Question","name":"为什么从表格复制的号码总是校验失败？","acceptedAnswer":{"@type":"Answer","text":"长号码按数值保存时，末几位可能已被舍入。请把目标列设为文本，再从原始记录重新导入。事后只改显示格式无法恢复丢失的数字。"}},{"@type":"Question","name":"可以直接校验 15 位旧号码吗？","acceptedAnswer":{"@type":"Answer","text":"不可以。旧号码没有这位校验码，出生年份也只有两位。请核对完整年份及现用号码，本页不会推断世纪或自动补位。"}}]}</script>
 </main>
 <script>
 (function () {
@@ -218,9 +227,9 @@
         digit.textContent = expected;
         full.textContent = standard;
         details.hidden = false;
-        if (value.length === 17) show("校验码已计算，请与原号码的第 18 位组合使用。", "ok");
+        if (value.length === 17) show("已计算第 18 位，请与原号码的末位核对。", "ok");
         else if (value.charAt(17) === expected) show("校验通过：末位校验码正确。", "ok");
-        else show("校验不一致：输入末位应为 " + expected + "。", "bad");
+        else show("校验不一致，请核对全部号码。按当前前 17 位计算，末位应为 " + expected + "。", "bad");
     }
     input.addEventListener("input", update);
     clear.addEventListener("click", function () { input.value = ""; update(); input.focus(); });

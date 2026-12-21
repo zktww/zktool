@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>手机传感器与指南针测试 - 在线指南针罗盘、陀螺仪与加速度计检测 | zktool</title>
-    <meta name="description" content="免费在线手机传感器与指南针测试工具：无需安装 App，浏览器实时检测手机电子罗盘 0~360° 方位角与八方位朝向、陀螺仪 alpha/beta/gamma 姿态角、加速度计重力感应与旋转角速度，支持 iOS 与 Android 磁力计校准排查，纯本地运行。" />
+    <title>手机传感器在线检测：指南针、陀螺仪与加速度计测试 | zktool</title>
+    <meta name="description" content="用手机浏览器在线测试指南针、陀螺仪和加速度计。平放、倾斜、转动手机，观察方位角、旋转速率与含重力加速度，了解静止时为什么接近 9.8 m/s²。附权限被拒、读数为空和只有相对偏航时的排查方法，无需安装应用。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="手机传感器与指南针测试 - 在线指南针罗盘、陀螺仪与加速度计检测 | zktool" />
-    <meta property="og:description" content="免费在线手机传感器与指南针测试工具：无需安装 App，浏览器实时检测手机电子罗盘 0~360° 方位角与八方位朝向、陀螺仪 alpha/beta/gamma 姿态角、加速度计重力感应与旋转角速度，支持 iOS 与 Android 磁力计校准排查，纯本地运行。" />
+    <meta property="og:title" content="手机传感器在线检测：指南针、陀螺仪与加速度计测试 | zktool" />
+    <meta property="og:description" content="用手机浏览器在线测试指南针、陀螺仪和加速度计。平放、倾斜、转动手机，观察方位角、旋转速率与含重力加速度，了解静止时为什么接近 9.8 m/s²。附权限被拒、读数为空和只有相对偏航时的排查方法，无需安装应用。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/sensor-viewer/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/sensor-viewer/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -21,16 +21,20 @@
     <script src="../../assets/theme.js?v=a8b19431"></script>
     <script src="../../assets/clipboard.js?v=51b0c84d"></script>
     <style>
+        #ctrlPanel { margin-bottom: 1.05rem; }
+        #sensor-check p { margin: .65rem 0; color: var(--text-2); line-height: 1.7; font-size: .9rem; }
+        #sensor-check strong { color: var(--text); }
+        #sensor-check a { color: var(--brand); font-size: .85rem; }
         /* 数值行：等宽字体实时刷新 */
         .sv-nums { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.9rem; }
         .sv-num {
-            display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem;
             padding: 0.4rem 0.7rem;
             border: 1px solid var(--border); border-radius: 10px;
             background: var(--bg-soft);
             font-size: 0.82rem; color: var(--text-2);
         }
-        .sv-num b { font-family: var(--mono); font-size: 0.9rem; font-weight: 600; color: var(--text); white-space: nowrap; }
+        .sv-num b { margin-inline-start: auto; font-family: var(--mono); font-size: 0.9rem; font-weight: 600; color: var(--text); text-align: right; }
         /* 3D 手机姿态示意：perspective 容器 + 圆角矩形手机模型 */
         .sv-viz { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-around; gap: 1rem; margin-bottom: 0.9rem; }
         .sv-scene { perspective: 600px; width: 9rem; height: 11rem; display: flex; align-items: center; justify-content: center; }
@@ -145,7 +149,7 @@
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">设备 / 传感器</p></div>
     <h1><span class="title">手机传感器与指南针测试</span></h1>
-    <p class="lead">在线指南针测试与手机传感器实时检测：免安装读取电子罗盘 0~360° 方位角与八方位朝向、陀螺仪 3D 姿态及加速度计（重力感应）数值，全部本地处理不上传。</p>
+    <p class="lead">用手机打开本页，点击开始并允许访问动作与方向。先平放手机，再倾斜和转动，观察指南针、加速度和旋转速率的变化。</p>
     <section class="panel" id="ctrlPanel">
         <div class="row">
             <button class="btn primary sv-start" id="start">开始读取传感器</button>
@@ -177,7 +181,7 @@
                     <div class="sv-heading" id="headingText">-- °</div>
                 </div>
             </div>
-            <p class="hint">平放手机（水平倾角小于 5°）并远离磁吸壳或金属干扰可获最佳罗盘精度；iOS 读取 webkitCompassHeading，Android 优先读取 deviceorientationabsolute 磁力计真磁北。</p>
+            <p class="hint">平放手机并远离磁吸配件。若信号源是「相对偏航」，角度只表示相对方向，不能用来找北。</p>
             <nav class="zk-next-bar" aria-label="延伸工具">
                 <span class="zk-next-label">配套手机硬件检测：</span>
                 <a class="zk-next-chip" href="../touch-tester/">屏幕多点触控测试</a>
@@ -215,23 +219,30 @@
         </aside>
     </div>
     <section class="panel sv-fallback" id="fallback" hidden>
-        <h2>未检测到运动传感器</h2>
-        <p class="hint" id="fallbackMsg">当前设备没有可用的运动传感器，建议用手机打开本页。</p>
+        <h2>未收到传感器读数</h2>
+        <p class="hint" id="fallbackMsg">请用手机浏览器扫码打开，或检查站点的动作与方向权限后刷新重试。</p>
         <div class="qr" id="qrBox" aria-label="本页二维码"></div>
         <p class="url" id="pageUrl"></p>
     </section>
 
-<section class="seo-notes">
-    <h2>关于手机传感器与在线指南针测试</h2>
-    <p>本工具无需下载任何 App，在手机浏览器内即可一键完成在线指南针测试、手机陀螺仪测试与加速度计（重力感应）检测。指南针罗盘模块在 iOS 上直接读取系统磁力计 webkitCompassHeading 与精度误差，在 Android 上优先监听 deviceorientationabsolute 绝对方向事件计算真磁北 0~360° 方位角与八方位朝向（北 N、东北 NE、东 E、东南 SE、南 S、西南 SW、西 W、西北 NW），并实时提示手机水平倾角；陀螺仪与加速度计模块通过 CSS 3D 手机姿态模型和动态三轴条形图实时呈现 alpha/beta/gamma 旋转角、含重力与线性加速度及角速度。所有传感器流仅在本地页面内存渲染，绝不上传服务器，适合排查二手手机指南针失灵、磁力计干扰、陀螺仪漂移或调试 Web 体感 API。</p>
-    <h2>常见问题</h2>
-    <details><summary>手机指南针测试不准、一直打转或指向偏差大怎么办？</summary><p>常见原因有三点：① 磁场干扰——请先取下带磁铁的磁吸手机壳或 MagSafe 配件，远离金属桌面、笔记本电脑、音箱和无线耳机盒；② 磁力计未校准——手持手机在空中缓慢画“8”字翻转 2~3 圈，触发系统电子罗盘重新校准；③ 机身倾斜——测试指南针时尽量将手机水平平放，观察面板中「水平倾角」小于 5° 时方位角最准确。</p></details>
-    <details><summary>为什么有的安卓浏览器显示「相对偏航」而不是「磁力罗盘」？</summary><p>指南针识别真实南北需要手机具备磁力计硬件且浏览器开放绝对方向接口。iOS Safari 通过 webkitCompassHeading 提供磁北，主流 Android Chrome 与 Edge 通过 deviceorientationabsolute 读取磁力计真磁北；若设备本身无电子罗盘传感器或部分应用内置 WebView 屏蔽了绝对方向事件，则会回退为以打开页面瞬间朝向为 0° 的陀螺仪「相对偏航」。</p></details>
-    <details><summary>为什么点击按钮后没有任何数据？</summary><p>台式机和大部分笔记本没有陀螺仪、加速度计与磁力计，桌面浏览器虽然有 API 但不会产生事件，请扫码用手机打开本页。另外传感器 API 要求 HTTPS 安全上下文，通过 file:// 或 http 打开页面时无法读取。</p></details>
-    <details><summary>iOS 上提示权限被拒绝怎么办？</summary><p>iOS 13 及以上要求用户手势内授权，若之前点了“不允许”，Safari 会记住该选择。请到 设置 → Safari → 动作与方向访问 打开开关（或彻底关闭并重启 Safari 标签页）后刷新本页，再点击开始按钮重新授权。</p></details>
-    <details><summary>alpha、beta、gamma 分别代表什么？</summary><p>alpha 是设备绕垂直 Z 轴的偏航角（0~360°），beta 是绕横向 X 轴的俯仰角（-180~180°，前后抬头低头倾斜），gamma 是绕纵向 Y 轴的横滚角（-90~90°，左右侧倾翻转）。当手机完全水平平放时，beta 与 gamma 均接近 0°。</p></details>
+<section class="panel" id="sensor-check">
+    <h2>手机传感器怎么测？对照这三个动作</h2>
+    <p><strong>平放。</strong>屏幕朝上静置。若含重力读数为 0.0 / 0.0 / 9.8，合加速度模长就是 9.8 m/s²。</p>
+    <p><strong>侧倾。</strong>缓慢抬起手机一侧，观察 gamma 和重力分量。保持倾斜不动，角度仍不为零，旋转速率则回到零附近。</p>
+    <p><strong>转动。</strong>平放手机，顺时针转四分之一圈。若起点为 350°，读数会越过 0° 到约 80°，这是正常的角度回绕。</p>
+    <p class="hint">以上是读数示例，不是硬件合格线。缺少某一项读数时，可以先检查浏览器是否提供对应数据。</p>
+    <a href="https://www.w3.org/TR/orientation-event/">W3C Device Orientation and Motion</a>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"手机传感器与指南针测试","url":"https://tools.zktww.cn/tools/sensor-viewer/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线手机传感器与指南针测试工具：实时检测手机电子罗盘 0~360° 方位角与八方位朝向、陀螺仪方向角 alpha/beta/gamma、加速度计重力感应与旋转角速度，支持 3D 姿态模型与磁力计校准排查。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"手机指南针测试不准、一直打转或指向偏差大怎么办？","acceptedAnswer":{"@type":"Answer","text":"常见原因有三点：① 取下磁吸手机壳或 MagSafe 配件，远离金属桌面、电脑和耳机盒等磁场干扰；② 手持手机在空中缓慢画 8 字翻转 2~3 圈完成磁力计校准；③ 测试时尽量将手机水平平放（使水平倾角小于 5°）。"}},{"@type":"Question","name":"为什么有的安卓浏览器显示「相对偏航」而不是「磁力罗盘」？","acceptedAnswer":{"@type":"Answer","text":"iOS Safari 通过 webkitCompassHeading 提供磁北，主流 Android Chrome 与 Edge 通过 deviceorientationabsolute 读取磁力计真磁北；若设备无电子罗盘硬件或部分内置 WebView 屏蔽了绝对方向事件，则会回退为陀螺仪相对偏航。"}},{"@type":"Question","name":"为什么点击按钮后没有任何数据？","acceptedAnswer":{"@type":"Answer","text":"台式机和大部分笔记本没有陀螺仪、加速度计与磁力计，请扫码用手机在 HTTPS 环境下打开本页检测。"}},{"@type":"Question","name":"iOS 上提示权限被拒绝怎么办？","acceptedAnswer":{"@type":"Answer","text":"iOS 13 及以上要求用户手势内授权。若此前拒绝过，请在 设置 → Safari → 动作与方向访问 打开开关或重开标签页后点击开始按钮重新授权。"}},{"@type":"Question","name":"alpha、beta、gamma 分别代表什么？","acceptedAnswer":{"@type":"Answer","text":"alpha 是绕垂直 Z 轴的偏航角（0~360°），beta 是绕横向 X 轴的俯仰角（-180~180°），gamma 是绕纵向 Y 轴的横滚角（-90~90°）。手机水平平放时 beta 与 gamma 接近 0°。"}}]}]}</script>
+<section class="seo-notes">
+    <h2>如何区分方向角和旋转速率？</h2>
+    <p>方向面板里的 alpha、beta、gamma 分别表示绕 Z、X、Y 轴转过的角度，单位是度。旋转速率面板显示每秒转过多少度。把手机斜靠在支架上，角度可以一直不为零，但手机停稳后，旋转速率应接近零。</p>
+    <h2>常见问题</h2>
+    <details><summary>为什么平放手机，加速度还是 9.8 m/s²？</summary><p>含重力的读数包括重力分量。手机静止时，合加速度模长通常接近 9.8 m/s²，不含重力的三轴读数则应接近零。倾斜手机会改变重力在各轴上的分量。</p></details>
+    <details><summary>显示相对偏航，能用来找北吗？</summary><p>不能。相对偏航只反映相对某个参考方向的变化，0° 不一定是北。若有绝对方向但指向不稳，请取下磁吸配件，远离金属桌面，在同一位置平放后重测。</p></details>
+    <details><summary>为什么没有数据或只有部分读数？</summary><p>先用手机浏览器直接打开 HTTPS 页面，点击开始并按提示授权。如果权限被拒，检查浏览器的站点权限后重新加载。两秒内没有有效事件时会显示二维码。单项显示 -- 表示没有收到该值，不是测到零，也不能据此判断硬件损坏。</p></details>
+    <details><summary>怎样对比两次测试？</summary><p>等读数稳定后点「暂停」，再点「复制当前读数」。分别保存平放和侧倾时的 JSON，比较 accelerationIncludingGravity 中的 x、y、z。复制时的时间不一定是传感器采样时间。</p></details>
+</section>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么平放手机，加速度还是 9.8 m/s²？","acceptedAnswer":{"@type":"Answer","text":"含重力的读数包括重力分量。手机静止时，合加速度模长通常接近 9.8 m/s²，不含重力的三轴读数则应接近零。倾斜手机会改变重力在各轴上的分量。"}},{"@type":"Question","name":"显示相对偏航，能用来找北吗？","acceptedAnswer":{"@type":"Answer","text":"不能。相对偏航只反映相对某个参考方向的变化，0° 不一定是北。若有绝对方向但指向不稳，请取下磁吸配件，远离金属桌面，在同一位置平放后重测。"}},{"@type":"Question","name":"为什么没有数据或只有部分读数？","acceptedAnswer":{"@type":"Answer","text":"先用手机浏览器直接打开 HTTPS 页面，点击开始并按提示授权。如果权限被拒，检查浏览器的站点权限后重新加载。两秒内没有有效事件时会显示二维码。单项显示 -- 表示没有收到该值，不是测到零，也不能据此判断硬件损坏。"}},{"@type":"Question","name":"怎样对比两次测试？","acceptedAnswer":{"@type":"Answer","text":"等读数稳定后点「暂停」，再点「复制当前读数」。分别保存平放和侧倾时的 JSON，比较 accelerationIncludingGravity 中的 x、y、z。复制时的时间不一定是传感器采样时间。"}}]}</script>
 </main>
 <script>
 (function () {
@@ -262,14 +273,14 @@
         while (arr.length && now - arr[0] > 1000) arr.shift();
     }
 
-    /* Android / W3C 绝对磁力罗盘方向事件：真磁北方位角 */
+    /* Absolute orientation is not a raw magnetometer reading. */
     function onAbsOrient(e) {
         if (e.alpha == null) return;
         gotAny = true;
         if (!running) return;
         s.hasAbs = true;
         s.heading = normDeg(360 - e.alpha);
-        s.headingSrc = "磁力罗盘";
+        s.headingSrc = "绝对方向";
     }
 
     /* 方向事件：alpha/beta/gamma + 指南针朝向（iOS 优先 webkitCompassHeading，Android 优先 absolute） */
@@ -282,12 +293,12 @@
         if (typeof e.webkitCompassHeading === "number" && !isNaN(e.webkitCompassHeading) && e.webkitCompassHeading >= 0) {
             s.hasAbs = true;
             s.heading = normDeg(e.webkitCompassHeading);
-            s.headingSrc = "磁力罗盘";
+            s.headingSrc = "绝对方向";
             s.headingAcc = (typeof e.webkitCompassAccuracy === "number" && e.webkitCompassAccuracy >= 0) ? Math.round(e.webkitCompassAccuracy) : null;
         } else if (e.absolute === true && e.alpha != null) {
             s.hasAbs = true;
             s.heading = normDeg(360 - e.alpha);
-            s.headingSrc = "磁力罗盘";
+            s.headingSrc = "绝对方向";
         } else if (!s.hasAbs && e.alpha != null) {
             s.heading = normDeg(360 - e.alpha);
             s.headingSrc = "相对偏航";
@@ -324,15 +335,16 @@
         phone.style.transform = "rotateZ(" + (s.alpha || 0) + "deg) rotateX(" + (s.beta || 0) + "deg) rotateY(" + (s.gamma || 0) + "deg)";
         var tilt = (s.beta == null && s.gamma == null) ? null : Math.min(180, Math.hypot(s.beta || 0, s.gamma || 0));
         if (s.heading != null) {
-            var dir = DIRS[Math.round(s.heading / 45) % 8];
+            var dir = s.hasAbs ? DIRS[Math.round(s.heading / 45) % 8] : "";
+            dial.hidden = !s.hasAbs;
             dial.style.transform = "rotate(" + (-s.heading) + "deg)";
-            headingText.textContent = s.heading.toFixed(1) + "° " + dir;
-            el.ch.textContent = s.heading.toFixed(1) + "° · " + dir;
+            headingText.textContent = s.heading.toFixed(1) + "° " + (dir || s.headingSrc);
+            el.ch.textContent = s.heading.toFixed(1) + "°" + (dir ? " · " + dir : "");
             el.cmeta.textContent = s.headingSrc + (s.headingAcc != null ? " ±" + s.headingAcc + "°" : "") + (tilt != null ? " · " + "倾角 " + tilt.toFixed(1) + "°" : "");
         }
         el.ag.textContent = fmt(s.gx) + " / " + fmt(s.gy) + " / " + fmt(s.gz);
         el.an.textContent = fmt(s.ax) + " / " + fmt(s.ay) + " / " + fmt(s.az);
-        el.amag.textContent = s.gx == null ? "--" : Math.sqrt(s.gx * s.gx + s.gy * s.gy + s.gz * s.gz).toFixed(1) + " m/s²";
+        el.amag.textContent = s.gx == null || s.gy == null || s.gz == null ? "--" : Math.hypot(s.gx, s.gy, s.gz).toFixed(1) + " m/s²";
         el.rr.textContent = fmt(s.ra) + " / " + fmt(s.rb) + " / " + fmt(s.rg);
         setBar(el.bax, s.gx, el.vax, 20); setBar(el.bay, s.gy, el.vay, 20); setBar(el.baz, s.gz, el.vaz, 20);
         setBar(el.bra, s.ra, el.vra, 360); setBar(el.brb, s.rb, el.vrb, 360); setBar(el.brg, s.rg, el.vrg, 360);
@@ -409,7 +421,7 @@
             if (res[1] === "granted") { window.addEventListener("devicemotion", onMotion); any = true; }
             if (!any) {
                 startBtn.disabled = false;
-                setStatus("权限被拒绝，请在 设置→Safari→动作与方向访问 打开后刷新本页重试。", "bad");
+                setStatus("权限被拒绝。请检查浏览器的动作与方向权限，刷新后重试。", "bad");
                 return;
             }
             begin();

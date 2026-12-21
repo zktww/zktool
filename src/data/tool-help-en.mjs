@@ -154,12 +154,13 @@ export const toolHelpEn = {
     ]
   },
   'unicode-inspector': {
-    title: 'Unicode Inspector: Find & Decode Zero-Width Characters | zktool',
+    title: 'Unicode Inspector: Zero-Width Decoder & Steganography | zktool',
     intro: 'U+200B is a zero-width space. U+FEFF at the start of a file can be a byte order mark (BOM). U+00A0 is a non-breaking space that looks like a regular space (U+0020). Check the code points before cleaning a copy.',
     faqs: [
+      ['What is zero-width steganography and how do I decode or encode hidden text?', 'Zero-width steganography hides secret text inside ordinary sentences using invisible characters such as U+200B, U+200C, U+200D and U+FEFF. Paste suspicious text at the top to auto-decode across 330k, zero-width-lib, binary zero-width, variation selectors and Unicode tags, or use the encoder panel below to embed a hidden message.'],
       ['Why does 🚀 use two UTF-16 units?', 'The single code point U+1F680 uses the surrogate pair D83D DE80 in UTF-16 and four bytes F0 9F 9A 80 in UTF-8. Neither length counts the glyphs you see.'],
       ['Does cleaning preserve spaces and line breaks?', 'Regular spaces, line breaks and tabs stay. Cleaning deletes flagged characters, including non-breaking spaces, joiners and variation selectors. Replace non-breaking spaces with ordinary spaces first if you need to keep words apart.'],
-      ['Why are invisible characters detected but no message decoded?', 'Formatting marks and emoji joiners may carry no message. Load the steganography example to see a known 330k result. The tool also tries zero-width-lib, variation selectors and Unicode tags. Forwarding can strip characters and prevent recovery.'],
+      ['Why are invisible characters detected but no message decoded?', 'Formatting marks and emoji joiners may carry no message. Load the steganography example to see a known 330k result. The tool also tries zero-width-lib, binary zero-width, variation selectors and Unicode tags. Forwarding can strip characters and prevent recovery.'],
       ['Why does the list stop at 300 rows?', 'The list shows the first 300 code points to keep the page responsive. Counts and cleanup cover the entire input. Paste shorter sections to locate later characters.']
     ]
   },

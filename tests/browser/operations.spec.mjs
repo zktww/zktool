@@ -532,7 +532,7 @@ const cases = {
     await expect(el('clientHintNote')).toBeHidden();
     await value('uaInput', '');
   },
-  'unicode-inspector': async ({ page, fill, click, value, text }) => {
+  'unicode-inspector': async ({ page, el, fill, click, value, text }) => {
     await click('spaceExample');
     await value('input', 'A\u200b🚀');
     await text('list', /U\+200B.*E2 80 8B/);
@@ -544,6 +544,11 @@ const cases = {
     await expect(page.locator('#stats .chip').nth(2)).toContainText('5');
     await click('sampleBtn');
     await expect(page.locator('#decoded .best .zw-text')).toContainText('💡');
+    await el('scheme').selectOption('umpox', { force: true });
+    await fill('secret', '隐写OK');
+    await click('encodeBtn');
+    await click('verifyEncoded');
+    await expect(page.locator('#decoded .best .zw-text')).toContainText('隐写OK');
     await fill('input', '👩‍💻 \t\n');
     await text('list', 'U+200D');
     await click('cleanBtn');

@@ -12,10 +12,10 @@ async function loadCodec() {
   return context.ZW;
 }
 
-const secrets = ['hello zktool', '晚上八点老地方见', 'Mixed 中文 + emoji 💡🚀', 'line1\nline2'];
+const secrets = ['好', 'hello zktool', '晚上八点老地方见', 'Mixed 中文 + emoji 💡🚀', 'line1\nline2'];
 const cover = '今天天气不错，一起去散步吧。';
 
-for (const scheme of ['330k', 'zwl', 'vs']) {
+for (const scheme of ['330k', 'zwl', 'umpox', 'vs']) {
   test(`zero-width ${scheme} encoding round-trips as the top decode candidate`, async () => {
     const ZW = await loadCodec();
     for (const secret of secrets) {
@@ -52,11 +52,12 @@ test('zero-width-lib decoding matches the published algorithm', async () => {
   assert.equal(ZW.decodeAll('h' + t2z('text 测试') + 'ello')[0].text, 'text 测试');
 });
 
-test('binary zero-width encoding (U+200B = 1, U+200C = 0, U+200D separator) decodes', async () => {
+test('binary zero-width encoding (U+200B = 1, U+200C = 0, U+200D separator) decodes and encodes 1-char payloads', async () => {
   const ZW = await loadCodec();
   const bits = [...'Hi'].map((ch) => ch.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
   const zw = [...bits].map((b) => (b === '1' ? '\u200b' : b === '0' ? '\u200c' : '\u200d')).join('\ufeff');
   assert.equal(ZW.decodeAll('x' + zw)[0].text, 'Hi');
+  assert.equal(ZW.decodeAll(ZW.encode('umpox', cover, 'A'))[0].text, 'A');
 });
 
 test('ordinary text, emoji joiners, and stray zero-width spaces produce no false positives', async () => {

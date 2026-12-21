@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Unicode 字符检查与零宽字符解码：查码点、清除不可见字符 | zktool</title>
-    <meta name="description" content="两段文本看起来一样却匹配失败？粘贴文本逐字查看 Unicode 码点、UTF-8 字节和 UTF-16 编码单元，定位零宽空格 U+200B、BOM 与不间断空格。对照示例清除不可见字符，或尝试解码零宽字符隐写。" />
+    <title>零宽字符解码与零宽隐写工具：在线解密隐藏文字、查 Unicode 码点 | zktool</title>
+    <meta name="description" content="在线零宽字符解码与零宽隐写加密解密工具：粘贴文本自动识别 330k、zero-width-lib、二进制零宽（umpox）、变体选择符与 Unicode Tag 隐藏文字，逐字查看 Unicode 码点与 UTF-8 字节，一键清除 U+200B、BOM 等不可见字符。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="Unicode 字符检查与零宽字符解码：查码点、清除不可见字符 | zktool" />
-    <meta property="og:description" content="两段文本看起来一样却匹配失败？粘贴文本逐字查看 Unicode 码点、UTF-8 字节和 UTF-16 编码单元，定位零宽空格 U+200B、BOM 与不间断空格。对照示例清除不可见字符，或尝试解码零宽字符隐写。" />
+    <meta property="og:title" content="零宽字符解码与零宽隐写工具：在线解密隐藏文字、查 Unicode 码点 | zktool" />
+    <meta property="og:description" content="在线零宽字符解码与零宽隐写加密解密工具：粘贴文本自动识别 330k、zero-width-lib、二进制零宽（umpox）、变体选择符与 Unicode Tag 隐藏文字，逐字查看 Unicode 码点与 UTF-8 字节，一键清除 U+200B、BOM 等不可见字符。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/unicode-inspector/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/unicode-inspector/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -60,6 +60,7 @@
                 <button class="btn primary" id="cleanBtn" type="button">清除不可见字符</button>
                 <button class="btn" id="spaceExample" type="button">载入零宽空格示例</button>
                 <button class="btn" id="sampleBtn" type="button">载入隐写示例</button>
+                <a class="btn" id="jumpStego" href="#stego" style="text-decoration:none">去生成零宽隐写 ↓</a>
                 <button class="btn danger" id="clear" type="button">清空</button>
             </div>
             <p class="hint" id="status" aria-live="polite"></p>
@@ -91,7 +92,7 @@
             </section>
         </aside>
     </div>
-    <section class="panel" style="margin-top: 1rem;">
+    <section class="panel" id="stego" style="margin-top: 1rem;">
         <h2>零宽字符隐写 · 编码</h2>
         <div class="zw-grid">
             <label>载体文本（别人看到的内容）<textarea id="cover" class="min-h-5" spellcheck="false" aria-label="载体文本">今天天气不错，一起去散步吧。</textarea></label>
@@ -101,6 +102,7 @@
             <label class="grow">编码方式<select id="scheme" aria-label="隐写编码方式">
                 <option value="330k">330k 兼容（U+200C/200D/202C/FEFF，推荐）</option>
                 <option value="zwl">zero-width-lib 兼容（五进制，U+200B 分隔）</option>
+                <option value="umpox">二进制零宽兼容（U+200B/200C，U+200D 分隔）</option>
                 <option value="vs">变体选择符（藏在第一个字符后面，适合 emoji）</option>
                 <option value="tag">Unicode Tag 字符（仅支持英文 ASCII）</option>
             </select></label>
@@ -118,12 +120,13 @@
     <h2>如何区分零宽空格、BOM 和不间断空格？</h2>
     <p>U+200B 是零宽空格，通常看不见；U+FEFF 在文件开头可能是字节顺序标记（BOM）；U+00A0 是不间断空格，看起来像普通空格 U+0020。比对失败时先看码点，确认哪些字符是多余的，再清理副本。</p>
     <h2>常见问题</h2>
+    <details><summary>什么是零宽隐写（文字隐写）？怎么在线解密和加密？</summary><p>零宽隐写利用 U+200B、U+200C、U+200D、U+FEFF 等零宽度不可见字符，把暗文编码后藏进普通句子里，肉眼看不出区别。将可疑文字粘贴到上方输入框即可自动尝试 330k、zero-width-lib、二进制零宽、变体选择符和 Unicode Tag 五种算法解密；在下方「零宽字符隐写 · 编码」填写载体文本与暗文即可生成隐写文字。</p></details>
     <details><summary>为什么一个 🚀 占两个 UTF-16 单元？</summary><p>🚀 的码点是 U+1F680。它在 UTF-16 中需要一对代理项 D83D DE80，在 UTF-8 中则是四个字节 F0 9F 9A 80。两种长度都不是屏幕上的图形数量。</p></details>
     <details><summary>清除不可见字符会保留空格和换行吗？</summary><p>会保留普通空格、换行和制表符。清理会删除标记的字符，包括不间断空格、零宽连接符和变体选择符。若需要保留词间距，请先将不间断空格替换成普通空格。</p></details>
-    <details><summary>检测到零宽字符，为什么没有解码结果？</summary><p>排版字符和 Emoji 连接符不一定携带消息。点击「载入隐写示例」查看 330k 编码的对照结果。工具也会尝试 zero-width-lib、变体选择符和 Unicode Tag 等方案。若转发时字符丢失，可能无法还原。</p></details>
+    <details><summary>检测到零宽字符，为什么没有解码结果？</summary><p>排版字符和 Emoji 连接符不一定携带消息。点击「载入隐写示例」查看 330k 编码的对照结果。工具也会尝试 zero-width-lib、二进制零宽、变体选择符和 Unicode Tag 等方案。若转发时字符丢失，可能无法还原。</p></details>
     <details><summary>为什么字符明细只有 300 行？</summary><p>为避免长文本拖慢页面，明细只展示前 300 个码点。统计和清理仍覆盖整个输入。要定位后面的字符，可分段粘贴原文。</p></details>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么一个 🚀 占两个 UTF-16 单元？","acceptedAnswer":{"@type":"Answer","text":"🚀 的码点是 U+1F680。它在 UTF-16 中需要一对代理项 D83D DE80，在 UTF-8 中则是四个字节 F0 9F 9A 80。两种长度都不是屏幕上的图形数量。"}},{"@type":"Question","name":"清除不可见字符会保留空格和换行吗？","acceptedAnswer":{"@type":"Answer","text":"会保留普通空格、换行和制表符。清理会删除标记的字符，包括不间断空格、零宽连接符和变体选择符。若需要保留词间距，请先将不间断空格替换成普通空格。"}},{"@type":"Question","name":"检测到零宽字符，为什么没有解码结果？","acceptedAnswer":{"@type":"Answer","text":"排版字符和 Emoji 连接符不一定携带消息。点击「载入隐写示例」查看 330k 编码的对照结果。工具也会尝试 zero-width-lib、变体选择符和 Unicode Tag 等方案。若转发时字符丢失，可能无法还原。"}},{"@type":"Question","name":"为什么字符明细只有 300 行？","acceptedAnswer":{"@type":"Answer","text":"为避免长文本拖慢页面，明细只展示前 300 个码点。统计和清理仍覆盖整个输入。要定位后面的字符，可分段粘贴原文。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"什么是零宽隐写（文字隐写）？怎么在线解密和加密？","acceptedAnswer":{"@type":"Answer","text":"零宽隐写利用 U+200B、U+200C、U+200D、U+FEFF 等零宽度不可见字符，把暗文编码后藏进普通句子里，肉眼看不出区别。将可疑文字粘贴到上方输入框即可自动尝试 330k、zero-width-lib、二进制零宽、变体选择符和 Unicode Tag 五种算法解密；在下方「零宽字符隐写 · 编码」填写载体文本与暗文即可生成隐写文字。"}},{"@type":"Question","name":"为什么一个 🚀 占两个 UTF-16 单元？","acceptedAnswer":{"@type":"Answer","text":"🚀 的码点是 U+1F680。它在 UTF-16 中需要一对代理项 D83D DE80，在 UTF-8 中则是四个字节 F0 9F 9A 80。两种长度都不是屏幕上的图形数量。"}},{"@type":"Question","name":"清除不可见字符会保留空格和换行吗？","acceptedAnswer":{"@type":"Answer","text":"会保留普通空格、换行和制表符。清理会删除标记的字符，包括不间断空格、零宽连接符和变体选择符。若需要保留词间距，请先将不间断空格替换成普通空格。"}},{"@type":"Question","name":"检测到零宽字符，为什么没有解码结果？","acceptedAnswer":{"@type":"Answer","text":"排版字符和 Emoji 连接符不一定携带消息。点击「载入隐写示例」查看 330k 编码的对照结果。工具也会尝试 zero-width-lib、二进制零宽、变体选择符和 Unicode Tag 等方案。若转发时字符丢失，可能无法还原。"}},{"@type":"Question","name":"为什么字符明细只有 300 行？","acceptedAnswer":{"@type":"Answer","text":"为避免长文本拖慢页面，明细只展示前 300 个码点。统计和清理仍覆盖整个输入。要定位后面的字符，可分段粘贴原文。"}}]}</script>
 </main>
 <script>
 /* zw-codec:start */
@@ -297,6 +300,14 @@ var ZW = (function () {
                 parts.push(p);
             }
             hidden = parts.join(String.fromCharCode(ZWL_SEP));
+        } else if (scheme === "umpox") {
+            var bParts = [];
+            for (var uch of secret) {
+                var b2 = uch.codePointAt(0).toString(2).padStart(8, "0"), bp = "";
+                for (k = 0; k < b2.length; k++) bp += b2[k] === "1" ? "\u200B" : "\u200C";
+                bParts.push(bp);
+            }
+            hidden = bParts.join("\u200D") + (bParts.length === 1 ? "\u200D" : "");
         } else if (scheme === "tag") {
             for (i = 0; i < secret.length; i++) {
                 var c = secret.charCodeAt(i);

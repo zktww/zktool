@@ -14,6 +14,13 @@ async function pkgVersion(name) {
     return JSON.parse(raw).version;
 }
 
+async function readFirstExisting(relPaths) {
+    for (const rel of relPaths) {
+        try { return await readFile(resolve(ROOT, rel), "utf8"); } catch { /* try next */ }
+    }
+    throw new Error(`None of the expected vendor entry files exist: ${relPaths.join(", ")}`);
+}
+
 const SPECS = [
     {
         file: "purify.min.js",
@@ -53,7 +60,10 @@ const SPECS = [
         file: "qrcode.min.js",
         pkg: "qrcode-generator",
         build: async () => {
-            const src = await readFile(resolve(ROOT, "node_modules/qrcode-generator/qrcode.js"), "utf8");
+            const src = await readFirstExisting([
+                "node_modules/qrcode-generator/dist/qrcode.js",
+                "node_modules/qrcode-generator/qrcode.js"
+            ]);
             // Keep top-level `var qrcode` visible on window/globalThis when loaded via <script>.
             const res = await esbuild.transform(src, { minifyWhitespace: true, minifySyntax: true, target: "es2020" });
             return res.code;
@@ -122,7 +132,10 @@ for (const spec of SPECS) {
 }
 
 if (stale.length) {
-    console.error(`Stale vendor bundles (run "pnpm sync:vendor"):\n  - ${stale.join("\n  - ")}`);
+    const hint = stale.some((s) => s.startsWith("mermaid.min.js"))
+        ? 'Run "pnpm sync:vendor && pnpm generate:diagrams" and commit the updated assets.'
+        : 'Run "pnpm sync:vendor" and commit the updated public/assets/vendor/ bundle(s).';
+    console.error(`Stale vendor bundles:\n  - ${stale.join("\n  - ")}\n${hint}`);
     process.exit(1);
 }
 

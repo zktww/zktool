@@ -7,17 +7,37 @@ updates:
       day: "monday"
     open-pull-requests-limit: 5
     groups:
-      minor-and-patch:
+      tooling-minor-and-patch:
         patterns:
           - "*"
+        exclude-patterns:
+          - "dompurify"
+          - "exifr"
+          - "js-yaml"
+          - "jsqr"
+          - "marked"
+          - "mermaid"
+          - "qrcode-generator"
+          - "sql-formatter"
         update-types:
           - "minor"
           - "patch"
-    ignore:
-      - dependency-name: "astro"
+      browser-vendor-minor-and-patch:
+        patterns:
+          - "dompurify"
+          - "exifr"
+          - "js-yaml"
+          - "jsqr"
+          - "marked"
+          - "mermaid"
+          - "qrcode-generator"
+          - "sql-formatter"
         update-types:
-          - "version-update:semver-major"
-      - dependency-name: "@playwright/test"
+          - "minor"
+          - "patch"
+    # Only suppresses routine non-security major bumps; Dependabot Security Updates still open CVE PRs across major versions.
+    ignore:
+      - dependency-name: "*"
         update-types:
           - "version-update:semver-major"
   - package-ecosystem: "github-actions"

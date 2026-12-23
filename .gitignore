@@ -4,6 +4,8 @@
 node_modules/
 dist/
 .astro/
+.wrangler/
+.dev.vars*
 playwright-report/
 test-results/
 quality-reports/

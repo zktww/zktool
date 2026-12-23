@@ -1,0 +1,23 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), accelerometer=(self), gyroscope=(self), magnetometer=(self)
+
+/revision.json
+  Cache-Control: no-store
+
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/tools/emoji-tool/data/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/en/tools/emoji-tool/data/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zktool",
+  "account_id": "990cb9ed2c7923c86a3937330ecde6dc",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": false,
+  "routes": [
+    {
+      "pattern": "tools.zktww.cn",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  }
+}

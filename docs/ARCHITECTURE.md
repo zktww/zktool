@@ -90,7 +90,7 @@ sequenceDiagram
 
 ### 质量检查与故障定位
 
-首次运行 `pnpm exec playwright install --only-shell chromium`。执行 `pnpm quality` 复现 CI 主检查；额外的 Firefox 与 WebKit 检查在独立的 Linux 作业中执行。Vercel 保持 `pnpm build`，不启动浏览器、不访问线上网站。
+首次运行 `pnpm exec playwright install --only-shell chromium`。执行 `pnpm quality` 复现 CI 主检查；额外的 Firefox 与 WebKit 检查在独立的 Linux 作业中执行。Cloudflare Workers 静态部署仅需 `pnpm build`，不启动浏览器、不访问线上网站。
 
 | 命令 | 范围与结果 |
 | --- | --- |
@@ -104,7 +104,7 @@ sequenceDiagram
 
 体积预算按 HTML 与直接引用的站内 JS、CSS、图片去重估算 gzip 体积，普通页面 250 KiB，Mermaid 工作台与模板 100 KiB。不含运行时加载项，不代表真实用户性能指标。默认图表使用预生成 SVG，非默认源码、草稿或主题按需加载带版本号的本地引擎。新增工具必须在 `tests/browser/operations.spec.mjs` 注册用例。
 
-用 `pnpm exec playwright show-report` 查看浏览器报告、失败截图与跟踪记录。CI 保留报告 7 天。推送 main 或手动运行 main 上的 check 工作流时，独立的 production 作业轮询正式域名的 `/revision.json`（间隔 15 秒，最多 40 次），命中本次提交 SHA 后才巡检，结束时再核对一次。Vercel 构建需能读取系统变量 `VERCEL_GIT_COMMIT_SHA`；标记缺失或版本不符会导致作业失败。PR 不访问正式站；本地直接运行 `pnpm audit:live` 不等待部署。
+用 `pnpm exec playwright show-report` 查看浏览器报告、失败截图与跟踪记录。CI 保留报告 7 天。推送 main 或手动运行 main 上的 check 工作流时，独立的 production 作业轮询正式域名的 `/revision.json`（间隔 15 秒，最多 40 次），命中本次提交 SHA 后才巡检，结束时再核对一次。构建环境通过 `WORKERS_CI_COMMIT_SHA` 或 `GITHUB_SHA` 写入版本标记；标记缺失或版本不符会导致作业失败。PR 不访问正式站；本地直接运行 `pnpm audit:live` 不等待部署。
 
 ---
 
@@ -136,7 +136,7 @@ sequenceDiagram
 
 ## 6. 缓存与离线策略（CDN + Service Worker）
 
-- **HTTP 缓存头（`vercel.json`）**：
+- **HTTP 缓存头（`public/_headers` 与 `wrangler.jsonc`）**：
   - `/_astro/*` 与带 `?v=<sha256>` 内容哈希的 `/assets/*`：`public, max-age=31536000, immutable`（发版时哈希自动变更，零旧缓存残留且省去跨页 `304` 往返）
   - 未带 `?v` 参数的 `/assets/*`（如 `og-card.jpg`、Manifest 图标）与 Emoji 静态数据集：`public, max-age=86400, stale-while-revalidate=604800`
   - `/sw.js`：`public, max-age=0, must-revalidate`

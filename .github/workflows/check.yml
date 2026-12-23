@@ -61,12 +61,15 @@ jobs:
           retention-days: 7
 
   production:
+    needs: [static-build, compatibility]
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 22
     concurrency:
       group: production-audit
       cancel-in-progress: true
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -75,6 +78,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Deploy static assets to Cloudflare Workers when token is configured
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        run: pnpm build && pnpm dlx wrangler@4 deploy
+        env:
+          GITHUB_SHA: ${{ github.sha }}
       - name: Wait for the main commit on the production domain and audit it
         run: pnpm audit:live
         env:

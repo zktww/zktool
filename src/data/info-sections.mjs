@@ -45,8 +45,8 @@ export const privacySections = [
   },
   {
     id: "analytics", tools: [],
-    "zh-CN": ["托管与访问统计", "本站由 Vercel 托管。加载页面或第三方资源时，提供方可能接收 IP 地址、浏览器信息和请求路径。正式站通过 Google 标签管理器接入 Google Analytics 4，并加载 Vercel Web Analytics；工具页还使用百度统计。统计用于了解页面访问和功能使用情况，可能涉及 Cookie 等标识。自定义统计记录搜索结果数量区间、进入工具的入口、首次操作、复制及部分工具的操作结果，不发送搜索词、输入内容、密码、文件名或输出内容。本站配置给 Google 的页面地址不包括查询参数和网址片段。"],
-    en: ["Hosting and analytics", "Vercel hosts the site. When a page or third-party resource loads, the provider may receive your IP address, browser information and request path. Production pages use Google Analytics 4 via Google Tag Manager and Vercel Web Analytics. Tool pages also use Baidu Analytics. These services measure visits and feature use and may use identifiers such as cookies. Custom events record search result ranges, navigation sources, first interactions, copy outcomes and selected tool outcomes. They exclude search terms, inputs, passwords, file names and outputs. The page location configured for Google excludes query strings and fragments."]
+    "zh-CN": ["托管与访问统计", "本站由 Cloudflare 托管。加载页面或第三方资源时，提供方可能接收 IP 地址、浏览器信息和请求路径。正式站通过 Google 标签管理器接入 Google Analytics 4，并使用 Cloudflare Web Analytics；工具页还使用百度统计。统计用于了解页面访问和功能使用情况，可能涉及 Cookie 等标识。自定义统计记录搜索结果数量区间、进入工具的入口、首次操作、复制及部分工具的操作结果，不发送搜索词、输入内容、密码、文件名或输出内容。本站配置给 Google 的页面地址不包括查询参数和网址片段。"],
+    en: ["Hosting and analytics", "Cloudflare hosts the site. When a page or third-party resource loads, the provider may receive your IP address, browser information and request path. Production pages use Google Analytics 4 via Google Tag Manager and Cloudflare Web Analytics. Tool pages also use Baidu Analytics. These services measure visits and feature use and may use identifiers such as cookies. Custom events record search result ranges, navigation sources, first interactions, copy outcomes and selected tool outcomes. They exclude search terms, inputs, passwords, file names and outputs. The page location configured for Google excludes query strings and fragments."]
   },
   {
     id: "controls", tools: [],

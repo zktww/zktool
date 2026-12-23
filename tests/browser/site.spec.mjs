@@ -228,7 +228,7 @@ for (const prefix of ['/', '/en/']) {
     await page.locator(`[data-info-nav] a[href="${prefix}about/"]`).click();
     await expect(page.locator('#open-source')).toBeVisible();
     await page.locator(`[data-info-nav] a[href="${prefix}privacy/"]`).click();
-    await expect(page.locator('#analytics')).toContainText('Vercel');
+    await expect(page.locator('#analytics')).toContainText('Cloudflare');
     await page.locator('.site-header .zk-lang-link').click();
     await expect(page).toHaveURL(new URL(prefix === '/' ? '/en/privacy/' : '/privacy/', page.url()).href);
     await expect(page.locator('h1')).toHaveText(prefix === '/' ? 'Privacy policy' : '隐私政策');

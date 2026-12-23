@@ -5,7 +5,6 @@ import { groups, localizedGroup, localizedTool, relatedTools, tools, toolSlug } 
 import { collectionsForTool } from "../data/collections.mjs";
 import DevCacheReset from "./DevCacheReset.astro";
 import GoogleAnalytics from "./GoogleAnalytics.astro";
-import VercelAnalytics from "./VercelAnalytics.astro";
 import BrandHead from "./BrandHead.astro";
 import InfoNav from "./InfoNav.astro";
 import { ORIGIN } from "../data/site.mjs";
@@ -170,7 +169,6 @@ const languageStyle = `<style>
     <BrandHead />
     <DevCacheReset />
     <GoogleAnalytics />
-    <VercelAnalytics />
   </head>
   <body {...bodyAttrs}>
     {currentTool && <a class="zk-skip" href="#tool-workspace">{isEn ? "Skip to tool" : "跳到工具"}</a>}

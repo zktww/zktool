@@ -1,0 +1,12 @@
+/demos/drag-and-drop /tools/drag-and-drop-playground/ 301
+/demos/drag-and-drop/ /tools/drag-and-drop-playground/ 301
+/en/demos/drag-and-drop /en/tools/drag-and-drop-playground/ 301
+/en/demos/drag-and-drop/ /en/tools/drag-and-drop-playground/ 301
+/demos/css-length-unit /tools/css-length-unit/ 301
+/demos/css-length-unit/ /tools/css-length-unit/ 301
+/en/demos/css-length-unit /en/tools/css-length-unit/ 301
+/en/demos/css-length-unit/ /en/tools/css-length-unit/ 301
+/demos / 301
+/demos/* / 301
+/en/demos /en/ 301
+/en/demos/* /en/ 301

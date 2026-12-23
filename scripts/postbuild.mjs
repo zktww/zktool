@@ -79,5 +79,5 @@ await writeFile(resolve(DIST, "en/manifest.webmanifest"), `${JSON.stringify({
 
 await versionAssets(DIST);
 
-const sha = process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA;
+const sha = process.env.WORKERS_CI_COMMIT_SHA || process.env.CF_PAGES_COMMIT_SHA || process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA;
 if (sha) await writeFile(resolve(DIST, 'revision.json'), JSON.stringify({ sha: revision(sha) }) + '\n');

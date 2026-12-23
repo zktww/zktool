@@ -78,15 +78,19 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - name: Deploy static assets to Cloudflare Workers when token is configured
+      - name: Deploy static assets to Cloudflare Workers
         if: env.CLOUDFLARE_API_TOKEN != ''
-        run: pnpm build && pnpm dlx wrangler@4 deploy
+        run: pnpm build && pnpm run deploy
         env:
           GITHUB_SHA: ${{ github.sha }}
       - name: Wait for the main commit on the production domain and audit it
         run: pnpm audit:live
         env:
           AUDIT_EXPECTED_SHA: ${{ github.sha }}
+      - name: Submit canonical URLs to IndexNow after verified deploy
+        if: env.CLOUDFLARE_API_TOKEN != ''
+        continue-on-error: true
+        run: pnpm indexnow
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -40,6 +40,7 @@
     "docs:check": "node scripts/generate-readme-tools.mjs --check",
     "indexnow": "node scripts/submit-indexnow.mjs",
     "build": "pnpm sync:vendor && pnpm generate:i18n && astro build && node scripts/postbuild.mjs && node scripts/verify-dist.mjs",
+    "deploy": "wrangler deploy",
     "preview": "astro preview",
     "check": "astro check",
     "test": "node --test tests/*.test.mjs",
@@ -69,11 +70,13 @@
     "parse5": "8.1.1",
     "saxes": "6.0.0",
     "sharp": "0.35.6",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "wrangler": "^4.177.0"
   },
   "pnpm": {
     "overrides": {
       "css-what": "^8.1.0",
+      "domutils": "^4.1.2",
       "fast-uri": "^3.1.9",
       "katex": "~0.19.1",
       "source-map-js": "^1.2.2"

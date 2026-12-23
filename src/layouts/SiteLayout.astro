@@ -19,7 +19,7 @@ const { title, description, locale, path, noindex = false, jsonLd = null } = Ast
 const localToolEntries = tools.filter((tool) => tool.type === "tool");
 const localTools = localToolEntries.length;
 const externalTools = tools.filter((tool) => tool.type === "external").length;
-const alternate = locale === "en" ? (path.replace(/^\/en/, "") || "/") : (path === "/404.html" ? "/en/404.html/" : `/en${path}`);
+const alternate = locale === "en" ? (path.replace(/^\/en/, "") || "/") : (path === "/404.html" ? "/en/404.html" : `/en${path}`);
 const privacyEn = "Most tools process inputs locally. Online DNS lookups send the domain and record type directly to the selected resolvers (Cloudflare or Google). Some tools save drafts in this browser. Sensitive tools require opt-in; shared links may contain your input. Production tool pages use Baidu Analytics for visit statistics. External services have their own policies.";
 const privacyZh = "大多数工具在浏览器本地处理输入。在线 DNS 查询会将域名和记录类型直接发送给所选的 Cloudflare 或 Google 解析器。部分工具会保存本地草稿，敏感工具需主动开启；分享链接可能包含输入内容。线上工具页使用百度统计记录访问情况，外部服务适用其自身隐私规则。";
 const isHome = path === "/" || path === "/en/";

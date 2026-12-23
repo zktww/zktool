@@ -10,6 +10,12 @@ import SiteLayout from "../../layouts/SiteLayout.astro";
       <a class="home-btn" href="/en/">Browse tools</a>
     </div>
   </main>
+  <script is:inline>
+    var lang = document.querySelector(".zk-lang-link");
+    if (lang && location.pathname !== "/en/404.html") {
+      lang.setAttribute("href", location.pathname.replace(/^\/en(?=\/|$)/, "") || "/");
+    }
+  </script>
 </SiteLayout>
 
 <style>

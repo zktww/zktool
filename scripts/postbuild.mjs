@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, rename, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { versionAssets } from "./version-assets.mjs";
 import { revision } from "./quality/deployment.mjs";
@@ -76,6 +76,11 @@ await writeFile(resolve(DIST, "en/manifest.webmanifest"), `${JSON.stringify({
     start_url: "/en/",
     scope: "/en/"
 }, null, 2)}\n`);
+
+const en404Temp = resolve(DIST, "en/__404.tmp.html");
+await rename(resolve(DIST, "en/404.html/index.html"), en404Temp);
+await rm(resolve(DIST, "en/404.html"), { recursive: true });
+await rename(en404Temp, resolve(DIST, "en/404.html"));
 
 await versionAssets(DIST);
 

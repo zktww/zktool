@@ -14,7 +14,7 @@ const files = new Set((await readdir(DIST, { recursive: true, withFileTypes: tru
     .map(entry => relative(DIST, resolve(entry.parentPath, entry.name)).replaceAll("\\", "/")));
 const checks = [];
 const expected = new Map(urls.map(url => [new URL(url).pathname.slice(1) + "index.html", url]));
-const errors404 = new Map([["404.html", ORIGIN + "/404.html"], ["en/404.html/index.html", ORIGIN + "/en/404.html/"]]);
+const errors404 = new Map([["404.html", ORIGIN + "/404.html"], ["en/404.html", ORIGIN + "/en/404.html"]]);
 const pages = [];
 const budgets = [];
 const cache = new Map();

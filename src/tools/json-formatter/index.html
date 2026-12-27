@@ -477,6 +477,7 @@
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
     <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
     <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
+    <script defer src="../../assets/lossless-json.js"></script>
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"格式化与数据","item":"https://tools.zktww.cn/#domain-data"},{"@type":"ListItem","position":3,"name":"JSON 格式化与校验","item":"https://tools.zktww.cn/tools/json-formatter/"}]}</script>
     <link rel="alternate" hreflang="zh-CN" href="https://tools.zktww.cn/tools/json-formatter/" /><link rel="alternate" hreflang="en" href="https://tools.zktww.cn/en/tools/json-formatter/" /><link rel="alternate" hreflang="x-default" href="https://tools.zktww.cn/tools/json-formatter/" />
 </head>
@@ -606,6 +607,8 @@
 <script>
     (function () {
         "use strict";
+        function init() {
+        var LJ = window.ZkLosslessJson;
 
         var input = document.getElementById("input");
         var inPane = document.getElementById("inPane");
@@ -677,36 +680,16 @@
             inPane.classList.remove("pane--error");
         }
 
-        /* 大整数精度提示：检测原始输入中不在字符串内、长度超过 15 位的整数字面量 */
+        /* IEEE-754 双精度风险提示：覆盖超安全整数、高精度长小数、科学计数法及上下溢 */
         function showWarn(msg) {
             warnText.textContent = msg;
             warnBox.hidden = false;
         }
 
-        function hasBigIntLiteral(text) {
-            var inStr = false, i = 0, n = text.length;
-            while (i < n) {
-                var c = text.charAt(i);
-                if (inStr) {
-                    if (c === "\\") { i += 2; continue; }
-                    if (c === '"') inStr = false;
-                    i++;
-                } else if (c === '"') {
-                    inStr = true; i++;
-                } else if (c >= "0" && c <= "9") {
-                    var start = i;
-                    while (i < n && text.charAt(i) >= "0" && text.charAt(i) <= "9") i++;
-                    var prev = start > 0 ? text.charAt(start - 1) : "";
-                    // 排除小数部分与指数部分，只看整数字面量
-                    if (i - start > 15 && prev !== "." && prev !== "e" && prev !== "E") return true;
-                } else i++;
+        function checkPrecision(data) {
+            if (LJ.collectPrecisionRisks(data).count > 0) {
+                showWarn("检测到超出 IEEE-754 双精度范围的数值（大整数、长小数或科学计数法）：当前输出已无损保留原始字面量，但在常规 JSON.parse 下会丢失精度。");
             }
-            return false;
-        }
-
-        function checkBigInt() {
-            if (hasBigIntLiteral(input.value))
-                showWarn("检测到超出安全整数范围的大数，数值可能已丢失精度。");
         }
 
         /* ================= 解析与错误定位 ================= */
@@ -763,7 +746,7 @@
                 return null;
             }
             try {
-                return { data: JSON.parse(text) };
+                return { data: LJ.parse(text) };
             } catch (e) {
                 var msg = String(e && e.message ? e.message : e);
                 var pos = extractErrorPos(msg, text);
@@ -785,11 +768,18 @@
         /* ================= 工具函数 ================= */
 
         function sortValueDeep(v) {
-            if (v === null || typeof v !== "object") return v;
+            if (v === null || typeof v !== "object" || LJ.isNumber(v)) return v;
             if (Array.isArray(v)) return v.map(sortValueDeep);
             var keys = Object.keys(v).sort();
             var o = {};
-            for (var i = 0; i < keys.length; i++) o[keys[i]] = sortValueDeep(v[keys[i]]);
+            for (var i = 0; i < keys.length; i++) {
+                Object.defineProperty(o, keys[i], {
+                    value: sortValueDeep(v[keys[i]]),
+                    writable: true,
+                    enumerable: true,
+                    configurable: true
+                });
+            }
             return o;
         }
 
@@ -805,7 +795,7 @@
             var keys = 0, maxDepth = 0;
             (function walk(v, d) {
                 if (d > maxDepth) maxDepth = d;
-                if (v !== null && typeof v === "object") {
+                if (v !== null && typeof v === "object" && !LJ.isNumber(v)) {
                     if (Array.isArray(v)) {
                         for (var i = 0; i < v.length; i++) walk(v[i], d + 1);
                     } else {
@@ -909,6 +899,9 @@
                 span.className = "j-str";
                 var shown = v.length > 200 ? v.slice(0, 200) + "…（共 " + v.length + " 字符）" : v;
                 span.textContent = JSON.stringify(shown);
+            } else if (LJ.isNumber(v)) {
+                span.className = "j-num";
+                span.textContent = v.raw;
             } else if (typeof v === "number") {
                 span.className = "j-num";
                 span.textContent = String(v);
@@ -933,7 +926,7 @@
             line.className = "t-line";
             node.appendChild(line);
 
-            var isComposite = value !== null && typeof value === "object";
+            var isComposite = value !== null && typeof value === "object" && !LJ.isNumber(value);
 
             if (isComposite) {
                 line.classList.add("t-toggle");
@@ -998,7 +991,7 @@
                 var key = isArr ? String(i) : entries[i];
                 var val = isArr ? value[i] : value[entries[i]];
                 var childExpand = depth < 1 && smallParent &&
-                    val !== null && typeof val === "object" &&
+                    val !== null && typeof val === "object" && !LJ.isNumber(val) &&
                     (Array.isArray(val) ? val.length : Object.keys(val).length) <= 50;
                 frag.appendChild(treeNode(key, val, depth + 1, childExpand));
             }
@@ -1043,12 +1036,12 @@
             if (parsed === null) { clearOutput(); updateStats(input.value, null); return; }
             var data = parsed.data;
             if (sortKeys.checked) data = sortValueDeep(data);
-            var text = minify ? JSON.stringify(data) : JSON.stringify(data, null, getIndentUnit());
+            var text = LJ.stringify(data, minify ? "" : getIndentUnit());
             setOutput(text, { data: data, highlight: true });
             updateStats(text, analyze(data));
             clearMsg();
             showOk(minify ? "已压缩" : "已美化");
-            checkBigInt();
+            checkPrecision(data);
         }
 
         function runValidate() {
@@ -1058,7 +1051,7 @@
             var a = analyze(parsed.data);
             updateStats(input.value, a);
             showOk("JSON 合法 ✓ 共 " + a.keys + " 个键，最大深度 " + a.maxDepth);
-            checkBigInt();
+            checkPrecision(parsed.data);
         }
 
         function runEscape() {
@@ -1093,8 +1086,8 @@
             // 去转义结果如果本身是合法 JSON，则附带高亮与树形视图
             var opts = { highlight: false };
             try {
-                var inner = JSON.parse(result);
-                if (inner !== null && typeof inner === "object") {
+                var inner = LJ.parse(result);
+                if (inner !== null && typeof inner === "object" && !LJ.isNumber(inner)) {
                     opts = { highlight: true, data: inner };
                 }
             } catch (e3) { /* 纯文本结果 */ }
@@ -1102,6 +1095,7 @@
             updateStats(result, opts.data !== undefined ? analyze(opts.data) : null);
             clearMsg();
             showOk("已去转义");
+            if (opts.data !== undefined) checkPrecision(opts.data);
         }
 
         /* ================= 复制 ================= */
@@ -1258,6 +1252,9 @@
         restoreSaved();
         updateInputStat();
         updateStats(input.value, null);
+        }
+        if (window.ZkLosslessJson) init();
+        else document.addEventListener("DOMContentLoaded", init, { once: true });
     })();
 </script>
 

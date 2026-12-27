@@ -39,6 +39,7 @@
         .opts{display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--text-2);cursor:pointer}
         .opts input{accent-color:var(--brand)}
     </style>
+    <script defer src="../../assets/lossless-json.js"></script>
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
     <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
     <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
@@ -95,6 +96,8 @@
 <script>
 (function () {
     "use strict";
+    function init() {
+    var LJ = window.ZkLosslessJson;
     var left = document.getElementById("left"), right = document.getElementById("right");
     var out = document.getElementById("out"), stats = document.getElementById("stats"), status = document.getElementById("status");
     var ignoreOrder = document.getElementById("ignoreOrder");
@@ -102,23 +105,24 @@
     function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); }
     function typeOf(v) {
         if (v === null) return "null";
+        if (LJ.isNumber(v)) return "number";
         if (Array.isArray(v)) return "array";
         return typeof v;
     }
     function preview(v) {
         var s;
-        try { s = JSON.stringify(v); } catch (e) { s = String(v); }
+        try { s = LJ.stringify(v); } catch (e) { s = String(v); }
         if (s === undefined) s = "undefined";
         return s.length > 120 ? s.slice(0, 120) + "…" : s;
     }
-    /* 递归 diff：对象按 key 并集遍历，数组按索引对比，值用严格类型+值比较。
+    /* 递归 diff：对象按 key 并集遍历，数组按索引对比，数值按任意精度十进制无损比对。
        返回 { diffs: [{kind, path, oldVal, newVal}], same: 相同叶子计数 } */
     function diffJson(a, b, opts) {
         var diffs = [], same = 0;
         var sortArr = opts && opts.ignoreOrder;
         function sorted(arr) {
             return arr.slice().sort(function (x, y) {
-                var sx = JSON.stringify(x), sy = JSON.stringify(y);
+                var sx = LJ.canonicalKey(x), sy = LJ.canonicalKey(y);
                 return sx < sy ? -1 : sx > sy ? 1 : 0;
             });
         }
@@ -147,15 +151,19 @@
                 for (i = n; i < ax.length; i++) diffs.push({ kind: "del", path: path + "[" + i + "]", oldVal: ax[i], newVal: undefined });
                 return;
             }
-            // 叶子值：严格比较（NaN 视为相等，避免 NaN !== NaN 误报）
-            if (x === y || (tx === "number" && x !== x && y !== y)) same++;
+            if (tx === "number") {
+                if (LJ.numbersEqual(x, y)) same++;
+                else diffs.push({ kind: "mod", path: path, oldVal: x, newVal: y });
+                return;
+            }
+            if (x === y) same++;
             else diffs.push({ kind: "mod", path: path, oldVal: x, newVal: y });
         }
         walk(a, b, "");
         return { diffs: diffs, same: same };
     }
     function parseSide(text, label) {
-        try { return { ok: true, value: JSON.parse(text) }; }
+        try { return { ok: true, value: LJ.parse(text) }; }
         catch (e) {
             var msg = String(e.message || e), line = "";
             var m = msg.match(/position (\d+)/);
@@ -204,6 +212,9 @@
     ignoreOrder.addEventListener("change", run);
     [left, right].forEach(function (el) { el.addEventListener("input", runDebounced); });
     run();
+    }
+    if (window.ZkLosslessJson) init();
+    else document.addEventListener("DOMContentLoaded", init, { once: true });
 })();
 </script>
 </body>

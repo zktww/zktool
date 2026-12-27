@@ -270,28 +270,45 @@ const cases = {
   },
   'json-converter': async ({ fill, page, text, bad }) => {
     const yaml = page.locator('[data-to=yaml]');
+    const csv = page.locator('[data-to=csv]');
+    const go = page.locator('[data-to=go]');
     await fill('input', '{"items":0}');
     await yaml.click();
     await text('output', 'items: 0');
+    await fill('input', '[{"id":1871122334455667789,"price":999999999999999.99}]');
+    await csv.click();
+    await text('output', '1871122334455667789,999999999999999.99');
+    await go.click();
+    await text('output', 'Id int64');
+    await text('output', 'Price float64');
     await fill('input', '{');
     await yaml.click();
     await bad();
   },
-  'json-diff': async ({ fill, click, el, bad }) => {
-    await fill('left', '{"key":1}');
-    await fill('right', '{"key":1}');
+  'json-diff': async ({ fill, click, el, text, bad }) => {
+    await fill('left', '{"key":1,"sci":100}');
+    await fill('right', '{"key":1,"sci":1e2}');
     await click('run');
     await expect(el('status')).toHaveClass(/ok/);
-    await fill('right', '{"key":2}');
+    await fill('left', '{"id":9007199254740992}');
+    await fill('right', '{"id":9007199254740993}');
     await click('run');
     await expect(el('status')).toHaveClass(/warn/);
+    await text('out', '9007199254740992');
+    await text('out', '9007199254740993');
     await fill('right', '{');
     await click('run');
     await bad();
   },
   'json-formatter': async ({ run, text, el }) => {
-    await run('{ "a" : [0,false,null] }', 'btnMinify');
-    await text('outText', '{"a":[0,false,null]}');
+    await run('{ "a" : [0,false,null], "safe" : 9007199254740991 }', 'btnMinify');
+    await text('outText', '{"a":[0,false,null],"safe":9007199254740991}');
+    await expect(el('warnBox')).toBeHidden();
+    await run('{"id":1871122334455667789,"dec":0.1234567890123456789,"sci":1e400}', 'btnFormat');
+    await text('outText', '1871122334455667789');
+    await text('outText', '0.1234567890123456789');
+    await text('outText', '1e400');
+    await expect(el('warnBox')).toBeVisible();
     await run('{', 'btnValidate');
     await expect(el('errBox')).toBeVisible();
   },

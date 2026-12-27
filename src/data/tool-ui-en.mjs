@@ -649,6 +649,7 @@ export const toolScriptEn = {
     '格式化': 'Formatting', '开发工具': 'Developer tools', '语法高亮': 'Syntax highlighting',
     '树形视图': 'Tree view', '错误定位': 'Error location', '嵌套第 5 层': 'Nested level 5',
     '检测到超出安全整数范围的大数，数值可能已丢失精度。': 'A number exceeds the safe-integer range and may have lost precision.',
+    '检测到超出 IEEE-754 双精度范围的数值（大整数、长小数或科学计数法）：当前输出已无损保留原始字面量，但在常规 JSON.parse 下会丢失精度。': 'Numbers exceed IEEE-754 double precision (large integers, long decimals, or scientific notation): raw literals are preserved losslessly here, but standard JSON.parse will lose precision.',
     '请输入 JSON 文本。': 'Enter JSON text.', '解析失败（第 ': 'Parse failed (line ', ' 行，第 ': ', column ', ' 列）：': '): ', '\\n出错位置附近：…': '\\nNear the error: …',
     '解析失败：': 'Parse failed: ', '…（共 ': '… (total: ', ' 字符）': ' characters)', ' 项 ]': ' items ]', ' 键 }': ' keys }', '显示更多（剩余 ': 'Show more (remaining: ', ' 项）': ' items)',
     '已压缩': 'Minified', '已美化': 'Formatted', 'JSON 合法 ✓ 共 ': 'Valid JSON ✓ Keys: ', ' 个键，最大深度 ': '; maximum depth: ',

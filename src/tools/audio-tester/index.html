@@ -317,7 +317,9 @@
             micStream = await navigator.mediaDevices.getUserMedia(constraints);
             var Ctx = window.AudioContext || window.webkitAudioContext;
             micAudioCtx = new Ctx();
-            if (micAudioCtx.state === "suspended") await micAudioCtx.resume();
+            if (micAudioCtx.state === "suspended" && typeof micAudioCtx.resume === "function") {
+                Promise.resolve(micAudioCtx.resume()).catch(function () {});
+            }
             var source = micAudioCtx.createMediaStreamSource(micStream);
             analyser = micAudioCtx.createAnalyser();
             analyser.fftSize = 256;

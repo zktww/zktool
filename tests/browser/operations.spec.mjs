@@ -236,11 +236,18 @@ const cases = {
     await page.locator('[data-example="11010519491231002"]').click();
     await text('checkDigit', 'X');
     await text('calcSummary', '167 mod 11 = 2');
+    await text('segAddrCode', '110105');
+    await text('segAddrDesc', /北京市|Beijing/);
+    await text('segBirthCode', '19491231');
+    await text('segOrderDesc', /女性|Female/);
     await page.locator('[data-example="11010519491231002X"]').click();
     await expect(el('result')).toHaveClass(/\bok\b/);
     await page.locator('[data-example="110105194912310020"]').click();
     await bad('result');
     await text('result', 'X');
+    await expect(el('segCheckCard')).toHaveClass(/\bwarn\b/);
+    await fill('idNumber', '11010519990229002');
+    await expect(el('segBirthCard')).toHaveClass(/\bwarn\b/);
     await fill('idNumber', '11010519491231002x');
     await expect(el('result')).toHaveClass(/\bok\b/);
     await text('fullNumber', '11010519491231002X');
@@ -598,6 +605,128 @@ const cases = {
     await text('output', /"count":\s*0/);
     await run('array: [', 'validate');
     await bad();
+  },
+  'keyboard-tester': async ({ page, el, click, text }) => {
+    await page.evaluate(() => {
+      const t0 = performance.now();
+      window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyA', key: 'a', bubbles: true }));
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyA', key: 'a', bubbles: true }));
+      const ev2 = new KeyboardEvent('keydown', { code: 'KeyA', key: 'a', bubbles: true });
+      Object.defineProperty(ev2, 'timeStamp', { value: t0 + 32 });
+      window.dispatchEvent(ev2);
+      window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyA', key: 'a', bubbles: true }));
+    });
+    await text('lastKeyText', 'KeyA');
+    await text('testedCount', '1 / 104');
+    await text('chatterCount', '1');
+    await expect(el('chatterCard')).toHaveClass(/\balert\b/);
+    await expect(page.locator('[data-code="KeyA"]')).toHaveClass(/\bis-chatter\b/);
+    await page.locator('[data-kb-mode="tkl"]').click();
+    await text('testedCount', '1 / 87');
+    await click('resetBtn');
+    await text('chatterCount', '0');
+    await expect(el('chatterCard')).not.toHaveClass(/\balert\b/);
+  },
+  'mouse-tester': async ({ page, el, click, text, bad }) => {
+    await page.evaluate(() => {
+      const pad = document.getElementById('mousePad');
+      const e1 = new MouseEvent('mousedown', { button: 0, bubbles: true, cancelable: true });
+      Object.defineProperty(e1, 'timeStamp', { value: 1000 });
+      pad.dispatchEvent(e1);
+      window.dispatchEvent(new MouseEvent('mouseup', { button: 0, bubbles: true }));
+      const e2 = new MouseEvent('mousedown', { button: 0, bubbles: true, cancelable: true });
+      Object.defineProperty(e2, 'timeStamp', { value: 1042 });
+      pad.dispatchEvent(e2);
+      window.dispatchEvent(new MouseEvent('mouseup', { button: 0, bubbles: true }));
+
+      const poll = document.getElementById('pollPad');
+      for (let i = 0; i < 10; i++) {
+        const pm = new PointerEvent('pointermove', { bubbles: true });
+        Object.defineProperty(pm, 'timeStamp', { value: 2000 + i * 8 });
+        poll.dispatchEvent(pm);
+      }
+    });
+    await text('totalClicks', '2');
+    await text('doubleFaults', '1');
+    await bad('doubleFaultCard');
+    await text('minInterval', '42.0 ms');
+    await text('pollHz', /[1-9]\d* Hz/);
+    await click('resetMouseBtn');
+    await text('totalClicks', '0');
+    await text('doubleFaults', '0');
+  },
+  'audio-tester': async ({ page, el, click, text, bad }) => {
+    await page.locator('[data-tone-mode="left"]').click();
+    await expect(el('toneStatus')).toHaveClass(/\bok\b/);
+    await text('toneStatus', '440 Hz');
+    await page.locator('[data-freq="165"]').click();
+    await text('toneFreqVal', '165 Hz');
+    await click('stopToneBtn');
+    await expect(el('stopToneBtn')).toBeDisabled();
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: {
+          getUserMedia: async () => { throw Object.assign(new Error('denied'), { name: 'NotAllowedError' }); },
+          enumerateDevices: async () => []
+        }
+      });
+    });
+    await click('startMicBtn');
+    await bad('micStatus');
+
+    await page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctx();
+        const dest = ctx.createMediaStreamDestination();
+        const osc = ctx.createOscillator();
+        osc.connect(dest);
+        osc.start();
+        return dest.stream;
+      };
+    });
+    await click('startMicBtn');
+    await expect(el('micStatus')).toHaveClass(/\bok\b/);
+    await expect(el('stopMicBtn')).toBeEnabled();
+    await click('stopMicBtn');
+  },
+  'gamepad-tester': async ({ page, el, click, text }) => {
+    await click('demoPadBtn');
+    await expect(el('padStatus')).toHaveClass(/\bok\b/);
+    await click('demoPadBtn');
+    await text('lxVal', '0.0000');
+
+    await page.evaluate(() => {
+      navigator.getGamepads = () => [{
+        id: 'Mock Controller',
+        index: 0,
+        connected: true,
+        mapping: 'standard',
+        axes: [0.14, 0, 0, 0],
+        buttons: Array.from({ length: 16 }, (_, i) => ({ pressed: i === 0, value: i === 6 ? 0.5 : (i === 0 ? 1 : 0) }))
+      }];
+    });
+    await expect(el('lDriftBadge')).toHaveClass(/\bwarn\b/);
+    await text('ltVal', '50%');
+    await expect(page.locator('[data-b="0"]')).toHaveClass(/\bpressed\b/);
+  },
+  'morse-code': async ({ fill, click, text, bad, el }) => {
+    await click('sampleBtn');
+    await text('output', '... --- ...');
+    await expect(el('status')).toHaveClass(/\bok\b/);
+    await fill('input', 'Hi 你好');
+    await click('encBtn');
+    await click('swapBtn');
+    await text('output', 'HI 你好');
+    await expect(el('status')).toHaveClass(/\bok\b/);
+    await fill('input', '··· ——— ···');
+    await click('decBtn');
+    await text('output', 'SOS');
+    await fill('input', '........');
+    await click('decBtn');
+    await bad('status');
   },
 };
 

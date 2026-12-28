@@ -31,6 +31,7 @@ test('zkSmartDetect accurately routes 14 high-value developer payloads', async (
   assert.equal(detect('https://tools.zktww.cn/callback?code=abc123&state=xyz', 'en')?.path, 'tools/url-codec/');
   assert.equal(detect('浣犲ソ涓栫晫', 'zh-CN')?.path, 'tools/mojibake-fixer/');
   assert.equal(detect('hello\u200B\u200C\u200D\u200Bworld', 'en')?.path, 'tools/unicode-inspector/');
+  assert.equal(detect('... --- ...', 'zh-CN')?.path, 'tools/morse-code/');
 });
 
 test('zkSmartDetect ignores ordinary search keywords and clock strings without false positives', async () => {

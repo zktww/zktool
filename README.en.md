@@ -42,7 +42,7 @@ Most online utility sites are cluttered with ads or send your payloads, tokens, 
 ## 🧰 Tool Catalog
 
 <!-- TOOLS:START -->
-Currently **51** built-in tools (+ 1 companion service) across **9** categories:
+Currently **56** built-in tools (+ 1 companion service) across **9** categories:
 
 ### Formatting & Data (6)
 
@@ -55,7 +55,7 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | [Docker Run to Compose](https://tools.zktww.cn/en/tools/docker-compose-converter/) | `Docker` | Parse a docker run command and generate modern Docker Compose YAML for common runtime options. |
 | [JSON Diff](https://tools.zktww.cn/en/tools/json-diff/) | `Diff` | Compare two JSON structures by path and list added, removed, modified, and type-changed values. |
 
-### Encoding & Characters (7)
+### Encoding & Characters (8)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -66,6 +66,7 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | [Chinese RMB Uppercase Converter](https://tools.zktww.cn/en/tools/rmb-uppercase/) | `Currency` | Convert numeric RMB amounts to formal Chinese uppercase notation and convert them back to numbers. |
 | [Number Base Converter](https://tools.zktww.cn/en/tools/radix-converter/) | `Radix` | Convert binary, octal, decimal, hexadecimal, and custom bases from 2 to 36 with BigInt precision. |
 | [Mojibake Fixer & Encoding Recovery](https://tools.zktww.cn/en/tools/mojibake-fixer/) | `Encoding` | Automatically recover garbled text across UTF-8, GBK, Windows-1252/Latin1, and Big5 single or double encoding mismatches locally in your browser. |
+| [Morse Code Translator & Audio Player](https://tools.zktww.cn/en/tools/morse-code/) | `Morse` | Translate English, numbers, punctuation, and Unicode text to and from ITU Morse code locally with adjustable WPM Web Audio playback, beacon lamp, and chart. |
 
 ### Network & Protocols (7)
 
@@ -121,7 +122,7 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | [CSS Length Unit Explorer](https://tools.zktww.cn/en/tools/css-length-unit/) | `CSS` | Compare px, rem, vw, and other CSS length units with adjustable visual examples. |
 | [HTML Drag and Drop Playground](https://tools.zktww.cn/en/tools/drag-and-drop-playground/) | `DnD` | Test native HTML drag and drop, list sorting, file drops, and live event logs. |
 
-### Devices & Mobile (6)
+### Devices & Mobile (10)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -131,6 +132,10 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | [Touch Event Tester](https://tools.zktww.cn/en/tools/touch-tester/) | `Touch` | Test your touch screen with a 48-cell grid and full-screen trails. Check simultaneous pointers, pen pressure, tilt and the event log for interrupted strokes. |
 | [Mobile Compass & Sensor Tester](https://tools.zktww.cn/en/tools/sensor-viewer/) | `Compass / Sensors` | Test your phone’s compass, gyroscope and accelerometer in the browser. Compare readings at rest and in motion, and troubleshoot missing sensor data. |
 | [Online Screen & Refresh Rate Tester](https://tools.zktww.cn/en/tools/screen-tester/) | `Display` | Full-screen dead-pixel, backlight-bleed, 32-step grayscale, and RGB gradient display test with live monitor refresh rate (60Hz–240Hz) measurement. |
+| [Online Keyboard Tester](https://tools.zktww.cn/en/tools/keyboard-tester/) | `Keyboard` | Test mechanical and laptop keyboards in your browser across 104, TKL, 75%, and Mac layouts with live NKRO rollover peak and <80ms key-chatter detection. |
+| [Online Mouse Tester](https://tools.zktww.cn/en/tools/mouse-tester/) | `Mouse` | Check left, right, middle, and side mouse buttons for <80ms double-click switch faults, reverse scroll-wheel glitches, 125Hz–8000Hz polling rate, and CPS. |
+| [Microphone & Stereo Speaker Tester](https://tools.zktww.cn/en/tools/audio-tester/) | `Audio` | Test microphone input waveform, spectrum, estimated dB level, and 3s local playback, plus left/right headphone stereo channels, phase, and 165Hz water eject. |
+| [Online Gamepad Tester](https://tools.zktww.cn/en/tools/gamepad-tester/) | `Gamepad` | Test Xbox, PlayStation DualSense, Switch Pro, and USB/Bluetooth controllers online: inspect analog stick drift, circularity error %, triggers, and rumble. |
 
 ### Quick Reference (4)
 
@@ -138,7 +143,7 @@ Currently **51** built-in tools (+ 1 companion service) across **9** categories:
 | :--- | :--- | :--- |
 | [Emoji Library](https://tools.zktww.cn/en/tools/emoji-tool/) | `Unicode` | Browse and search Emoji by category, keep favorites and recents, switch skin tones, and copy with one click. |
 | [chmod Permission Calculator](https://tools.zktww.cn/en/tools/chmod-calculator/) | `Linux` | Convert chmod 755, 644 or 600 to rwx permissions and copy the Linux command. Compare what umask 022, 027 and 077 do to new files and directories. |
-| [Chinese ID Checksum Calculator](https://tools.zktww.cn/en/tools/id-card-checker/) | `Identity` | Enter 17 digits of a Chinese resident ID to calculate the last digit or X, or check all 18 characters. Follow the GB 11643-1999 calculation locally. |
+| [Chinese ID Checksum Calculator](https://tools.zktww.cn/en/tools/id-card-checker/) | `Identity` | Calculate or verify the 18th check digit (0–9 or X) of a Chinese resident ID under GB 11643-1999, and inspect the 6-digit region, birth date, and gender. |
 | [China Unified Social Credit Code Validator](https://tools.zktww.cn/en/tools/credit-code-checker/) | `Identity` | Calculate or verify 18-character Chinese Unified Social Credit Codes (GB 32100-2015 MOD 31 + GB 11714) with step-by-step weights and test generation. |
 <!-- TOOLS:END -->
 

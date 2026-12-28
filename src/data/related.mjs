@@ -32,6 +32,10 @@ const tasks = [
   'device-info sensor-viewer touch-tester screen-tester color-tool',
   'sensor-viewer device-info ua-parser touch-tester drag-and-drop-playground',
   'drag-and-drop-playground css-length-unit touch-tester screen-tester',
+  'keyboard-tester mouse-tester gamepad-tester audio-tester screen-tester',
+  'mouse-tester keyboard-tester touch-tester drag-and-drop-playground screen-tester',
+  'audio-tester gamepad-tester sensor-viewer device-info qr-scanner',
+  'morse-code unicode-inspector mojibake-fixer html-entities emoji-tool',
 ].map(row => row.split(' '));
 
 export function buildRecommendations(tools) {

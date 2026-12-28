@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线麦克风与耳机测试 - 左右声道立体声、音频频谱、分贝与排水声波网页版 | zktool</title>
+    <meta name="description" content="免安装在线麦克风测试与耳机左右声道检测网页版：浏览器本地实时显示麦克风音量波形、频谱与环境分贝参考值，支持 3 秒本地内存录音回放自检；无需下载音频即可测试耳机左声道、右声道、立体声相位、20Hz~20kHz 扫频与 165Hz 手机扬声器清灰排水声波。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线麦克风与耳机测试 - 左右声道立体声、音频频谱、分贝与排水声波网页版 | zktool" />
+    <meta property="og:description" content="免安装在线麦克风测试与耳机左右声道检测网页版：浏览器本地实时显示麦克风音量波形、频谱与环境分贝参考值，支持 3 秒本地内存录音回放自检；无需下载音频即可测试耳机左声道、右声道、立体声相位、20Hz~20kHz 扫频与 165Hz 手机扬声器清灰排水声波。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/audio-tester/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/audio-tester/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .au-grid { display:grid; grid-template-columns:1.1fr 1fr; gap:.9rem; }
+        .au-controls { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin-bottom:.75rem; }
+        .au-select-row { margin-bottom:.65rem; }
+        .au-select-row label { display:block; font-size:.8rem; font-weight:650; color:var(--text-2); margin-bottom:.35rem; }
+        .au-select-row select { width:100%; max-width:100%; }
+        .au-status { padding:.58rem .78rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); color:var(--text-2); font-size:.82rem; line-height:1.5; margin-bottom:.75rem; }
+        .au-status.ok { border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); background:color-mix(in srgb, var(--ok) 8%, var(--surface)); color:var(--ok); }
+        .au-status.bad { border-color:var(--danger-border); background:var(--danger-soft); color:var(--danger); }
+        .au-canvas-wrap { position:relative; border:1px solid var(--border); border-radius:12px; background:#0f172a; overflow:hidden; height:8.5rem; margin-bottom:.75rem; }
+        .au-canvas { width:100%; height:100%; display:block; }
+        .au-meter-track { height:.72rem; border-radius:999px; background:var(--bg-soft); border:1px solid var(--border); overflow:hidden; margin-bottom:.75rem; }
+        .au-meter-fill { height:100%; width:0%; border-radius:999px; background:linear-gradient(90deg, #10b981 0%, #f59e0b 72%, #ef4444 100%); transition:width .06s linear; }
+        .au-kpis { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.5rem; }
+        .au-kpi { padding:.52rem .68rem; border:1px solid var(--border); border-radius:9px; background:var(--bg-soft); min-width:0; }
+        .au-kpi span { display:block; font-size:.74rem; color:var(--text-2); margin-bottom:.15rem; }
+        .au-kpi strong { font:700 .98rem/1.25 var(--mono); color:var(--text); overflow-wrap:anywhere; }
+        .tone-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.5rem; margin-bottom:.8rem; }
+        .tone-btn { display:flex; align-items:center; justify-content:space-between; gap:.45rem; padding:.62rem .75rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); color:var(--text); font:600 .81rem/1.3 var(--font); cursor:pointer; text-align:left; transition:border-color .16s, background .16s, color .16s; }
+        .tone-btn:hover, .tone-btn:focus-visible { border-color:var(--brand-ring); outline:none; }
+        .tone-btn.active { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
+        .tone-btn.wide { grid-column:1 / -1; }
+        .tone-tag { font:600 .7rem/1 var(--mono); padding:.2rem .42rem; border-radius:6px; background:var(--surface); color:var(--text-2); border:1px solid var(--border); flex:0 0 auto; }
+        .slider-box { display:grid; gap:.65rem; padding:.75rem; border:1px solid var(--border); border-radius:11px; background:var(--bg-soft); margin-bottom:.75rem; }
+        .slider-row { display:grid; gap:.28rem; }
+        .slider-head { display:flex; justify-content:space-between; align-items:baseline; font-size:.8rem; color:var(--text-2); }
+        .slider-head code { font:700 .82rem var(--mono); color:var(--brand); }
+        .slider-row input[type="range"] { width:100%; accent-color:var(--brand); }
+        .freq-presets { display:flex; flex-wrap:wrap; gap:.35rem; }
+        .freq-chip { padding:.24rem .52rem; border:1px solid var(--border); border-radius:7px; background:var(--surface); color:var(--text-2); font:600 .73rem var(--mono); cursor:pointer; }
+        .freq-chip:hover { border-color:var(--brand-ring); color:var(--brand); }
+        @media (max-width: 880px) {
+            .au-grid { grid-template-columns:1fr; }
+        }
+        @media (max-width: 480px) {
+            .tone-grid { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Mic / Stereo L·R / dB</p></div>
+    <h1><span class="title">麦克风与耳机声道测试</span></h1>
+    <p class="lead">基于浏览器 Web Audio 本地检测麦克风收音波形、环境分贝与底噪回放，并一键测试耳机左右声道、相位与 165Hz 排水声波。</p>
+
+    <div class="au-grid">
+        <section class="panel">
+            <h2>麦克风收音与分贝测试</h2>
+            <div class="au-select-row">
+                <label for="micSelect">音频输入设备</label>
+                <select id="micSelect">
+                    <option value="">默认麦克风（授权后显示完整列表）</option>
+                </select>
+            </div>
+            <div class="au-controls">
+                <button class="btn primary" id="startMicBtn" type="button">开始测试麦克风</button>
+                <button class="btn" id="loopbackBtn" type="button" disabled>3 秒本地回放</button>
+                <button class="btn" id="stopMicBtn" type="button" disabled>停止</button>
+            </div>
+            <div class="au-status" id="micStatus" role="status" aria-live="polite">点击「开始测试麦克风」并允许浏览器权限，音频仅在本机内存中实时计算，绝不上传。</div>
+
+            <div class="au-canvas-wrap">
+                <canvas class="au-canvas" id="micCanvas" width="520" height="140" aria-label="麦克风实时频谱与波形画布"></canvas>
+            </div>
+            <div class="au-meter-track" aria-hidden="true">
+                <div class="au-meter-fill" id="micMeterFill"></div>
+            </div>
+
+            <div class="au-kpis">
+                <div class="au-kpi"><span>实时音量电平</span><strong id="micLevelPct">0%</strong></div>
+                <div class="au-kpi"><span>环境参考分贝</span><strong id="micDb">— dB</strong></div>
+                <div class="au-kpi"><span>峰值保持 (Peak)</span><strong id="micPeak">0%</strong></div>
+                <div class="au-kpi"><span>采样率 / 状态</span><strong id="micRate">—</strong></div>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>耳机左右声道与声波发生器</h2>
+            <div class="au-status" id="toneStatus" role="status" aria-live="polite">当前静音：请先将系统音量调至适中，再点击下方声道按钮。</div>
+
+            <div class="tone-grid" role="group" aria-label="耳机声道与音频测试模式">
+                <button class="tone-btn" type="button" data-tone-mode="left"><span>左声道测试</span><span class="tone-tag">L Only</span></button>
+                <button class="tone-btn" type="button" data-tone-mode="right"><span>右声道测试</span><span class="tone-tag">R Only</span></button>
+                <button class="tone-btn" type="button" data-tone-mode="center"><span>双声道立体声</span><span class="tone-tag">L + R</span></button>
+                <button class="tone-btn" type="button" data-tone-mode="phase"><span>反相接线测试</span><span class="tone-tag">180°</span></button>
+                <button class="tone-btn wide" type="button" data-tone-mode="eject"><span>手机扬声器震动清灰 / 排水声波</span><span class="tone-tag">165 Hz</span></button>
+            </div>
+
+            <div class="slider-box">
+                <div class="slider-row">
+                    <div class="slider-head">
+                        <label for="toneFreq">发声频率（低音下潜 ~ 高频听力）</label>
+                        <code id="toneFreqVal">440 Hz</code>
+                    </div>
+                    <input id="toneFreq" type="range" min="20" max="18000" step="1" value="440" />
+                    <div class="freq-presets" aria-label="常用测试频率">
+                        <button class="freq-chip" type="button" data-freq="60">60Hz 低音</button>
+                        <button class="freq-chip" type="button" data-freq="165">165Hz 排水</button>
+                        <button class="freq-chip" type="button" data-freq="440">440Hz 标准音</button>
+                        <button class="freq-chip" type="button" data-freq="1000">1kHz 基准</button>
+                        <button class="freq-chip" type="button" data-freq="8000">8kHz 齿音</button>
+                        <button class="freq-chip" type="button" data-freq="14000">14kHz 极高频</button>
+                    </div>
+                </div>
+                <div class="slider-row">
+                    <div class="slider-head">
+                        <label for="toneVol">输出音量（默认温和防炸耳）</label>
+                        <code id="toneVolVal">25%</code>
+                    </div>
+                    <input id="toneVol" type="range" min="1" max="85" step="1" value="25" />
+                </div>
+            </div>
+
+            <div class="au-controls" style="margin-bottom:0">
+                <button class="btn" id="stopToneBtn" type="button" disabled>停止发声</button>
+            </div>
+        </section>
+    </div>
+
+    <section class="seo-notes">
+        <h2>关于在线麦克风检测、分贝估算与耳机左右声道测试</h2>
+        <p>远程会议没声音、新耳机疑似左右戴反或音箱接线反相时，无需安装录音软件即可通过浏览器原生 <code>Web Audio API</code> 快速排障。左侧麦克风面板调用本机音频流绘制实时频谱与时域波形，支持切换多颗物理输入设备并通过「3 秒本地回放」试听是否存在电流底噪或爆音；右侧声道面板通过双通道合并器（<code>ChannelMergerNode</code>）精确将测试正弦波单独送入左耳（Left）或右耳（Right），并提供 180° 反相相位测试与 165Hz 脉冲排水声波。所有音频采样仅在当前标签页内存中流转，关闭即销毁。</p>
+        <h2>常见问题</h2>
+        <details><summary>已允许浏览器麦克风权限，但波形一直是平线（0%）怎么办？</summary><p>请按顺序检查三处：① 耳机线控或耳麦杆上的「物理静音开关」是否处于闭麦位置；② 在本页「音频输入设备」下拉框中是否选到了虚拟声卡或未插线的接口；③ Windows「设置 → 系统 → 声音 → 输入」或 macOS「系统设置 → 声音 → 输入」中的输入音量滑块是否被调成了 0，以及系统隐私设置是否允许当前浏览器访问麦克风。</p></details>
+        <details><summary>怎么判断耳机左右声道是否接反，或者单边偏音？</summary><p>戴好耳机后分别点击「左声道测试（L Only）」与「右声道测试（R Only）」：点击左声道时右耳应当完全无声，反之亦然。若两边同时发声，说明系统开启了「单声道音频」辅助功能（可在系统无障碍/音频设置中关闭）；若左声道按钮在右耳响起，则说明左右声道反接。</p></details>
+        <details><summary>网页显示的「环境参考分贝（dB）」能代替专业分贝仪吗？</summary><p>不能作为计量执法依据。由于不同手机与电脑麦克风的硬件灵敏度及系统自动增益（AGC）不同，网页是将数字满刻度电平（dBFS）按常见消费级麦克风曲线换算为 30~100 dB 参考区间，适合横向对比同一设备在安静房间与嘈杂环境下的相对噪音变化。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"麦克风与耳机声道测试","url":"https://tools.zktww.cn/tools/audio-tester/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免安装在线麦克风测试与耳机左右声道检测网页版：实时显示麦克风波形频谱与参考分贝，支持本地回放自检、耳机左右声道独立发声与 165Hz 排水声波。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"麦克风与耳机声道测试","item":"https://tools.zktww.cn/tools/audio-tester/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"已允许浏览器麦克风权限，但波形一直是平线（0%）怎么办？","acceptedAnswer":{"@type":"Answer","text":"请检查耳机物理静音开关、在下拉框切换正确的输入设备，并核查 Windows 或 macOS 系统声音设置中的输入音量滑块与麦克风隐私总开关。"}},{"@type":"Question","name":"怎么判断耳机左右声道是否接反，或者单边偏音？","acceptedAnswer":{"@type":"Answer","text":"分别点击左声道（L Only）和右声道（R Only），正常情况下另一侧耳罩应完全无声；若双耳同时响起，请检查系统辅助功能是否开启了单声道音频合并。"}},{"@type":"Question","name":"网页显示的「环境参考分贝（dB）」能代替专业分贝仪吗？","acceptedAnswer":{"@type":"Answer","text":"网页分贝基于数字电平（dBFS）换算为环境参考值，受麦克风硬件增益影响，适合对比同一设备的环境底噪变化，不能替代经声学校准的专业声级计。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var micSelect = document.getElementById("micSelect");
+    var startMicBtn = document.getElementById("startMicBtn");
+    var stopMicBtn = document.getElementById("stopMicBtn");
+    var loopbackBtn = document.getElementById("loopbackBtn");
+    var micStatus = document.getElementById("micStatus");
+    var canvas = document.getElementById("micCanvas");
+    var ctx2d = canvas.getContext("2d");
+    var meterFill = document.getElementById("micMeterFill");
+    var levelPctEl = document.getElementById("micLevelPct");
+    var dbEl = document.getElementById("micDb");
+    var peakEl = document.getElementById("micPeak");
+    var rateEl = document.getElementById("micRate");
+
+    var micAudioCtx = null;
+    var micStream = null;
+    var analyser = null;
+    var rafId = 0;
+    var peakPct = 0;
+    var silentFrames = 0;
+
+    function setMicStatus(msg, kind) {
+        micStatus.textContent = msg;
+        micStatus.className = "au-status" + (kind ? " " + kind : "");
+    }
+
+    function drawIdleCanvas() {
+        var w = canvas.width, h = canvas.height;
+        ctx2d.fillStyle = "#0f172a";
+        ctx2d.fillRect(0, 0, w, h);
+        ctx2d.strokeStyle = "rgba(148,163,184,0.25)";
+        ctx2d.lineWidth = 1.5;
+        ctx2d.beginPath();
+        ctx2d.moveTo(0, h / 2);
+        ctx2d.lineTo(w, h / 2);
+        ctx2d.stroke();
+    }
+
+    async function refreshMicDevices(selectedId) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+            var list = await navigator.mediaDevices.enumerateDevices();
+            var mics = list.filter(function (d) { return d.kind === "audioinput"; });
+            if (!mics.length) return;
+            micSelect.innerHTML = "";
+            mics.forEach(function (d, idx) {
+                var opt = document.createElement("option");
+                opt.value = d.deviceId;
+                opt.textContent = d.label || ((EN ? "Microphone " : "麦克风 ") + (idx + 1));
+                if (selectedId && d.deviceId === selectedId) opt.selected = true;
+                micSelect.appendChild(opt);
+            });
+            micSelect.dispatchEvent(new Event("zk:refresh"));
+        } catch (_e) { /* ignore enumerate failure */ }
+    }
+
+    function stopMic() {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        if (micStream) {
+            micStream.getTracks().forEach(function (t) { t.stop(); });
+            micStream = null;
+        }
+        if (micAudioCtx) {
+            micAudioCtx.close().catch(function () {});
+            micAudioCtx = null;
+        }
+        analyser = null;
+        startMicBtn.disabled = false;
+        stopMicBtn.disabled = true;
+        loopbackBtn.disabled = true;
+        meterFill.style.width = "0%";
+        drawIdleCanvas();
+    }
+
+    function renderMicLoop() {
+        if (!analyser) return;
+        var freqLen = analyser.frequencyBinCount;
+        var freqData = new Uint8Array(freqLen);
+        var timeData = new Uint8Array(freqLen);
+        analyser.getByteFrequencyData(freqData);
+        analyser.getByteTimeDomainData(timeData);
+
+        var sumSq = 0;
+        for (var i = 0; i < freqLen; i++) {
+            var norm = (timeData[i] - 128) / 128;
+            sumSq += norm * norm;
+        }
+        var rms = Math.sqrt(sumSq / freqLen);
+        var dbfs = rms > 0.00001 ? (20 * Math.log10(rms)) : -90;
+        var pct = Math.min(100, Math.max(0, Math.round(((dbfs + 62) / 62) * 100)));
+        var estDb = rms > 0.00003 ? Math.round(Math.min(105, Math.max(28, 94 + dbfs))) : 28;
+        if (pct > peakPct) peakPct = pct;
+
+        meterFill.style.width = pct + "%";
+        levelPctEl.textContent = pct + "%";
+        dbEl.textContent = "~" + estDb + " dB (" + dbfs.toFixed(1) + " dBFS)";
+        peakEl.textContent = peakPct + "%";
+
+        if (rms < 0.0002) {
+            silentFrames++;
+            if (silentFrames === 180) {
+                setMicStatus(
+                    EN
+                        ? "Microphone connected, but signal is near zero — check hardware mute switch or OS input volume."
+                        : "麦克风已连接但信号接近静音：请对着话筒说话，或检查耳机物理闭麦开关与系统输入音量。",
+                    ""
+                );
+            }
+        } else {
+            if (silentFrames >= 180) {
+                setMicStatus(EN ? "Microphone signal active — receiving live audio locally." : "麦克风收音正常（实时本地监测中）。", "ok");
+            }
+            silentFrames = 0;
+        }
+
+        var w = canvas.width, h = canvas.height;
+        ctx2d.fillStyle = "#0f172a";
+        ctx2d.fillRect(0, 0, w, h);
+
+        var bars = 40;
+        var step = Math.max(1, Math.floor(freqLen / (bars * 1.8)));
+        var barW = (w / bars) - 2;
+        for (var b = 0; b < bars; b++) {
+            var val = freqData[b * step] / 255;
+            var bh = Math.max(2, val * (h * 0.78));
+            ctx2d.fillStyle = val > 0.75 ? "#f59e0b" : "#38bdf8";
+            ctx2d.fillRect(b * (barW + 2) + 1, h - bh, barW, bh);
+        }
+
+        ctx2d.strokeStyle = "#34d399";
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath();
+        var slice = w / freqLen;
+        for (var t = 0; t < freqLen; t++) {
+            var y = (timeData[t] / 255) * h;
+            if (t === 0) ctx2d.moveTo(0, y); else ctx2d.lineTo(t * slice, y);
+        }
+        ctx2d.stroke();
+
+        rafId = requestAnimationFrame(renderMicLoop);
+    }
+
+    async function startMic() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setMicStatus(
+                EN ? "Browser does not support microphone capture (HTTPS or localhost required)." : "当前浏览器环境不支持麦克风采集（需使用 HTTPS 或现代浏览器）。",
+                "bad"
+            );
+            return;
+        }
+        stopMic();
+        peakPct = 0;
+        silentFrames = 0;
+        var devId = micSelect.value;
+        var constraints = {
+            audio: devId ? { deviceId: { exact: devId }, echoCancellation: false, noiseSuppression: false } : true
+        };
+        try {
+            micStream = await navigator.mediaDevices.getUserMedia(constraints);
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            micAudioCtx = new Ctx();
+            if (micAudioCtx.state === "suspended") await micAudioCtx.resume();
+            var source = micAudioCtx.createMediaStreamSource(micStream);
+            analyser = micAudioCtx.createAnalyser();
+            analyser.fftSize = 256;
+            analyser.smoothingTimeConstant = 0.78;
+            source.connect(analyser);
+
+            var track = micStream.getAudioTracks()[0];
+            var activeId = (track && track.getSettings && track.getSettings().deviceId) || devId;
+            await refreshMicDevices(activeId);
+
+            rateEl.textContent = (micAudioCtx.sampleRate || 48000) + " Hz";
+            startMicBtn.disabled = true;
+            stopMicBtn.disabled = false;
+            loopbackBtn.disabled = typeof window.MediaRecorder === "undefined";
+            setMicStatus(EN ? "Microphone active — speak to test waveform and level." : "麦克风已开启：请对着麦克风说话观察波形跳动。", "ok");
+            renderMicLoop();
+        } catch (err) {
+            var denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
+            setMicStatus(
+                denied
+                    ? (EN ? "Microphone permission denied. Allow access in the address bar and retry." : "麦克风权限被拒绝：请在浏览器地址栏左侧开启麦克风权限后重试。")
+                    : (EN ? ("Unable to access microphone: " + (err && err.message ? err.message : "No input device")) : ("无法打开麦克风：" + (err && err.message ? err.message : "未检测到可用输入设备"))),
+                "bad"
+            );
+        }
+    }
+
+    loopbackBtn.addEventListener("click", function () {
+        if (!micStream || typeof window.MediaRecorder === "undefined") return;
+        loopbackBtn.disabled = true;
+        var chunks = [];
+        var rec;
+        try {
+            rec = new MediaRecorder(micStream);
+        } catch (_e) {
+            loopbackBtn.disabled = false;
+            return;
+        }
+        setMicStatus(EN ? "Recording 3s local check clip..." : "正在录制 3 秒本地试听片段，请说话…", "ok");
+        rec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+        rec.onstop = function () {
+            var blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+            var url = URL.createObjectURL(blob);
+            var audio = new Audio(url);
+            setMicStatus(EN ? "Playing back your 3s clip locally..." : "正在本地回放刚才的 3 秒录音…", "ok");
+            audio.onended = function () {
+                URL.revokeObjectURL(url);
+                if (micStream) {
+                    loopbackBtn.disabled = false;
+                    setMicStatus(EN ? "Playback complete — microphone monitoring active." : "本地回放完成（录音缓存已销毁，继续实时监测中）。", "ok");
+                }
+            };
+            audio.play().catch(function () {
+                URL.revokeObjectURL(url);
+                if (micStream) loopbackBtn.disabled = false;
+            });
+        };
+        rec.start();
+        setTimeout(function () {
+            if (rec.state === "recording") rec.stop();
+        }, 3000);
+    });
+
+    startMicBtn.addEventListener("click", startMic);
+    stopMicBtn.addEventListener("click", function () {
+        stopMic();
+        setMicStatus(EN ? "Microphone stopped." : "已停止麦克风采集。", "");
+    });
+    micSelect.addEventListener("change", function () {
+        if (micStream) startMic();
+    });
+
+    /* ── 耳机左右声道与声波发生器 ── */
+    var toneStatus = document.getElementById("toneStatus");
+    var toneFreq = document.getElementById("toneFreq");
+    var toneFreqVal = document.getElementById("toneFreqVal");
+    var toneVol = document.getElementById("toneVol");
+    var toneVolVal = document.getElementById("toneVolVal");
+    var stopToneBtn = document.getElementById("stopToneBtn");
+    var toneBtns = document.querySelectorAll("[data-tone-mode]");
+
+    var toneCtx = null;
+    var toneOsc = null;
+    var toneMaster = null;
+    var ejectTimer = null;
+    var activeToneMode = "";
+
+    var MODE_LABELS = {
+        left: ["左声道 (Left Only)", "Left Channel Only"],
+        right: ["右声道 (Right Only)", "Right Channel Only"],
+        center: ["双声道立体声 (L+R)", "Stereo Center (L+R)"],
+        phase: ["180° 反相测试", "180° Out-of-Phase"],
+        eject: ["165Hz 扬声器震动排水", "165Hz Speaker Water Eject"]
+    };
+
+    function stopTone() {
+        clearInterval(ejectTimer);
+        ejectTimer = null;
+        if (toneOsc) {
+            try { toneOsc.stop(); toneOsc.disconnect(); } catch (_e) {}
+            toneOsc = null;
+        }
+        if (toneMaster) {
+            try { toneMaster.disconnect(); } catch (_e) {}
+            toneMaster = null;
+        }
+        activeToneMode = "";
+        stopToneBtn.disabled = true;
+        toneBtns.forEach(function (b) { b.classList.remove("active"); });
+        toneStatus.className = "au-status";
+        toneStatus.textContent = EN
+            ? "Audio output stopped."
+            : "已停止发声。";
+    }
+
+    function updateToneStatus() {
+        if (!activeToneMode) return;
+        var pair = MODE_LABELS[activeToneMode] || [activeToneMode, activeToneMode];
+        var hz = Number(toneFreq.value) || 440;
+        toneStatus.className = "au-status ok";
+        toneStatus.textContent = (EN ? "Playing: " + pair[1] : "正在发声：" + pair[0]) + " · " + hz + " Hz";
+    }
+
+    function startTone(mode) {
+        if (activeToneMode === mode) {
+            stopTone();
+            return;
+        }
+        stopTone();
+        if (mode === "eject") {
+            toneFreq.value = "165";
+            toneFreqVal.textContent = "165 Hz";
+        }
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) {
+            toneStatus.className = "au-status bad";
+            toneStatus.textContent = EN ? "Web Audio API is not available in this browser." : "当前浏览器不支持 Web Audio 音频合成。";
+            return;
+        }
+        if (!toneCtx) toneCtx = new Ctx();
+        if (toneCtx.state === "suspended") toneCtx.resume();
+
+        var osc = toneCtx.createOscillator();
+        var master = toneCtx.createGain();
+        var merger = toneCtx.createChannelMerger(2);
+        var leftGain = toneCtx.createGain();
+        var rightGain = toneCtx.createGain();
+
+        var freq = Number(toneFreq.value) || 440;
+        var vol = (Number(toneVol.value) || 25) / 100;
+        osc.type = mode === "eject" ? "sawtooth" : "sine";
+        osc.frequency.setValueAtTime(freq, toneCtx.currentTime);
+        master.gain.setValueAtTime(vol * 0.45, toneCtx.currentTime);
+
+        leftGain.gain.value = (mode === "right") ? 0 : 1;
+        rightGain.gain.value = (mode === "left") ? 0 : (mode === "phase" ? -1 : 1);
+
+        osc.connect(leftGain);
+        osc.connect(rightGain);
+        leftGain.connect(merger, 0, 0);
+        rightGain.connect(merger, 0, 1);
+        merger.connect(master);
+        master.connect(toneCtx.destination);
+        osc.start();
+
+        if (mode === "eject") {
+            var high = true;
+            ejectTimer = setInterval(function () {
+                if (!toneOsc || !toneCtx) return;
+                high = !high;
+                toneOsc.frequency.setTargetAtTime(high ? 165 : 148, toneCtx.currentTime, 0.03);
+            }, 240);
+        }
+
+        toneOsc = osc;
+        toneMaster = master;
+        activeToneMode = mode;
+        stopToneBtn.disabled = false;
+        toneBtns.forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-tone-mode") === mode);
+        });
+        updateToneStatus();
+    }
+
+    toneBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            startTone(btn.getAttribute("data-tone-mode"));
+        });
+    });
+
+    stopToneBtn.addEventListener("click", stopTone);
+
+    toneFreq.addEventListener("input", function () {
+        var hz = Number(toneFreq.value) || 440;
+        toneFreqVal.textContent = hz + " Hz";
+        if (toneOsc && toneCtx) {
+            toneOsc.frequency.setTargetAtTime(hz, toneCtx.currentTime, 0.015);
+            updateToneStatus();
+        }
+    });
+
+    document.querySelectorAll("[data-freq]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            toneFreq.value = chip.getAttribute("data-freq");
+            toneFreq.dispatchEvent(new Event("input"));
+        });
+    });
+
+    toneVol.addEventListener("input", function () {
+        var v = Number(toneVol.value) || 25;
+        toneVolVal.textContent = v + "%";
+        if (toneMaster && toneCtx) {
+            toneMaster.gain.setTargetAtTime((v / 100) * 0.45, toneCtx.currentTime, 0.02);
+        }
+    });
+
+    window.addEventListener("pagehide", function () {
+        stopMic();
+        stopTone();
+    });
+
+    drawIdleCanvas();
+    refreshMicDevices();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线鼠标测试 - 鼠标双击检测、回报率 Hz 轮询率、滚轮回滚与 CPS 连点测试 | zktool</title>
+    <meta name="description" content="免安装在线鼠标测试网页版：一站式检测鼠标左右键、中键与侧键微动双击连点故障（精确到毫秒间隔），实时测算 125Hz~8000Hz 鼠标回报率（轮询率），排查滚轮编码器反向回滚跳帧，并内置 1 秒/5 秒/10 秒 CPS 连点速度测试。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线鼠标测试 - 鼠标双击检测、回报率 Hz 轮询率、滚轮回滚与 CPS 连点测试 | zktool" />
+    <meta property="og:description" content="免安装在线鼠标测试网页版：一站式检测鼠标左右键、中键与侧键微动双击连点故障（精确到毫秒间隔），实时测算 125Hz~8000Hz 鼠标回报率（轮询率），排查滚轮编码器反向回滚跳帧，并内置 1 秒/5 秒/10 秒 CPS 连点速度测试。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/mouse-tester/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/mouse-tester/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .ms-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(10rem, 1fr)); gap:.6rem; margin-bottom:.9rem; }
+        .ms-stat { padding:.68rem .8rem; border:1px solid var(--border); border-radius:11px; background:var(--bg-soft); min-width:0; }
+        .ms-stat .k { display:block; color:var(--text-2); font-size:.76rem; margin-bottom:.22rem; }
+        .ms-stat .v { display:block; font:700 1.15rem/1.25 var(--mono); color:var(--text); overflow-wrap:anywhere; }
+        .ms-stat.bad { border-color:var(--danger-border); background:var(--danger-soft); }
+        .ms-stat.bad .v { color:var(--danger); }
+        .ms-grid { display:grid; grid-template-columns:1.25fr 1fr; gap:.9rem; }
+        .ms-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.55rem; margin-bottom:.75rem; }
+        .ms-head h2 { margin:0; }
+        .ms-zone { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:1.1rem; padding:1.1rem; border:2px dashed var(--brand-ring); border-radius:14px; background:var(--bg-soft); cursor:crosshair; user-select:none; transition:border-color .16s, background .16s; }
+        .ms-zone:hover, .ms-zone:focus-visible { border-color:var(--brand); background:color-mix(in srgb, var(--brand) 6%, var(--surface)); outline:none; }
+        .ms-svg { width:8.2rem; height:11.2rem; flex:0 0 auto; }
+        .ms-part { fill:var(--surface); stroke:var(--border-hover, #94a3b8); stroke-width:2; transition:fill .08s, stroke .08s; }
+        .ms-part.is-down { fill:var(--brand); stroke:var(--brand); }
+        .ms-part.is-fault { fill:var(--danger); stroke:var(--danger); }
+        .ms-btn-list { flex:1 1 13rem; display:grid; gap:.42rem; min-width:0; }
+        .ms-btn-row { display:flex; align-items:center; justify-content:space-between; gap:.5rem; padding:.42rem .65rem; border:1px solid var(--border); border-radius:8px; background:var(--surface); font-size:.81rem; }
+        .ms-btn-row.is-down { border-color:var(--brand); background:var(--brand-soft); }
+        .ms-btn-row.is-fault { border-color:var(--danger-border); background:var(--danger-soft); }
+        .ms-btn-row b { font-weight:650; color:var(--text); }
+        .ms-btn-row code { font:600 .8rem var(--mono); color:var(--text-2); }
+        .ms-log { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.75rem; min-height:1.9rem; }
+        .ms-pill { padding:.24rem .52rem; border:1px solid var(--border); border-radius:7px; background:var(--bg-soft); font:600 .74rem/1.2 var(--mono); color:var(--text); }
+        .ms-pill.bad { border-color:var(--danger-border); background:var(--danger-soft); color:var(--danger); }
+        .ms-side { display:grid; gap:.9rem; align-content:start; }
+        .poll-pad { padding:1rem; border:1px solid var(--border); border-radius:12px; background:var(--bg-soft); text-align:center; cursor:move; user-select:none; }
+        .poll-hero { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:.55rem; margin-bottom:.45rem; }
+        .poll-hero strong { font:760 2rem/1.1 var(--mono); color:var(--brand); }
+        .poll-hero span { font:600 .82rem var(--mono); color:var(--text-2); }
+        .poll-bars { display:flex; align-items:flex-end; gap:3px; height:2.7rem; margin-top:.6rem; padding:.3rem; border-radius:8px; background:var(--surface); border:1px solid var(--border); }
+        .poll-bar { flex:1; min-height:3px; border-radius:2px; background:var(--brand); opacity:.78; transition:height .08s; }
+        .cps-tabs { display:inline-flex; gap:.35rem; }
+        .cps-tab { padding:.32rem .62rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-soft); color:var(--text-2); font:600 .76rem/1.2 var(--mono); cursor:pointer; }
+        .cps-tab.active { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
+        .cps-box { width:100%; padding:1.15rem .8rem; border:2px solid var(--brand-ring); border-radius:12px; background:var(--brand-soft); color:var(--text); font:700 1rem/1.35 var(--font); text-align:center; cursor:pointer; user-select:none; transition:transform .05s, background .15s; }
+        .cps-box:active { transform:scale(.992); }
+        .cps-metrics { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.45rem; margin-top:.65rem; text-align:center; }
+        .cps-m { padding:.42rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-soft); }
+        .cps-m span { display:block; font-size:.72rem; color:var(--text-2); }
+        .cps-m strong { font:700 .98rem var(--mono); color:var(--text); }
+        .thresh-row { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; font-size:.8rem; color:var(--text-2); }
+        @media (max-width: 900px) {
+            .ms-grid { grid-template-columns:1fr; }
+        }
+        @media (max-width: 520px) {
+            .ms-stats { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Double-Click / Hz / CPS</p></div>
+    <h1><span class="title">在线鼠标测试</span></h1>
+    <p class="lead">在同一页面完成五键微动双击故障抓包、滚轮编码器回滚检测、125Hz~8000Hz 回报率实测与 CPS 连点测试。</p>
+
+    <div class="ms-stats" aria-live="polite">
+        <div class="ms-stat">
+            <span class="k">总点击次数</span>
+            <strong class="v" id="totalClicks">0</strong>
+        </div>
+        <div class="ms-stat" id="doubleFaultCard">
+            <span class="k">疑似微动双击故障</span>
+            <strong class="v" id="doubleFaults">0</strong>
+        </div>
+        <div class="ms-stat">
+            <span class="k">最短同键间隔</span>
+            <strong class="v" id="minInterval">—</strong>
+        </div>
+        <div class="ms-stat" id="wheelFaultCard">
+            <span class="k">滚轮上/下 (回滚跳帧)</span>
+            <strong class="v" id="wheelStats">0 / 0 (0)</strong>
+        </div>
+    </div>
+
+    <div class="ms-grid">
+        <section class="panel">
+            <div class="ms-head">
+                <h2>按键微动双击与滚轮测试</h2>
+                <div class="thresh-row">
+                    <label for="dblThreshold">双击告警阈值</label>
+                    <select id="dblThreshold">
+                        <option value="60">60 ms（严苛）</option>
+                        <option value="80" selected>80 ms（推荐）</option>
+                        <option value="100">100 ms（宽松）</option>
+                    </select>
+                    <button class="btn" id="resetMouseBtn" type="button">重置</button>
+                </div>
+            </div>
+
+            <div class="ms-zone" id="mousePad" tabindex="0" role="region" aria-label="鼠标按键与滚轮测试区，在此区域内点击左右中侧键或滚动滚轮">
+                <svg class="ms-svg" viewBox="0 0 140 190" aria-hidden="true">
+                    <path class="ms-part" d="M22 76 H118 V126 C118 158 96 180 70 180 C44 180 22 158 22 126 Z" />
+                    <path class="ms-part" id="svgBtn0" d="M70 12 C42 12 22 34 22 64 V74 H68 V12 Z" />
+                    <path class="ms-part" id="svgBtn2" d="M72 12 V74 H118 V64 C118 34 98 12 72 12 Z" />
+                    <rect class="ms-part" id="svgBtn1" x="63" y="28" width="14" height="32" rx="7" />
+                    <rect class="ms-part" id="svgBtn4" x="12" y="84" width="8" height="22" rx="4" />
+                    <rect class="ms-part" id="svgBtn3" x="12" y="110" width="8" height="22" rx="4" />
+                </svg>
+
+                <div class="ms-btn-list">
+                    <div class="ms-btn-row" id="rowBtn0"><b>左键 (Left)</b><code id="statBtn0">0 次</code></div>
+                    <div class="ms-btn-row" id="rowBtn2"><b>右键 (Right)</b><code id="statBtn2">0 次</code></div>
+                    <div class="ms-btn-row" id="rowBtn1"><b>中键 (Middle)</b><code id="statBtn1">0 次</code></div>
+                    <div class="ms-btn-row" id="rowBtn3"><b>后退侧键 (B4)</b><code id="statBtn3">0 次</code></div>
+                    <div class="ms-btn-row" id="rowBtn4"><b>前进侧键 (B5)</b><code id="statBtn4">0 次</code></div>
+                </div>
+            </div>
+            <p class="hint" style="margin-top:.6rem">请将鼠标移入虚线框内点击任意按键或滚动滚轮（框内已自动屏蔽右键菜单与中键滚屏）。</p>
+            <div class="ms-log" id="clickLog" aria-live="polite">
+                <span class="hint">每次点击的按键编号与毫秒间隔将实时显示于此。</span>
+            </div>
+        </section>
+
+        <div class="ms-side">
+            <section class="panel">
+                <div class="ms-head">
+                    <h2>鼠标回报率（Hz）实测</h2>
+                    <button class="btn" id="resetPollBtn" type="button">清零峰值</button>
+                </div>
+                <div class="poll-pad" id="pollPad">
+                    <div class="poll-hero">
+                        <strong id="pollHz">0 Hz</strong>
+                        <span id="pollMeta">峰值 0 Hz · 间隔 — ms</span>
+                    </div>
+                    <p class="hint" style="margin:0">在此框内快速连续画圈移动鼠标，测算 USB / 2.4G 真实轮询率</p>
+                    <div class="poll-bars" id="pollBars" aria-hidden="true"></div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="ms-head">
+                    <h2>CPS 连点速度测试</h2>
+                    <div class="cps-tabs" role="group" aria-label="选择连点计时秒数">
+                        <button class="cps-tab" type="button" data-cps-sec="1">1s</button>
+                        <button class="cps-tab active" type="button" data-cps-sec="5">5s</button>
+                        <button class="cps-tab" type="button" data-cps-sec="10">10s</button>
+                    </div>
+                </div>
+                <button class="cps-box" id="cpsPad" type="button">点击此处开始 5 秒 CPS 连点测试</button>
+                <div class="cps-metrics">
+                    <div class="cps-m"><span>点击次数</span><strong id="cpsClicks">0</strong></div>
+                    <div class="cps-m"><span>剩余秒数</span><strong id="cpsTime">5.0s</strong></div>
+                    <div class="cps-m"><span>连点速度</span><strong id="cpsScore">0.0 CPS</strong></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <section class="seo-notes">
+        <h2>关于鼠标微动双击故障、滚轮回滚与回报率（Hz）测试</h2>
+        <p>机械微动鼠标在使用一段时间后，最常见的两类硬件老化是「微动双击（单次点击却发出两次触发信号，导致拖拽文件中断或误关两个窗口）」以及「滚轮编码器回滚（向下滑网页时画面突然往上跳一下）」。本工具通过高精时间戳记录左右键、中键及前进/后退侧键的每次触发毫秒差，一旦发现同键间隔低于 80ms 即自动标红预警；同时追踪快速滚动过程中的反向跳帧脉冲。右侧回报率面板利用浏览器原生 <code>PointerEvent.getCoalescedEvents()</code> 读取合并帧原始采样点，即使在 60Hz 普通屏幕上也能测出电竞鼠标的 500Hz、1000Hz 乃至 4000Hz/8000Hz 轮询率。</p>
+        <h2>常见问题</h2>
+        <details><summary>测试鼠标双击时，间隔多少毫秒算微动故障？</summary><p>正常人单指连续点击两次鼠标按键的物理间隔普遍在 100~160ms 以上（即使是极限蝴蝶点/抖动点击也极少稳定低于 65ms）。如果你只是自然正常单击，却频繁测出 5~75ms 的超短二次点击，即可确认该按键微动弹片已氧化或疲劳产生双击。</p></details>
+        <details><summary>为什么我的 1000Hz 游戏鼠标测出来的回报率只有 125Hz 或偏低？</summary><p>请确认三点：① 鼠标通过蓝牙连接时，受蓝牙 BLE 协议限制回报率通常固定在 90~133Hz，需切换至有线或 2.4G 接收器才能达到 1000Hz+；② 测速时需快速连续大幅度画圈移动，慢速移动时鼠标传感器会自动降频省电；③ 建议使用 Chrome 或 Edge 浏览器以支持读取屏幕刷新率之外的原始合并指针采样点。</p></details>
+        <details><summary>滚轮往下滑时网页偶尔往上跳一下是怎么回事？</summary><p>这是机械滚轮编码器内部触片磨损或进灰导致的典型「回滚跳帧」现象。在本页测试框内连续单向快速滚动滚轮 20~30 格，若「回滚跳帧」计数大于 0，说明编码器存在反向误脉冲。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"在线鼠标测试","url":"https://tools.zktww.cn/tools/mouse-tester/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免安装在线鼠标测试网页版：检测鼠标左右中侧键微动双击故障、滚轮回滚跳帧、125Hz~8000Hz 回报率与 CPS 连点速度。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"在线鼠标测试","item":"https://tools.zktww.cn/tools/mouse-tester/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"测试鼠标双击时，间隔多少毫秒算微动故障？","acceptedAnswer":{"@type":"Answer","text":"人手正常单击两次的物理间隔通常在 100ms 以上。若正常单次点击时出现低于 80ms（尤其是 5~60ms）的二次触发，通常说明鼠标微动弹片老化产生双击故障。"}},{"@type":"Question","name":"为什么我的 1000Hz 游戏鼠标测出来的回报率只有 125Hz 或偏低？","acceptedAnswer":{"@type":"Answer","text":"蓝牙模式回报率通常上限为 125Hz 左右，需使用有线或 2.4G 无线接收器并在 Chrome/Edge 中快速连续画圈移动，才能触发鼠标满载 1000Hz+ 轮询率。"}},{"@type":"Question","name":"滚轮往下滑时网页偶尔往上跳一下是怎么回事？","acceptedAnswer":{"@type":"Answer","text":"这是滚轮编码器磨损或积灰产生的反向误脉冲（回滚故障），可在测试框内单向连续滚动观察回滚跳帧计数进行确认。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var pad = document.getElementById("mousePad");
+    var dblSelect = document.getElementById("dblThreshold");
+    var totalClicksEl = document.getElementById("totalClicks");
+    var doubleFaultsEl = document.getElementById("doubleFaults");
+    var doubleFaultCard = document.getElementById("doubleFaultCard");
+    var minIntervalEl = document.getElementById("minInterval");
+    var wheelStatsEl = document.getElementById("wheelStats");
+    var wheelFaultCard = document.getElementById("wheelFaultCard");
+    var clickLogEl = document.getElementById("clickLog");
+
+    var BTN_NAMES_ZH = ["左键", "中键", "右键", "侧键4", "侧键5"];
+    var BTN_NAMES_EN = ["Left", "Middle", "Right", "Side 4", "Side 5"];
+    var counts = [0, 0, 0, 0, 0];
+    var faults = [0, 0, 0, 0, 0];
+    var lastDown = [-1, -1, -1, -1, -1];
+    var totalClicks = 0;
+    var totalFaults = 0;
+    var minInterval = Infinity;
+    var wheelUp = 0, wheelDown = 0, wheelGlitches = 0;
+    var lastWheelDir = 0, lastWheelTime = 0, sameDirStreak = 0;
+    var logs = [];
+
+    function renderButtonRow(idx) {
+        var el = document.getElementById("statBtn" + idx);
+        if (!el) return;
+        var f = faults[idx];
+        if (EN) {
+            el.textContent = counts[idx] + (f > 0 ? (" (" + f + " fault)") : "");
+        } else {
+            el.textContent = counts[idx] + " 次" + (f > 0 ? (" (双击 " + f + ")") : "");
+        }
+    }
+
+    function updateSummary() {
+        totalClicksEl.textContent = String(totalClicks);
+        doubleFaultsEl.textContent = String(totalFaults);
+        doubleFaultCard.classList.toggle("bad", totalFaults > 0);
+        minIntervalEl.textContent = minInterval < Infinity ? (minInterval.toFixed(1) + " ms") : "—";
+        wheelStatsEl.textContent = wheelUp + " / " + wheelDown + " (" + wheelGlitches + ")";
+        wheelFaultCard.classList.toggle("bad", wheelGlitches > 0);
+        for (var i = 0; i < 5; i++) renderButtonRow(i);
+    }
+
+    function renderLogs() {
+        if (!logs.length) {
+            clickLogEl.innerHTML = "";
+            var h = document.createElement("span");
+            h.className = "hint";
+            h.textContent = EN
+                ? "Button presses and same-button intervals (ms) appear here live."
+                : "每次点击的按键编号与毫秒间隔将实时显示于此。";
+            clickLogEl.appendChild(h);
+            return;
+        }
+        clickLogEl.innerHTML = "";
+        logs.forEach(function (item) {
+            var s = document.createElement("span");
+            s.className = "ms-pill" + (item.fault ? " bad" : "");
+            var name = (EN ? BTN_NAMES_EN : BTN_NAMES_ZH)[item.btn] || ("B" + item.btn);
+            s.textContent = name + (item.delta !== null ? (" " + item.delta.toFixed(1) + "ms") : "");
+            clickLogEl.appendChild(s);
+        });
+    }
+
+    function handleButtonDown(btnIdx, ts) {
+        var b = (btnIdx >= 0 && btnIdx <= 4) ? btnIdx : 0;
+        var now = (typeof ts === "number" && ts > 0) ? ts : performance.now();
+        var threshold = Number(dblSelect.value) || 80;
+        var delta = null;
+        var isFault = false;
+
+        if (lastDown[b] > 0) {
+            delta = Math.max(0, now - lastDown[b]);
+            if (delta > 0 && delta < minInterval) minInterval = delta;
+            if (delta > 0 && delta < threshold) {
+                isFault = true;
+                faults[b]++;
+                totalFaults++;
+            }
+        }
+        lastDown[b] = now;
+        counts[b]++;
+        totalClicks++;
+
+        var svgPart = document.getElementById("svgBtn" + b);
+        var rowPart = document.getElementById("rowBtn" + b);
+        if (svgPart) {
+            svgPart.classList.add("is-down");
+            if (isFault) svgPart.classList.add("is-fault");
+        }
+        if (rowPart) {
+            rowPart.classList.add("is-down");
+            if (isFault) rowPart.classList.add("is-fault");
+        }
+
+        logs.unshift({ btn: b, delta: delta, fault: isFault });
+        if (logs.length > 14) logs.pop();
+        updateSummary();
+        renderLogs();
+    }
+
+    function handleButtonUp(btnIdx) {
+        var b = (btnIdx >= 0 && btnIdx <= 4) ? btnIdx : 0;
+        var svgPart = document.getElementById("svgBtn" + b);
+        var rowPart = document.getElementById("rowBtn" + b);
+        if (svgPart) svgPart.classList.remove("is-down");
+        if (rowPart) rowPart.classList.remove("is-down");
+    }
+
+    pad.addEventListener("mousedown", function (e) {
+        e.preventDefault();
+        pad.focus();
+        handleButtonDown(e.button, e.timeStamp);
+    });
+    window.addEventListener("mouseup", function (e) {
+        handleButtonUp(e.button);
+    });
+    pad.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    pad.addEventListener("auxclick", function (e) { e.preventDefault(); });
+
+    pad.addEventListener("wheel", function (e) {
+        e.preventDefault();
+        if (!e.deltaY) return;
+        var dir = e.deltaY < 0 ? 1 : -1;
+        var now = (typeof e.timeStamp === "number" && e.timeStamp > 0) ? e.timeStamp : performance.now();
+        if (dir === 1) wheelUp++; else wheelDown++;
+        if (lastWheelDir !== 0 && (now - lastWheelTime) < 130) {
+            if (dir === lastWheelDir) {
+                sameDirStreak++;
+            } else if (sameDirStreak >= 3) {
+                wheelGlitches++;
+                sameDirStreak = 0;
+            } else {
+                sameDirStreak = 1;
+            }
+        } else {
+            sameDirStreak = 1;
+        }
+        lastWheelDir = dir;
+        lastWheelTime = now;
+        updateSummary();
+    }, { passive: false });
+
+    document.getElementById("resetMouseBtn").addEventListener("click", function () {
+        counts = [0, 0, 0, 0, 0];
+        faults = [0, 0, 0, 0, 0];
+        lastDown = [-1, -1, -1, -1, -1];
+        totalClicks = 0;
+        totalFaults = 0;
+        minInterval = Infinity;
+        wheelUp = 0; wheelDown = 0; wheelGlitches = 0;
+        lastWheelDir = 0; sameDirStreak = 0;
+        logs = [];
+        for (var i = 0; i < 5; i++) {
+            var s = document.getElementById("svgBtn" + i);
+            var r = document.getElementById("rowBtn" + i);
+            if (s) s.classList.remove("is-down", "is-fault");
+            if (r) r.classList.remove("is-down", "is-fault");
+        }
+        updateSummary();
+        renderLogs();
+    });
+
+    /* ── 回报率（Polling Rate Hz）实测 ── */
+    var pollPad = document.getElementById("pollPad");
+    var pollHzEl = document.getElementById("pollHz");
+    var pollMetaEl = document.getElementById("pollMeta");
+    var pollBarsEl = document.getElementById("pollBars");
+    var BAR_COUNT = 24;
+    var barEls = [];
+    for (var bi = 0; bi < BAR_COUNT; bi++) {
+        var bEl = document.createElement("i");
+        bEl.className = "poll-bar";
+        bEl.style.height = "4px";
+        pollBarsEl.appendChild(bEl);
+        barEls.push(bEl);
+    }
+    var pollSamples = [];
+    var pollPeak = 0;
+    var barHistory = new Array(BAR_COUNT).fill(0);
+
+    function renderPollMeta(hz, avgMs) {
+        pollHzEl.textContent = hz + " Hz";
+        var msTxt = avgMs > 0 ? avgMs.toFixed(2) : "—";
+        pollMetaEl.textContent = EN
+            ? ("Peak " + pollPeak + " Hz · Interval " + msTxt + " ms")
+            : ("峰值 " + pollPeak + " Hz · 间隔 " + msTxt + " ms");
+    }
+
+    pollPad.addEventListener("pointermove", function (e) {
+        var events = (typeof e.getCoalescedEvents === "function") ? e.getCoalescedEvents() : [e];
+        if (!events.length) events = [e];
+        for (var i = 0; i < events.length; i++) {
+            var ts = events[i].timeStamp || performance.now();
+            pollSamples.push(ts);
+        }
+        var latest = pollSamples[pollSamples.length - 1];
+        while (pollSamples.length > 1 && (latest - pollSamples[0]) > 260) {
+            pollSamples.shift();
+        }
+        if (pollSamples.length >= 4) {
+            var span = latest - pollSamples[0];
+            if (span >= 40) {
+                var intervals = pollSamples.length - 1;
+                var hz = Math.round((intervals / span) * 1000);
+                var avgMs = span / intervals;
+                if (hz > 0 && hz <= 10000) {
+                    if (hz > pollPeak) pollPeak = hz;
+                    renderPollMeta(hz, avgMs);
+                    barHistory.push(hz);
+                    barHistory.shift();
+                    var scaleMax = Math.max(1000, pollPeak);
+                    for (var k = 0; k < BAR_COUNT; k++) {
+                        var pct = Math.min(100, Math.round((barHistory[k] / scaleMax) * 100));
+                        barEls[k].style.height = Math.max(4, Math.round(pct * 0.34)) + "px";
+                    }
+                }
+            }
+        }
+    });
+
+    document.getElementById("resetPollBtn").addEventListener("click", function () {
+        pollSamples = [];
+        pollPeak = 0;
+        barHistory.fill(0);
+        barEls.forEach(function (el) { el.style.height = "4px"; });
+        renderPollMeta(0, 0);
+    });
+
+    /* ── CPS 连点速度测试 ── */
+    var cpsPad = document.getElementById("cpsPad");
+    var cpsClicksEl = document.getElementById("cpsClicks");
+    var cpsTimeEl = document.getElementById("cpsTime");
+    var cpsScoreEl = document.getElementById("cpsScore");
+    var cpsDuration = 5;
+    var cpsState = "idle";
+    var cpsCount = 0;
+    var cpsStart = 0;
+    var cpsTimer = null;
+    var cpsCooldownUntil = 0;
+
+    function cpsPrompt() {
+        return EN
+            ? ("Click here to start " + cpsDuration + "s CPS test")
+            : ("点击此处开始 " + cpsDuration + " 秒 CPS 连点测试");
+    }
+
+    function resetCps() {
+        clearInterval(cpsTimer);
+        cpsTimer = null;
+        cpsState = "idle";
+        cpsCount = 0;
+        cpsClicksEl.textContent = "0";
+        cpsTimeEl.textContent = cpsDuration.toFixed(1) + "s";
+        cpsScoreEl.textContent = "0.0 CPS";
+        cpsPad.textContent = cpsPrompt();
+    }
+
+    function finishCps() {
+        clearInterval(cpsTimer);
+        cpsTimer = null;
+        cpsState = "done";
+        cpsCooldownUntil = performance.now() + 650;
+        var score = cpsCount / cpsDuration;
+        cpsTimeEl.textContent = "0.0s";
+        cpsScoreEl.textContent = score.toFixed(2) + " CPS";
+        cpsPad.textContent = EN
+            ? ("Done: " + score.toFixed(2) + " CPS (" + cpsCount + " clicks) · Click to retry")
+            : ("测试结束：" + score.toFixed(2) + " CPS（共 " + cpsCount + " 次）· 点击重测");
+    }
+
+    cpsPad.addEventListener("pointerdown", function (e) {
+        if (e.button && e.button !== 0) return;
+        e.preventDefault();
+        var now = performance.now();
+        if (cpsState === "done") {
+            if (now < cpsCooldownUntil) return;
+            resetCps();
+            return;
+        }
+        if (cpsState === "idle") {
+            cpsState = "running";
+            cpsCount = 0;
+            cpsStart = now;
+            cpsTimer = setInterval(function () {
+                var elapsed = (performance.now() - cpsStart) / 1000;
+                var left = Math.max(0, cpsDuration - elapsed);
+                cpsTimeEl.textContent = left.toFixed(1) + "s";
+                if (elapsed > 0.05) {
+                    cpsScoreEl.textContent = (cpsCount / Math.min(cpsDuration, elapsed)).toFixed(1) + " CPS";
+                }
+                if (left <= 0) finishCps();
+            }, 50);
+        }
+        cpsCount++;
+        cpsClicksEl.textContent = String(cpsCount);
+        cpsPad.textContent = EN ? ("Keep clicking! (" + cpsCount + ")") : ("继续连点！（" + cpsCount + "）");
+    });
+
+    document.querySelectorAll("[data-cps-sec]").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+            cpsDuration = Number(tab.getAttribute("data-cps-sec")) || 5;
+            document.querySelectorAll("[data-cps-sec]").forEach(function (t) {
+                t.classList.toggle("active", t === tab);
+            });
+            resetCps();
+        });
+    });
+
+    updateSummary();
+    renderLogs();
+    renderPollMeta(0, 0);
+    resetCps();
+})();
+</script>
+</body>
+</html>

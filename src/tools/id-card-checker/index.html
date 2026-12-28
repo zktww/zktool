@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>身份证校验码计算器与计算公式：在线用前 17 位算第 18 位（末位 X） | zktool</title>
-    <meta name="description" content="输入身份证号码前 17 位，按 GB 11643-1999 计算第 18 位校验码，或输入完整号码核对末位。用示例逐位查看权重、加权和与模 11 余数，了解为什么余数为 2 时写 X，以及校验失败该核对哪些数字。号码仅在浏览器本地计算。" />
+    <title>身份证校验码计算器与号码含义：前17位算第18位（末位X）及公式 | zktool</title>
+    <meta name="description" content="输入身份证号码前 17 位按 GB 11643-1999 公式计算第 18 位校验码（末位 X），或输入完整 18 位核对真伪一致性；同步拆解身份证号码每一位的含义（前 6 位省市地址码、8 位出生日期公历合法性、3 位顺序码奇偶性别与模 11 余数对照表），全程浏览器本地计算。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="身份证校验码计算器与计算公式：在线用前 17 位算第 18 位（末位 X） | zktool" />
-    <meta property="og:description" content="输入身份证号码前 17 位，按 GB 11643-1999 计算第 18 位校验码，或输入完整号码核对末位。用示例逐位查看权重、加权和与模 11 余数，了解为什么余数为 2 时写 X，以及校验失败该核对哪些数字。号码仅在浏览器本地计算。" />
+    <meta property="og:title" content="身份证校验码计算器与号码含义：前17位算第18位（末位X）及公式 | zktool" />
+    <meta property="og:description" content="输入身份证号码前 17 位按 GB 11643-1999 公式计算第 18 位校验码（末位 X），或输入完整 18 位核对真伪一致性；同步拆解身份证号码每一位的含义（前 6 位省市地址码、8 位出生日期公历合法性、3 位顺序码奇偶性别与模 11 余数对照表），全程浏览器本地计算。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/id-card-checker/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/id-card-checker/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -17,9 +17,9 @@
     <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
     <link rel="stylesheet" href="../../assets/tool-page.css" />
-    <script src="../../assets/analytics.js"></script>
+    <script defer src="../../assets/analytics.js"></script>
     <script src="../../assets/theme.js"></script>
-    <script src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
     <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
     <script defer src="../../assets/palette.js"></script>
     <script defer src="../../assets/toolkit.js"></script>
@@ -39,6 +39,14 @@
         .details strong { color:var(--brand); font-size:1.5rem; }
         .details code { flex:1; min-width:12rem; overflow-wrap:anywhere; color:var(--text); font:600 .9rem var(--mono); }
         .btn.small { padding:.35rem .6rem; font-size:.78rem; }
+        .struct-panel { margin-top:1rem; }
+        .seg-grid { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:.6rem; margin-top:.65rem; }
+        .seg-card { padding:.68rem .78rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); min-width:0; }
+        .seg-card.warn { border-color:var(--danger-border); background:var(--danger-soft); }
+        .seg-pos { display:block; font-size:.74rem; font-weight:650; color:var(--text-2); margin-bottom:.2rem; }
+        .seg-digits { display:block; font:700 1.08rem/1.25 var(--mono); color:var(--brand); letter-spacing:.03em; margin-bottom:.25rem; overflow-wrap:anywhere; }
+        .seg-card.warn .seg-digits { color:var(--danger); }
+        .seg-desc { display:block; font-size:.79rem; line-height:1.45; color:var(--text); overflow-wrap:anywhere; }
         .formula-panel { margin-top:1rem; }
         .formula-steps { margin:.25rem 0 .9rem; padding-left:1.2rem; color:var(--text-2); font-size:.86rem; line-height:1.75; }
         .formula-steps li + li { margin-top:.25rem; }
@@ -56,6 +64,12 @@
         .step-table td.dim { color:var(--text-3); }
         .step-table td.hit { background:color-mix(in srgb, var(--brand) 16%, var(--surface)); color:var(--brand); font-weight:700; }
         .sub-label { margin:.95rem 0 .35rem; color:var(--text-2); font-size:.83rem; font-weight:650; }
+        @media (max-width: 860px) {
+            .seg-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 480px) {
+            .seg-grid { grid-template-columns:1fr; }
+        }
     </style>
 </head>
 <body data-zk-manual>
@@ -63,7 +77,7 @@
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">GB 11643-1999</p></div>
     <h1><span class="title">身份证校验码计算器</span></h1>
-    <p class="lead">输入前 17 位算出第 18 位，或输入完整号码核对末位。只想了解 X 怎么算？直接试用示例，无需输入真实号码。</p>
+    <p class="lead">输入前 17 位算出第 18 位，或输入完整 18 位核对末位并拆解每一位数字含义。可直接试用示例，无需输入真实号码。</p>
     <div class="tool-grid">
         <section class="panel">
             <h2>输入身份证号码</h2>
@@ -101,6 +115,32 @@
             </nav>
         </section>
     </div>
+    <section class="panel struct-panel" id="structurePanel">
+        <h2>18 位身份证号码结构与每位数字含义</h2>
+        <p class="hint" style="margin:0">依据 GB 11643-1999 标准，18 位公民身份号码由「6 位地址码 + 8 位出生日期码 + 3 位顺序码 + 1 位校验码」四段组成：</p>
+        <div class="seg-grid" aria-live="polite">
+            <div class="seg-card" id="segAddrCard">
+                <span class="seg-pos">第 1~6 位 · 地址码</span>
+                <code class="seg-digits" id="segAddrCode">——————</code>
+                <span class="seg-desc" id="segAddrDesc">首次申领常住户口所在省/市/区县行政区划代码</span>
+            </div>
+            <div class="seg-card" id="segBirthCard">
+                <span class="seg-pos">第 7~14 位 · 出生日期码</span>
+                <code class="seg-digits" id="segBirthCode">————————</code>
+                <span class="seg-desc" id="segBirthDesc">按公历 YYYYMMDD 编码的四位年份、月份与日期</span>
+            </div>
+            <div class="seg-card" id="segOrderCard">
+                <span class="seg-pos">第 15~17 位 · 顺序码与性别</span>
+                <code class="seg-digits" id="segOrderCode">———</code>
+                <span class="seg-desc" id="segOrderDesc">同地区同年同月同日编号；第 17 位奇数为男、偶数为女</span>
+            </div>
+            <div class="seg-card" id="segCheckCard">
+                <span class="seg-pos">第 18 位 · MOD 11-2 校验码</span>
+                <code class="seg-digits" id="segCheckCode">—</code>
+                <span class="seg-desc" id="segCheckDesc">由前 17 位加权模 11 计算得出（0~9 或罗马数字 X）</span>
+            </div>
+        </div>
+    </section>
     <section class="panel formula-panel">
         <h2>校验码计算公式与步骤（GB 11643-1999）</h2>
         <ol class="formula-steps">
@@ -131,15 +171,16 @@
         </div>
     </section>
     <section class="seo-notes">
-        <h2>身份证校验码能验证什么？</h2>
-        <p>末位只用来检查号码内部是否一致。即使校验通过，也不能证明出生日期有效、地址码存在、证件已经签发或持有人身份属实。测试表单时，可以用上面的同一组示例分别检查计算、通过和不匹配三种情况。</p>
+        <h2>身份证 18 位号码的含义与校验码作用</h2>
+        <p>按照国家标准 GB 11643-1999《公民身份号码》，18 位号码是一组终身不变的特征组合码：<strong>前 6 位地址码</strong>表示公民首次申领常住户口所在县（市、旗、区）的行政区划代码（后续跨省迁户口也不会改变身份证号）；<strong>第 7~14 位出生日期码</strong>采用 8 位公历年月日（YYYYMMDD）；<strong>第 15~17 位顺序码</strong>用于区分同一地址码下同年同月同日出生的人，其中<strong>第 17 位奇数分配给男性、偶数分配给女性</strong>；<strong>第 18 位校验码</strong>按 ISO 7064:1983.MOD 11-2 公式算出，用来拦截录入时的单数字抄错或相邻两位数字对调。请注意：校验通过仅代表号码满足数学格式，不能证明证件真实签发或持有人身份属实。</p>
         <h2>常见问题</h2>
+        <details><summary>身份证 18 位号码每一位数字分别代表什么含义？</summary><p>第 1~2 位为省级（省/自治区/直辖市）代码，第 3~4 位为地级市（盟/州）代码，第 5~6 位为县区级代码；第 7~10 位为出生年份，第 11~12 位为出生月份，第 13~14 位为出生日；第 15~17 位为同日出生顺序号（第 17 位奇男偶女）；第 18 位为模 11 校验码（0~9 或 X）。</p></details>
         <details><summary>身份证最后一位为什么是 X？小写 x 可以吗？</summary><p>第 18 位只有一个字符的位置。加权和除以 11 余 2 时，校验值是 10，用罗马数字 X 表示。本页接受小写 x，输出统一使用大写 X。</p></details>
         <details><summary>校验失败，改掉最后一位就行吗？</summary><p>不一定。工具按你输入的前 17 位计算，不能定位哪一位抄错。请先对照原件检查前 6 位地址码、中间 8 位出生日期和后 3 位顺序码，再核对末位。</p></details>
         <details><summary>为什么从表格复制的号码总是校验失败？</summary><p>长号码按数值保存时，末几位可能已被舍入。请把目标列设为文本，再从原始记录重新导入。事后只改显示格式无法恢复丢失的数字。</p></details>
         <details><summary>可以直接校验 15 位旧号码吗？</summary><p>不可以。旧号码没有这位校验码，出生年份也只有两位。请核对完整年份及现用号码，本页不会推断世纪或自动补位。</p></details>
     </section>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"身份证最后一位为什么是 X？小写 x 可以吗？","acceptedAnswer":{"@type":"Answer","text":"第 18 位只有一个字符的位置。加权和除以 11 余 2 时，校验值是 10，用罗马数字 X 表示。本页接受小写 x，输出统一使用大写 X。"}},{"@type":"Question","name":"校验失败，改掉最后一位就行吗？","acceptedAnswer":{"@type":"Answer","text":"不一定。工具按你输入的前 17 位计算，不能定位哪一位抄错。请先对照原件检查前 6 位地址码、中间 8 位出生日期和后 3 位顺序码，再核对末位。"}},{"@type":"Question","name":"为什么从表格复制的号码总是校验失败？","acceptedAnswer":{"@type":"Answer","text":"长号码按数值保存时，末几位可能已被舍入。请把目标列设为文本，再从原始记录重新导入。事后只改显示格式无法恢复丢失的数字。"}},{"@type":"Question","name":"可以直接校验 15 位旧号码吗？","acceptedAnswer":{"@type":"Answer","text":"不可以。旧号码没有这位校验码，出生年份也只有两位。请核对完整年份及现用号码，本页不会推断世纪或自动补位。"}}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"身份证校验码计算器","url":"https://tools.zktww.cn/tools/id-card-checker/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"在线按 GB 11643-1999 公式由前 17 位计算身份证第 18 位校验码（末位 X），并逐段拆解前 6 位省市地址码、8 位出生日期、顺序码奇偶性别与模 11 计算步骤。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"身份证 18 位号码每一位数字分别代表什么含义？","acceptedAnswer":{"@type":"Answer","text":"第 1~2 位为省级代码，第 3~4 位为地市代码，第 5~6 位为区县代码；第 7~14 位为 YYYYMMDD 公历出生年月日；第 15~17 位为顺序码（第 17 位奇数代表男性、偶数代表女性）；第 18 位为 MOD 11-2 校验码（0~9 或罗马数字 X）。"}},{"@type":"Question","name":"身份证最后一位为什么是 X？小写 x 可以吗？","acceptedAnswer":{"@type":"Answer","text":"第 18 位只有一个字符的位置。加权和除以 11 余 2 时，校验值是 10，用罗马数字 X 表示。本页接受小写 x，输出统一使用大写 X。"}},{"@type":"Question","name":"校验失败，改掉最后一位就行吗？","acceptedAnswer":{"@type":"Answer","text":"不一定。工具按你输入的前 17 位计算，不能定位哪一位抄错。请先对照原件检查前 6 位地址码、中间 8 位出生日期和后 3 位顺序码，再核对末位。"}},{"@type":"Question","name":"为什么从表格复制的号码总是校验失败？","acceptedAnswer":{"@type":"Answer","text":"长号码按数值保存时，末几位可能已被舍入。请把目标列设为文本，再从原始记录重新导入。事后只改显示格式无法恢复丢失的数字。"}},{"@type":"Question","name":"可以直接校验 15 位旧号码吗？","acceptedAnswer":{"@type":"Answer","text":"不可以。旧号码没有这位校验码，出生年份也只有两位。请核对完整年份及现用号码，本页不会推断世纪或自动补位。"}}]}]}</script>
 </main>
 <script>
 (function () {
@@ -159,11 +200,114 @@
     var mapCells = document.querySelectorAll("#mapRow td");
     var weights = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2];
     var mapping = ["1", "0", "X", "9", "8", "7", "6", "5", "4", "3", "2"];
+
+    var PROVINCES = {
+        "11": ["北京市", "Beijing"], "12": ["天津市", "Tianjin"], "13": ["河北省", "Hebei"],
+        "14": ["山西省", "Shanxi"], "15": ["内蒙古自治区", "Inner Mongolia"],
+        "21": ["辽宁省", "Liaoning"], "22": ["吉林省", "Jilin"], "23": ["黑龙江省", "Heilongjiang"],
+        "31": ["上海市", "Shanghai"], "32": ["江苏省", "Jiangsu"], "33": ["浙江省", "Zhejiang"],
+        "34": ["安徽省", "Anhui"], "35": ["福建省", "Fujian"], "36": ["江西省", "Jiangxi"], "37": ["山东省", "Shandong"],
+        "41": ["河南省", "Henan"], "42": ["湖北省", "Hubei"], "43": ["湖南省", "Hunan"],
+        "44": ["广东省", "Guangdong"], "45": ["广西壮族自治区", "Guangxi"], "46": ["海南省", "Hainan"],
+        "50": ["重庆市", "Chongqing"], "51": ["四川省", "Sichuan"], "52": ["贵州省", "Guizhou"],
+        "53": ["云南省", "Yunnan"], "54": ["西藏自治区", "Tibet"],
+        "61": ["陕西省", "Shaanxi"], "62": ["甘肃省", "Gansu"], "63": ["青海省", "Qinghai"],
+        "64": ["宁夏回族自治区", "Ningxia"], "65": ["新疆维吾尔自治区", "Xinjiang"],
+        "71": ["台湾地区", "Taiwan"], "81": ["香港特别行政区", "Hong Kong"],
+        "82": ["澳门特别行政区", "Macao"], "83": ["台湾居民居住证", "Taiwan Resident Permit"]
+    };
+
     var defaultSummary = EN
         ? "Enter the first 17 digits or a full 18-character ID (or click an example above) to expand every digit×weight product and modulo-11 step."
         : "输入前 17 位或完整 18 位号码（也可点击上方示例按钮），即可在此展开逐位加权乘积与求和过程。";
 
     function normalize(value) { return String(value || "").replace(/[\s-]/g, "").toUpperCase(); }
+
+    function resetStructure() {
+        document.getElementById("segAddrCard").className = "seg-card";
+        document.getElementById("segBirthCard").className = "seg-card";
+        document.getElementById("segCheckCard").className = "seg-card";
+        document.getElementById("segAddrCode").textContent = "——————";
+        document.getElementById("segBirthCode").textContent = "————————";
+        document.getElementById("segOrderCode").textContent = "———";
+        document.getElementById("segCheckCode").textContent = "—";
+        document.getElementById("segAddrDesc").textContent = EN
+            ? "6-digit province/city/county division code at initial registration"
+            : "首次申领常住户口所在省/市/区县行政区划代码";
+        document.getElementById("segBirthDesc").textContent = EN
+            ? "8-digit Gregorian birth date formatted as YYYYMMDD"
+            : "按公历 YYYYMMDD 编码的四位年份、月份与日期";
+        document.getElementById("segOrderDesc").textContent = EN
+            ? "Same-day sequence; 17th digit odd = Male, even = Female"
+            : "同地区同年同月同日编号；第 17 位奇数为男、偶数为女";
+        document.getElementById("segCheckDesc").textContent = EN
+            ? "ISO 7064 MOD 11-2 check character (0–9 or Roman X)"
+            : "由前 17 位加权模 11 计算得出（0~9 或罗马数字 X）";
+    }
+
+    function renderStructure(first17, expected, rawValue) {
+        var addr = first17.slice(0, 6);
+        var birth = first17.slice(6, 14);
+        var order = first17.slice(14, 17);
+        var prov = PROVINCES[addr.slice(0, 2)];
+
+        var addrCard = document.getElementById("segAddrCard");
+        document.getElementById("segAddrCode").textContent = addr;
+        if (prov) {
+            addrCard.className = "seg-card";
+            document.getElementById("segAddrDesc").textContent = EN
+                ? (prov[1] + " (Province code " + addr.slice(0, 2) + ", division " + addr + ")")
+                : (prov[0] + "（省级码 " + addr.slice(0, 2) + "，区县行政码 " + addr + "）");
+        } else {
+            addrCard.className = "seg-card warn";
+            document.getElementById("segAddrDesc").textContent = EN
+                ? ("Unrecognized 2-digit province prefix (" + addr.slice(0, 2) + ")")
+                : ("未匹配到已知省级行政区前缀（" + addr.slice(0, 2) + "）");
+        }
+
+        var y = Number(birth.slice(0, 4));
+        var m = Number(birth.slice(4, 6));
+        var d = Number(birth.slice(6, 8));
+        var dt = new Date(Date.UTC(y, m - 1, d));
+        var validDate = y >= 1900 && y <= 2100 && dt.getUTCFullYear() === y && (dt.getUTCMonth() + 1) === m && dt.getUTCDate() === d;
+        var birthCard = document.getElementById("segBirthCard");
+        document.getElementById("segBirthCode").textContent = birth;
+        if (validDate) {
+            birthCard.className = "seg-card";
+            var isoDate = birth.slice(0, 4) + "-" + birth.slice(4, 6) + "-" + birth.slice(6, 8);
+            document.getElementById("segBirthDesc").textContent = EN
+                ? (isoDate + " (valid Gregorian calendar date)")
+                : (isoDate + "（公历出生日期格式有效）");
+        } else {
+            birthCard.className = "seg-card warn";
+            document.getElementById("segBirthDesc").textContent = EN
+                ? "Invalid Gregorian calendar date (check year/month/day)"
+                : "非有效公历日期（请核对年份、月份或闰年天数）";
+        }
+
+        var gDigit = Number(order.charAt(2));
+        var isMale = (gDigit % 2) === 1;
+        document.getElementById("segOrderCode").textContent = order;
+        document.getElementById("segOrderDesc").textContent = EN
+            ? ("17th digit " + gDigit + " (" + (isMale ? "odd → Male" : "even → Female") + ")")
+            : ("第 17 位为 " + gDigit + "（" + (isMale ? "奇数 → 男性" : "偶数 → 女性") + "）");
+
+        var checkCard = document.getElementById("segCheckCard");
+        if (rawValue.length === 18 && rawValue.charAt(17) !== expected) {
+            checkCard.className = "seg-card warn";
+            document.getElementById("segCheckCode").textContent = rawValue.charAt(17) + " ≠ " + expected;
+            document.getElementById("segCheckDesc").textContent = EN
+                ? ("Input has " + rawValue.charAt(17) + ", expected MOD 11-2 check " + expected)
+                : ("当前输入末位为 " + rawValue.charAt(17) + "，按前 17 位应为 " + expected);
+        } else {
+            checkCard.className = "seg-card";
+            document.getElementById("segCheckCode").textContent = expected;
+            document.getElementById("segCheckDesc").textContent = EN
+                ? (rawValue.length === 18 ? "Matches MOD 11-2 checksum" : "Calculated 18th check character")
+                : (rawValue.length === 18 ? "与前 17 位 MOD 11-2 校验一致" : "按前 17 位推算出的第 18 位校验码");
+        }
+    }
+
     function resetSteps() {
         for (var i = 0; i < 17; i++) {
             digitCells[i].textContent = "-";
@@ -177,6 +321,7 @@
         }
         calcSummary.className = "calc-summary";
         calcSummary.textContent = defaultSummary;
+        resetStructure();
     }
     function compute(first17) {
         var sum = 0;
@@ -224,6 +369,7 @@
         var expected = compute(first17);
         var standard = first17 + expected;
         renderSteps(first17);
+        renderStructure(first17, expected, value);
         digit.textContent = expected;
         full.textContent = standard;
         details.hidden = false;

@@ -60,7 +60,7 @@
         "https://qc.zktww.cn/": ["QR Code Generator", "Generate QR codes for links, text, and sharing in a separate service.", "External"],
         "tools/css-length-unit/": ["CSS Length Unit Explorer", "Compare px, rem, vw, and other CSS length units with adjustable visual examples.", "CSS"],
         "tools/drag-and-drop-playground/": ["HTML Drag and Drop Playground", "Test native HTML drag and drop, list sorting, file drops, and live event logs.", "DnD"],
-        "tools/id-card-checker/": ["Chinese ID Checksum Calculator", "Enter 17 digits of a Chinese resident ID to calculate the last digit or X, or check all 18 characters. Follow the GB 11643-1999 calculation locally.", "Identity"],
+        "tools/id-card-checker/": ["Chinese ID Checksum Calculator", "Calculate or verify the 18th check digit (0–9 or X) of a Chinese resident ID under GB 11643-1999, and inspect the 6-digit region, birth date, and gender.", "Identity"],
         "tools/us-address-generator/": ["US Tax-Free Address Generator", "Generate real street addresses across the 5 US tax-free states and all 50 states with matched ZIP codes, area-code phone numbers, and batch export.", "Address"],
         "tools/credit-code-checker/": ["China Unified Social Credit Code Validator", "Calculate or verify 18-character Chinese Unified Social Credit Codes (GB 32100-2015 MOD 31 + GB 11714) with step-by-step weights and test generation.", "Identity"],
         "tools/mojibake-fixer/": ["Mojibake Fixer & Encoding Recovery", "Automatically recover garbled text across UTF-8, GBK, Windows-1252/Latin1, and Big5 single or double encoding mismatches locally in your browser.", "Encoding"],
@@ -68,7 +68,12 @@
         "tools/ipv6-calculator/": ["IPv6 Subnet Calculator & Converter", "Compress and expand RFC 5952 IPv6 addresses with 128-bit BigInt precision, compute prefix ranges, /64 subnet counts, ip6.arpa PTR names, and subnet splits.", "IPv6"],
         "tools/http-header-analyzer/": ["HTTP Header & Security Policy Analyzer", "Parse raw HTTP request and response headers locally to audit Cache-Control directives, Set-Cookie attributes, CORS conflicts, HSTS, and CSP security rules.", "HTTP"],
         "tools/ua-parser/": ["User-Agent Parser & Generator", "Parse User-Agent strings or load Chrome, WeChat WebView and Googlebot examples. Compare reduced UA tokens with Client Hints from your current browser.", "UA"],
-        "tools/dns-lookup/": ["DNS over HTTPS Lookup & SPF/DMARC Inspector", "Query A, AAAA, CNAME, MX, TXT, NS, and CAA records directly from your browser via Cloudflare and Google DoH, and validate SPF or DMARC policies offline.", "DNS"]
+        "tools/dns-lookup/": ["DNS over HTTPS Lookup & SPF/DMARC Inspector", "Query A, AAAA, CNAME, MX, TXT, NS, and CAA records directly from your browser via Cloudflare and Google DoH, and validate SPF or DMARC policies offline.", "DNS"],
+        "tools/keyboard-tester/": ["Online Keyboard Tester", "Test mechanical and laptop keyboards in your browser across 104, TKL, 75%, and Mac layouts with live NKRO rollover peak and <80ms key-chatter detection.", "Keyboard"],
+        "tools/mouse-tester/": ["Online Mouse Tester", "Check left, right, middle, and side mouse buttons for <80ms double-click switch faults, reverse scroll-wheel glitches, 125Hz–8000Hz polling rate, and CPS.", "Mouse"],
+        "tools/audio-tester/": ["Microphone & Stereo Speaker Tester", "Test microphone input waveform, spectrum, estimated dB level, and 3s local playback, plus left/right headphone stereo channels, phase, and 165Hz water eject.", "Audio"],
+        "tools/gamepad-tester/": ["Online Gamepad Tester", "Test Xbox, PlayStation DualSense, Switch Pro, and USB/Bluetooth controllers online: inspect analog stick drift, circularity error %, triggers, and rumble.", "Gamepad"],
+        "tools/morse-code/": ["Morse Code Translator & Audio Player", "Translate English, numbers, punctuation, and Unicode text to and from ITU Morse code locally with adjustable WPM Web Audio playback, beacon lamp, and chart.", "Morse"]
     };
 
     var strings = {

@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>摩斯密码翻译器在线 - 中英文摩尔斯电码转换、音频发报与对照表 | zktool</title>
+    <meta name="description" content="免费在线摩斯密码翻译器（Morse Code Translator）：支持英文字母、数字、标点与中文汉字（Unicode 二进制电码）同 .- 摩尔斯电码双向互转，内置可调语速（WPM）与频率的 Web Audio 电报声音播放器、闪光信号灯与完整摩斯密码对照表。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="摩斯密码翻译器在线 - 中英文摩尔斯电码转换、音频发报与对照表 | zktool" />
+    <meta property="og:description" content="免费在线摩斯密码翻译器（Morse Code Translator）：支持英文字母、数字、标点与中文汉字（Unicode 二进制电码）同 .- 摩尔斯电码双向互转，内置可调语速（WPM）与频率的 Web Audio 电报声音播放器、闪光信号灯与完整摩斯密码对照表。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/morse-code/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/morse-code/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .mc-grid { display:grid; grid-template-columns:1fr 1fr; gap:.9rem; }
+        .mc-opts { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.5rem; margin:.65rem 0; }
+        .mc-opt label { display:block; font-size:.75rem; font-weight:600; color:var(--text-2); margin-bottom:.25rem; }
+        .mc-opt input { width:100%; text-align:center; font-family:var(--mono); }
+        .mc-actions { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.65rem; }
+        .mc-status { padding:.55rem .75rem; border:1px solid var(--border); border-radius:9px; background:var(--bg-soft); color:var(--text-2); font-size:.81rem; margin-bottom:.65rem; }
+        .mc-status.ok { border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); background:color-mix(in srgb, var(--ok) 8%, var(--surface)); color:var(--ok); }
+        .mc-status.bad { border-color:var(--danger-border); background:var(--danger-soft); color:var(--danger); }
+        .mc-out { min-height:8.4rem; max-height:16rem; overflow:auto; padding:.75rem .85rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); font:600 .9rem/1.65 var(--mono); color:var(--text); white-space:pre-wrap; word-break:break-word; }
+        .mc-radio { margin-top:.8rem; padding:.75rem .85rem; border:1px solid var(--border); border-radius:11px; background:var(--bg-soft); }
+        .mc-radio-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.55rem; margin-bottom:.6rem; }
+        .mc-lamp-wrap { display:inline-flex; align-items:center; gap:.5rem; font-size:.8rem; font-weight:650; color:var(--text-2); }
+        .mc-lamp { width:.95rem; height:.95rem; border-radius:50%; background:var(--surface); border:2px solid var(--border); transition:background .04s, box-shadow .04s; }
+        .mc-lamp.lit { background:#f59e0b; border-color:#f59e0b; box-shadow:0 0 12px #f59e0b; }
+        .mc-sliders { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.6rem; }
+        .mc-sl label { display:flex; justify-content:space-between; font-size:.76rem; color:var(--text-2); margin-bottom:.2rem; }
+        .mc-sl code { font-family:var(--mono); color:var(--brand); font-weight:700; }
+        .mc-sl input[type="range"] { width:100%; accent-color:var(--brand); }
+        .mc-ref { margin-top:.95rem; }
+        .mc-ref-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.55rem; margin-bottom:.65rem; }
+        .mc-ref-head h2 { margin:0; }
+        .mc-table-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(5.6rem, 1fr)); gap:.4rem; }
+        .mc-cell { display:flex; align-items:center; justify-content:space-between; gap:.3rem; padding:.38rem .52rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-soft); cursor:pointer; font-family:var(--mono); transition:border-color .15s, background .15s; }
+        .mc-cell:hover { border-color:var(--brand-ring); background:var(--brand-soft); }
+        .mc-cell b { font-size:.84rem; color:var(--text); }
+        .mc-cell span { font-size:.76rem; color:var(--brand); font-weight:700; }
+        @media (max-width: 860px) {
+            .mc-grid { grid-template-columns:1fr; }
+        }
+        @media (max-width: 520px) {
+            .mc-sliders { grid-template-columns:1fr; }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">ITU Morse / CJK / Web Audio</p></div>
+    <h1><span class="title">摩斯密码翻译器</span></h1>
+    <p class="lead">支持中英文、数字与标点同摩尔斯电码（.-）双向转换，可自定义滴答符号、实时播放电报音频与闪光信号，附 ITU 国际对照表。</p>
+
+    <div class="mc-grid">
+        <section class="panel">
+            <h2>输入明文或摩斯电码</h2>
+            <textarea id="input" data-zk-pipe rows="5" placeholder="输入英文、中文（如 SOS 或 你好）编码为摩斯密码，或粘贴 ... --- ... 解码还原…"></textarea>
+
+            <div class="mc-opts">
+                <div class="mc-opt">
+                    <label for="shortSym">短音符号 (Dit)</label>
+                    <input id="shortSym" type="text" maxlength="2" value="." />
+                </div>
+                <div class="mc-opt">
+                    <label for="longSym">长音符号 (Dah)</label>
+                    <input id="longSym" type="text" maxlength="2" value="-" />
+                </div>
+                <div class="mc-opt">
+                    <label for="wordSep">词间分隔符</label>
+                    <input id="wordSep" type="text" maxlength="3" value="/" />
+                </div>
+            </div>
+
+            <div class="mc-actions">
+                <button class="btn primary" id="encBtn" type="button">文本 → 摩斯密码</button>
+                <button class="btn secondary" id="decBtn" type="button">摩斯密码 → 文本</button>
+                <button class="btn" id="sampleBtn" type="button">SOS 示例</button>
+                <button class="btn" id="swapBtn" type="button">结果回填</button>
+                <button class="btn" id="clearBtn" type="button">清空</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="mc-ref-head">
+                <h2>转换结果与电报发报机</h2>
+                <button class="btn" id="copyBtn" type="button">复制结果</button>
+            </div>
+            <div class="mc-status" id="status" role="status" aria-live="polite">输入文本或电码后点击转换按钮，自动识别全角点划（· —）与斜杠分隔。</div>
+            <pre class="mc-out" id="output"></pre>
+
+            <div class="mc-radio">
+                <div class="mc-radio-top">
+                    <div class="mc-actions" style="margin:0">
+                        <button class="btn" id="playBtn" type="button">播放电报音</button>
+                        <button class="btn" id="stopBtn" type="button" disabled>停止播放</button>
+                    </div>
+                    <span class="mc-lamp-wrap"><i class="mc-lamp" id="signalLamp" aria-hidden="true"></i><span id="lampText">信号灯待机</span></span>
+                </div>
+                <div class="mc-sliders">
+                    <div class="mc-sl">
+                        <label for="wpmRange"><span>发报语速 (WPM)</span><code id="wpmVal">18 WPM</code></label>
+                        <input id="wpmRange" type="range" min="6" max="36" value="18" />
+                    </div>
+                    <div class="mc-sl">
+                        <label for="freqRange"><span>电报音调 (Hz)</span><code id="freqVal">600 Hz</code></label>
+                        <input id="freqRange" type="range" min="350" max="1000" step="10" value="600" />
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <section class="panel mc-ref">
+        <div class="mc-ref-head">
+            <h2>国际摩斯密码对照表（点击即可试听并追加）</h2>
+        </div>
+        <div class="mc-table-grid" id="morseTable" aria-label="国际摩斯密码对照表"></div>
+    </section>
+
+    <section class="seo-notes">
+        <h2>关于摩斯密码（Morse Code）规则、时间节奏与中文编码原理</h2>
+        <p>摩斯密码（摩尔斯电码，ITU-R M.1677 国际标准）通过短音「滴（Dit，记作 <code>.</code>）」和长音「答（Dah，记作 <code>-</code>）」组合表示字母、数字与标点符号。标准发报时序严格遵循 1:3:7 比例：1 个「滴」为 1 个基本时间单位（在 18 WPM 语速下约为 67 毫秒），1 个「答」等于 3 个单位；同一字符内部的点划间隔为 1 个单位，字符与字符之间空隔 3 个单位（文本中常用单个空格表示），单词与单词之间空隔 7 个单位（文本中常用 <code>/</code> 表示）。针对中文汉字及非拉丁字符，本工具兼容主流 CTF 与中文隐写工具通用的 Unicode 二进制电码扩展，将汉字 UTF-16 码点无损编码为点划序列并支持一键反向还原。</p>
+        <h2>常见问题</h2>
+        <details><summary>最著名的求救信号 SOS 摩斯密码怎么写？</summary><p>SOS 的标准摩斯密码是 <code>... --- ...</code>（三短、三长、三短，即 S = <code>...</code>、O = <code>---</code>、S = <code>...</code>）。之所以选定这组电码，并不是因为它是某个英文短语的缩写，而是三短三长三短在嘈杂无线电信道或手电筒灯光求救中最容易辨识。</p></details>
+        <details><summary>中文汉字没有在国际摩斯密码表里，网页是怎么转换中文的？</summary><p>国际电信联盟（ITU）标准表仅定义了 26 个英文字母、0~9 数字与常用西文标点（长度均为 1~7 位点划）。对于中文汉字，本工具采用与开源 xmorse / CTF 赛题兼容的 Unicode 二进制映射（0 映射为短音 <code>.</code>，1 映射为长音 <code>-</code>），与 1~7 位国际标准电码互不冲突，支持中英混排无损编解码。</p></details>
+        <details><summary>复制自贴吧、微博或题目的电码用的是「· —」或下划线，能直接解码吗？</summary><p>可以。如果你没有自定义修改短音/长音符号，解码器会自动把常见的中文圆点 <code>·</code>、句号 <code>。</code> 识别为短音 <code>.</code>，把破折号 <code>—</code>、长横线 <code>–</code> 或下划线 <code>_</code> 识别为长音 <code>-</code>，无需手工预先替换。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"摩斯密码翻译器","url":"https://tools.zktww.cn/tools/morse-code/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线摩斯密码翻译器：支持中英文、数字与标点同摩尔斯电码双向互转，内置可调速 Web Audio 电报发报音频、闪光信号灯与国际对照表。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"编码与字符","item":"https://tools.zktww.cn/#group-codec"},{"@type":"ListItem","position":3,"name":"摩斯密码翻译器","item":"https://tools.zktww.cn/tools/morse-code/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"最著名的求救信号 SOS 摩斯密码怎么写？","acceptedAnswer":{"@type":"Answer","text":"SOS 的摩斯密码写作 ... --- ...（三短、三长、三短），其中 S 为 ...，O 为 ---，因其节奏对称极易在无线电和灯光信号中识别。"}},{"@type":"Question","name":"中文汉字没有在国际摩斯密码表里，网页是怎么转换中文的？","acceptedAnswer":{"@type":"Answer","text":"本工具对英文字母数字采用 ITU-R M.1677 国际标准（1~7 位），对中文汉字采用兼容 CTF 与 xmorse 的 Unicode 二进制点划编码，支持中英混排双向无损还原。"}},{"@type":"Question","name":"复制自贴吧、微博或题目的电码用的是「· —」或下划线，能直接解码吗？","acceptedAnswer":{"@type":"Answer","text":"可以。默认模式下解码器会自动兼容中英文圆点（·）、破折号（—）与下划线（_），直接粘贴即可解码。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var ITU_PAIRS = [
+        ["A", ".-"], ["B", "-..."], ["C", "-.-."], ["D", "-.."], ["E", "."], ["F", "..-."],
+        ["G", "--."], ["H", "...."], ["I", ".."], ["J", ".---"], ["K", "-.-"], ["L", ".-.."],
+        ["M", "--"], ["N", "-."], ["O", "---"], ["P", ".--."], ["Q", "--.-"], ["R", ".-."],
+        ["S", "..."], ["T", "-"], ["U", "..-"], ["V", "...-"], ["W", ".--"], ["X", "-..-"],
+        ["Y", "-.--"], ["Z", "--.."],
+        ["0", "-----"], ["1", ".----"], ["2", "..---"], ["3", "...--"], ["4", "....-"],
+        ["5", "....."], ["6", "-...."], ["7", "--..."], ["8", "---.."], ["9", "----."],
+        [".", ".-.-.-"], [",", "--..--"], ["?", "..--.."], ["'", ".----."], ["!", "-.-.--"],
+        ["/", "-..-."], ["(", "-.--."], [")", "-.--.-"], ["&", ".-..."], [":", "---..."],
+        [";", "-.-.-."], ["=", "-...-"], ["+", ".-.-."], ["-", "-....-"], ["_", "..--.-"],
+        ["\"", ".-..-."], ["$", "...-..-"], ["@ ", ".--.-."][0] === "@" ? ["@", ".--.-."] : ["@", ".--.-."]
+    ];
+
+    var CHAR_TO_MORSE = new Map(ITU_PAIRS);
+    var MORSE_TO_CHAR = new Map(ITU_PAIRS.map(function (p) { return [p[1], p[0]]; }));
+
+    var inputEl = document.getElementById("input");
+    var outputEl = document.getElementById("output");
+    var statusEl = document.getElementById("status");
+    var shortEl = document.getElementById("shortSym");
+    var longEl = document.getElementById("longSym");
+    var wordSepEl = document.getElementById("wordSep");
+    var playBtn = document.getElementById("playBtn");
+    var stopBtn = document.getElementById("stopBtn");
+    var lampEl = document.getElementById("signalLamp");
+    var lampTextEl = document.getElementById("lampText");
+    var wpmRange = document.getElementById("wpmRange");
+    var wpmVal = document.getElementById("wpmVal");
+    var freqRange = document.getElementById("freqRange");
+    var freqVal = document.getElementById("freqVal");
+
+    function getSyms() {
+        var dit = shortEl.value || ".";
+        var dah = longEl.value || "-";
+        var sep = wordSepEl.value || "/";
+        if (dit === dah) dah = dit === "-" ? "." : "-";
+        return { dit: dit, dah: dah, sep: sep };
+    }
+
+    function setStatus(msg, kind) {
+        statusEl.textContent = msg;
+        statusEl.className = "mc-status" + (kind ? " " + kind : "");
+    }
+
+    function encodeText(raw) {
+        var text = String(raw || "").trim();
+        if (!text) return { ok: false, empty: true, out: "" };
+        var syms = getSyms();
+        var tokens = [];
+        var cjkCount = 0;
+
+        for (var ch of text) {
+            if (/\s/.test(ch)) {
+                if (tokens.length && tokens[tokens.length - 1] !== syms.sep) {
+                    tokens.push(syms.sep);
+                }
+                continue;
+            }
+            var upper = ch.toUpperCase();
+            var code = CHAR_TO_MORSE.get(upper);
+            if (!code) {
+                var cp = ch.codePointAt(0);
+                var width = cp > 0xFFFF ? 21 : 16;
+                var bits = cp.toString(2).padStart(width, "0");
+                code = bits.replace(/0/g, ".").replace(/1/g, "-");
+                cjkCount++;
+            }
+            var formatted = code.split("").map(function (c) {
+                return c === "." ? syms.dit : syms.dah;
+            }).join("");
+            tokens.push(formatted);
+        }
+        return { ok: true, out: tokens.join(" "), cjkCount: cjkCount, count: tokens.length };
+    }
+
+    function escapeRe(s) {
+        return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    }
+
+    function decodeMorse(raw) {
+        var str = String(raw || "").trim();
+        if (!str) return { ok: false, empty: true, out: "" };
+        var syms = getSyms();
+        var normalized = str;
+        if (syms.dit !== ".") normalized = normalized.replace(new RegExp(escapeRe(syms.dit), "g"), ".");
+        if (syms.dah !== "-") normalized = normalized.replace(new RegExp(escapeRe(syms.dah), "g"), "-");
+        if (syms.dit === "." && syms.dah === "-") {
+            normalized = normalized.replace(/[·•。]/g, ".").replace(/[—–_－]/g, "-");
+        }
+        if (syms.sep && syms.sep !== "/") {
+            normalized = normalized.replace(new RegExp(escapeRe(syms.sep), "g"), "/");
+        }
+
+        var parts = normalized.replace(/\//g, " / ").trim().split(/\s+/);
+        var out = [];
+        var badTokens = [];
+
+        for (var i = 0; i < parts.length; i++) {
+            var tk = parts[i];
+            if (!tk) continue;
+            if (tk === "/") {
+                out.push(" ");
+                continue;
+            }
+            if (!/^[.-]+$/.test(tk)) {
+                badTokens.push(tk);
+                continue;
+            }
+            if (MORSE_TO_CHAR.has(tk)) {
+                out.push(MORSE_TO_CHAR.get(tk));
+            } else if (tk.length === 16 || tk.length === 21 || (tk.length === 15 && tk.charAt(0) === "-")) {
+                var cp = parseInt(tk.replace(/\./g, "0").replace(/-/g, "1"), 2);
+                if (cp >= 0x80 && cp <= 0x10FFFF && !(cp >= 0xD800 && cp <= 0xDFFF)) {
+                    out.push(String.fromCodePoint(cp));
+                } else {
+                    badTokens.push(tk);
+                }
+            } else {
+                badTokens.push(tk);
+            }
+        }
+
+        if (badTokens.length) {
+            return { ok: false, out: out.join(""), badTokens: badTokens };
+        }
+        return { ok: true, out: out.join("") };
+    }
+
+    function runEncode() {
+        var res = encodeText(inputEl.value);
+        if (res.empty) {
+            outputEl.textContent = "";
+            setStatus(EN ? "Enter text first to encode into Morse code." : "请先输入需要编码的文本内容。", "bad");
+            return;
+        }
+        outputEl.textContent = res.out;
+        var extra = res.cjkCount > 0
+            ? (EN ? (" (including " + res.cjkCount + " Unicode character(s))") : ("（含 " + res.cjkCount + " 个中文/Unicode 扩展码）"))
+            : "";
+        setStatus((EN ? "Encoded " + res.count + " Morse symbol(s)" : "已编码为 " + res.count + " 组摩斯电码") + extra, "ok");
+    }
+
+    function runDecode() {
+        var res = decodeMorse(inputEl.value);
+        if (res.empty) {
+            outputEl.textContent = "";
+            setStatus(EN ? "Paste Morse code (e.g. ... --- ...) first to decode." : "请先粘贴需要解码的摩斯电码（例如 ... --- ...）。", "bad");
+            return;
+        }
+        outputEl.textContent = res.out;
+        if (!res.ok) {
+            setStatus(
+                (EN ? "Unrecognized Morse token(s): " : "存在无法识别的电码序列：") + res.badTokens.slice(0, 4).join(", "),
+                "bad"
+            );
+            return;
+        }
+        setStatus(EN ? "Decoded Morse code successfully." : "摩斯电码解码成功。", "ok");
+    }
+
+    /* ── Web Audio 电报发报与视觉信号灯 ── */
+    var audioCtx = null;
+    var activeOsc = null;
+    var timers = [];
+
+    function stopAudio() {
+        timers.forEach(function (id) { clearTimeout(id); });
+        timers = [];
+        if (activeOsc) {
+            try { activeOsc.stop(); activeOsc.disconnect(); } catch (_e) {}
+            activeOsc = null;
+        }
+        lampEl.classList.remove("lit");
+        lampTextEl.textContent = EN ? "Beacon idle" : "信号灯待机";
+        playBtn.disabled = false;
+        stopBtn.disabled = true;
+    }
+
+    function canonicalMorseForPlay() {
+        var outTxt = outputEl.textContent.trim();
+        var syms = getSyms();
+        var candidate = outTxt || inputEl.value.trim();
+        if (!candidate) return "";
+        var check = candidate;
+        if (syms.dit !== ".") check = check.replace(new RegExp(escapeRe(syms.dit), "g"), ".");
+        if (syms.dah !== "-") check = check.replace(new RegExp(escapeRe(syms.dah), "g"), "-");
+        check = check.replace(/[·•。]/g, ".").replace(/[—–_－]/g, "-");
+        if (/^[.\-\s/]+$/.test(check)) return check;
+        var enc = encodeText(candidate);
+        if (!enc.ok) return "";
+        var m = enc.out;
+        if (syms.dit !== ".") m = m.replace(new RegExp(escapeRe(syms.dit), "g"), ".");
+        if (syms.dah !== "-") m = m.replace(new RegExp(escapeRe(syms.dah), "g"), "-");
+        if (syms.sep !== "/") m = m.replace(new RegExp(escapeRe(syms.sep), "g"), "/");
+        return m;
+    }
+
+    function playMorseSequence(morseStr) {
+        stopAudio();
+        if (!morseStr) {
+            setStatus(EN ? "Nothing to play — enter text or Morse code first." : "没有可播放的电码，请先输入或转换。", "bad");
+            return;
+        }
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        var wpm = Number(wpmRange.value) || 18;
+        var freq = Number(freqRange.value) || 600;
+        var unit = 1.2 / wpm;
+
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        var t0 = audioCtx.currentTime + 0.04;
+        var cursor = t0;
+        var words = morseStr.trim().split(/\s*\/\s*/);
+
+        for (var w = 0; w < words.length; w++) {
+            var chars = words[w].trim().split(/\s+/);
+            for (var c = 0; c < chars.length; c++) {
+                var ch = chars[c];
+                for (var s = 0; s < ch.length; s++) {
+                    var sym = ch.charAt(s);
+                    if (sym !== "." && sym !== "-") continue;
+                    var dur = (sym === "." ? 1 : 3) * unit;
+                    gain.gain.setValueAtTime(0, cursor);
+                    gain.gain.linearRampToValueAtTime(0.22, cursor + 0.004);
+                    gain.gain.setValueAtTime(0.22, cursor + dur - 0.004);
+                    gain.gain.linearRampToValueAtTime(0, cursor + dur);
+
+                    var startMs = Math.max(0, Math.round((cursor - audioCtx.currentTime) * 1000));
+                    var endMs = Math.max(0, Math.round((cursor + dur - audioCtx.currentTime) * 1000));
+                    timers.push(setTimeout(function (symbol) {
+                        lampEl.classList.add("lit");
+                        lampTextEl.textContent = symbol === "." ? "DIT (·)" : "DAH (—)";
+                    }.bind(null, sym), startMs));
+                    timers.push(setTimeout(function () {
+                        lampEl.classList.remove("lit");
+                    }, endMs));
+
+                    cursor += dur + unit;
+                }
+                cursor += unit * 2;
+            }
+            cursor += unit * 4;
+        }
+
+        osc.start(t0);
+        osc.stop(cursor + 0.05);
+        activeOsc = osc;
+        playBtn.disabled = true;
+        stopBtn.disabled = false;
+        var totalMs = Math.max(50, Math.round((cursor - audioCtx.currentTime) * 1000) + 60);
+        timers.push(setTimeout(stopAudio, totalMs));
+    }
+
+    /* ── 渲染可点击试听的国际摩斯对照表 ── */
+    var tableEl = document.getElementById("morseTable");
+    ITU_PAIRS.forEach(function (pair) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mc-cell";
+        var b = document.createElement("b");
+        b.textContent = pair[0];
+        var sp = document.createElement("span");
+        sp.textContent = pair[1];
+        btn.appendChild(b);
+        btn.appendChild(sp);
+        btn.addEventListener("click", function () {
+            inputEl.value = (inputEl.value ? (inputEl.value + " ") : "") + pair[1];
+            runDecode();
+            playMorseSequence(pair[1]);
+        });
+        tableEl.appendChild(btn);
+    });
+
+    document.getElementById("encBtn").addEventListener("click", runEncode);
+    document.getElementById("decBtn").addEventListener("click", runDecode);
+    document.getElementById("sampleBtn").addEventListener("click", function () {
+        inputEl.value = "SOS";
+        runEncode();
+    });
+    document.getElementById("swapBtn").addEventListener("click", function () {
+        if (!outputEl.textContent) return;
+        inputEl.value = outputEl.textContent;
+        if (/^[.\-\s/·•—–_]+$/.test(inputEl.value.trim())) runDecode(); else runEncode();
+    });
+    document.getElementById("clearBtn").addEventListener("click", function () {
+        stopAudio();
+        inputEl.value = "";
+        outputEl.textContent = "";
+        setStatus(EN ? "Cleared." : "已清空。", "");
+        inputEl.focus();
+    });
+    document.getElementById("copyBtn").addEventListener("click", function () {
+        var val = outputEl.textContent;
+        if (!val) return;
+        if (window.copyText) window.copyText(val); else navigator.clipboard.writeText(val);
+    });
+
+    playBtn.addEventListener("click", function () {
+        playMorseSequence(canonicalMorseForPlay());
+    });
+    stopBtn.addEventListener("click", stopAudio);
+
+    wpmRange.addEventListener("input", function () {
+        wpmVal.textContent = wpmRange.value + " WPM";
+    });
+    freqRange.addEventListener("input", function () {
+        freqVal.textContent = freqRange.value + " Hz";
+    });
+    inputEl.addEventListener("input", function () {
+        var v = inputEl.value.trim();
+        if (!v) return;
+        if (/^[.\-\s/·•—–_]+$/.test(v)) runDecode();
+    });
+    window.addEventListener("pagehide", stopAudio);
+    if (inputEl.value.trim()) {
+        if (/^[.\-\s/·•—–_]+$/.test(inputEl.value.trim())) runDecode(); else runEncode();
+    }
+})();
+</script>
+</body>
+</html>

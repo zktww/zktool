@@ -160,6 +160,11 @@
             return hit("tools/mojibake-fixer/", "检测到疑似中文编码乱码", "Detected Garbled Mojibake Text");
         }
 
+        /* 15. Morse Code sequence (at least 2 space/slash-separated dot-dash groups) */
+        if (/^(?:[.·•\-—–_]{1,21})(?:(?:\s+|\s*\/\s*)[.·•\-—–_]{1,21})+$/.test(text) && /[.·•]/.test(text) && /[\-—–_]/.test(text)) {
+            return hit("tools/morse-code/", "检测到摩斯密码电码", "Detected Morse Code");
+        }
+
         return null;
     }
 

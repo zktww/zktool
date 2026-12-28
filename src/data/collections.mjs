@@ -234,6 +234,11 @@ export const collections = [
         slug: 'radix-converter',
         'zh-CN': '基于 BigInt 在二进制、八进制、十进制、十六进制及 2–36 任意进制间无损换算大整数',
         en: 'Convert arbitrarily large integers across binary, octal, decimal, hex, and bases 2–36'
+      },
+      {
+        slug: 'morse-code',
+        'zh-CN': '将 ITU 国际摩尔斯电码（.-）与中英文文本双向转换，并可播放 Web Audio 电报音频监听节奏',
+        en: 'Translate ITU and Unicode Morse code (.-) to and from text with live Web Audio telegraph playback'
       }
     ]
   },
@@ -344,6 +349,66 @@ export const collections = [
         slug: 'random-generator',
         'zh-CN': '基于密码学安全随机数（CSPRNG）批量生成高强度密码、API Token 与 UUID v4',
         en: 'Generate CSPRNG passwords, API secrets, and UUID v4 identifiers in batches'
+      }
+    ]
+  },
+  {
+    slug: 'peripherals-toolkit',
+    c1: '#2563eb',
+    c2: '#7c3aed',
+    icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M8 15h8"/></svg>',
+    'zh-CN': {
+      tag: '外设验机',
+      name: '电脑外设与硬件在线检测工具集',
+      title: '电脑外设与硬件在线检测工具集 - 键盘、鼠标、麦克风耳机、手柄与屏幕验机 | zktool',
+      description: '免费无广告电脑外设与硬件在线验机工具集：免安装一站式串联机械键盘全键无冲与连击测试、鼠标微动双击与回报率 Hz 检测、麦克风收音与耳机左右声道测试、游戏手柄摇杆漂移画圆测试及显示器坏点高刷检测，全程浏览器本地运行。',
+      lead: '新电脑开箱或外设故障自查无需下载数十兆驱动：按「键盘无冲/连击 → 鼠标微动双击/轮询率 → 麦克风与耳机左右声道 → 手柄摇杆画圆 → 屏幕坏点刷新率」一步测完。',
+      faqs: [
+        ['测试麦克风、键盘或手柄时，输入和音频会被上传到服务器吗？', '绝不上传。键盘、鼠标、手柄和屏幕测试均直接监听本地浏览器硬件事件；麦克风波形与 3 秒回放仅在当前标签页内存中通过 Web Audio 实时计算，关闭页面立即释放。'],
+        ['机械键盘出现按一下出两个字，或鼠标单击变双击，怎么快速确认？', '分别打开本工具集中的「在线键盘测试」和「在线鼠标测试」，按日常力度正常敲击或单击 20~30 次。若页面捕获到低于 80ms 的同键二次触发并标红告警，即可确认轴体或微动弹片老化连击。']
+      ]
+    },
+    en: {
+      tag: 'Peripherals',
+      name: 'PC Peripherals & Hardware Toolkit',
+      title: 'PC Peripherals & Hardware Toolkit - Keyboard, Mouse, Mic | zktool',
+      description: 'Free browser-based PC Peripherals & Hardware Test Toolkit: test mechanical keyboard rollover and chatter, mouse double-click faults and polling rate, microphone and stereo channels, gamepad stick drift, and monitor dead pixels.',
+      lead: 'Verify new laptops, desktops, and gaming peripherals without installing bloated drivers—chain keyboard NKRO/chatter, mouse switch/Hz, mic/stereo audio, gamepad drift, and display tests locally.',
+      faqs: [
+        ['Are keystrokes or microphone test clips uploaded to any server?', 'Never. Keyboard, mouse, gamepad, and display tests read native DOM hardware events locally, and microphone analysis runs strictly inside your browser tab via Web Audio memory buffers.'],
+        ['How can I confirm mechanical keyboard chatter or a double-clicking mouse switch?', 'Press the suspect key or mouse button naturally 20–30 times in the Keyboard or Mouse Tester. Any non-repeat re-trigger faster than 80 ms is flagged in red as hardware switch bounce.']
+      ]
+    },
+    steps: [
+      {
+        slug: 'keyboard-tester',
+        'zh-CN': '第一步 · 测试 104/87/75% 与 Mac 键盘全部按键响应、全键无冲峰值与轴体连击 (<80ms)',
+        en: 'Step 1 · Verify 104/TKL/75% & Mac key response, NKRO rollover peak, and <80ms key chatter'
+      },
+      {
+        slug: 'mouse-tester',
+        'zh-CN': '第二步 · 检测鼠标五键微动双击故障、滚轮反向回滚跳帧、1000Hz+ 回报率与 CPS',
+        en: 'Step 2 · Check mouse buttons for double-click faults, scroll glitches, polling rate Hz, and CPS'
+      },
+      {
+        slug: 'audio-tester',
+        'zh-CN': '第三步 · 检查麦克风波形与 3 秒底噪回放，测试耳机左右独立声道、相位与 165Hz 排水波',
+        en: 'Step 3 · Inspect microphone waveform & 3s loopback, and test L/R stereo channels & speaker tones'
+      },
+      {
+        slug: 'gamepad-tester',
+        'zh-CN': '第四步 · 连接 Xbox/PS5/Switch 手柄检查左右摇杆回中漂移、画圆错误率与扳机震动',
+        en: 'Step 4 · Measure Xbox/DualSense/Switch stick drift, circularity error %, triggers, and vibration'
+      },
+      {
+        slug: 'screen-tester',
+        'zh-CN': '第五步 · 全屏切换纯黑纯白与三原色排查显示器坏点漏光，并实测 60Hz~240Hz 刷新率',
+        en: 'Step 5 · Inspect full-screen pure colors for dead pixels/bleed and verify 60Hz–240Hz refresh rate'
+      },
+      {
+        slug: 'touch-tester',
+        'zh-CN': '第六步 · 在触控屏笔记本、平板或手机上划线检查 48 格多指触控覆盖与断触',
+        en: 'Step 6 · Sweep the 48-cell multi-touch grid on touch laptops, tablets, or phones for dead zones'
       }
     ]
   }

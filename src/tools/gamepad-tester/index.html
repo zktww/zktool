@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线手柄测试网页版 - Xbox/PS5/Switch 摇杆漂移、画圆错误率与震动检测 | zktool</title>
+    <meta name="description" content="免安装在线手柄测试网页版（Gamepad Tester）：通过 USB 或蓝牙连接 Xbox、PS5 DualSense、Switch Pro、北通或盖世小鸡手柄即插即测，实时可视化检测左右摇杆中心死区漂移、平均画圆错误率（Circularity Error）、线性扳机压感行程与双马达震动。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线手柄测试网页版 - Xbox/PS5/Switch 摇杆漂移、画圆错误率与震动检测 | zktool" />
+    <meta property="og:description" content="免安装在线手柄测试网页版（Gamepad Tester）：通过 USB 或蓝牙连接 Xbox、PS5 DualSense、Switch Pro、北通或盖世小鸡手柄即插即测，实时可视化检测左右摇杆中心死区漂移、平均画圆错误率（Circularity Error）、线性扳机压感行程与双马达震动。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/gamepad-tester/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/gamepad-tester/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .gp-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem; margin-bottom:.8rem; }
+        .gp-slots { display:inline-flex; flex-wrap:wrap; gap:.35rem; }
+        .gp-slot { padding:.38rem .7rem; border:1px solid var(--border); border-radius:9px; background:var(--bg-soft); color:var(--text-2); font:600 .78rem/1.2 var(--font); cursor:pointer; }
+        .gp-slot.active { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
+        .gp-slot.online::before { content:""; display:inline-block; width:.46rem; height:.46rem; border-radius:50%; background:var(--ok); margin-right:.36rem; vertical-align:1px; }
+        .gp-actions { display:flex; flex-wrap:wrap; gap:.42rem; }
+        .gp-status { padding:.65rem .85rem; border:1px solid var(--border); border-radius:11px; background:var(--bg-soft); color:var(--text-2); font-size:.83rem; line-height:1.55; margin-bottom:.9rem; overflow-wrap:anywhere; }
+        .gp-status.ok { border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); background:color-mix(in srgb, var(--ok) 8%, var(--surface)); color:var(--ok); font-weight:600; }
+        .gp-grid { display:grid; grid-template-columns:1.1fr 1fr; gap:.9rem; }
+        .sticks-wrap { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.75rem; }
+        .stick-card { padding:.75rem; border:1px solid var(--border); border-radius:12px; background:var(--bg-soft); text-align:center; min-width:0; }
+        .stick-head { display:flex; align-items:center; justify-content:space-between; gap:.35rem; margin-bottom:.5rem; font-size:.82rem; font-weight:650; color:var(--text); }
+        .stick-badge { padding:.16rem .45rem; border-radius:999px; font:600 .7rem/1.2 var(--mono); background:var(--surface); border:1px solid var(--border); color:var(--text-2); }
+        .stick-badge.warn { border-color:var(--danger-border); background:var(--danger-soft); color:var(--danger); }
+        .stick-canvas { width:100%; max-width:11.5rem; aspect-ratio:1 / 1; display:block; margin:0 auto .55rem; border-radius:50%; background:var(--surface); border:1px solid var(--border); }
+        .stick-coords { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.35rem; font:600 .75rem var(--mono); }
+        .stick-kv { padding:.3rem .4rem; border-radius:7px; background:var(--surface); border:1px solid var(--border); color:var(--text-2); }
+        .stick-kv strong { display:block; color:var(--text); font-size:.82rem; }
+        .stick-err { margin-top:.45rem; padding:.34rem .5rem; border-radius:8px; background:var(--surface); border:1px solid var(--border); font-size:.76rem; color:var(--text-2); display:flex; justify-content:space-between; align-items:center; }
+        .stick-err strong { font-family:var(--mono); color:var(--brand); }
+        .trig-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.6rem; margin-bottom:.8rem; }
+        .trig-box { padding:.6rem .72rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); }
+        .trig-top { display:flex; justify-content:space-between; font:650 .79rem var(--mono); color:var(--text); margin-bottom:.36rem; }
+        .trig-track { height:.6rem; border-radius:999px; background:var(--surface); border:1px solid var(--border); overflow:hidden; }
+        .trig-fill { height:100%; width:0%; background:var(--brand); border-radius:999px; transition:width .04s linear; }
+        .btn-matrix { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:.42rem; }
+        .gp-btn-cell { padding:.45rem .35rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-soft); text-align:center; font:600 .74rem/1.25 var(--mono); color:var(--text-2); transition:background .08s, border-color .08s, color .08s; }
+        .gp-btn-cell b { display:block; color:var(--text); font-size:.77rem; margin-bottom:.1rem; }
+        .gp-btn-cell.pressed { border-color:var(--brand); background:var(--brand); color:#fff; }
+        .gp-btn-cell.pressed b { color:#fff; }
+        @media (max-width: 920px) {
+            .gp-grid { grid-template-columns:1fr; }
+        }
+        @media (max-width: 520px) {
+            .sticks-wrap { grid-template-columns:1fr; }
+            .btn-matrix { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Gamepad API / Drift / Circularity</p></div>
+    <h1><span class="title">在线手柄测试</span></h1>
+    <p class="lead">连接手柄后按下任意按键即可激活：实时检查左右摇杆中心漂移、画圆错误率（Circularity）、线性扳机压感与双马达震动。</p>
+
+    <div class="gp-bar">
+        <div class="gp-slots" id="slotTabs" role="group" aria-label="手柄控制器槽位">
+            <button class="gp-slot active" type="button" data-slot="0">P1 槽位</button>
+            <button class="gp-slot" type="button" data-slot="1">P2 槽位</button>
+            <button class="gp-slot" type="button" data-slot="2">P3 槽位</button>
+            <button class="gp-slot" type="button" data-slot="3">P4 槽位</button>
+        </div>
+        <div class="gp-actions">
+            <button class="btn" id="circToggleBtn" type="button" aria-pressed="true">画圆测误差：开</button>
+            <button class="btn" id="clearTraceBtn" type="button">清空摇杆轨迹</button>
+            <button class="btn" id="vibrateBtn" type="button">测试双马达震动</button>
+            <button class="btn secondary" id="demoPadBtn" type="button" aria-pressed="false">模拟演示手柄</button>
+        </div>
+    </div>
+
+    <div class="gp-status" id="padStatus" role="status" aria-live="polite">未检测到活跃手柄：请通过 USB 或蓝牙连接 Xbox / PS5 / Switch / 国产手柄，然后按下手柄上的任意按键唤醒（或点击右上角「模拟演示手柄」预览）。</div>
+
+    <div class="gp-grid">
+        <section class="panel">
+            <h2>左右摇杆死区漂移与画圆错误率</h2>
+            <div class="sticks-wrap">
+                <div class="stick-card">
+                    <div class="stick-head">
+                        <span>左摇杆 (LS)</span>
+                        <span class="stick-badge" id="lDriftBadge">回中正常</span>
+                    </div>
+                    <canvas class="stick-canvas" id="stickCanvasL" width="220" height="220" aria-label="左摇杆坐标与画圆包络图"></canvas>
+                    <div class="stick-coords">
+                        <div class="stick-kv"><span>Axis X</span><strong id="lxVal">0.0000</strong></div>
+                        <div class="stick-kv"><span>Axis Y</span><strong id="lyVal">0.0000</strong></div>
+                    </div>
+                    <div class="stick-err"><span>平均画圆误差</span><strong id="lCircErr">—</strong></div>
+                </div>
+
+                <div class="stick-card">
+                    <div class="stick-head">
+                        <span>右摇杆 (RS)</span>
+                        <span class="stick-badge" id="rDriftBadge">回中正常</span>
+                    </div>
+                    <canvas class="stick-canvas" id="stickCanvasR" width="220" height="220" aria-label="右摇杆坐标与画圆包络图"></canvas>
+                    <div class="stick-coords">
+                        <div class="stick-kv"><span>Axis X</span><strong id="rxVal">0.0000</strong></div>
+                        <div class="stick-kv"><span>Axis Y</span><strong id="ryVal">0.0000</strong></div>
+                    </div>
+                    <div class="stick-err"><span>平均画圆误差</span><strong id="rCircErr">—</strong></div>
+                </div>
+            </div>
+            <p class="hint" style="margin-top:.65rem">测试方法：松开摇杆观察坐标是否稳定在 ±0.05 以内；随后贴紧外圈缓慢旋转 2~3 圈，即可得出平均画圆错误率。</p>
+        </section>
+
+        <section class="panel">
+            <h2>线性扳机行程与 16 键响应</h2>
+            <div class="trig-grid">
+                <div class="trig-box">
+                    <div class="trig-top"><span>LT / L2 (B6)</span><code id="ltVal">0%</code></div>
+                    <div class="trig-track"><div class="trig-fill" id="ltBar"></div></div>
+                </div>
+                <div class="trig-box">
+                    <div class="trig-top"><span>RT / R2 (B7)</span><code id="rtVal">0%</code></div>
+                    <div class="trig-track"><div class="trig-fill" id="rtBar"></div></div>
+                </div>
+            </div>
+
+            <div class="btn-matrix" id="btnMatrix">
+                <div class="gp-btn-cell" data-b="0"><b>B0 · A / ✕</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="1"><b>B1 · B / ○</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="2"><b>B2 · X / □</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="3"><b>B3 · Y / △</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="4"><b>B4 · LB / L1</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="5"><b>B5 · RB / R1</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="6"><b>B6 · LT / L2</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="7"><b>B7 · RT / R2</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="8"><b>B8 · View</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="9"><b>B9 · Menu</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="10"><b>B10 · L3</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="11"><b>B11 · R3</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="12"><b>B12 · ↑</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="13"><b>B13 · ↓</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="14"><b>B14 · ←</b><span>0.00</span></div>
+                <div class="gp-btn-cell" data-b="15"><b>B15 · →</b><span>0.00</span></div>
+            </div>
+        </section>
+    </div>
+
+    <section class="seo-notes">
+        <h2>关于在线手柄测试、摇杆漂移与画圆错误率（Circularity）</h2>
+        <p>无论是 Xbox Series、PS5 DualSense、Switch Pro 还是北通、盖世小鸡、八位堂等第三方手柄，浏览器内置的 W3C <code>Gamepad API</code> 都能直接读取未经游戏内死区过滤的原始摇杆电压归一化坐标（<code>-1.0000 ~ +1.0000</code>）与模拟扳机线性值。通过观察松手状态下 X/Y 轴回中偏移是否超出 0.08（8%），可以快速诊断传统碳膜摇杆磨损或霍尔/TMR 摇杆未校准引起的「视角自动漂移」；开启画圆测试并将摇杆推到底旋转数圈，工具会将 360° 划分为 48 个扇区计算外圈极径与理想单位圆的平均偏差百分比。</p>
+        <h2>常见问题</h2>
+        <details><summary>手柄已经插上电脑或连上蓝牙了，为什么网页显示「未检测到活跃手柄」？</summary><p>出于防指纹追踪隐私保护机制，Chrome、Edge、Firefox 与 Safari 均规定网页在用户<strong>主动按下手柄上的任意一颗实体按键</strong>之前不得暴露已连接的手柄信息。请直接按一下手柄的 A / B 或扳机键即可立即唤醒。</p></details>
+        <details><summary>手柄摇杆「平均画圆错误率」多少算正常？越接近 0% 越好吗？</summary><p>不一定越低越好！原装 Xbox 与 PS5 DualSense 手柄出厂调校的平均画圆误差通常在 <strong>6% ~ 11%</strong> 左右（对角线略微外扩以保证斜向奔跑能稳定跑满 100% 极速）；部分开启了「纯圆模式」的第三方霍尔手柄可测出 0.2% ~ 1% 的极低误差，但在部分射击或动作游戏中反而可能出现斜向推满时移动速度略慢的现象，只要外圈平滑无缺角、无断触即可。</p></details>
+        <details><summary>松开摇杆后坐标不是绝对的 0.0000 算不算摇杆漂移故障？</summary><p>全新手柄由于弹簧回中公差，松手后停在 ±0.01 ~ ±0.05（5% 以内）属于完全正常的物理公差，绝大多数游戏默认设有 5%~10% 的中心死区；只有当松手后偏移持续超过 ±0.08 ~ ±0.12 且数值不停跳动时，才会在游戏内表现为人物或准星自动漂移。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"在线手柄测试","url":"https://tools.zktww.cn/tools/gamepad-tester/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免安装在线手柄测试网页版（Gamepad Tester）：即插即测 Xbox、PS5、Switch 与国产手柄按键、摇杆死区漂移、画圆错误率、线性扳机行程与震动。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"在线手柄测试","item":"https://tools.zktww.cn/tools/gamepad-tester/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"手柄已经插上电脑或连上蓝牙了，为什么网页显示「未检测到活跃手柄」？","acceptedAnswer":{"@type":"Answer","text":"现代浏览器出于防追踪隐私机制，要求用户在手柄连接后主动按下手柄上的任意实体按键，网页才能读取手柄控制器数据。"}},{"@type":"Question","name":"手柄摇杆「平均画圆错误率」多少算正常？越接近 0% 越好吗？","acceptedAnswer":{"@type":"Answer","text":"原装 Xbox 与 PS5 手柄正常画圆误差在 6%~11% 之间以保障斜向满速响应；第三方霍尔手柄纯圆模式可低至 1% 以内，只要包络平滑无缺角即为健康状态。"}},{"@type":"Question","name":"松开摇杆后坐标不是绝对的 0.0000 算不算摇杆漂移故障？","acceptedAnswer":{"@type":"Answer","text":"松手后坐标在 ±0.05（5%）以内属于正常物理回中公差；若静止偏移持续超过 ±0.08 且数值跳动，则建议在驱动中重新校准中心点或适当调大游戏内死区。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var SECTORS = 48;
+    var activeSlot = 0;
+    var measureCirc = true;
+    var demoActive = false;
+    var demoStart = 0;
+
+    var statusEl = document.getElementById("padStatus");
+    var circToggleBtn = document.getElementById("circToggleBtn");
+    var demoPadBtn = document.getElementById("demoPadBtn");
+    var canvasL = document.getElementById("stickCanvasL");
+    var canvasR = document.getElementById("stickCanvasR");
+    var ctxL = canvasL.getContext("2d");
+    var ctxR = canvasR.getContext("2d");
+    var slotBtns = document.querySelectorAll("[data-slot]");
+    var btnCells = document.querySelectorAll("[data-b]");
+
+    var binsL = new Float32Array(SECTORS);
+    var binsR = new Float32Array(SECTORS);
+
+    function syncBtnLabels() {
+        circToggleBtn.setAttribute("aria-pressed", String(measureCirc));
+        circToggleBtn.textContent = EN
+            ? ("Circularity: " + (measureCirc ? "On" : "Off"))
+            : ("画圆测误差：" + (measureCirc ? "开" : "关"));
+        demoPadBtn.setAttribute("aria-pressed", String(demoActive));
+        demoPadBtn.textContent = EN
+            ? (demoActive ? "Stop Demo Pad" : "Demo Controller")
+            : (demoActive ? "退出模拟手柄" : "模拟演示手柄");
+    }
+
+    function clearTraces() {
+        binsL.fill(0);
+        binsR.fill(0);
+        document.getElementById("lCircErr").textContent = "—";
+        document.getElementById("rCircErr").textContent = "—";
+    }
+
+    function recordSector(bins, x, y) {
+        if (!measureCirc) return;
+        var mag = Math.hypot(x, y);
+        if (mag < 0.65) return;
+        var angle = Math.atan2(y, x);
+        if (angle < 0) angle += Math.PI * 2;
+        var idx = Math.floor((angle / (Math.PI * 2)) * SECTORS) % SECTORS;
+        if (mag > bins[idx]) bins[idx] = mag;
+    }
+
+    function calcCircError(bins) {
+        var filled = 0;
+        var errSum = 0;
+        for (var i = 0; i < SECTORS; i++) {
+            if (bins[i] >= 0.65) {
+                filled++;
+                errSum += Math.abs(bins[i] - 1);
+            }
+        }
+        if (filled < 8) return null;
+        return (errSum / filled) * 100;
+    }
+
+    function drawStick(ctx, x, y, bins) {
+        var w = ctx.canvas.width, h = ctx.canvas.height;
+        var cx = w / 2, cy = h / 2, r = w * 0.39;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.strokeStyle = "rgba(148,163,184,0.35)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - r * 1.15, cy); ctx.lineTo(cx + r * 1.15, cy);
+        ctx.moveTo(cx, cy - r * 1.15); ctx.lineTo(cx, cy + r * 1.15);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r * 0.08, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(245,158,11,0.45)";
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(99,102,241,0.5)";
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        if (measureCirc) {
+            var started = false;
+            ctx.beginPath();
+            for (var i = 0; i <= SECTORS; i++) {
+                var idx = i % SECTORS;
+                var mag = bins[idx];
+                if (mag >= 0.65) {
+                    var ang = ((idx + 0.5) / SECTORS) * Math.PI * 2;
+                    var px = cx + Math.cos(ang) * Math.min(1.22, mag) * r;
+                    var py = cy + Math.sin(ang) * Math.min(1.22, mag) * r;
+                    if (!started) { ctx.moveTo(px, py); started = true; } else { ctx.lineTo(px, py); }
+                }
+            }
+            if (started) {
+                ctx.closePath();
+                ctx.fillStyle = "rgba(16,185,129,0.14)";
+                ctx.fill();
+                ctx.strokeStyle = "#10b981";
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+            }
+        }
+
+        var dotX = cx + Math.max(-1.2, Math.min(1.2, x)) * r;
+        var dotY = cy + Math.max(-1.2, Math.min(1.2, y)) * r;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(dotX, dotY);
+        ctx.strokeStyle = "rgba(37,99,235,0.55)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(dotX, dotY, 6, 0, Math.PI * 2);
+        ctx.fillStyle = "#2563eb";
+        ctx.fill();
+    }
+
+    function updateDriftBadge(el, x, y) {
+        var mag = Math.hypot(x, y);
+        if (mag > 0.08 && mag < 0.25) {
+            el.className = "stick-badge warn";
+            el.textContent = EN ? ("Offset " + (mag * 100).toFixed(1) + "%") : ("偏移 " + (mag * 100).toFixed(1) + "%");
+        } else if (mag >= 0.25) {
+            el.className = "stick-badge";
+            el.textContent = EN ? ("Active " + (mag * 100).toFixed(0) + "%") : ("推动 " + (mag * 100).toFixed(0) + "%");
+        } else {
+            el.className = "stick-badge";
+            el.textContent = EN ? "Centered" : "回中正常";
+        }
+    }
+
+    function buildDemoGamepad(ts) {
+        var t = (ts - demoStart) / 900;
+        var lx = Math.cos(t) * 1.04;
+        var ly = Math.sin(t) * 1.04;
+        var rx = 0.012;
+        var ry = -0.008;
+        var trig = (Math.sin(t * 1.6) + 1) * 0.5;
+        var btns = [];
+        for (var i = 0; i < 16; i++) {
+            var v = i === 6 ? trig : (i === 7 ? (1 - trig) : ((i === (Math.floor(t * 2) % 4)) ? 1 : 0));
+            btns.push({ pressed: v > 0.15, value: v });
+        }
+        return {
+            id: EN ? "Virtual Demo Controller (Standard Mapping)" : "虚拟演示手柄 (Standard Xbox/PS 标准映射)",
+            index: activeSlot,
+            connected: true,
+            mapping: "standard",
+            axes: [lx, ly, rx, ry],
+            buttons: btns
+        };
+    }
+
+    function readPads() {
+        if (!navigator.getGamepads) return [];
+        try {
+            return navigator.getGamepads() || [];
+        } catch (_e) {
+            return [];
+        }
+    }
+
+    function frame(ts) {
+        var pads = readPads();
+        var anyReal = false;
+        for (var s = 0; s < 4; s++) {
+            var connected = Boolean(pads[s] && pads[s].connected);
+            if (connected) anyReal = true;
+            slotBtns[s].classList.toggle("online", connected);
+        }
+        if (anyReal && demoActive) {
+            demoActive = false;
+            syncBtnLabels();
+        }
+
+        var pad = pads[activeSlot];
+        if ((!pad || !pad.connected) && demoActive) {
+            pad = buildDemoGamepad(ts);
+        }
+
+        if (pad && pad.connected) {
+            statusEl.className = "gp-status ok";
+            statusEl.textContent = (EN ? "Connected: " : "已连接：") + pad.id + " · " + (EN ? "Mapping: " : "映射：") + (pad.mapping || "raw");
+
+            var ax = pad.axes || [];
+            var lx = Number(ax[0] || 0), ly = Number(ax[1] || 0);
+            var rx = Number(ax[2] || 0), ry = Number(ax[3] || 0);
+
+            recordSector(binsL, lx, ly);
+            recordSector(binsR, rx, ry);
+
+            document.getElementById("lxVal").textContent = lx.toFixed(4);
+            document.getElementById("lyVal").textContent = ly.toFixed(4);
+            document.getElementById("rxVal").textContent = rx.toFixed(4);
+            document.getElementById("ryVal").textContent = ry.toFixed(4);
+
+            updateDriftBadge(document.getElementById("lDriftBadge"), lx, ly);
+            updateDriftBadge(document.getElementById("rDriftBadge"), rx, ry);
+
+            var errL = calcCircError(binsL);
+            var errR = calcCircError(binsR);
+            document.getElementById("lCircErr").textContent = errL !== null ? (errL.toFixed(1) + "%") : "—";
+            document.getElementById("rCircErr").textContent = errR !== null ? (errR.toFixed(1) + "%") : "—";
+
+            drawStick(ctxL, lx, ly, binsL);
+            drawStick(ctxR, rx, ry, binsR);
+
+            var btns = pad.buttons || [];
+            var lt = btns[6] ? Number(btns[6].value || 0) : 0;
+            var rt = btns[7] ? Number(btns[7].value || 0) : 0;
+            document.getElementById("ltVal").textContent = Math.round(lt * 100) + "%";
+            document.getElementById("rtVal").textContent = Math.round(rt * 100) + "%";
+            document.getElementById("ltBar").style.width = Math.round(lt * 100) + "%";
+            document.getElementById("rtBar").style.width = Math.round(rt * 100) + "%";
+
+            btnCells.forEach(function (cell) {
+                var idx = Number(cell.getAttribute("data-b"));
+                var b = btns[idx];
+                var val = b ? Number(b.value || (b.pressed ? 1 : 0)) : 0;
+                var pressed = Boolean(b && (b.pressed || val > 0.12));
+                cell.classList.toggle("pressed", pressed);
+                var sp = cell.querySelector("span");
+                if (sp) sp.textContent = val.toFixed(2);
+            });
+        } else {
+            drawStick(ctxL, 0, 0, binsL);
+            drawStick(ctxR, 0, 0, binsR);
+        }
+
+        requestAnimationFrame(frame);
+    }
+
+    window.addEventListener("gamepadconnected", function (e) {
+        if (e.gamepad && typeof e.gamepad.index === "number" && e.gamepad.index < 4) {
+            activeSlot = e.gamepad.index;
+            slotBtns.forEach(function (b, idx) { b.classList.toggle("active", idx === activeSlot); });
+        }
+    });
+
+    window.addEventListener("gamepaddisconnected", function () {
+        var pads = readPads();
+        if (!pads[activeSlot] || !pads[activeSlot].connected) {
+            statusEl.className = "gp-status";
+            statusEl.textContent = EN
+                ? "Controller disconnected. Connect a USB/Bluetooth gamepad and press any button."
+                : "手柄已断开：请重新连接 USB 或蓝牙手柄并按下任意按键唤醒。";
+        }
+    });
+
+    slotBtns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            activeSlot = Number(btn.getAttribute("data-slot")) || 0;
+            slotBtns.forEach(function (b) { b.classList.toggle("active", b === btn); });
+            clearTraces();
+        });
+    });
+
+    circToggleBtn.addEventListener("click", function () {
+        measureCirc = !measureCirc;
+        syncBtnLabels();
+    });
+
+    document.getElementById("clearTraceBtn").addEventListener("click", clearTraces);
+
+    demoPadBtn.addEventListener("click", function () {
+        demoActive = !demoActive;
+        demoStart = performance.now();
+        clearTraces();
+        if (!demoActive) {
+            statusEl.className = "gp-status";
+            statusEl.textContent = EN
+                ? "No active gamepad detected. Connect via USB/Bluetooth and press any button."
+                : "已退出模拟手柄：请连接真实 USB 或蓝牙手柄并按下任意按键唤醒。";
+            btnCells.forEach(function (cell) {
+                cell.classList.remove("pressed");
+                var sp = cell.querySelector("span");
+                if (sp) sp.textContent = "0.00";
+            });
+            ["lxVal", "lyVal", "rxVal", "ryVal"].forEach(function (id) {
+                document.getElementById(id).textContent = "0.0000";
+            });
+            document.getElementById("ltVal").textContent = "0%";
+            document.getElementById("rtVal").textContent = "0%";
+            document.getElementById("ltBar").style.width = "0%";
+            document.getElementById("rtBar").style.width = "0%";
+        }
+        syncBtnLabels();
+    });
+
+    document.getElementById("vibrateBtn").addEventListener("click", function () {
+        var pads = readPads();
+        var pad = pads[activeSlot];
+        var act = pad && (pad.vibrationActuator || (pad.hapticActuators && pad.hapticActuators[0]));
+        if (act && typeof act.playEffect === "function") {
+            act.playEffect("dual-rumble", { startDelay: 0, duration: 350, weakMagnitude: 0.75, strongMagnitude: 0.9 }).catch(function () {});
+        } else if (act && typeof act.pulse === "function") {
+            act.pulse(0.85, 350);
+        } else {
+            statusEl.className = "gp-status";
+            statusEl.textContent = EN
+                ? (pad ? "This controller or browser does not expose dual-rumble vibration API." : "Connect a real gamepad first to test dual-motor vibration.")
+                : (pad ? "当前浏览器或手柄连接协议暂不支持网页触发震动马达。" : "请先连接真实物理手柄并按任意键唤醒后再测试震动。");
+        }
+    });
+
+    syncBtnLabels();
+    drawStick(ctxL, 0, 0, binsL);
+    drawStick(ctxR, 0, 0, binsR);
+    requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

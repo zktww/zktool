@@ -42,7 +42,7 @@
 ## 🧰 工具一览
 
 <!-- TOOLS:START -->
-当前共收录 **51** 款站内工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
+当前共收录 **56** 款站内工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
 
 ### 格式化与数据 (6)
 
@@ -55,7 +55,7 @@
 | [Docker Run 转 Compose](https://tools.zktww.cn/tools/docker-compose-converter/) | `Docker` | 将 docker run 命令解析为 Docker Compose YAML，覆盖常用端口、卷、环境与运行参数。 |
 | [JSON Diff 对比](https://tools.zktww.cn/tools/json-diff/) | `Diff` | 两段 JSON 结构化对比：新增/删除/修改逐路径列出，不受键序影响。 |
 
-### 编码与字符 (7)
+### 编码与字符 (8)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -66,6 +66,7 @@
 | [人民币大写转换](https://tools.zktww.cn/tools/rmb-uppercase/) | `金额` | 人民币数字金额与中文大写实时互转，精确到分并提供票据规范写法。 |
 | [进制转换器](https://tools.zktww.cn/tools/radix-converter/) | `进制` | 二/八/十/十六与自定义进制互转，BigInt 大数支持，实时联动。 |
 | [乱码恢复与编码还原](https://tools.zktww.cn/tools/mojibake-fixer/) | `编码` | 自动穷举还原 UTF-8、GBK、Latin1、Big5 等二十余种中文错位乱码，支持双重乱码修复与锟斤拷/烫烫烫诊断。 |
+| [摩斯密码翻译器](https://tools.zktww.cn/tools/morse-code/) | `摩斯电码` | 中英文、数字与标点同摩尔斯电码（.-）双向互转，内置可调语速（WPM）电报声音播放器、闪光信号灯与国际对照表。 |
 
 ### 网络与协议 (7)
 
@@ -121,7 +122,7 @@
 | [CSS 长度单位探索器](https://tools.zktww.cn/tools/css-length-unit/) | `CSS` | 交互对照 px、rem、vw 等 CSS 长度单位，支持基准调节、可视化示例与单位速查。 |
 | [HTML 拖拽交互测试器](https://tools.zktww.cn/tools/drag-and-drop-playground/) | `DnD` | 测试 HTML5 拖放、列表排序和文件拖入事件，附实时事件日志便于调试交互。 |
 
-### 设备与移动 (6)
+### 设备与移动 (10)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -131,6 +132,10 @@
 | [触摸事件测试板](https://tools.zktww.cn/tools/touch-tester/) | `触屏` | 全屏划线检查 48 格触控覆盖，记录多指峰值、触控笔压力与事件日志。 |
 | [在线指南针与手机传感器测试](https://tools.zktww.cn/tools/sensor-viewer/) | `指南针 / 传感器` | 免安装在线测试手机指南针（0~360° 东南西北找北与罗盘校准）、陀螺仪旋转速率与三轴重力加速度计，排查传感器权限与方向偏差。 |
 | [在线屏幕检测](https://tools.zktww.cn/tools/screen-tester/) | `屏幕` | 全屏切换纯黑纯白与三原色排查显示器/手机坏点、漏光与烧屏，支持 32 级灰阶、色深渐变与屏幕刷新率 Hz 实测。 |
+| [在线键盘测试](https://tools.zktww.cn/tools/keyboard-tester/) | `键盘` | 支持 104/87/75% 配列与 Mac 键帽实时点亮，测全键无冲（NKRO）峰值并毫秒级抓包机械键盘双击连击与失灵按键。 |
+| [在线鼠标测试](https://tools.zktww.cn/tools/mouse-tester/) | `鼠标` | 五键微动双击连点毫秒抓包、滚轮回滚跳帧排查、125Hz~8000Hz 鼠标回报率（轮询率）实测与 CPS 连点速度测试。 |
+| [麦克风与耳机声道测试](https://tools.zktww.cn/tools/audio-tester/) | `音频` | 本地检测麦克风收音波形、环境参考分贝与 3 秒底噪回放，一键测试耳机左右声道、立体声相位与 165Hz 手机扬声器排水声波。 |
+| [在线手柄测试](https://tools.zktww.cn/tools/gamepad-tester/) | `手柄` | 连接 Xbox、PS5、Switch 或国产手柄即插即测：实时绘制左右摇杆死区漂移、平均画圆错误率、线性扳机压感与双马达震动。 |
 
 ### 速查参考 (4)
 
@@ -138,7 +143,7 @@
 | :--- | :--- | :--- |
 | [Emoji 符号库](https://tools.zktww.cn/tools/emoji-tool/) | `Unicode` | 分类浏览与中英文搜索，收藏、最近使用、肤色切换与一键复制。 |
 | [chmod 权限计算器](https://tools.zktww.cn/tools/chmod-calculator/) | `Linux` | 换算 chmod 权限，或用 umask 模拟新建文件和目录的权限。 |
-| [身份证校验码计算器](https://tools.zktww.cn/tools/id-card-checker/) | `证件` | 输入前 17 位计算身份证末位，或输入 18 位核对校验码。用示例看懂余数与 X 的关系，无需提供真实号码。 |
+| [身份证校验码计算器](https://tools.zktww.cn/tools/id-card-checker/) | `证件` | 输入前 17 位按 GB 11643-1999 计算第 18 位校验码（末位 X）或核对完整号码，同步拆解前 6 位省市地址码、出生日期与奇偶性别含义。 |
 | [统一社会信用代码校验与生成](https://tools.zktww.cn/tools/credit-code-checker/) | `证件` | 按 GB 32100-2015（MOD 31）计算或校验 18 位企业税号/统一社会信用代码，展示逐位公式并生成双重合规测试代码。 |
 <!-- TOOLS:END -->
 

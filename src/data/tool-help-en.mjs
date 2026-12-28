@@ -383,9 +383,10 @@ export const toolHelpEn = {
     ]
   },
   'id-card-checker': {
-    title: 'Chinese ID Check Digit Calculator: 17 Digits to 18 | zktool',
-    intro: 'The check digit tests whether the number is internally consistent. It cannot verify the birth date, address code, issuance or identity of the holder. Use the sample buttons to test how a form handles a missing, matching or incorrect check digit.',
+    title: 'Chinese ID Check Digit & Number Meaning Calculator | zktool',
+    intro: 'Calculate or verify the 18th check character (0–9 or Roman X) of a mainland Chinese resident ID under GB 11643-1999, and inspect the 4-part structure: 6-digit province/county division code, 8-digit Gregorian birth date, 3-digit sequence & odd/even gender code, and modulo-11 weighted steps.',
     faqs: [
+      ['What does each digit of an 18-digit Chinese ID number mean?', 'Digits 1–6 identify the province, prefecture, and county where household registration was first issued; digits 7–14 record the Gregorian birth date (YYYYMMDD); digits 15–17 are a same-day sequence number (with digit 17 odd for male and even for female); character 18 is the ISO 7064 MOD 11-2 check character.'],
       ['Why does a Chinese ID end in X? Can I enter lowercase x?', 'A remainder of 2 gives a check value of 10. The Roman numeral X fits that value into a single position. This calculator accepts lowercase x and displays uppercase X.'],
       ['Should I replace the last character if the checksum fails?', 'No. The result assumes the first 17 digits are correct. Compare the six-digit address code, eight-digit birth date and three-digit sequence number with the original before checking the last character.'],
       ['Why does an ID copied from a spreadsheet fail?', 'A spreadsheet may have rounded the last digits of a long number. Set the column to text and import the original data again. Changing the display format alone cannot restore lost digits.'],
@@ -463,6 +464,51 @@ export const toolHelpEn = {
       ['What is the difference between -all, ~all, and +all in an SPF record?', '-all (HardFail) instructs mail receivers to reject unauthorized senders; ~all (SoftFail) marks unlisted senders as suspicious (typically spam-foldered); +all is a critical misconfiguration that authorizes every server on the internet to send spoofed email as your domain.'],
       ['Why does SPF enforce a strict 10-DNS-lookup limit?', 'To prevent DNS amplification denial-of-service attacks, RFC 7208 limits mechanisms that trigger DNS queries (include, a, mx, ptr, exists, redirect) to at most 10 total lookups—including nested includes—beyond which receivers return SPF PermError.'],
       ['Why are DMARC records queried at _dmarc.example.com instead of the apex domain?', 'Per RFC 7489, DMARC policies live at the dedicated _dmarc subdomain TXT record so they stay cleanly separated from apex SPF, domain verification, and service TXT records.']
+    ]
+  },
+  'keyboard-tester': {
+    title: 'Online Keyboard Tester - Key Rollover (NKRO) & Chatter | zktool',
+    intro: 'Test mechanical, hall-effect, and laptop keyboards directly in your browser across 104-key full-size, 87-key TKL, and 75% compact layouts with Windows or Mac legends. Verify every switch response, measure simultaneous N-key rollover (NKRO) peak concurrency, and catch sub-80ms switch bounce (key chatter) locally.',
+    faqs: [
+      ['Why do Fn keys or OS shortcuts like Win+L not light up on the virtual keyboard?', 'The Fn key is handled internally by the keyboard firmware controller rather than sending a standalone USB HID scan code, while system-reserved shortcuts such as Win+L or Ctrl+Alt+Del are intercepted by the operating system before reaching the browser.'],
+      ['What is mechanical keyboard chatter, and why use an 80ms threshold?', 'Normal single-finger double taps rarely occur faster than 90–130ms. Excluding OS auto-repeat events, two distinct keydown signals on the same key within 80ms almost always indicate oxidized or bouncing mechanical switch contacts.'],
+      ['Why does my simultaneous key rollover peak stop at 6 keys?', 'Standard USB boot-protocol keyboards default to 6-key rollover (6KRO) plus modifier keys, and laptop membrane matrices often cap nearby keys at 3–6. Many mechanical keyboards use a shortcut or driver toggle to switch from 6KRO to full NKRO.']
+    ]
+  },
+  'mouse-tester': {
+    title: 'Online Mouse Tester - Double Click, Polling Rate & CPS | zktool',
+    intro: 'Diagnose mouse hardware in one browser workbench: catch sub-80ms double-click microswitch bounce across left, right, middle, and side buttons, detect reverse scroll-wheel encoder jumps, measure 125Hz–8000Hz USB/2.4G polling rate via coalesced pointer events, and benchmark 1s/5s/10s CPS click speed.',
+    faqs: [
+      ['How short of a click interval indicates a faulty double-clicking mouse switch?', 'Natural human single-finger clicks are typically 100–160ms apart. If normal single clicks trigger a second mousedown event within 5–75ms, the mechanical microswitch leaf spring is bouncing due to wear or oxidation.'],
+      ['Why does my 1000Hz gaming mouse show ~125Hz polling rate?', 'Bluetooth LE connections cap mouse polling near 90–133Hz—use a wired cable or 2.4GHz dongle instead. Also move the cursor continuously in fast wide circles inside Chrome or Edge so the sensor exits low-power idle polling.'],
+      ['Why does scrolling down occasionally jump upward for one frame?', 'Worn or dusty mechanical rotary scroll encoders can emit a brief reverse-direction pulse during rapid scrolling. Spin the wheel steadily in one direction inside the test zone to check if the reverse glitch counter increments.']
+    ]
+  },
+  'audio-tester': {
+    title: 'Online Mic & Headphone Tester - Left/Right Stereo & dB | zktool',
+    intro: 'Test microphone input and headphone output locally with the browser Web Audio API: view real-time waveform, frequency spectrum, estimated sound level (dB), and a 3-second in-memory loopback clip, or verify left/right stereo channels, 180-degree phase polarity, 20Hz–18kHz sweeps, and 165Hz speaker water-eject pulses.',
+    faqs: [
+      ['Why is the microphone waveform flat at 0% even after granting browser permission?', 'Check any physical inline mute switch on your headset, select the right hardware input in the device dropdown, and verify that your input volume slider and browser privacy toggle are enabled in Windows or macOS Sound settings.'],
+      ['How do I verify left/right headphone wiring and stereo separation?', 'Play Left Channel Only (L Only) and Right Channel Only (R Only) one after another—the opposite earcup should stay completely silent. If both sides play simultaneously, disable Mono Audio in your operating system accessibility settings.'],
+      ['Is the browser dB reading equivalent to a calibrated sound level meter?', 'No. Browser dB estimates map digital full-scale amplitude (dBFS) to a typical consumer microphone reference range (around 30–100 dB). Hardware gain and OS auto-gain affect absolute numbers, so use it for relative room-noise comparison rather than legal acoustics.']
+    ]
+  },
+  'gamepad-tester': {
+    title: 'Online Gamepad Tester - Stick Drift, Circularity & Xbox | zktool',
+    intro: 'Connect an Xbox, PlayStation DualSense, Nintendo Switch Pro, 8BitDo, or GameSir controller over USB or Bluetooth and press any button to inspect raw W3C Gamepad API axes and buttons: diagnose resting stick drift, measure 48-sector outer circularity error %, test analog trigger travel, and trigger dual-rumble motors.',
+    faqs: [
+      ['Why does my connected controller not appear until I press a button?', 'To prevent covert browser fingerprinting, Chrome, Edge, Firefox, and Safari hide connected gamepads from web pages until you actively press at least one physical button on the controller while the tab is focused.'],
+      ['What is a normal analog stick circularity error percentage?', 'Factory Xbox and DualSense controllers typically measure 6%–11% average circularity error (slightly overshooting diagonals so diagonal movement reaches 100% speed reliably). Hall-effect controllers in raw circular mode may score under 1%; smooth outer coverage without dropouts matters more than 0%.'],
+      ['Does a non-zero resting coordinate like 0.0200 mean my controller has stick drift?', 'No. Mechanical centering springs normally rest within ±0.01 to ±0.05 (under 5%), which standard in-game deadzones filter out. Persistent resting offsets above ±0.08 or jittering values while untouched indicate real stick drift.']
+    ]
+  },
+  'morse-code': {
+    title: 'Morse Code Translator & Audio Player - ITU Chart & WPM | zktool',
+    intro: 'Encode and decode International ITU-R M.1677 Morse code (letters, digits, punctuation) plus Unicode binary extensions for CJK characters locally in your browser. Customize dit/dah symbols, normalize pasted middle dots and dashes, browse the clickable reference chart, and play adjustable-WPM Web Audio telegraph tones with a visual beacon.',
+    faqs: [
+      ['How is the SOS distress signal written and timed in Morse code?', 'SOS is written ... --- ... (three dits, three dahs, three dits). Standard Morse timing uses a 1:3:7 ratio: a dit lasts 1 unit, a dah lasts 3 units, intra-character gaps last 1 unit, letter gaps last 3 units, and word gaps last 7 units.'],
+      ['How are non-Latin characters such as Chinese encoded into Morse code?', 'Standard ITU Morse defines 1-to-7-symbol sequences for Latin letters, digits, and punctuation. Characters outside the ITU set are encoded without collision as fixed-width binary Unicode code points (0 as dit, 1 as dah), enabling lossless mixed-script round-trips.'],
+      ['Can I paste Morse strings formatted with middle dots (·) or underscores (_)?', 'Yes. Under default dit/dah settings, the decoder automatically normalizes middle dots (·, •) to . and em/en dashes or underscores (—, –, _) to - before decoding.']
     ]
   }
 };

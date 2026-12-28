@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线键盘测试 - 机械键盘按键失灵、全键无冲与双击连击检测网页版 | zktool</title>
+    <meta name="description" content="免安装在线键盘测试网页版：支持 104 键全尺寸、87 键 TKL、75% 紧凑配列与 Mac 苹果键盘键位实时点亮检测，自动测算全键无冲（NKRO）同时按键峰值，毫秒级抓包机械键盘微动轴体双击连击与按键失灵故障，全程浏览器本地运行。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线键盘测试 - 机械键盘按键失灵、全键无冲与双击连击检测网页版 | zktool" />
+    <meta property="og:description" content="免安装在线键盘测试网页版：支持 104 键全尺寸、87 键 TKL、75% 紧凑配列与 Mac 苹果键盘键位实时点亮检测，自动测算全键无冲（NKRO）同时按键峰值，毫秒级抓包机械键盘微动轴体双击连击与按键失灵故障，全程浏览器本地运行。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/keyboard-tester/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/keyboard-tester/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .kb-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.6rem; margin-bottom:.85rem; }
+        .kb-seg { display:inline-flex; flex-wrap:wrap; gap:.35rem; }
+        .kb-chip { padding:.4rem .72rem; border:1px solid var(--border); border-radius:9px; background:var(--bg-soft); color:var(--text-2); font:600 .78rem/1.2 var(--font); cursor:pointer; transition:border-color .16s, background .16s, color .16s; }
+        .kb-chip:hover, .kb-chip:focus-visible { border-color:var(--brand-ring); color:var(--text); outline:none; }
+        .kb-chip.active, .kb-chip[aria-pressed="true"] { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
+        .kb-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(10.5rem, 1fr)); gap:.6rem; margin-bottom:.9rem; }
+        .kb-stat { padding:.68rem .8rem; border:1px solid var(--border); border-radius:11px; background:var(--bg-soft); min-width:0; }
+        .kb-stat .k { display:block; color:var(--text-2); font-size:.76rem; margin-bottom:.22rem; }
+        .kb-stat .v { display:block; font:700 1.15rem/1.25 var(--mono); color:var(--text); overflow-wrap:anywhere; }
+        .kb-stat.alert { border-color:var(--danger-border); background:var(--danger-soft); }
+        .kb-stat.alert .v { color:var(--danger); }
+        .kb-scroll { overflow-x:auto; max-width:100%; padding:.75rem; border:1px solid var(--border); border-radius:14px; background:var(--bg-soft); box-shadow:inset 0 1px 2px rgba(15,23,42,.04); }
+        .kb-board { display:flex; align-items:flex-start; gap:.75rem; min-width:max-content; user-select:none; }
+        .kb-sec { display:flex; flex-direction:column; gap:.34rem; }
+        .kb-row { display:flex; gap:.32rem; }
+        .kb-row.fn-row { margin-bottom:.32rem; }
+        .kb-key { --u:1; position:relative; width:calc(var(--u) * 2.55rem + (var(--u) - 1) * .32rem); height:2.45rem; padding:.22rem .3rem; border:1px solid var(--border); border-bottom-width:3px; border-radius:7px; background:var(--surface); color:var(--text); font:600 .71rem/1.15 var(--font); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; cursor:pointer; transition:transform .06s, background .12s, border-color .12s, color .12s; }
+        .kb-key:hover { border-color:var(--brand-ring); }
+        .kb-key .sub { font:500 .6rem/1 var(--mono); color:var(--text-3); margin-top:.14rem; }
+        .kb-key.is-tested { border-color:color-mix(in srgb, var(--ok) 55%, var(--border)); background:color-mix(in srgb, var(--ok) 13%, var(--surface)); color:var(--text); }
+        .kb-key.is-down { transform:translateY(1.5px); border-color:var(--brand); background:var(--brand); color:#fff; box-shadow:0 0 0 3px var(--brand-soft); }
+        .kb-key.is-down .sub { color:rgba(255,255,255,.85); }
+        .kb-key.is-chatter { border-color:var(--danger); background:var(--danger-soft); color:var(--danger); }
+        .kb-gap { --u:.5; width:calc(var(--u) * 2.55rem); flex:0 0 auto; }
+        .kb-legend { display:flex; flex-wrap:wrap; align-items:center; gap:.85rem; margin-top:.7rem; font-size:.78rem; color:var(--text-2); }
+        .kb-dot { display:inline-block; width:.72rem; height:.72rem; border-radius:3px; margin-right:.32rem; vertical-align:-1px; border:1px solid var(--border); }
+        .kb-dot.untested { background:var(--surface); }
+        .kb-dot.tested { background:color-mix(in srgb, var(--ok) 28%, var(--surface)); border-color:var(--ok); }
+        .kb-dot.down { background:var(--brand); border-color:var(--brand); }
+        .kb-dot.chatter { background:var(--danger-soft); border-color:var(--danger); }
+        .kb-bottom { display:grid; grid-template-columns:1.35fr 1fr; gap:.85rem; margin-top:.9rem; }
+        .kb-log { display:flex; flex-wrap:wrap; gap:.38rem; min-height:2.4rem; align-content:flex-start; }
+        .kb-pill { display:inline-flex; align-items:center; gap:.35rem; padding:.26rem .55rem; border:1px solid var(--border); border-radius:7px; background:var(--bg-soft); font:600 .75rem/1.25 var(--mono); color:var(--text); }
+        .kb-pill small { color:var(--text-3); font-weight:500; }
+        .kb-pill.bad { border-color:var(--danger-border); background:var(--danger-soft); color:var(--danger); }
+        .kb-pill.bad small { color:var(--danger); }
+        .kb-meta-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.45rem; }
+        .kb-kv { display:flex; justify-content:space-between; gap:.5rem; padding:.42rem .6rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-soft); font-size:.8rem; min-width:0; }
+        .kb-kv span { color:var(--text-2); }
+        .kb-kv code { font:600 .8rem var(--mono); color:var(--text); overflow-wrap:anywhere; }
+        @media (max-width: 860px) {
+            .kb-bottom { grid-template-columns:1fr; }
+        }
+        @media (max-width: 520px) {
+            .kb-meta-grid { grid-template-columns:1fr; }
+            .kb-stats { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">NKRO / Chatter / Keycode</p></div>
+    <h1><span class="title">在线键盘测试</span></h1>
+    <p class="lead">直接按下物理键盘按键（或点击屏幕键帽），实时点亮校验按键响应、全键无冲并发峰值与机械轴体双击连击故障。</p>
+
+    <section class="panel">
+        <div class="kb-toolbar">
+            <div class="kb-seg" role="group" aria-label="选择键盘配列">
+                <button class="kb-chip active" type="button" data-kb-mode="full">104 全尺寸</button>
+                <button class="kb-chip" type="button" data-kb-mode="tkl">87 键 TKL</button>
+                <button class="kb-chip" type="button" data-kb-mode="compact">75% 紧凑</button>
+            </div>
+            <div class="kb-seg">
+                <button class="kb-chip" id="osToggleBtn" type="button" aria-pressed="false">系统键帽：Win</button>
+                <button class="kb-chip" id="lockKeysBtn" type="button" aria-pressed="true">防滚屏拦截：开</button>
+                <button class="kb-chip" id="soundToggleBtn" type="button" aria-pressed="false">按键音效：关</button>
+                <button class="btn" id="resetBtn" type="button">重置记录</button>
+            </div>
+        </div>
+
+        <div class="kb-stats" aria-live="polite">
+            <div class="kb-stat">
+                <span class="k">最近触发按键</span>
+                <strong class="v" id="lastKeyText">等待按键…</strong>
+            </div>
+            <div class="kb-stat">
+                <span class="k">已测按键覆盖</span>
+                <strong class="v" id="testedCount">0 / 104</strong>
+            </div>
+            <div class="kb-stat">
+                <span class="k">当前按下 / 无冲峰值</span>
+                <strong class="v" id="nkroStat">0 / 0 键</strong>
+            </div>
+            <div class="kb-stat" id="chatterCard">
+                <span class="k">疑似连击告警 (&lt;80ms)</span>
+                <strong class="v" id="chatterCount">0</strong>
+            </div>
+        </div>
+
+        <div class="kb-scroll" id="kbScroll" tabindex="0" aria-label="虚拟键盘测试面板">
+            <div class="kb-board" id="kbBoard"></div>
+        </div>
+
+        <div class="kb-legend">
+            <span><i class="kb-dot untested"></i>未测试</span>
+            <span><i class="kb-dot down"></i>当前按下</span>
+            <span><i class="kb-dot tested"></i>触发正常</span>
+            <span><i class="kb-dot chatter"></i>疑似轴体连击 (&lt;80ms)</span>
+        </div>
+    </section>
+
+    <div class="kb-bottom">
+        <section class="panel">
+            <h2>按键触发序列与毫秒间隔</h2>
+            <div class="kb-log" id="keyLog" aria-live="polite">
+                <span class="hint">按下任意按键后，此处会记录按键代码与同键两次触发的毫秒间隔。</span>
+            </div>
+        </section>
+        <section class="panel">
+            <h2>当前事件底层属性</h2>
+            <div class="kb-meta-grid">
+                <div class="kb-kv"><span>event.code</span><code id="evCode">—</code></div>
+                <div class="kb-kv"><span>event.key</span><code id="evKey">—</code></div>
+                <div class="kb-kv"><span>keyCode</span><code id="evLegacy">—</code></div>
+                <div class="kb-kv"><span>键位区域</span><code id="evLoc">—</code></div>
+                <div class="kb-kv"><span>同键间隔</span><code id="evDelta">—</code></div>
+                <div class="kb-kv"><span>长按连发</span><code id="evRepeat">—</code></div>
+            </div>
+        </section>
+    </div>
+
+    <section class="seo-notes">
+        <h2>关于在线键盘测试、全键无冲与连击检测</h2>
+        <p>新购机械键盘、磁轴键盘、笔记本验机或日常清理键帽后，使用浏览器即可完成三项核心体检：① <strong>全键响应排查</strong>：对照 104 键全尺寸、87 键 TKL 或 75% 笔记本紧凑配列逐行敲击，快速找出虚焊、氧化或排线接触不良的失灵按键；② <strong>全键无冲（NKRO）测试</strong>：双手同时按住多颗按键，观察「无冲峰值」能否突破传统薄膜键盘的 6 键上限（6KRO）；③ <strong>微动轴体双击/连击（Key Chatter）抓包</strong>：机械轴弹片老化或进灰后会出现按一次跳出两个字符的故障，本工具会过滤系统正常的长按自动重复（<code>event.repeat</code>），精准捕捉同一按键在 80 毫秒内的异常二次触发并自动标红定位。全程本地监听 DOM 键盘事件，不记录或上传任何输入内容。</p>
+        <h2>常见问题</h2>
+        <details><summary>为什么有些按键（如 Fn、截屏键或系统组合键）按下后网页没有点亮？</summary><p>笔记本和外设上的 Fn 键通常由键盘内部固件（EC 芯片）在硬件层直接处理，不会向操作系统发送独立的扫描码；此外 Windows 的 Win+L、Ctrl+Alt+Del 或 macOS 的系统截屏快捷键会被操作系统优先接管，浏览器无法拦截。</p></details>
+        <details><summary>什么是机械键盘「连击/双击（Chatter）」，判定阈值 80ms 是什么意思？</summary><p>正常人手快速连按同一颗按键的物理极限间隔通常在 90~130ms 以上。如果排除长按自动重复后，同一颗按键在松开瞬间 5~80ms 内又收到一次按下信号，绝大多数情况是轴体金属触点抖动或氧化引起的连击故障，可通过更换热插拔轴体或吹除灰尘解决。</p></details>
+        <details><summary>测试全键无冲（NKRO）时为什么卡在 6 键上不去？</summary><p>标准 USB HID 基础引导协议默认支持 6 键无冲（6KRO + 4 颗修饰键），笔记本内置键盘受矩阵走线限制在同一区域往往只支持 3~6 键并发；支持全键无冲的机械键盘有时需要通过快捷键（如 Fn+ScrLk 或官方驱动）从 6KRO 切换到 NKRO 模式。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"在线键盘测试","url":"https://tools.zktww.cn/tools/keyboard-tester/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免安装在线键盘测试网页版：支持 104/87/75% 配列与 Mac 键帽实时点亮，检测按键失灵、全键无冲（NKRO）峰值与机械键盘微动双击连击故障。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"在线键盘测试","item":"https://tools.zktww.cn/tools/keyboard-tester/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么有些按键（如 Fn、截屏键或系统组合键）按下后网页没有点亮？","acceptedAnswer":{"@type":"Answer","text":"Fn 键通常由键盘固件在硬件层直接处理，不向系统发送独立键值；Win+L 等系统级快捷键则被操作系统优先拦截，不会传递给浏览器。"}},{"@type":"Question","name":"什么是机械键盘「连击/双击（Chatter）」，判定阈值 80ms 是什么意思？","acceptedAnswer":{"@type":"Answer","text":"人手单指正常连按同一按键的间隔通常大于 90ms；排除长按自动重复后，若同一按键两次按下间隔小于 80ms，通常代表机械轴触点抖动或老化产生连击故障。"}},{"@type":"Question","name":"测试全键无冲（NKRO）时为什么卡在 6 键上不去？","acceptedAnswer":{"@type":"Answer","text":"标准 USB HID 默认模式为 6 键无冲（6KRO），部分机械键盘需通过组合键或驱动切换至全键无冲（NKRO）模式。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var CHATTER_MS = 80;
+    var isMac = /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || "");
+    var mode = "full";
+    var lockKeys = true;
+    var soundOn = false;
+    var audioCtx = null;
+
+    var MAIN_ROWS = [
+        [
+            { c: "Escape", l: "Esc" }, { gap: 0.65 },
+            { c: "F1", l: "F1" }, { c: "F2", l: "F2" }, { c: "F3", l: "F3" }, { c: "F4", l: "F4" }, { gap: 0.42 },
+            { c: "F5", l: "F5" }, { c: "F6", l: "F6" }, { c: "F7", l: "F7" }, { c: "F8", l: "F8" }, { gap: 0.42 },
+            { c: "F9", l: "F9" }, { c: "F10", l: "F10" }, { c: "F11", l: "F11" }, { c: "F12", l: "F12" }
+        ],
+        [
+            { c: "Backquote", l: "` ~" }, { c: "Digit1", l: "1" }, { c: "Digit2", l: "2" }, { c: "Digit3", l: "3" },
+            { c: "Digit4", l: "4" }, { c: "Digit5", l: "5" }, { c: "Digit6", l: "6" }, { c: "Digit7", l: "7" },
+            { c: "Digit8", l: "8" }, { c: "Digit9", l: "9" }, { c: "Digit0", l: "0" }, { c: "Minus", l: "- _" },
+            { c: "Equal", l: "= +" }, { c: "Backspace", l: "Backspace", u: 2 }
+        ],
+        [
+            { c: "Tab", l: "Tab", u: 1.5 }, { c: "KeyQ", l: "Q" }, { c: "KeyW", l: "W" }, { c: "KeyE", l: "E" },
+            { c: "KeyR", l: "R" }, { c: "KeyT", l: "T" }, { c: "KeyY", l: "Y" }, { c: "KeyU", l: "U" },
+            { c: "KeyI", l: "I" }, { c: "KeyO", l: "O" }, { c: "KeyP", l: "P" }, { c: "BracketLeft", l: "[ {" },
+            { c: "BracketRight", l: "] }" }, { c: "Backslash", l: "\\ |", u: 1.5 }
+        ],
+        [
+            { c: "CapsLock", l: "Caps", u: 1.75 }, { c: "KeyA", l: "A" }, { c: "KeyS", l: "S" }, { c: "KeyD", l: "D" },
+            { c: "KeyF", l: "F" }, { c: "KeyG", l: "G" }, { c: "KeyH", l: "H" }, { c: "KeyJ", l: "J" },
+            { c: "KeyK", l: "K" }, { c: "KeyL", l: "L" }, { c: "Semicolon", l: "; :" }, { c: "Quote", l: "' \"" },
+            { c: "Enter", l: "Enter", u: 2.25 }
+        ],
+        [
+            { c: "ShiftLeft", l: "Shift", u: 2.25 }, { c: "KeyZ", l: "Z" }, { c: "KeyX", l: "X" }, { c: "KeyC", l: "C" },
+            { c: "KeyV", l: "V" }, { c: "KeyB", l: "B" }, { c: "KeyN", l: "N" }, { c: "KeyM", l: "M" },
+            { c: "Comma", l: ", <" }, { c: "Period", l: ". >" }, { c: "Slash", l: "/ ?" }, { c: "ShiftRight", l: "Shift", u: 2.75 }
+        ],
+        [
+            { c: "ControlLeft", l: "Ctrl", mac: "⌃ Ctrl", u: 1.25 },
+            { c: "MetaLeft", l: "Win", mac: "⌘ Cmd", u: 1.25 },
+            { c: "AltLeft", l: "Alt", mac: "⌥ Opt", u: 1.25 },
+            { c: "Space", l: "Space", u: 6.25 },
+            { c: "AltRight", l: "Alt", mac: "⌥ Opt", u: 1.25 },
+            { c: "MetaRight", l: "Win", mac: "⌘ Cmd", u: 1.25 },
+            { c: "ContextMenu", l: "Menu", mac: "Fn", u: 1.25 },
+            { c: "ControlRight", l: "Ctrl", mac: "⌃ Ctrl", u: 1.25 }
+        ]
+    ];
+
+    var NAV_ROWS = [
+        [{ c: "PrintScreen", l: "PrtSc" }, { c: "ScrollLock", l: "ScrLk" }, { c: "Pause", l: "Pause" }],
+        [{ c: "Insert", l: "Ins" }, { c: "Home", l: "Home" }, { c: "PageUp", l: "PgUp" }],
+        [{ c: "Delete", l: "Del" }, { c: "End", l: "End" }, { c: "PageDown", l: "PgDn" }],
+        [{ gap: 3.25 }],
+        [{ gap: 1.12 }, { c: "ArrowUp", l: "↑" }],
+        [{ c: "ArrowLeft", l: "←" }, { c: "ArrowDown", l: "↓" }, { c: "ArrowRight", l: "→" }]
+    ];
+
+    var COMPACT_EXTRA = [
+        [{ c: "Delete", l: "Del" }],
+        [{ c: "Home", l: "Home" }],
+        [{ c: "PageUp", l: "PgUp" }],
+        [{ c: "PageDown", l: "PgDn" }],
+        [{ c: "ArrowUp", l: "↑" }],
+        [{ c: "ArrowLeft", l: "←" }, { c: "ArrowDown", l: "↓" }, { c: "ArrowRight", l: "→" }]
+    ];
+
+    var NUM_ROWS = [
+        [{ gap: 4.3 }],
+        [{ c: "NumLock", l: "Num" }, { c: "NumpadDivide", l: "÷" }, { c: "NumpadMultiply", l: "×" }, { c: "NumpadSubtract", l: "−" }],
+        [{ c: "Numpad7", l: "7" }, { c: "Numpad8", l: "8" }, { c: "Numpad9", l: "9" }, { c: "NumpadAdd", l: "+" }],
+        [{ c: "Numpad4", l: "4" }, { c: "Numpad5", l: "5" }, { c: "Numpad6", l: "6" }, { c: "NumpadEnter", l: "Ent" }],
+        [{ c: "Numpad1", l: "1" }, { c: "Numpad2", l: "2" }, { c: "Numpad3", l: "3" }, { c: "NumpadDecimal", l: "." }],
+        [{ c: "Numpad0", l: "0", u: 2 }, { gap: 2.1 }]
+    ];
+
+    var boardEl = document.getElementById("kbBoard");
+    var osBtn = document.getElementById("osToggleBtn");
+    var lockBtn = document.getElementById("lockKeysBtn");
+    var soundBtn = document.getElementById("soundToggleBtn");
+    var lastKeyEl = document.getElementById("lastKeyText");
+    var testedCountEl = document.getElementById("testedCount");
+    var nkroStatEl = document.getElementById("nkroStat");
+    var chatterCountEl = document.getElementById("chatterCount");
+    var chatterCardEl = document.getElementById("chatterCard");
+    var keyLogEl = document.getElementById("keyLog");
+
+    var keyButtons = new Map();
+    var testedCodes = new Set();
+    var downCodes = new Set();
+    var chatterCodes = new Set();
+    var lastPressAt = new Map();
+    var nkroPeak = 0;
+    var chatterEvents = 0;
+    var logItems = [];
+
+    function syncToggleLabels() {
+        osBtn.setAttribute("aria-pressed", String(isMac));
+        osBtn.textContent = EN ? ("Legend: " + (isMac ? "Mac" : "Win")) : ("系统键帽：" + (isMac ? "Mac" : "Win"));
+        lockBtn.setAttribute("aria-pressed", String(lockKeys));
+        lockBtn.textContent = EN ? ("Scroll Lock: " + (lockKeys ? "On" : "Off")) : ("防滚屏拦截：" + (lockKeys ? "开" : "关"));
+        soundBtn.setAttribute("aria-pressed", String(soundOn));
+        soundBtn.textContent = EN ? ("Key Click: " + (soundOn ? "On" : "Off")) : ("按键音效：" + (soundOn ? "开" : "关"));
+    }
+
+    function playClick(high) {
+        if (!soundOn) return;
+        try {
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return;
+            if (!audioCtx) audioCtx = new Ctx();
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            var now = audioCtx.currentTime;
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(high ? 920 : 620, now);
+            osc.frequency.exponentialRampToValueAtTime(220, now + 0.026);
+            gain.gain.setValueAtTime(0.08, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.03);
+        } catch (_e) { /* ignore audio restriction */ }
+    }
+
+    function buildSection(rows) {
+        var sec = document.createElement("div");
+        sec.className = "kb-sec";
+        rows.forEach(function (row, rIdx) {
+            var rowEl = document.createElement("div");
+            rowEl.className = "kb-row" + (rIdx === 0 ? " fn-row" : "");
+            row.forEach(function (item) {
+                if (item.gap) {
+                    var g = document.createElement("span");
+                    g.className = "kb-gap";
+                    g.style.setProperty("--u", String(item.gap));
+                    rowEl.appendChild(g);
+                    return;
+                }
+                var btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "kb-key";
+                btn.setAttribute("data-code", item.c);
+                if (item.u) btn.style.setProperty("--u", String(item.u));
+                var label = (isMac && item.mac) ? item.mac : item.l;
+                btn.textContent = label;
+                if (testedCodes.has(item.c)) btn.classList.add("is-tested");
+                if (chatterCodes.has(item.c)) btn.classList.add("is-chatter");
+                if (downCodes.has(item.c)) btn.classList.add("is-down");
+                btn.addEventListener("pointerdown", function (ev) {
+                    ev.preventDefault();
+                    triggerPress({ code: item.c, key: label, keyCode: 0, location: 0, repeat: false, timeStamp: performance.now() });
+                });
+                btn.addEventListener("pointerup", function () {
+                    triggerRelease(item.c);
+                });
+                btn.addEventListener("pointerleave", function () {
+                    if (downCodes.has(item.c)) triggerRelease(item.c);
+                });
+                keyButtons.set(item.c, btn);
+                rowEl.appendChild(btn);
+            });
+            sec.appendChild(rowEl);
+        });
+        return sec;
+    }
+
+    function renderBoard() {
+        boardEl.innerHTML = "";
+        keyButtons.clear();
+        boardEl.appendChild(buildSection(MAIN_ROWS));
+        if (mode === "compact") {
+            boardEl.appendChild(buildSection(COMPACT_EXTRA));
+        } else {
+            boardEl.appendChild(buildSection(NAV_ROWS));
+            if (mode === "full") boardEl.appendChild(buildSection(NUM_ROWS));
+        }
+        updateStats();
+    }
+
+    function updateStats() {
+        var visibleTested = 0;
+        keyButtons.forEach(function (_btn, code) {
+            if (testedCodes.has(code)) visibleTested++;
+        });
+        testedCountEl.textContent = visibleTested + " / " + keyButtons.size;
+        nkroStatEl.textContent = downCodes.size + " / " + nkroPeak + (EN ? " keys" : " 键");
+        chatterCountEl.textContent = String(chatterEvents);
+        chatterCardEl.classList.toggle("alert", chatterEvents > 0);
+    }
+
+    function renderLog() {
+        if (!logItems.length) {
+            keyLogEl.innerHTML = "";
+            var hint = document.createElement("span");
+            hint.className = "hint";
+            hint.textContent = EN
+                ? "Press any key to inspect key codes and same-key press intervals (ms)."
+                : "按下任意按键后，此处会记录按键代码与同键两次触发的毫秒间隔。";
+            keyLogEl.appendChild(hint);
+            return;
+        }
+        keyLogEl.innerHTML = "";
+        logItems.forEach(function (entry) {
+            var span = document.createElement("span");
+            span.className = "kb-pill" + (entry.chatter ? " bad" : "");
+            var txt = document.createTextNode(entry.code + " ");
+            var sub = document.createElement("small");
+            sub.textContent = entry.delta !== null ? (entry.delta.toFixed(1) + "ms") : (EN ? "first" : "首次");
+            span.appendChild(txt);
+            span.appendChild(sub);
+            keyLogEl.appendChild(span);
+        });
+    }
+
+    function locName(loc) {
+        if (loc === 1) return EN ? "Left (1)" : "左侧 (1)";
+        if (loc === 2) return EN ? "Right (2)" : "右侧 (2)";
+        if (loc === 3) return EN ? "Numpad (3)" : "小键盘 (3)";
+        return EN ? "Standard (0)" : "主键盘 (0)";
+    }
+
+    function triggerPress(e) {
+        var code = e.code || ("Key_" + (e.keyCode || 0));
+        var now = typeof e.timeStamp === "number" && e.timeStamp > 0 ? e.timeStamp : performance.now();
+        var delta = null;
+        var isChatter = false;
+
+        if (!e.repeat) {
+            if (lastPressAt.has(code)) {
+                delta = Math.max(0, now - lastPressAt.get(code));
+                if (delta > 0 && delta < CHATTER_MS) {
+                    isChatter = true;
+                    chatterEvents++;
+                    chatterCodes.add(code);
+                }
+            }
+            lastPressAt.set(code, now);
+            playClick(true);
+            logItems.unshift({ code: code, delta: delta, chatter: isChatter });
+            if (logItems.length > 16) logItems.pop();
+            renderLog();
+        }
+
+        downCodes.add(code);
+        testedCodes.add(code);
+        if (downCodes.size > nkroPeak) nkroPeak = downCodes.size;
+
+        var btn = keyButtons.get(code);
+        if (btn) {
+            btn.classList.add("is-tested", "is-down");
+            if (isChatter) btn.classList.add("is-chatter");
+        }
+
+        lastKeyEl.textContent = code + (e.key && e.key !== " " ? " (" + e.key + ")" : "");
+        document.getElementById("evCode").textContent = code;
+        document.getElementById("evKey").textContent = e.key === " " ? "Space" : String(e.key || "—");
+        document.getElementById("evLegacy").textContent = e.keyCode ? String(e.keyCode) : "—";
+        document.getElementById("evLoc").textContent = locName(e.location || 0);
+        document.getElementById("evDelta").textContent = delta !== null ? (delta.toFixed(1) + " ms" + (isChatter ? (EN ? " [Chatter!]" : " [疑似连击]") : "")) : "—";
+        document.getElementById("evRepeat").textContent = e.repeat ? (EN ? "Yes" : "是") : (EN ? "No" : "否");
+        updateStats();
+    }
+
+    function triggerRelease(code) {
+        downCodes.delete(code);
+        var btn = keyButtons.get(code);
+        if (btn) btn.classList.remove("is-down");
+        updateStats();
+    }
+
+    function isUiOverlayActive(target) {
+        if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT")) return true;
+        var navMenu = document.getElementById("zk-nav-menu");
+        if (navMenu && !navMenu.hidden && navMenu.offsetParent !== null) return true;
+        var palette = document.querySelector(".zk-palette-backdrop.open, #zk-palette[open]");
+        if (palette) return true;
+        return false;
+    }
+
+    window.addEventListener("keydown", function (e) {
+        if (isUiOverlayActive(e.target)) return;
+        if ((e.ctrlKey || e.metaKey) && (e.code === "KeyK" || e.code === "KeyR" || e.code === "KeyL" || e.code === "KeyW")) return;
+        if (lockKeys && e.code !== "Escape" && e.code !== "Tab") {
+            if (/^(Space|Arrow|Page|Home|End|F([1-9]|1[0-2])|Alt|ContextMenu)/.test(e.code)) {
+                e.preventDefault();
+            }
+        }
+        triggerPress(e);
+    });
+
+    window.addEventListener("keyup", function (e) {
+        if (isUiOverlayActive(e.target)) return;
+        triggerRelease(e.code || ("Key_" + (e.keyCode || 0)));
+    });
+
+    window.addEventListener("blur", function () {
+        downCodes.forEach(function (c) {
+            var b = keyButtons.get(c);
+            if (b) b.classList.remove("is-down");
+        });
+        downCodes.clear();
+        updateStats();
+    });
+
+    document.querySelectorAll("[data-kb-mode]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            mode = chip.getAttribute("data-kb-mode");
+            document.querySelectorAll("[data-kb-mode]").forEach(function (el) {
+                el.classList.toggle("active", el === chip);
+            });
+            renderBoard();
+        });
+    });
+
+    osBtn.addEventListener("click", function () {
+        isMac = !isMac;
+        syncToggleLabels();
+        renderBoard();
+    });
+    lockBtn.addEventListener("click", function () {
+        lockKeys = !lockKeys;
+        syncToggleLabels();
+    });
+    soundBtn.addEventListener("click", function () {
+        soundOn = !soundOn;
+        syncToggleLabels();
+        if (soundOn) playClick(true);
+    });
+    document.getElementById("resetBtn").addEventListener("click", function () {
+        testedCodes.clear();
+        downCodes.clear();
+        chatterCodes.clear();
+        lastPressAt.clear();
+        nkroPeak = 0;
+        chatterEvents = 0;
+        logItems = [];
+        lastKeyEl.textContent = EN ? "Waiting for input..." : "等待按键…";
+        ["evCode", "evKey", "evLegacy", "evLoc", "evDelta", "evRepeat"].forEach(function (id) {
+            document.getElementById(id).textContent = "—";
+        });
+        renderBoard();
+        renderLog();
+    });
+
+    syncToggleLabels();
+    renderBoard();
+    renderLog();
+})();
+</script>
+</body>
+</html>

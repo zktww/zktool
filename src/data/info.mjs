@@ -52,6 +52,16 @@ export const privacyUpdated = "2026-12-13";
 // Newest first. Only include shipped changes with an existing commit.
 export const releases = [
   {
+    date: "2026-12-28", commit: "4c95e5a", tools: ["keyboard-tester", "mouse-tester", "audio-tester", "gamepad-tester", "morse-code", "id-card-checker"],
+    "zh-CN": ["新增电脑外设在线检测四件套、摩斯电码与身份证结构解析", "无需安装驱动即可在浏览器检测机械键盘全键无冲与 80ms 连击、鼠标微动双击与 1000Hz+ 回报率、麦克风波形与耳机左右声道、手柄摇杆漂移与画圆误差；新增中英文摩斯密码电报发报器，并支持拆解 18 位身份证号码四段结构含义。"],
+    en: ["Keyboard, mouse, audio and gamepad testers, Morse code, and ID structure", "Test keyboard rollover and switch chatter, mouse double-click faults and polling rate, microphone and stereo channels, and gamepad circularity in your browser, plus ITU/Unicode Morse audio playback and 18-digit Chinese ID segment breakdown."]
+  },
+  {
+    date: "2026-12-27", commit: "bc0d428", tools: ["json-diff", "json-formatter", "json-converter"],
+    "zh-CN": ["无损 64 位雪花 ID 与任意精度 JSON 解析对比", "JSON Diff、JSON 格式化与 JSON 互转现基于 RFC 8259 原始数字字面量与 BigInt 精确小数比较，消除超过 2^53−1 的 Long 整型 ID、长小数与科学计数法被浮点数静默舍入的精度隐患。"],
+    en: ["Lossless 64-bit integer and arbitrary-precision JSON parsing", "JSON Diff, JSON Formatter, and JSON Converter now preserve raw RFC 8259 numeric literals and compare numbers with BigInt-backed exact decimals so 64-bit Snowflake IDs and high-precision decimals never round silently."]
+  },
+  {
     date: "2026-12-13", commit: "8711033", tools: ["http-reference", "mermaid-editor"],
     "zh-CN": ["手机上更容易读懂 HTTP 状态码", "窄屏下，状态说明移到名称下方，长 MIME 类型可以换行。中英文页面现在都会在发布前检查横向溢出、菜单遮挡和站内链接。"],
     en: ["HTTP reference fits narrow screens", "Explanations now sit below status names and long MIME types wrap. Browser tests check both languages for overflow, obscured menus and broken links."]

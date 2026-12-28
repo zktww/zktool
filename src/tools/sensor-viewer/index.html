@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>在线指南针测试与手机传感器检测：电子罗盘、陀螺仪、加速度计 | zktool</title>
-    <meta name="description" content="用手机浏览器在线测试指南针、陀螺仪和加速度计。平放、倾斜、转动手机，观察方位角、旋转速率与含重力加速度，了解静止时为什么接近 9.8 m/s²。附权限被拒、读数为空和只有相对偏航时的排查方法，无需安装应用。" />
+    <title>指南针测试在线网页版 - 手机电子罗盘找北、陀螺仪与加速度计检测 | zktool</title>
+    <meta name="description" content="免安装手机指南针测试在线网页版：浏览器打开即测东南西北朝向与 0~360° 正北方位角，检验电子罗盘/磁力计准不准（实时显示水平倾角与找北校准提示），同步检测手机陀螺仪角速度与三轴重力加速度计（9.8 m/s²），无需下载 App 本地运行。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="在线指南针测试与手机传感器检测：电子罗盘、陀螺仪、加速度计 | zktool" />
-    <meta property="og:description" content="用手机浏览器在线测试指南针、陀螺仪和加速度计。平放、倾斜、转动手机，观察方位角、旋转速率与含重力加速度，了解静止时为什么接近 9.8 m/s²。附权限被拒、读数为空和只有相对偏航时的排查方法，无需安装应用。" />
+    <meta property="og:title" content="指南针测试在线网页版 - 手机电子罗盘找北、陀螺仪与加速度计检测 | zktool" />
+    <meta property="og:description" content="免安装手机指南针测试在线网页版：浏览器打开即测东南西北朝向与 0~360° 正北方位角，检验电子罗盘/磁力计准不准（实时显示水平倾角与找北校准提示），同步检测手机陀螺仪角速度与三轴重力加速度计（9.8 m/s²），无需下载 App 本地运行。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/sensor-viewer/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/sensor-viewer/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -61,10 +61,11 @@
         /* 指南针：圆盘随朝向反向旋转，指针固定指向设备顶部方向 */
         .sv-compass-wrap { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; }
         .sv-compass {
-            position: relative; width: 9.8rem; height: 9.8rem;
+            position: relative; width: 10.2rem; height: 10.2rem;
             border: 1.5px solid var(--border-hover); border-radius: 50%;
             background:
-                radial-gradient(circle at 50% 50%, transparent 61%, color-mix(in srgb, var(--border-hover) 55%, transparent) 62%, transparent 63%),
+                radial-gradient(circle at 50% 50%, var(--surface) 0 64%, transparent 64.5%),
+                repeating-conic-gradient(from -0.75deg, color-mix(in srgb, var(--text-3) 55%, transparent) 0deg 1.5deg, transparent 1.5deg 15deg),
                 radial-gradient(circle at 50% 40%, var(--surface-2), var(--surface));
             box-shadow: var(--shadow-sm);
         }
@@ -110,6 +111,14 @@
             background: var(--bg-soft);
             font-family: var(--mono); font-size: 0.85rem; font-weight: 650; color: var(--text);
         }
+        .sv-level {
+            font-size: 0.75rem; font-weight: 600;
+            padding: 0.16rem 0.6rem; border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--surface-2); color: var(--text-3);
+        }
+        .sv-level.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 38%, var(--border)); background: color-mix(in srgb, var(--ok) 10%, transparent); }
+        .sv-level.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 42%, var(--border)); background: color-mix(in srgb, var(--warn) 10%, transparent); }
         /* 条形图：-max ~ +max 映射，正负从中间向两边延伸，x/y/z 三色 */
         .sv-bars { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.6rem; }
         .sv-barrow { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr) 4.6rem; align-items: center; gap: 0.55rem; }
@@ -141,18 +150,18 @@
     <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
     <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
     <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"手机传感器与指南针测试","item":"https://tools.zktww.cn/tools/sensor-viewer/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"在线指南针与手机传感器测试","url":"https://tools.zktww.cn/tools/sensor-viewer/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","inLanguage":"zh-CN","isAccessibleForFree":true,"description":"免安装手机指南针测试在线网页版：浏览器打开即测东南西北朝向与 0~360° 正北方位角，检验电子罗盘/磁力计准不准，同步检测手机陀螺仪角速度与三轴重力加速度计。","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"在线指南针与手机传感器测试","item":"https://tools.zktww.cn/tools/sensor-viewer/"}]}]}</script>
     <link rel="alternate" hreflang="zh-CN" href="https://tools.zktww.cn/tools/sensor-viewer/" /><link rel="alternate" hreflang="en" href="https://tools.zktww.cn/en/tools/sensor-viewer/" /><link rel="alternate" hreflang="x-default" href="https://tools.zktww.cn/tools/sensor-viewer/" />
 </head>
 <body data-zk-manual>
 <div class="bg-fx" aria-hidden="true"></div>
 <main class="wrap">
     <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">设备 / 传感器</p></div>
-    <h1><span class="title">手机传感器与指南针测试</span></h1>
-    <p class="lead">用手机打开本页，点击开始并允许访问动作与方向。先平放手机，再倾斜和转动，观察指南针、加速度和旋转速率的变化。</p>
+    <h1><span class="title">在线指南针与手机传感器测试</span></h1>
+    <p class="lead">免安装网页版指南针与传感器检测：用手机打开本页，点击开始并允许方向权限，平放并转动手机即可实时测试东南西北朝向（0~360° 方位角）、水平倾角、陀螺仪旋转速率与三轴重力加速度。</p>
     <section class="panel" id="ctrlPanel">
         <div class="row">
-            <button class="btn primary sv-start" id="start">开始读取传感器</button>
+            <button class="btn primary sv-start" id="start">开始测试指南针与传感器</button>
             <button class="btn" id="pause" hidden>暂停</button>
             <button class="btn" id="copy" hidden>复制当前读数</button>
             <span class="chip" id="hz" hidden>-- Hz</span>
@@ -160,7 +169,7 @@
         <p class="hint" id="status" aria-live="polite">点击按钮开始读取（iOS 需要在弹窗中允许访问动作与方向）。</p>
     </section>
     <div class="tool-grid" id="grid">
-        <section class="panel">
+        <section class="panel" id="compass">
             <h2>指南针罗盘与方向 DeviceOrientation</h2>
             <div class="sv-nums">
                 <div class="sv-num"><span>指南针方位角（0~360°）</span><b id="ch">--</b></div>
@@ -179,6 +188,7 @@
                         <div class="sv-needle"></div>
                     </div>
                     <div class="sv-heading" id="headingText">-- °</div>
+                    <span class="sv-level" id="compassState">待启动 · 平放手机测正北</span>
                 </div>
             </div>
             <p class="hint">平放手机并远离磁吸配件。若信号源是「相对偏航」，角度只表示相对方向，不能用来找北。</p>
@@ -237,12 +247,13 @@
     <h2>如何区分方向角和旋转速率？</h2>
     <p>方向面板里的 alpha、beta、gamma 分别表示绕 Z、X、Y 轴转过的角度，单位是度。旋转速率面板显示每秒转过多少度。把手机斜靠在支架上，角度可以一直不为零，但手机停稳后，旋转速率应接近零。</p>
     <h2>常见问题</h2>
+    <details><summary>手机指南针测试不准或指针偏转怎么校准？</summary><p>先取下磁吸手机壳、磁吸支架或卡包，远离笔记本电脑、音箱和金属桌面；随后手持手机在空中画 2~3 次「∞」字（8 字翻转）让三轴磁力计重新校准，再将手机水平平放（倾角小于 15°）观察方位角是否稳定。</p></details>
     <details><summary>为什么平放手机，加速度还是 9.8 m/s²？</summary><p>含重力的读数包括重力分量。手机静止时，合加速度模长通常接近 9.8 m/s²，不含重力的三轴读数则应接近零。倾斜手机会改变重力在各轴上的分量。</p></details>
     <details><summary>显示相对偏航，能用来找北吗？</summary><p>不能。相对偏航只反映相对某个参考方向的变化，0° 不一定是北。若有绝对方向但指向不稳，请取下磁吸配件，远离金属桌面，在同一位置平放后重测。</p></details>
     <details><summary>为什么没有数据或只有部分读数？</summary><p>先用手机浏览器直接打开 HTTPS 页面，点击开始并按提示授权。如果权限被拒，检查浏览器的站点权限后重新加载。两秒内没有有效事件时会显示二维码。单项显示 -- 表示没有收到该值，不是测到零，也不能据此判断硬件损坏。</p></details>
     <details><summary>怎样对比两次测试？</summary><p>等读数稳定后点「暂停」，再点「复制当前读数」。分别保存平放和侧倾时的 JSON，比较 accelerationIncludingGravity 中的 x、y、z。复制时的时间不一定是传感器采样时间。</p></details>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么平放手机，加速度还是 9.8 m/s²？","acceptedAnswer":{"@type":"Answer","text":"含重力的读数包括重力分量。手机静止时，合加速度模长通常接近 9.8 m/s²，不含重力的三轴读数则应接近零。倾斜手机会改变重力在各轴上的分量。"}},{"@type":"Question","name":"显示相对偏航，能用来找北吗？","acceptedAnswer":{"@type":"Answer","text":"不能。相对偏航只反映相对某个参考方向的变化，0° 不一定是北。若有绝对方向但指向不稳，请取下磁吸配件，远离金属桌面，在同一位置平放后重测。"}},{"@type":"Question","name":"为什么没有数据或只有部分读数？","acceptedAnswer":{"@type":"Answer","text":"先用手机浏览器直接打开 HTTPS 页面，点击开始并按提示授权。如果权限被拒，检查浏览器的站点权限后重新加载。两秒内没有有效事件时会显示二维码。单项显示 -- 表示没有收到该值，不是测到零，也不能据此判断硬件损坏。"}},{"@type":"Question","name":"怎样对比两次测试？","acceptedAnswer":{"@type":"Answer","text":"等读数稳定后点「暂停」，再点「复制当前读数」。分别保存平放和侧倾时的 JSON，比较 accelerationIncludingGravity 中的 x、y、z。复制时的时间不一定是传感器采样时间。"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"手机指南针测试不准或指针偏转怎么校准？","acceptedAnswer":{"@type":"Answer","text":"先取下磁吸手机壳、磁吸支架或卡包，远离笔记本电脑、音箱和金属桌面；随后手持手机在空中画 2~3 次「∞」字（8 字翻转）让三轴磁力计重新校准，再将手机水平平放（倾角小于 15°）观察方位角是否稳定。"}},{"@type":"Question","name":"为什么平放手机，加速度还是 9.8 m/s²？","acceptedAnswer":{"@type":"Answer","text":"含重力的读数包括重力分量。手机静止时，合加速度模长通常接近 9.8 m/s²，不含重力的三轴读数则应接近零。倾斜手机会改变重力在各轴上的分量。"}},{"@type":"Question","name":"显示相对偏航，能用来找北吗？","acceptedAnswer":{"@type":"Answer","text":"不能。相对偏航只反映相对某个参考方向的变化，0° 不一定是北。若有绝对方向但指向不稳，请取下磁吸配件，远离金属桌面，在同一位置平放后重测。"}},{"@type":"Question","name":"为什么没有数据或只有部分读数？","acceptedAnswer":{"@type":"Answer","text":"先用手机浏览器直接打开 HTTPS 页面，点击开始并按提示授权。如果权限被拒，检查浏览器的站点权限后重新加载。两秒内没有有效事件时会显示二维码。单项显示 -- 表示没有收到该值，不是测到零，也不能据此判断硬件损坏。"}},{"@type":"Question","name":"怎样对比两次测试？","acceptedAnswer":{"@type":"Answer","text":"等读数稳定后点「暂停」，再点「复制当前读数」。分别保存平放和侧倾时的 JSON，比较 accelerationIncludingGravity 中的 x、y、z。复制时的时间不一定是传感器采样时间。"}}]}</script>
 </main>
 <script>
 (function () {
@@ -250,7 +261,7 @@
     var startBtn = document.getElementById("start"), pauseBtn = document.getElementById("pause"), copyBtn = document.getElementById("copy");
     var hzChip = document.getElementById("hz"), status = document.getElementById("status");
     var grid = document.getElementById("grid"), fallback = document.getElementById("fallback");
-    var phone = document.getElementById("phone"), dial = document.getElementById("dial"), headingText = document.getElementById("headingText");
+    var phone = document.getElementById("phone"), dial = document.getElementById("dial"), headingText = document.getElementById("headingText"), compassState = document.getElementById("compassState");
     var el = {};
     ["ch", "cmeta", "oa", "ob", "og", "ag", "an", "amag", "rr", "bax", "bay", "baz", "vax", "vay", "vaz", "bra", "brb", "brg", "vra", "vrb", "vrg"].forEach(function (id) { el[id] = document.getElementById(id); });
     var DIRS = ["北 N", "东北 NE", "东 E", "东南 SE", "南 S", "西南 SW", "西 W", "西北 NW"];
@@ -341,6 +352,18 @@
             headingText.textContent = s.heading.toFixed(1) + "° " + (dir || s.headingSrc);
             el.ch.textContent = s.heading.toFixed(1) + "°" + (dir ? " · " + dir : "");
             el.cmeta.textContent = s.headingSrc + (s.headingAcc != null ? " ±" + s.headingAcc + "°" : "") + (tilt != null ? " · " + "倾角 " + tilt.toFixed(1) + "°" : "");
+            if (compassState) {
+                if (!s.hasAbs) {
+                    compassState.textContent = "仅相对偏航 · 无法找正北";
+                    compassState.className = "sv-level warn";
+                } else if (tilt != null && tilt > 15) {
+                    compassState.textContent = "真北可用 · 建议放平手机";
+                    compassState.className = "sv-level warn";
+                } else {
+                    compassState.textContent = "真北可用 · 水平良好";
+                    compassState.className = "sv-level ok";
+                }
+            }
         }
         el.ag.textContent = fmt(s.gx) + " / " + fmt(s.gy) + " / " + fmt(s.gz);
         el.an.textContent = fmt(s.ax) + " / " + fmt(s.ay) + " / " + fmt(s.az);

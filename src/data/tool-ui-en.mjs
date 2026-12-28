@@ -191,6 +191,8 @@ export const toolUiEn = {
   },
   'radix-converter': { '八进制 (Base 8)': 'Octal (Base 8)', '自定义进制结果': 'Custom base result' },
   'sensor-viewer': {
+    '开始测试指南针与传感器': 'Start compass & sensor test',
+    '待启动 · 平放手机测正北': 'Idle · Hold phone level for true north',
     '方向 DeviceOrientation': 'Orientation · DeviceOrientation',
     '指南针罗盘与方向 DeviceOrientation': 'Compass · DeviceOrientation',
     '指南针方位角（0~360°）': 'Compass heading (0–360°)',
@@ -1324,6 +1326,9 @@ export const toolScriptEn = {
     '建议用手机打开本页': 'Open this page on a smartphone with motion sensors',
     '绝对方向': 'Absolute heading',
     '相对偏航': 'Relative yaw',
+    '真北可用 · 水平良好': 'True north · Level OK',
+    '真北可用 · 建议放平手机': 'True north · Hold phone flatter',
+    '仅相对偏航 · 无法找正北': 'Relative yaw only · Cannot find north',
     '倾角 ': 'Tilt ',
     '罗盘': 'Compass',
     '近似': 'approx.',

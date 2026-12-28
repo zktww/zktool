@@ -129,7 +129,7 @@
 | [图片 EXIF 查看清除](https://tools.zktww.cn/tools/exif-viewer/) | `隐私` | 查看照片拍摄时间、设备与 GPS 定位等元数据，一键抹除保护隐私。 |
 | [设备信息面板](https://tools.zktww.cn/tools/device-info/) | `调试` | 查看分辨率、DPR 与视口，估算刷新率，对比缩放前后尺寸并导出设备报告。 |
 | [触摸事件测试板](https://tools.zktww.cn/tools/touch-tester/) | `触屏` | 全屏划线检查 48 格触控覆盖，记录多指峰值、触控笔压力与事件日志。 |
-| [手机传感器与指南针测试](https://tools.zktww.cn/tools/sensor-viewer/) | `指南针 / 传感器` | 平放、倾斜、转动手机，查看指南针方位角、陀螺仪旋转速率和加速度。对照静止读数，排查权限和方向偏差。 |
+| [在线指南针与手机传感器测试](https://tools.zktww.cn/tools/sensor-viewer/) | `指南针 / 传感器` | 免安装在线测试手机指南针（0~360° 东南西北找北与罗盘校准）、陀螺仪旋转速率与三轴重力加速度计，排查传感器权限与方向偏差。 |
 | [在线屏幕检测](https://tools.zktww.cn/tools/screen-tester/) | `屏幕` | 全屏切换纯黑纯白与三原色排查显示器/手机坏点、漏光与烧屏，支持 32 级灰阶、色深渐变与屏幕刷新率 Hz 实测。 |
 
 ### 速查参考 (4)

@@ -421,6 +421,7 @@ const cases = {
     });
     await expect(page.locator('#ch')).toHaveText('350.0°');
     await expect(page.locator('#dial')).toBeHidden();
+    await expect(page.locator('#compassState')).toHaveClass(/warn/);
     await text('ag', '0.0 / -- / 9.8');
     await expect(page.locator('#amag')).toHaveText('--');
     await page.evaluate(() => {
@@ -429,7 +430,12 @@ const cases = {
     });
     await text('ch', /80\.0° .*E$/);
     await expect(page.locator('#dial')).toBeVisible();
+    await expect(page.locator('#compassState')).toHaveClass(/ok/);
     await text('amag', '9.8 m/s²');
+    await page.evaluate(() => {
+      window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: 123, beta: 20, gamma: 0, absolute: true }));
+    });
+    await expect(page.locator('#compassState')).toHaveClass(/warn/);
     await page.evaluate(() => {
       window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: 123, beta: 3, gamma: 4, absolute: true }));
       window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: null, beta: null, gamma: null }));
@@ -437,6 +443,7 @@ const cases = {
     await text('oa', '123');
     await text('ch', '237.0°');
     await text('cmeta', /5\.0°/);
+    await expect(page.locator('#compassState')).toHaveClass(/ok/);
   },
   'sql-formatter': async ({ run, text, el }) => {
     await run('select id from demo where id=1', 'fmt');

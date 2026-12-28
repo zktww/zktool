@@ -309,9 +309,10 @@ export const toolHelpEn = {
     ]
   },
   'sensor-viewer': {
-    title: 'Phone Sensor Test: Compass, Gyroscope & Accelerometer | zktool',
+    title: 'Online Compass Test: Phone Magnetometer, Gyro & Accel | zktool',
     intro: 'Orientation (alpha, beta and gamma) describes angles around the Z, X and Y axes in degrees. Rotation rate measures degrees per second. Prop the phone on a stand: its tilt can stay nonzero while the rotation rate settles near zero.',
     faqs: [
+      ['How do I calibrate my phone compass if the heading is inaccurate or drifting?', 'Remove magnetic cases, mounts, or wallets first, and step away from laptops, speakers, and metal desks. Wave and tilt your phone in a figure-8 motion two or three times to recalibrate the 3-axis magnetometer, then hold the phone flat (tilt under 15°) and check whether the heading stabilizes.'],
       ['Why does the accelerometer show about 9.8 m/s² at rest?', 'The magnitude includes gravity. At rest it is usually close to 9.8 m/s², while acceleration without gravity should be near zero on each axis. Tilting redistributes gravity across the axes.'],
       ['Can I find north with relative yaw?', 'No. Relative yaw uses a local reference, so 0° need not mean north. If an absolute heading drifts, remove magnetic accessories, move away from metal surfaces and repeat the test with the phone level.'],
       ['Why are all or some readings missing?', 'Open this HTTPS page directly in a phone browser, tap Start sensors and allow access if prompted. If denied, check site permissions and reload. A QR code appears after two seconds without readings. A dash means data is unavailable, not zero or proof of a broken sensor.'],

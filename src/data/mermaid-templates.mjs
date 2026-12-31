@@ -19,7 +19,7 @@ export const mermaidTemplates = [
     },
     {
         slug: 'ci-cd-release',
-        'zh-CN': ['CI/CD 发布流程', '免费 Mermaid CI/CD 持续交付流程图模板：完整描绘从提交代码、自动化测试拦截、构建制品、生产环境部署到上线后健康检查失败自动回滚的标准发布流水线，支持一键在浏览器编辑器中定制节点与导出 SVG/PNG。', '如果生产部署需要人工审批，在构建和部署之间插入审批节点，而不是放在回滚之后。'],
+        'zh-CN': ['CI/CD 发布流程', '免费在线 Mermaid CI/CD 持续集成与持续交付流程图（flowchart TD）模板：清晰描绘从代码提交触发流水线、自动化测试质量门禁拦截、构建制品包、生产环境部署到上线后健康检查失败自动回滚的标准发布闭环，支持一键在浏览器编辑器中修改节点文案并导出高清无损 SVG 或 PNG 图片。', '如果生产部署需要人工审批，在构建和部署之间插入审批节点，而不是放在回滚之后。'],
         en: ['CI/CD release pipeline', 'Trace a commit through release. Failed tests stop the pipeline before deployment; a failed production health check rolls back the release.', 'To model manual approval, insert a review step between the build and deployment nodes.'],
         diagram: (en = false) => `flowchart TD
     A[${en ? 'Push commit' : '提交代码'}] --> B{${en ? 'Tests pass?' : '测试通过？'}}
@@ -32,7 +32,7 @@ export const mermaidTemplates = [
     },
     {
         slug: 'agent-tool-call',
-        'zh-CN': ['AI Agent 工具调用', '免费 Mermaid AI Agent 工具调用（Function Calling）时序图模板：以天气查询为例清晰拆解大模型提出工具调用、宿主应用校验入参合法性、执行工具返回数据并汇总回答的完整闭环，参数缺失时安全拦截不触发调用。', '把天气查询换成库存查询，并在工具超时时添加一个返回错误的分支。'],
+        'zh-CN': ['AI Agent 工具调用', '免费在线 Mermaid AI Agent 大模型工具调用（Function Calling）时序图模板：以天气查询为例完整拆解应用提问、模型规划工具调用、服务端校验入参合法性、执行工具回传结果并汇总回答的闭环，直观展示参数缺失时的安全拦截分支，支持一键在线编辑并导出高清 SVG 或 PNG。', '把天气查询换成库存查询，并在工具超时时添加一个返回错误的分支。'],
         en: ['AI agent tool call', 'Follow a weather lookup: the model proposes a tool call, the app validates its arguments, and the tool returns data. Invalid arguments never reach the tool.', 'Swap the weather lookup for an inventory check, then add a branch for a tool timeout.'],
         diagram: (en = false) => `sequenceDiagram
     participant A as ${en ? 'Application' : '应用'}

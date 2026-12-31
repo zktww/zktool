@@ -7,7 +7,7 @@ import { checkDiscovery } from '../scripts/quality/discovery.mjs';
 const home = ORIGIN + '/';
 const english = home + 'en/';
 const fixture = `<!doctype html><html lang="zh-CN"><head>
-<title>Tools</title><meta content="${'a'.repeat(105)}" name="description">
+<title>Tools</title><meta content="${'a'.repeat(125)}" name="description">
 <link href="${home}" rel="canonical">
 <link href="${home}" hreflang="zh-CN" rel="alternate">
 <link rel="alternate" hreflang="en" href="${english}">

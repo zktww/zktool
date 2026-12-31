@@ -4,11 +4,11 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>chmod 权限计算器 - 755、644 与 rwx 互转及 umask 模拟 | zktool</title>
-    <meta name="description" content="在线换算 Linux 与 macOS 的 chmod 八进制权限和 rwx 符号，勾选所有者、所属组与其他人的读写执行权限，生成可复制命令。对比 755、644 与 600，并用 umask 022、027、077 模拟新建文件和目录的权限。" />
+    <meta name="description" content="免费在线 Linux 与 macOS chmod 文件权限计算器：直观勾选所有者（Owner）、所属组（Group）与其他用户（Others）的读写执行权限及 SetUID/SetGID/Sticky 特殊权限位，实时双向换算 755、644、600 等八进制数字与 rwx 符号并模拟 umask 默认权限。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
     <meta property="og:title" content="chmod 权限计算器 - 755、644 与 rwx 互转及 umask 模拟 | zktool" />
-    <meta property="og:description" content="在线换算 Linux 与 macOS 的 chmod 八进制权限和 rwx 符号，勾选所有者、所属组与其他人的读写执行权限，生成可复制命令。对比 755、644 与 600，并用 umask 022、027、077 模拟新建文件和目录的权限。" />
+    <meta property="og:description" content="免费在线 Linux 与 macOS chmod 文件权限计算器：直观勾选所有者（Owner）、所属组（Group）与其他用户（Others）的读写执行权限及 SetUID/SetGID/Sticky 特殊权限位，实时双向换算 755、644、600 等八进制数字与 rwx 符号并模拟 umask 默认权限。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/chmod-calculator/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/chmod-calculator/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -17,9 +17,9 @@
     <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
     <link rel="stylesheet" href="../../assets/tool-page.css?v=cf7be6b7" />
-    <script src="../../assets/analytics.js?v=3b95695b"></script>
+    <script defer src="../../assets/analytics.js?v=3b95695b"></script>
     <script src="../../assets/theme.js?v=a8b19431"></script>
-    <script src="../../assets/clipboard.js?v=51b0c84d"></script>
+    <script defer src="../../assets/clipboard.js?v=51b0c84d"></script>
     <style>
         .perm-table td:first-child { color: var(--text-2); font-weight: 650; white-space: nowrap; }
         .perm-table td, .perm-table th { text-align: center; }

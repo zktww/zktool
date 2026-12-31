@@ -177,7 +177,7 @@ test('registry entries reference valid groups, layout tiers, and source files', 
   for (const col of collections) {
     assert.ok(!colSlugs.has(col.slug), `duplicate collection slug: ${col.slug}`);
     colSlugs.add(col.slug);
-    assert.ok(col['zh-CN'].description.length >= 100 && col.en.description.length >= 100, `collection ${col.slug} description < 100 chars`);
+    assert.ok(col['zh-CN'].description.length >= 120 && col.en.description.length >= 120, `collection ${col.slug} description < 120 chars`);
     assert.ok(col.steps.length >= 3, `collection ${col.slug} must contain at least 3 tools`);
     for (const step of col.steps) {
       assert.ok(localSlugs.has(step.slug), `collection ${col.slug} references unknown tool ${step.slug}`);
@@ -516,4 +516,20 @@ test('all browser vendor bundles in public/assets/vendor are tracked in package.
     assert.ok(match, `expected zktool-vendor provenance header in ${file}`);
     assert.ok(pkg.dependencies[match[1]], `expected ${match[1]} (${file}) to be tracked in package.json dependencies`);
   }
+});
+
+test('public/_headers enforces edge security headers and allows same-origin camera/microphone while blocking geolocation', async () => {
+  const raw = await readFile(new URL('../public/_headers', import.meta.url), 'utf8');
+  assert.match(raw, /^\s*Strict-Transport-Security:\s*max-age=63072000\b/m);
+  assert.match(raw, /^\s*X-Content-Type-Options:\s*nosniff\s*$/m);
+  assert.match(raw, /^\s*Referrer-Policy:\s*strict-origin-when-cross-origin\s*$/m);
+  assert.match(raw, /^\s*X-Frame-Options:\s*SAMEORIGIN\s*$/m);
+  const ppLine = raw.split(/\r?\n/).find((line) => /^\s*Permissions-Policy:/i.test(line));
+  assert.ok(ppLine, 'expected Permissions-Policy header in public/_headers');
+  assert.match(ppLine, /\bcamera=\(self\)/);
+  assert.match(ppLine, /\bmicrophone=\(self\)/);
+  assert.match(ppLine, /\bgeolocation=\(\s*\)/);
+  assert.match(ppLine, /\baccelerometer=\(self\)/);
+  assert.match(ppLine, /\bgyroscope=\(self\)/);
+  assert.match(ppLine, /\bmagnetometer=\(self\)/);
 });

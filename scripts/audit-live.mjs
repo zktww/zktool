@@ -55,6 +55,10 @@ await checkBatch(discoveryPaths, (path, headers, body) => {
 await checkBatch(urls.map(url => new URL(url).pathname), (path, headers, body) => {
     if (!headers.get("content-type")?.includes("text/html")) throw new Error("Expected HTML");
     if (/\b(noindex|none|nofollow)\b/i.test(headers.get("x-robots-tag"))) errors.push(path + ": X-Robots-Tag blocks search");
+    const pp = headers.get("permissions-policy") ?? "";
+    if (!/\bcamera=\(self\)/.test(pp) || !/\bmicrophone=\(self\)/.test(pp) || !/\bgeolocation=\(\s*\)/.test(pp)) {
+        errors.push(path + ": unexpected Permissions-Policy " + (pp || "(missing)"));
+    }
     const info = inspectPage(ORIGIN + path, body);
     errors.push(...info.errors.map(message => path + ": " + message));
     pages.push(info);

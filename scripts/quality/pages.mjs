@@ -60,7 +60,7 @@ export function inspectPage(url, html, { notFound = false } = {}) {
             if (matches.length !== 1 || !matches[0].head || matches[0].attrs.href !== href) errors.push("Wrong hreflang " + lang);
         }
         if (title?.length > 70) errors.push("Title longer than 70 characters (" + title.length + ")");
-        if (description?.length < 100) errors.push("Meta description shorter than project minimum (100)");
+        if (description?.length < 120) errors.push("Meta description shorter than project minimum (120)");
         for (const key of ["og:title", "og:description", "og:image", "twitter:card"]) meta(key);
         if (meta("og:url") !== url) errors.push("Wrong og:url");
         const type = path.includes("/tools/") ? "WebApplication" : path.includes("/collections/")

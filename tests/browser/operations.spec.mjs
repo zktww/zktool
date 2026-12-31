@@ -871,6 +871,57 @@ const cases = {
     await bad('status');
     await expect(el('resultGrid')).toBeEmpty();
   },
+  'reaction-tester': async ({ page, el, click, text }) => {
+    // Visual mode: start -> early press -> retry -> deterministic green signal -> record split
+    await el('rtArena').dispatchEvent('pointerdown', { button: 0 });
+    await expect(el('rtArena')).toHaveClass(/\bst-wait\b/);
+    await el('rtArena').dispatchEvent('pointerdown', { button: 0 });
+    await expect(el('rtArena')).toHaveClass(/\bst-early\b/);
+    await el('rtArena').dispatchEvent('pointerdown', { button: 0 });
+    await page.evaluate(() => window.__zkForceReactionSignal());
+    await expect(el('rtArena')).toHaveClass(/\bst-go\b/);
+    await el('rtArena').dispatchEvent('pointerdown', { button: 0 });
+    await text('progTxt', '1 / 5');
+    await expect(el('copyBtn')).toBeEnabled();
+
+    // Aim trainer mode: hit target once and reset
+    await page.locator('[data-rt-mode="aim"]').click();
+    await el('rtArena').dispatchEvent('pointerdown', { button: 0 });
+    await expect(el('aimTarget')).toBeVisible();
+    await el('aimTarget').dispatchEvent('pointerdown', { button: 0 });
+    await text('progTxt', '1 / 15');
+    await click('resetBtn');
+    await text('progTxt', '0 / 15');
+  },
+  'random-picker': async ({ page, el, fill, click, text, bad }) => {
+    await fill('minVal', '1');
+    await fill('maxVal', '5');
+    await fill('numCount', '6');
+    await click('genNumBtn');
+    await bad('numStatus');
+    await fill('numCount', '5');
+    await click('genNumBtn');
+    await expect(el('numStatus')).toHaveClass(/\bok\b/);
+    await expect(page.locator('#numBalls .rp-ball')).toHaveCount(5);
+
+    await page.locator('[data-rp-tab="list"]').click();
+    await click('sampleListBtn');
+    await click('drawListBtn');
+    await expect(el('listStatus')).toHaveClass(/\bok\b/);
+    await click('groupListBtn');
+    await text('listOutput', /1/);
+  },
+  'barcode-generator': async ({ page, el, fill, click, text, bad }) => {
+    await expect(page.locator('#bcList svg')).toHaveCount(2);
+    await page.locator('[data-bc-demo="EAN13"]').click();
+    await expect(el('status')).toHaveClass(/\bok\b/);
+    await expect(page.locator('#bcList')).toContainText('6901234567892');
+    await fill('bcInput', '6901234567899');
+    await bad('status');
+    await click('clearBtn');
+    await bad('status');
+    await expect(page.locator('#bcList svg')).toHaveCount(0);
+  },
 };
 
 function controls(page) {

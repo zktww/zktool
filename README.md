@@ -42,7 +42,7 @@
 ## 🧰 工具一览
 
 <!-- TOOLS:START -->
-当前共收录 **62** 款站内工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
+当前共收录 **65** 款站内工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
 
 ### 格式化与数据 (6)
 
@@ -101,7 +101,7 @@
 | [日期间隔计算器](https://tools.zktww.cn/tools/date-calculator/) | `日期` | 计算两个日期的自然日、工作日和年月日间隔，支持 30/60/90/180 天快捷推算与日期加减。 |
 | [在线计时器、倒计时与秒表](https://tools.zktww.cn/tools/stopwatch-timer/) | `计时器` | 全屏大字倒计时器、毫秒级计次秒表（自动高亮最快/最慢圈）与 25/5 番茄工作法专注时钟三合一，后台切页不丢秒。 |
 
-### 生成与凭证 (8)
+### 生成与凭证 (10)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -113,6 +113,8 @@
 | [AES 加解密](https://tools.zktww.cn/tools/aes-tool/) | `加密` | AES-256-GCM 文本加解密，PBKDF2 密码派生，全程本地不上传。 |
 | [X.509 证书解析](https://tools.zktww.cn/tools/cert-decoder/) | `证书` | 在线解析 SSL/TLS 证书 PEM：查看有效期、SAN、指纹与证书链，一键提取复制公钥 PEM，本地不上传。 |
 | [美国地址生成器](https://tools.zktww.cn/tools/us-address-generator/) | `地址` | 默认筛选五大免税州及全美 50 州真实街区地址、真实区号电话号码与 ZIP 邮编，支持一键复制与批量导出。 |
+| [随机数生成器与抽签转盘](https://tools.zktww.cn/tools/random-picker/) | `抽签 / 转盘` | 基于密码学真随机无偏抽取指定范围不重复随机数字，内置自定义可视化幸运决定大转盘与多人名单随机抽奖分组。 |
+| [在线条形码生成器](https://tools.zktww.cn/tools/barcode-generator/) | `条形码` | 纯本地批量生成标准 Code 128、EAN-13 商品码（自动算第 13 位校验码）、UPC-A、EAN-8、Code 39 与 ITF-14 条码，导出 SVG/PNG。 |
 
 ### 图表与图像 (7)
 
@@ -126,7 +128,7 @@
 | [HTML 拖拽交互测试器](https://tools.zktww.cn/tools/drag-and-drop-playground/) | `DnD` | 测试 HTML5 拖放、列表排序和文件拖入事件，附实时事件日志便于调试交互。 |
 | [图片转 ICO 图标生成](https://tools.zktww.cn/tools/ico-generator/) | `ICO` | 将 PNG、JPG、WebP 或 SVG 本地打包为含 16×16 至 256×256 多尺寸图层的标准 favicon.ico 与桌面应用图标。 |
 
-### 设备与移动 (11)
+### 设备与移动 (12)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -141,6 +143,7 @@
 | [麦克风与耳机声道测试](https://tools.zktww.cn/tools/audio-tester/) | `音频` | 本地检测麦克风收音波形、环境参考分贝与 3 秒底噪回放，一键测试耳机左右声道、立体声相位与 165Hz 手机扬声器排水声波。 |
 | [在线手柄测试](https://tools.zktww.cn/tools/gamepad-tester/) | `手柄` | 连接 Xbox、PS5、Switch 或国产手柄即插即测：实时绘制左右摇杆死区漂移、平均画圆错误率、线性扳机压感与双马达震动。 |
 | [在线摄像头测试](https://tools.zktww.cn/tools/webcam-tester/) | `摄像头` | 免安装在线检测电脑或手机摄像头画面、真实输出分辨率（720p/1080p/4K）、实时帧率 FPS、防窥挡板黑屏与本地截图。 |
+| [反应速度与手速测试](https://tools.zktww.cn/tools/reaction-tester/) | `反应力` | 毫秒级实测人类视觉红变绿反应时间、880Hz 听觉声音反应力与 15 靶位鼠标瞄准点击手速，支持 5 轮均值段位评级。 |
 
 ### 速查参考 (5)
 
@@ -149,7 +152,7 @@
 | [Emoji 符号库](https://tools.zktww.cn/tools/emoji-tool/) | `Unicode` | 分类浏览与中英文搜索，收藏、最近使用、肤色切换与一键复制。 |
 | [chmod 权限计算器](https://tools.zktww.cn/tools/chmod-calculator/) | `Linux` | 换算 chmod 权限，或用 umask 模拟新建文件和目录的权限。 |
 | [身份证校验码计算器](https://tools.zktww.cn/tools/id-card-checker/) | `证件` | 输入前 17 位按 GB 11643-1999 计算第 18 位校验码（末位 X）或核对完整号码，同步拆解前 6 位省市地址码、出生日期与奇偶性别含义。 |
-| [统一社会信用代码校验与生成](https://tools.zktww.cn/tools/credit-code-checker/) | `证件` | 按 GB 32100-2015（MOD 31）计算或校验 18 位企业税号/统一社会信用代码，展示逐位公式并生成双重合规测试代码。 |
+| [统一社会信用代码校验与生成](https://tools.zktww.cn/tools/credit-code-checker/) | `证件` | 免费批量随机生成符合 GB 32100-2015（MOD 31）与 GB 11714 双重校验的 18 位模拟测试社会信用代码（企业税号），或输入前 17 位实时计算第 18 位校验码。 |
 | [通用单位换算器](https://tools.zktww.cn/tools/unit-converter/) | `单位换算` | 支持长度尺寸、重量斤两、面积地亩、体积容量、温度、压力胎压（bar/psi）、硬盘存储（GB/GiB）与宽带网速（Mbps↔MB/s）八大类实时互转。 |
 <!-- TOOLS:END -->
 

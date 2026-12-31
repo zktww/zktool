@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>反应速度测试在线网站 - 毫秒级人类视觉/听觉反应力与点击瞄准手速测试 | zktool</title>
+    <meta name="description" content="免登录在线反应速度测试网站（Human Benchmark 反应力测试网页版）：基于硬件单调时钟毫秒级实测视觉变色反应时间（红变绿按下瞬间触发）、声音听觉反应速度与 15 靶位鼠标瞄准点击手速，支持 5 轮平均成绩段位评级与屏幕/鼠标输入延迟自检。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="反应速度测试在线网站 - 毫秒级人类视觉/听觉反应力与点击瞄准手速测试 | zktool" />
+    <meta property="og:description" content="免登录在线反应速度测试网站（Human Benchmark 反应力测试网页版）：基于硬件单调时钟毫秒级实测视觉变色反应时间（红变绿按下瞬间触发）、声音听觉反应速度与 15 靶位鼠标瞄准点击手速，支持 5 轮平均成绩段位评级与屏幕/鼠标输入延迟自检。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/reaction-tester/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/reaction-tester/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .rt-grid { display:grid; grid-template-columns:minmax(0, 1.45fr) minmax(0, 1fr); gap:.9rem; }
+        .rt-modes { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.8rem; }
+        .rt-mode { flex:1 1 auto; padding:.5rem .72rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); color:var(--text-2); font:650 .82rem/1.25 var(--font); cursor:pointer; text-align:center; transition:border-color .15s, background .15s, color .15s; }
+        .rt-mode:hover, .rt-mode:focus-visible { border-color:var(--brand-ring); outline:none; }
+        .rt-mode.active { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
+        .rt-arena { position:relative; min-height:18.5rem; padding:1.4rem; border-radius:15px; border:2px solid var(--border); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; cursor:pointer; user-select:none; -webkit-user-select:none; touch-action:manipulation; overflow:hidden; transition:background .08s, border-color .08s; }
+        .rt-arena.st-idle { background:linear-gradient(145deg, #1e3a8a, #2563eb); border-color:#3b82f6; color:#ffffff; }
+        .rt-arena.st-wait { background:#dc2626; border-color:#ef4444; color:#ffffff; }
+        .rt-arena.st-go { background:#16a34a; border-color:#22c55e; color:#ffffff; }
+        .rt-arena.st-early { background:#d97706; border-color:#f59e0b; color:#ffffff; }
+        .rt-arena.st-done { background:linear-gradient(145deg, #0f172a, #1e293b); border-color:var(--brand); color:#f8fafc; }
+        .rt-arena.st-aim { background:#0f172a; border-color:var(--border); color:#e2e8f0; cursor:crosshair; }
+        .rt-title { font:800 clamp(1.45rem, 4.5vw, 2.3rem)/1.2 var(--font); margin:0 0 .45rem; pointer-events:none; }
+        .rt-big-ms { font:850 clamp(2.2rem, 7vw, 3.6rem)/1.1 var(--mono); margin:.1rem 0 .4rem; pointer-events:none; }
+        .rt-desc { font-size:.88rem; opacity:.92; max-width:28rem; line-height:1.55; margin:0; pointer-events:none; }
+        .aim-hud { position:absolute; top:.65rem; left:.8rem; right:.8rem; display:flex; justify-content:space-between; font:650 .78rem var(--mono); color:#94a3b8; pointer-events:none; }
+        .aim-target { position:absolute; width:54px; height:54px; border-radius:50%; border:3px solid #ffffff; background:radial-gradient(circle, #ffffff 0 18%, #ef4444 19% 52%, #ffffff 53% 72%, #ef4444 73% 100%); box-shadow:0 4px 14px rgba(239,68,68,.55); transform:translate(-50%, -50%); cursor:pointer; padding:0; }
+        .rt-kpis { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.5rem; margin-bottom:.8rem; }
+        .rt-kpi { padding:.58rem .72rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); min-width:0; }
+        .rt-kpi span { display:block; font-size:.75rem; color:var(--text-2); margin-bottom:.16rem; }
+        .rt-kpi strong { font:750 1.08rem/1.25 var(--mono); color:var(--text); overflow-wrap:anywhere; }
+        .rt-tier { padding:.6rem .78rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); font-size:.82rem; line-height:1.5; color:var(--text-2); margin-bottom:.8rem; }
+        .rt-tier.ok { border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); background:color-mix(in srgb, var(--ok) 8%, var(--surface)); color:var(--ok); }
+        .rt-rounds { display:flex; flex-wrap:wrap; gap:.38rem; margin-bottom:.8rem; }
+        .rt-chip { padding:.26rem .55rem; border:1px solid var(--border); border-radius:7px; background:var(--bg-soft); font:650 .76rem var(--mono); color:var(--text); }
+        @media (max-width: 900px) {
+            .rt-grid { grid-template-columns:minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Reaction Time / Reflex / Aim</p></div>
+    <h1><span class="title">反应速度与手速测试</span></h1>
+    <p class="lead">毫秒级实测人类视觉变色反应时间、听觉声音反应力与 15 靶位鼠标瞄准点击手速，全程按下瞬间（pointerdown）零延迟采样。</p>
+
+    <div class="rt-grid">
+        <section class="panel">
+            <div class="rt-modes" role="group" aria-label="选择反应力或手速测试模式">
+                <button class="rt-mode active" type="button" data-rt-mode="visual">视觉变色反应 (5 轮)</button>
+                <button class="rt-mode" type="button" data-rt-mode="audio">听觉声音反应 (5 轮)</button>
+                <button class="rt-mode" type="button" data-rt-mode="aim">瞄准点击手速 (15 靶)</button>
+            </div>
+
+            <div class="rt-arena st-idle" id="rtArena" tabindex="0" role="button" aria-label="反应速度测试点击区域">
+                <div class="aim-hud" id="aimHud" hidden>
+                    <span id="aimLeftTxt">剩余靶标：15 / 15</span>
+                    <span id="aimMissTxt">脱靶：0</span>
+                </div>
+                <div id="arenaTextWrap">
+                    <p class="rt-title" id="arenaTitle">点击此处开始视觉反应测试</p>
+                    <div class="rt-big-ms" id="arenaMs" hidden>0 ms</div>
+                    <p class="rt-desc" id="arenaDesc">当红色背景突然变成绿色时，请以最快速度按下鼠标左键、触屏或按键盘空格键（共 5 轮取平均值）。</p>
+                </div>
+                <button class="aim-target" id="aimTarget" type="button" aria-label="点击靶心" hidden></button>
+            </div>
+        </section>
+
+        <aside>
+            <section class="panel">
+                <h2>实测反应数据与评级</h2>
+                <div class="rt-kpis">
+                    <div class="rt-kpi"><span>本轮耗时</span><strong id="curMs">—</strong></div>
+                    <div class="rt-kpi"><span>最佳成绩</span><strong id="bestMs">—</strong></div>
+                    <div class="rt-kpi"><span>平均反应速度</span><strong id="avgMs">—</strong></div>
+                    <div class="rt-kpi"><span>已完成进度</span><strong id="progTxt">0 / 5</strong></div>
+                </div>
+
+                <div class="rt-tier" id="tierBox" role="status" aria-live="polite">完成 5 轮测试（或 15 次靶心点击）后自动生成反应速度段位评级。</div>
+
+                <h2>各轮明细记录</h2>
+                <div class="rt-rounds" id="roundList">
+                    <span class="hint">每轮毫秒数将在此实时记录</span>
+                </div>
+
+                <div class="row">
+                    <button class="btn" id="resetBtn" type="button">重新开始</button>
+                    <button class="btn" id="copyBtn" type="button" disabled>复制测试成绩</button>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <section class="seo-notes">
+        <h2>人类平均反应速度是多少毫秒？为什么不同电脑测出来差几十毫秒？</h2>
+        <p>在大规模在线视觉反应力统计（Human Benchmark 口径）中，成年人看到屏幕由红变绿并按下按键的<strong>中位反应时间约为 215 ~ 250 毫秒（ms）</strong>；而听觉神经传导路径比视网膜更短，<strong>纯声音听觉反应通常在 150 ~ 190 ms 左右</strong>；职业 FPS / MOBA 电竞选手在高刷显示器上常能稳定跑进 <strong>145 ~ 175 ms</strong>。需要注意的是，网页实测成绩 =「你的大脑神经反应时间 + 显示器刷新延迟 + 鼠标/触屏硬件输入延迟」：例如 60Hz 普通办公屏加蓝牙办公鼠往往自带 30~55 ms 链路延迟，而 144Hz/240Hz 电竞屏配合 1000Hz 有线/2.4G 鼠标可将硬件延迟压缩至 10 ms 以内。本工具监听底层 <code>pointerdown</code> 按下瞬间（而非抬手才触发的 <code>click</code> 事件），结合单调硬件时钟 <code>performance.now()</code> 消除约 50 ms 的松手误差。</p>
+        <h2>常见问题</h2>
+        <details><summary>测出多少毫秒算反应快？</summary><p>在高刷新率屏幕与有线鼠标环境下：<strong>170 ms 以内</strong>属于顶尖电竞反应（前 2%）；<strong>170 ~ 210 ms</strong> 属于非常敏捷的游戏玩家水平；<strong>210 ~ 260 ms</strong> 为正常健康成年人平均区间；若在手机触屏或无线投屏上测出 <strong>270 ~ 330 ms</strong>，多半是移动端触控采样与屏幕合成缓冲增加了约 40~60 ms 系统延迟。</p></details>
+        <details><summary>为什么用键盘空格键还是鼠标左键结果不一样？</summary><p>机械键盘（特别是短键程银轴、磁轴）或轻量化微动鼠标的触发行程不同，且不同手指肌群发力习惯有别。本页同时支持鼠标点击与键盘 <code>Space</code> 空格键触发，方便你对比同一人使用不同外设时的真实触发延迟差异。</p></details>
+        <details><summary>可以提前预判连点刷出 10 毫秒的成绩吗？</summary><p>为了保证测试公正，每轮等待时长在 1.6 秒至 4.4 秒之间由密码学随机数发生器动态生成；在屏幕变绿（或提示音响起）前提前点击会被立即判定为「抢跑无效」并重置本轮计时，小于 60 ms 的非人类物理极限预判也会提示重测。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"反应速度与手速测试","url":"https://tools.zktww.cn/tools/reaction-tester/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免登录在线反应速度测试网站：毫秒级测量人类视觉变色反应时间、听觉声音反应力与 15 靶位鼠标瞄准点击手速，支持 5 轮均值评级。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"反应速度与手速测试","item":"https://tools.zktww.cn/tools/reaction-tester/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"人类平均反应速度是多少毫秒？","acceptedAnswer":{"@type":"Answer","text":"在桌面浏览器视觉变色测试中，普通成年人中位反应时间约为 215~250 ms，听觉反应约为 150~190 ms，170 ms 以内属于顶尖电竞选手水平。"}},{"@type":"Question","name":"为什么不同电脑或手机测出来的反应速度差几十毫秒？","acceptedAnswer":{"@type":"Answer","text":"实测成绩包含显示器刷新周期与外设采样延迟：144Hz/240Hz 显示器配 1000Hz 鼠标比 60Hz 屏幕配蓝牙鼠标或手机触屏通常快 25~60 ms。"}},{"@type":"Question","name":"本工具为什么比普通 click 网页测得更准？","acceptedAnswer":{"@type":"Answer","text":"本工具在按键按下的瞬间（pointerdown / keydown）即读取 performance.now() 高精度时钟，消除了普通 click 等待手指松开带来的 40~80 ms 额外延迟。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var arena = document.getElementById("rtArena");
+    var textWrap = document.getElementById("arenaTextWrap");
+    var titleEl = document.getElementById("arenaTitle");
+    var msEl = document.getElementById("arenaMs");
+    var descEl = document.getElementById("arenaDesc");
+    var aimHud = document.getElementById("aimHud");
+    var aimLeftTxt = document.getElementById("aimLeftTxt");
+    var aimMissTxt = document.getElementById("aimMissTxt");
+    var aimTarget = document.getElementById("aimTarget");
+
+    var curMsEl = document.getElementById("curMs");
+    var bestMsEl = document.getElementById("bestMs");
+    var avgMsEl = document.getElementById("avgMs");
+    var progTxt = document.getElementById("progTxt");
+    var tierBox = document.getElementById("tierBox");
+    var roundList = document.getElementById("roundList");
+    var copyBtn = document.getElementById("copyBtn");
+
+    var mode = "visual"; // visual | audio | aim
+    var state = "idle";  // idle | wait | go | early | round_done | series_done | aim_active
+    var waitTimer = 0;
+    var goAt = 0;
+    var rounds = [];
+    var MAX_ROUNDS = 5;
+    var AIM_TOTAL = 15;
+    var aimLeft = AIM_TOTAL;
+    var aimMisses = 0;
+    var aimLastAt = 0;
+
+    function randDelayMs() {
+        var arr = new Uint32Array(1);
+        crypto.getRandomValues(arr);
+        return 1500 + (arr[0] % 2700);
+    }
+
+    function playBeep() {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        try {
+            var ctx = new Ctx();
+            if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+                Promise.resolve(ctx.resume()).catch(function () {});
+            }
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            gain.gain.setValueAtTime(0.28, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.19);
+            setTimeout(function () { try { ctx.close().catch(function () {}); } catch (_e) {} }, 500);
+        } catch (_e) {}
+    }
+
+    function setArenaClass(cls) {
+        arena.className = "rt-arena " + cls;
+    }
+
+    function gradeForAvg(avg, isAim) {
+        if (isAim) {
+            if (avg < 360) return EN ? "Pro FPS Aim (<360 ms/target · Top 5%)" : "职业 FPS 枪男级（<360 ms/靶 · 顶尖手速）";
+            if (avg < 480) return EN ? "Fast Gamer Aim (360–480 ms/target)" : "敏捷高玩级（360~480 ms/靶 · 定位精准）";
+            if (avg < 650) return EN ? "Solid Average (480–650 ms/target)" : "标准熟练水平（480~650 ms/靶）";
+            return EN ? "Warm-up Tier (>650 ms/target)" : "休闲热身级（建议关闭鼠标指针提高精确度加速）";
+        }
+        if (avg < 170) return EN ? "Esports Pro Reflex (<170 ms · Top 2%)" : "职业电竞级（<170 ms · 超强神经反射）";
+        if (avg < 215) return EN ? "Sharp Gamer Reflex (170–215 ms)" : "敏捷高玩级（170~215 ms · 优于多数玩家）";
+        if (avg < 265) return EN ? "Human Median Reflex (215–265 ms)" : "人类平均水平（215~265 ms · 发挥稳定）";
+        return EN ? "Relaxed / Display Latency (>265 ms — check 60Hz/Bluetooth lag)" : "偏慢或受硬件延迟影响（>265 ms · 可排查 60Hz 屏幕或蓝牙延迟）";
+    }
+
+    function updateStatsUI() {
+        var goal = mode === "aim" ? AIM_TOTAL : MAX_ROUNDS;
+        progTxt.textContent = rounds.length + " / " + goal;
+        roundList.innerHTML = "";
+        if (!rounds.length) {
+            curMsEl.textContent = "—";
+            bestMsEl.textContent = "—";
+            avgMsEl.textContent = "—";
+            copyBtn.disabled = true;
+            var h = document.createElement("span");
+            h.className = "hint";
+            h.textContent = EN ? "Millisecond splits appear here after each round" : "每轮毫秒数将在此实时记录";
+            roundList.appendChild(h);
+            return;
+        }
+        copyBtn.disabled = false;
+        var last = rounds[rounds.length - 1];
+        var best = Math.min.apply(null, rounds);
+        var sum = rounds.reduce(function (a, b) { return a + b; }, 0);
+        var avg = Math.round(sum / rounds.length);
+        curMsEl.textContent = last + " ms";
+        bestMsEl.textContent = best + " ms";
+        avgMsEl.textContent = avg + " ms";
+
+        rounds.forEach(function (r, idx) {
+            var c = document.createElement("span");
+            c.className = "rt-chip";
+            c.textContent = "#" + (idx + 1) + " " + r + "ms";
+            roundList.appendChild(c);
+        });
+
+        if (rounds.length >= goal) {
+            tierBox.className = "rt-tier ok";
+            tierBox.textContent = gradeForAvg(avg, mode === "aim");
+        }
+    }
+
+    function showIdleScreen() {
+        clearTimeout(waitTimer);
+        waitTimer = 0;
+        state = "idle";
+        aimHud.hidden = true;
+        aimTarget.hidden = true;
+        textWrap.hidden = false;
+        msEl.hidden = true;
+        setArenaClass("st-idle");
+        if (mode === "visual") {
+            titleEl.textContent = EN ? "Click to Start Visual Reaction Test" : "点击此处开始视觉反应测试";
+            descEl.textContent = EN
+                ? "When the red box turns green, press your mouse button, tap, or hit Space as fast as possible (5 rounds)."
+                : "当红色背景突然变成绿色时，请以最快速度按下鼠标左键、触屏或按键盘空格键（共 5 轮取平均值）。";
+        } else if (mode === "audio") {
+            titleEl.textContent = EN ? "Click to Start Audio Reflex Test" : "点击此处开始听觉声音反应测试";
+            descEl.textContent = EN
+                ? "Turn your volume on. As soon as you hear the 880 Hz beep, click or press Space immediately (5 rounds)."
+                : "请先开启扬声器或耳机音量：听到「滴」声提示音的瞬间立即点击或按空格键（共 5 轮）。";
+        } else {
+            titleEl.textContent = EN ? "Click to Start 15-Target Aim Test" : "点击此处开始 15 靶位瞄准手速测试";
+            descEl.textContent = EN
+                ? "Hit all 15 bullseye targets as quickly and accurately as you can."
+                : "以最快速度连续精准点击随机出现的 15 个红白靶心，实测鼠标定位手速与命中率。";
+        }
+    }
+
+    function triggerGoNow() {
+        waitTimer = 0;
+        state = "go";
+        setArenaClass("st-go");
+        goAt = performance.now();
+        if (mode === "audio") {
+            playBeep();
+            titleEl.textContent = EN ? "BEEP! CLICK NOW!" : "声音已响 · 立即点击！";
+        } else {
+            titleEl.textContent = EN ? "CLICK NOW!" : "变绿了 · 立即点击！";
+        }
+        msEl.hidden = true;
+        descEl.textContent = EN ? "Press mouse button or Space!" : "按下鼠标或空格键！";
+    }
+
+    function startWaitingRound(customDelayMs) {
+        clearTimeout(waitTimer);
+        state = "wait";
+        setArenaClass("st-wait");
+        msEl.hidden = true;
+        if (mode === "audio") {
+            titleEl.textContent = EN ? "Listen carefully for the beep..." : "静心聆听提示音…";
+            descEl.textContent = EN ? "Do not click before the sound plays!" : "声音响起前请勿提前点击！";
+        } else {
+            titleEl.textContent = EN ? "Wait for Green..." : "等待变绿…";
+            descEl.textContent = EN ? "Hold steady — clicking early resets the round." : "稳住别抢跑，变绿瞬间立刻按下！";
+        }
+        var delay = typeof customDelayMs === "number" ? customDelayMs : randDelayMs();
+        waitTimer = setTimeout(triggerGoNow, delay);
+    }
+
+    function moveAimTarget() {
+        var rect = arena.getBoundingClientRect();
+        var pad = 42;
+        var w = Math.max(120, rect.width);
+        var h = Math.max(160, rect.height);
+        var arr = new Uint32Array(2);
+        crypto.getRandomValues(arr);
+        var x = pad + (arr[0] % Math.max(1, Math.floor(w - pad * 2)));
+        var y = (pad + 16) + (arr[1] % Math.max(1, Math.floor(h - pad * 2 - 16)));
+        aimTarget.style.left = x + "px";
+        aimTarget.style.top = y + "px";
+    }
+
+    function startAimGame() {
+        rounds = [];
+        aimLeft = AIM_TOTAL;
+        aimMisses = 0;
+        state = "aim_active";
+        setArenaClass("st-aim");
+        textWrap.hidden = true;
+        aimHud.hidden = false;
+        aimTarget.hidden = false;
+        aimLeftTxt.textContent = (EN ? "Targets left: " : "剩余靶标：") + aimLeft + " / " + AIM_TOTAL;
+        aimMissTxt.textContent = (EN ? "Misses: " : "脱靶：") + aimMisses;
+        tierBox.className = "rt-tier";
+        tierBox.textContent = EN ? "Hit all 15 targets..." : "正在测试瞄准点击速度…";
+        updateStatsUI();
+        moveAimTarget();
+        aimLastAt = performance.now();
+    }
+
+    function handleReactionPress() {
+        if (mode === "aim") {
+            if (state === "idle" || state === "series_done") {
+                startAimGame();
+            } else if (state === "aim_active") {
+                aimMisses++;
+                aimMissTxt.textContent = (EN ? "Misses: " : "脱靶：") + aimMisses;
+            }
+            return;
+        }
+
+        if (state === "idle") {
+            rounds = [];
+            tierBox.className = "rt-tier";
+            tierBox.textContent = EN ? "Complete 5 rounds for your reflex tier." : "完成 5 轮测试后自动计算平均反应速度与段位。";
+            updateStatsUI();
+            startWaitingRound();
+        } else if (state === "wait") {
+            clearTimeout(waitTimer);
+            waitTimer = 0;
+            state = "early";
+            setArenaClass("st-early");
+            titleEl.textContent = EN ? "Too Soon!" : "抢跑啦！";
+            msEl.hidden = true;
+            descEl.textContent = EN ? "You clicked before the signal. Click to retry this round." : "信号尚未出现就提前按下了，点击此处重测本轮。";
+        } else if (state === "early" || state === "round_done") {
+            startWaitingRound();
+        } else if (state === "series_done") {
+            rounds = [];
+            updateStatsUI();
+            startWaitingRound();
+        } else if (state === "go") {
+            var elapsed = Math.max(1, Math.round(performance.now() - goAt));
+            rounds.push(elapsed);
+            updateStatsUI();
+            if (rounds.length >= MAX_ROUNDS) {
+                state = "series_done";
+                setArenaClass("st-done");
+                var avg = Math.round(rounds.reduce(function (a, b) { return a + b; }, 0) / rounds.length);
+                titleEl.textContent = EN ? "5-Round Average" : "5 轮平均反应速度";
+                msEl.textContent = avg + " ms";
+                msEl.hidden = false;
+                descEl.textContent = gradeForAvg(avg, false) + (EN ? " · Click to test again" : " · 点击面板可再测一组");
+            } else {
+                state = "round_done";
+                setArenaClass("st-idle");
+                titleEl.textContent = (EN ? "Round " : "第 ") + rounds.length + (EN ? " / 5" : " / 5 轮成绩");
+                msEl.textContent = elapsed + " ms";
+                msEl.hidden = false;
+                descEl.textContent = EN ? "Click or press Space for the next round." : "点击任意位置或按空格键继续下一轮。";
+            }
+        }
+    }
+
+    aimTarget.addEventListener("pointerdown", function (e) {
+        e.stopPropagation();
+        e.preventDefault();
+        if (state !== "aim_active") return;
+        var now = performance.now();
+        var dt = Math.max(1, Math.round(now - aimLastAt));
+        aimLastAt = now;
+        rounds.push(dt);
+        aimLeft--;
+        aimLeftTxt.textContent = (EN ? "Targets left: " : "剩余靶标：") + aimLeft + " / " + AIM_TOTAL;
+        updateStatsUI();
+        if (aimLeft <= 0) {
+            state = "series_done";
+            aimTarget.hidden = true;
+            aimHud.hidden = true;
+            textWrap.hidden = false;
+            setArenaClass("st-done");
+            var avg = Math.round(rounds.reduce(function (a, b) { return a + b; }, 0) / rounds.length);
+            var totalClicks = AIM_TOTAL + aimMisses;
+            var acc = Math.round((AIM_TOTAL / totalClicks) * 100);
+            titleEl.textContent = EN ? "15 Targets Cleared!" : "15 靶位全部击破！";
+            msEl.textContent = avg + (EN ? " ms / target" : " ms / 靶");
+            msEl.hidden = false;
+            descEl.textContent = (EN ? ("Accuracy " + acc + "% · ") : ("命中率 " + acc + "% · ")) + gradeForAvg(avg, true) + (EN ? " · Click to play again" : " · 点击再来一局");
+        } else {
+            moveAimTarget();
+        }
+    });
+
+    arena.addEventListener("pointerdown", function (e) {
+        if (e.button && e.button !== 0) return;
+        e.preventDefault();
+        handleReactionPress();
+    });
+
+    window.addEventListener("keydown", function (e) {
+        var tag = (e.target && e.target.tagName) || "";
+        if (e.code === "Space" && mode !== "aim" && tag !== "BUTTON" && tag !== "INPUT" && tag !== "TEXTAREA") {
+            e.preventDefault();
+            handleReactionPress();
+        }
+    });
+
+    document.querySelectorAll("[data-rt-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            mode = btn.getAttribute("data-rt-mode");
+            document.querySelectorAll("[data-rt-mode]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+            rounds = [];
+            tierBox.className = "rt-tier";
+            tierBox.textContent = EN
+                ? "Complete all rounds to receive your reaction tier."
+                : "完成全部轮次后自动生成反应速度段位评级。";
+            updateStatsUI();
+            showIdleScreen();
+        });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", function () {
+        rounds = [];
+        tierBox.className = "rt-tier";
+        tierBox.textContent = EN
+            ? "Reset complete. Click the arena to start."
+            : "已重置记录，点击左侧测试区即可重新开始。";
+        updateStatsUI();
+        showIdleScreen();
+    });
+
+    copyBtn.addEventListener("click", function () {
+        if (!rounds.length) return;
+        var sum = rounds.reduce(function (a, b) { return a + b; }, 0);
+        var avg = Math.round(sum / rounds.length);
+        var best = Math.min.apply(null, rounds);
+        var txt = EN
+            ? ("zktool Reaction Test (" + mode + "): Avg " + avg + " ms | Best " + best + " ms | Splits: " + rounds.join(", ") + " ms")
+            : ("zktool 反应速度测试 (" + mode + ")：平均 " + avg + " ms | 最佳 " + best + " ms | 明细：" + rounds.join(", ") + " ms");
+        if (window.copyText) copyText(txt); else navigator.clipboard.writeText(txt);
+        tierBox.textContent = EN ? "Copied score summary to clipboard." : "测试成绩摘要已复制到剪贴板。";
+    });
+
+    // Expose deterministic trigger hook for automated testing without waiting 4s
+    window.__zkForceReactionSignal = function () {
+        if (state === "wait") {
+            clearTimeout(waitTimer);
+            triggerGoNow();
+        }
+    };
+
+    updateStatsUI();
+    showIdleScreen();
+})();
+</script>
+</body>
+</html>

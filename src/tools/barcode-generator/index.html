@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线条形码生成器 - 免费批量生成 Code128、EAN-13 商品条码导出 PNG/SVG | zktool</title>
+    <meta name="description" content="免费无广告在线条形码生成器网页版：支持 Code 128（通用字母数字物流单号）、EAN-13 / EAN-8（零售商品条码自动计算末位校验码）、UPC-A、Code 39 与 ITF-14 外箱码，支持多行批量生成、自定义条宽条高与文字开关，一键下载高清 PNG 或矢量 SVG。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线条形码生成器 - 免费批量生成 Code128、EAN-13 商品条码导出 PNG/SVG | zktool" />
+    <meta property="og:description" content="免费无广告在线条形码生成器网页版：支持 Code 128（通用字母数字物流单号）、EAN-13 / EAN-8（零售商品条码自动计算末位校验码）、UPC-A、Code 39 与 ITF-14 外箱码，支持多行批量生成、自定义条宽条高与文字开关，一键下载高清 PNG 或矢量 SVG。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/barcode-generator/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/barcode-generator/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .bc-grid { display:grid; grid-template-columns:minmax(0, 1.05fr) minmax(0, 1.2fr); gap:.9rem; }
+        .bc-opts { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.55rem; margin-bottom:.75rem; }
+        .bc-opts > div { min-width:0; }
+        .bc-opts label { display:block; font-size:.78rem; font-weight:650; color:var(--text-2); margin-bottom:.22rem; }
+        .bc-opts select, .bc-opts input[type="range"] { width:100%; max-width:100%; }
+        .bc-sl-head { display:flex; justify-content:space-between; font-size:.78rem; color:var(--text-2); margin-bottom:.22rem; }
+        .bc-sl-head code { font-family:var(--mono); color:var(--brand); font-weight:700; }
+        .bc-presets { display:flex; flex-wrap:wrap; gap:.38rem; margin-bottom:.7rem; }
+        .bc-chip { padding:.28rem .58rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-soft); color:var(--text-2); font:600 .75rem/1.2 var(--mono); cursor:pointer; }
+        .bc-chip:hover { border-color:var(--brand-ring); color:var(--brand); }
+        .bc-status { padding:.56rem .75rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); color:var(--text-2); font-size:.82rem; line-height:1.5; margin-bottom:.75rem; overflow-wrap:anywhere; }
+        .bc-status.ok { border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); background:color-mix(in srgb, var(--ok) 8%, var(--surface)); color:var(--ok); }
+        .bc-status.bad { border-color:var(--danger-border); background:var(--danger-soft); color:var(--danger); }
+        .bc-cards { display:grid; gap:.7rem; max-height:28rem; overflow:auto; padding-right:.1rem; }
+        .bc-card { padding:.85rem; border:1px solid var(--border); border-radius:12px; background:#ffffff; color:#0f172a; display:flex; flex-direction:column; align-items:center; gap:.55rem; }
+        .bc-card svg { max-width:100%; height:auto; display:block; }
+        .bc-card-bar { width:100%; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.45rem; padding-top:.45rem; border-top:1px solid #e2e8f0; font-size:.76rem; color:#475569; }
+        .bc-card-bar code { font-family:var(--mono); font-weight:700; color:#0f172a; overflow-wrap:anywhere; }
+        .bc-card-btns { display:flex; flex-wrap:wrap; gap:.35rem; }
+        .bc-mini-btn { padding:.25rem .55rem; border:1px solid #cbd5e1; border-radius:6px; background:#f8fafc; color:#0f172a; font:600 .74rem/1.2 var(--font); cursor:pointer; }
+        .bc-mini-btn:hover { border-color:#2563eb; color:#2563eb; }
+        @media (max-width: 900px) {
+            .bc-grid { grid-template-columns:minmax(0, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .bc-opts { grid-template-columns:minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Code 128 / EAN-13 / UPC-A / SVG</p></div>
+    <h1><span class="title">在线条形码生成器</span></h1>
+    <p class="lead">纯本地批量生成标准 Code 128、EAN-13 商品码（自动算第 13 位校验位）、UPC-A、EAN-8、Code 39 与 ITF-14 条形码，一键导出无损 SVG 或高清 PNG。</p>
+
+    <div class="bc-grid">
+        <section class="panel">
+            <h2>条码制式与批量内容（每行一个）</h2>
+            <div class="bc-presets" role="group" aria-label="条形码格式示例">
+                <button class="bc-chip" type="button" data-bc-demo="CODE128">Code 128 物流/通用码</button>
+                <button class="bc-chip" type="button" data-bc-demo="EAN13">EAN-13 商品码 (69码)</button>
+                <button class="bc-chip" type="button" data-bc-demo="UPCA">UPC-A 北美零售码</button>
+                <button class="bc-chip" type="button" data-bc-demo="CODE39">Code 39 资产标签</button>
+                <button class="bc-chip" type="button" data-bc-demo="ITF14">ITF-14 物流外箱码</button>
+            </div>
+
+            <div class="bc-opts">
+                <div style="grid-column:1 / -1">
+                    <label for="bcFormat">条形码编码标准</label>
+                    <select id="bcFormat">
+                        <option value="CODE128" selected>Code 128（推荐 · 支持字母/数字/符号，自动高密度压缩）</option>
+                        <option value="EAN13">EAN-13（国际/国内 13 位零售商品条码 · 填 12 位自动算校验码）</option>
+                        <option value="EAN8">EAN-8（小包装 8 位商品短码 · 填 7 位自动算校验码）</option>
+                        <option value="UPCA">UPC-A（美国/加拿大 12 位商品码 · 填 11 位自动算校验码）</option>
+                        <option value="CODE39">Code 39（工业与固定资产标签 · 大写字母/数字/-.$+%）</option>
+                        <option value="ITF14">ITF-14（瓦楞纸箱储运 14 位条码 · 填 13 位自动算校验码）</option>
+                    </select>
+                </div>
+                <div>
+                    <div class="bc-sl-head"><label for="bcWidth">单模块线宽</label><code id="bcWidthVal">2 px</code></div>
+                    <input id="bcWidth" type="range" min="1" max="4" step="0.5" value="2" />
+                </div>
+                <div>
+                    <div class="bc-sl-head"><label for="bcHeight">条码主体高度</label><code id="bcHeightVal">76 px</code></div>
+                    <input id="bcHeight" type="range" min="36" max="150" step="4" value="76" />
+                </div>
+            </div>
+
+            <div style="margin-bottom:.65rem;font-size:.81rem;color:var(--text-2)">
+                <label><input type="checkbox" id="bcShowText" checked /> 在条码底部显示可读字符文本</label>
+            </div>
+
+            <label for="bcInput" style="display:block;font-size:.78rem;font-weight:650;color:var(--text-2);margin-bottom:.25rem">条码内容（支持多行批量输入，最多 50 条）</label>
+            <textarea id="bcInput" rows="6" class="mono" placeholder="每行输入一个条形码编号，例如 SF1029384756 或 690123456789…">ZK-2026-8801
+6901234567892</textarea>
+
+            <div class="row" style="margin-top:.65rem">
+                <button class="btn primary" id="renderBtn" type="button">生成条形码</button>
+                <button class="btn" id="clearBtn" type="button">清空</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>条形码实时预览与导出</h2>
+            <div class="bc-status" id="status" role="status" aria-live="polite">输入内容后实时生成标准矢量条形码，保留白底左右静区（Quiet Zone）确保扫码枪 100% 识别。</div>
+            <div class="bc-cards" id="bcList"></div>
+        </section>
+    </div>
+
+    <section class="seo-notes">
+        <h2>电商打单、仓库标签与商品包装该选哪种条形码格式？</h2>
+        <p>一维条形码（1D Barcode）按应用场景分为两大阵营：① <strong>商超零售结算码（EAN-13 / UPC-A / EAN-8）</strong>：只能填写纯数字且长度严格固定——国内超市商品均采用以 <code>690~699</code> 开头的 13 位 <strong>EAN-13</strong>（前 12 位为厂商与商品代码，第 13 位为 GS1 模 10 校验码，本工具支持只填前 12 位自动补齐校验位，或输入 13 位自动核验末位是否正确），出口北美亚马逊 FBA 零售多用 12 位 <strong>UPC-A</strong>，物流外箱则使用 14 位带保护框的 <strong>ITF-14</strong>；② <strong>企业内部与快递仓储通用码（Code 128 / Code 39）</strong>：如果你要编码订单号、快递单号、SKU 编码或混合字母数字（如 <code>ZK-2026-001</code>），请优先选用 <strong>Code 128</strong>——它支持全部 ASCII 可打印字符，且遇到连续偶数位纯数字时会自动切入高密度 <code>Code Set C</code> 双位压缩模式，条码更短、激光与红光扫码枪识读率最高。</p>
+        <h2>常见问题</h2>
+        <details><summary>打印出来的条形码为什么有时候扫码枪扫不出来？</summary><p>90% 的拒识源于两个排版错误：① <strong>裁掉了左右两侧的白色留白（静区 Quiet Zone）</strong>——规范要求条码左右两端至少保留 10 倍最窄条宽的纯白边距（本工具导出的 PNG / SVG 已自动预留标准静区，请勿紧贴黑条裁切）；② <strong>颜色反差不足或过窄缩放</strong>——条码必须遵循「深色条 + 浅色底」（切勿白条黑底反色印刷，普通红光扫码枪靠反射率识别白底），印刷排版请优先下载无损矢量 <strong>SVG</strong>。</p></details>
+        <details><summary>EAN-13 输入 12 位数字和 13 位数字有什么区别？</summary><p>输入 12 位数字时，生成器会严格按 GS1 国际标准（奇数位×1 + 偶数位×3 后对 10 求补）自动算出第 13 位校验码并生成完整 13 位条码；如果直接输入了 13 位数字且末位校验码填错，系统会立即标红提示正确的第 13 位数字，防止印出废码。</p></details>
+        <details><summary>批量生成的内部 SKU 或未上市商品条码会泄露吗？</summary><p>绝不会。本工具采用纯前端零依赖矢量编码引擎在本地浏览器直接绘制 SVG 与高分屏 PNG，不连接任何第三方条码 API 服务器。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"在线条形码生成器","url":"https://tools.zktww.cn/tools/barcode-generator/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费纯本地在线条形码批量生成器：支持 Code 128、EAN-13、EAN-8、UPC-A、Code 39 与 ITF-14，自动计算校验位并导出矢量 SVG 与高清 PNG。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"生成与凭证","item":"https://tools.zktww.cn/#group-gen"},{"@type":"ListItem","position":3,"name":"在线条形码生成器","item":"https://tools.zktww.cn/tools/barcode-generator/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"订单号或含字母的 SKU 应该选哪种条形码格式？","acceptedAnswer":{"@type":"Answer","text":"含英文字母、连字符或不定长数字的内部单号与 SKU 推荐选择 Code 128，密度高且所有现代激光/影像扫码枪均原生支持；零售商超商品则选 13 位纯数字 EAN-13。"}},{"@type":"Question","name":"打印条形码怎么保证扫码枪 100% 能扫出来？","acceptedAnswer":{"@type":"Answer","text":"保留导出图形左右两侧自带的白色静区（Quiet Zone）不要裁切，使用白底黑条高对比度配色，印刷设计稿优先使用矢量 SVG 格式。"}},{"@type":"Question","name":"EAN-13 商品条码的第 13 位不知道怎么算怎么办？","acceptedAnswer":{"@type":"Answer","text":"直接输入前 12 位数字即可，工具会自动按 GS1 模 10 公式补齐正确的第 13 位校验码。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+
+    // ISO/IEC 15417 Code 128 107 width patterns (values 0..105 have 6 widths = 11 modules; Stop 106 has 7 widths = 13 modules)
+    var C128_PATTERNS = [
+        "212222","222122","222221","121223","121322","131222","122213","122312","132212","221213",
+        "221312","231212","112232","122132","122231","113222","123122","123221","223211","221132",
+        "221231","213212","223112","312131","311222","321122","321221","312212","322112","322211",
+        "212123","212321","232121","111323","131123","131321","112313","132113","132311","211313",
+        "231113","231311","112133","112331","132131","113123","113321","133121","313121","211331",
+        "231131","213113","213311","213131","311123","311321","331121","312113","312311","332111",
+        "314111","221411","431111","111224","111422","121124","121421","141122","141221","112214",
+        "112412","122114","122411","142112","142211","241211","221114","413111","241112","134111",
+        "111242","121142","121241","114212","124112","124211","411212","421112","421211","212141",
+        "214121","412121","111143","111341","131141","114113","114311","411113","411311","113141",
+        "114131","311141","411131","211412","211214","211232","2331112"
+    ];
+
+    var EAN_L = ["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"];
+    var EAN_R = ["1110010","1100110","1101100","1000010","1011100","1001110","1010000","1000100","1001000","1110100"];
+    var EAN_G = ["0100111","0110011","0011011","0100001","0011101","0111001","0000101","0010001","0001001","0010111"];
+    var EAN13_PARITY = ["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
+
+    var C39_MAP = {
+        "0":"nnnwwnwnn","1":"wnnwnnnnw","2":"nnwwnnnnw","3":"wnwwnnnnn","4":"nnnwwnnnw",
+        "5":"wnnwwnnnn","6":"nnwwwnnnn","7":"nnnwnnwnw","8":"wnnwnnwnn","9":"nnwwnnwnn",
+        "A":"wnnnnwnnw","B":"nnwnnwnnw","C":"wnwnnwnnn","D":"nnnnwwnnw","E":"wnnnwwnnn",
+        "F":"nnwnwwnnn","G":"nnnnnwwnw","H":"wnnnnwwnn","I":"nnwnnwwnn","J":"nnnnwwwnn",
+        "K":"wnnnnnnww","L":"nnwnnnnww","M":"wnwnnnnwn","N":"nnnnwnnww","O":"wnnnwnnwn",
+        "P":"nnwnwnnwn","Q":"nnnnnnwww","R":"wnnnnnwwn","S":"nnwnnnwwn","T":"nnnnwnwwn",
+        "U":"wwnnnnnnw","V":"nwwnnnnnw","W":"wwwnnnnnn","X":"nwnnwnnnw","Y":"wwnnwnnnn",
+        "Z":"nwwnwnnnn","-":"nwnnnnwnw",".":"wwnnnnwnn"," ":"nwwnnnwnn","$":"nwnwnwnnn",
+        "/":"nwnwnnnwn","+":"nwnnnwnwn","%":"nnnwnwnwn","*":"nwnnwnwnn"
+    };
+
+    var ITF_DIGITS = ["nnwwn","wnnnw","nwnnw","wwnnn","nnwnw","wnwnn","nwwnn","nnnww","wnnwn","nwnwn"];
+
+    function gs1CheckDigit(digits) {
+        var sum = 0;
+        for (var i = digits.length - 1, posFromRight = 0; i >= 0; i--, posFromRight++) {
+            var d = digits.charCodeAt(i) - 48;
+            sum += d * (posFromRight % 2 === 0 ? 3 : 1);
+        }
+        return String((10 - (sum % 10)) % 10);
+    }
+
+    function widthsToBits(widths) {
+        var bits = "";
+        for (var i = 0; i < widths.length; i++) {
+            var n = widths.charCodeAt(i) - 48;
+            var ch = (i % 2 === 0) ? "1" : "0";
+            for (var k = 0; k < n; k++) bits += ch;
+        }
+        return bits;
+    }
+
+    function countLeadingDigits(str, idx) {
+        var c = 0;
+        while (idx + c < str.length) {
+            var code = str.charCodeAt(idx + c);
+            if (code >= 48 && code <= 57) c++;
+            else break;
+        }
+        return c;
+    }
+
+    function encodeCode128(text) {
+        if (!text.length) throw new Error(EN ? "Empty input" : "内容为空");
+        for (var i = 0; i < text.length; i++) {
+            var cc = text.charCodeAt(i);
+            if (cc < 32 || cc > 126) {
+                throw new Error(EN ? "Code 128 supports printable ASCII characters (32–126) only." : "Code 128 仅支持标准英文、数字与半角符号（不支持中文汉字）。");
+            }
+        }
+
+        var codes = [];
+        var leadDigits = countLeadingDigits(text, 0);
+        var set = (leadDigits >= 4 || (leadDigits === text.length && leadDigits >= 2 && leadDigits % 2 === 0)) ? "C" : "B";
+        codes.push(set === "C" ? 105 : 104);
+
+        var pos = 0;
+        while (pos < text.length) {
+            if (set === "C") {
+                if (countLeadingDigits(text, pos) >= 2) {
+                    codes.push(parseInt(text.slice(pos, pos + 2), 10));
+                    pos += 2;
+                } else {
+                    codes.push(100); // Switch to B
+                    set = "B";
+                }
+            } else {
+                var ahead = countLeadingDigits(text, pos);
+                if (ahead >= 6 || (ahead >= 4 && pos + ahead === text.length && ahead % 2 === 0)) {
+                    codes.push(99); // Switch to C
+                    set = "C";
+                } else {
+                    codes.push(text.charCodeAt(pos) - 32);
+                    pos++;
+                }
+            }
+        }
+
+        var checksum = codes[0];
+        for (var j = 1; j < codes.length; j++) checksum += j * codes[j];
+        codes.push(checksum % 103);
+        codes.push(106);
+
+        var bits = "";
+        for (var m = 0; m < codes.length; m++) bits += widthsToBits(C128_PATTERNS[codes[m]]);
+        return { bits: bits, label: text, guardMask: null, frame: false };
+    }
+
+    function verifyOrCompleteGs1(raw, payloadLen, fmtName) {
+        if (!/^\d+$/.test(raw) || (raw.length !== payloadLen && raw.length !== payloadLen + 1)) {
+            throw new Error(
+                EN
+                    ? (fmtName + " requires " + payloadLen + " digits (or " + (payloadLen + 1) + " with check digit).")
+                    : (fmtName + " 需输入 " + payloadLen + " 位纯数字（自动补校验位）或完整 " + (payloadLen + 1) + " 位纯数字。")
+            );
+        }
+        var body = raw.slice(0, payloadLen);
+        var expected = gs1CheckDigit(body);
+        if (raw.length === payloadLen + 1 && raw.charAt(payloadLen) !== expected) {
+            throw new Error(
+                EN
+                    ? (fmtName + " check digit mismatch: last digit should be " + expected + " (got " + raw.charAt(payloadLen) + ").")
+                    : (fmtName + " 末位校验码错误：按前 " + payloadLen + " 位计算，最后一位应为 " + expected + "（当前填了 " + raw.charAt(payloadLen) + "）。")
+            );
+        }
+        return body + expected;
+    }
+
+    function encodeEan13Like(full13, displayLabel) {
+        var first = full13.charCodeAt(0) - 48;
+        var parity = EAN13_PARITY[first];
+        var bits = "101";
+        var guard = "111";
+        for (var i = 1; i <= 6; i++) {
+            var d = full13.charCodeAt(i) - 48;
+            bits += (parity.charAt(i - 1) === "G") ? EAN_G[d] : EAN_L[d];
+            guard += "0000000";
+        }
+        bits += "01010";
+        guard += "11111";
+        for (var r = 7; r <= 12; r++) {
+            bits += EAN_R[full13.charCodeAt(r) - 48];
+            guard += "0000000";
+        }
+        bits += "101";
+        guard += "111";
+        return { bits: bits, label: displayLabel, guardMask: guard, frame: false };
+    }
+
+    function encodeEan8(raw) {
+        var full8 = verifyOrCompleteGs1(raw, 7, "EAN-8");
+        var bits = "101";
+        var guard = "111";
+        for (var i = 0; i < 4; i++) {
+            bits += EAN_L[full8.charCodeAt(i) - 48];
+            guard += "0000000";
+        }
+        bits += "01010";
+        guard += "11111";
+        for (var j = 4; j < 8; j++) {
+            bits += EAN_R[full8.charCodeAt(j) - 48];
+            guard += "0000000";
+        }
+        bits += "101";
+        guard += "111";
+        return { bits: bits, label: full8, guardMask: guard, frame: false };
+    }
+
+    function encodeCode39(raw) {
+        var up = raw.toUpperCase();
+        if (!up.length) throw new Error(EN ? "Empty input" : "内容为空");
+        for (var i = 0; i < up.length; i++) {
+            if (!C39_MAP[up.charAt(i)] || up.charAt(i) === "*") {
+                throw new Error(EN ? "Code 39 allows 0–9, A–Z, space, and - . $ / + % only." : "Code 39 仅支持数字 0~9、大写字母 A~Z、空格及 - . $ / + % 符号。");
+            }
+        }
+        var full = "*" + up + "*";
+        var bits = "";
+        for (var c = 0; c < full.length; c++) {
+            if (c > 0) bits += "0"; // narrow inter-character gap
+            var pat = C39_MAP[full.charAt(c)];
+            for (var p = 0; p < 9; p++) {
+                var w = pat.charAt(p) === "w" ? 3 : 1;
+                var bit = (p % 2 === 0) ? "1" : "0";
+                for (var k = 0; k < w; k++) bits += bit;
+            }
+        }
+        return { bits: bits, label: up, guardMask: null, frame: false };
+    }
+
+    function encodeItf14(raw) {
+        var full14 = verifyOrCompleteGs1(raw, 13, "ITF-14");
+        var bits = "1010";
+        for (var i = 0; i < 14; i += 2) {
+            var pBar = ITF_DIGITS[full14.charCodeAt(i) - 48];
+            var pSpc = ITF_DIGITS[full14.charCodeAt(i + 1) - 48];
+            for (var k = 0; k < 5; k++) {
+                var bw = pBar.charAt(k) === "w" ? 3 : 1;
+                var sw = pSpc.charAt(k) === "w" ? 3 : 1;
+                bits += (bw === 3 ? "111" : "1") + (sw === 3 ? "000" : "0");
+            }
+        }
+        bits += "11101";
+        return { bits: bits, label: full14, guardMask: null, frame: true };
+    }
+
+    function encodeBarcode(text, format) {
+        if (format === "CODE128") return encodeCode128(text);
+        if (format === "EAN13") {
+            var f13 = verifyOrCompleteGs1(text, 12, "EAN-13");
+            return encodeEan13Like(f13, f13);
+        }
+        if (format === "UPCA") {
+            var f12 = verifyOrCompleteGs1(text, 11, "UPC-A");
+            return encodeEan13Like("0" + f12, f12);
+        }
+        if (format === "EAN8") return encodeEan8(text);
+        if (format === "CODE39") return encodeCode39(text);
+        if (format === "ITF14") return encodeItf14(text);
+        return encodeCode128(text);
+    }
+
+    function escapeXml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function buildBarcodeSvg(encoded, modW, barH, showText) {
+        var quiet = Math.max(10 * modW, 16);
+        var padTop = encoded.frame ? 12 : 10;
+        var guardDrop = (encoded.guardMask && showText) ? 8 : 0;
+        var textSpace = showText ? 24 : 10;
+        var barsW = encoded.bits.length * modW;
+        var totalW = Math.ceil(barsW + quiet * 2);
+        var totalH = Math.ceil(padTop + barH + guardDrop + textSpace);
+
+        var rects = [];
+        var i = 0;
+        while (i < encoded.bits.length) {
+            if (encoded.bits.charAt(i) === "1") {
+                var isGuard = encoded.guardMask ? (encoded.guardMask.charAt(i) === "1") : false;
+                var run = 1;
+                while (
+                    i + run < encoded.bits.length &&
+                    encoded.bits.charAt(i + run) === "1" &&
+                    (encoded.guardMask ? (encoded.guardMask.charAt(i + run) === "1") === isGuard : true)
+                ) {
+                    run++;
+                }
+                var x = quiet + i * modW;
+                var h = barH + (isGuard ? guardDrop : 0);
+                rects.push('<rect x="' + x + '" y="' + padTop + '" width="' + (run * modW) + '" height="' + h + '" fill="#000000"/>');
+                i += run;
+            } else {
+                i++;
+            }
+        }
+
+        if (encoded.frame) {
+            rects.push('<rect x="' + (quiet - 6) + '" y="' + (padTop - 4) + '" width="' + (barsW + 12) + '" height="' + (barH + 8) + '" fill="none" stroke="#000000" stroke-width="3"/>');
+        }
+
+        var textSvg = "";
+        if (showText) {
+            var ty = padTop + barH + guardDrop + 16;
+            textSvg = '<text x="' + (totalW / 2) + '" y="' + ty + '" text-anchor="middle" fill="#000000" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1">' + escapeXml(encoded.label) + '</text>';
+        }
+
+        return '<svg xmlns="http://www.w3.org/2000/svg" width="' + totalW + '" height="' + totalH + '" viewBox="0 0 ' + totalW + ' ' + totalH + '">' +
+            '<rect width="100%" height="100%" fill="#ffffff"/>' +
+            rects.join("") +
+            textSvg +
+            '</svg>';
+    }
+
+    var fmtSelect = document.getElementById("bcFormat");
+    var widthRange = document.getElementById("bcWidth");
+    var widthVal = document.getElementById("bcWidthVal");
+    var heightRange = document.getElementById("bcHeight");
+    var heightVal = document.getElementById("bcHeightVal");
+    var showTextCheck = document.getElementById("bcShowText");
+    var inputEl = document.getElementById("bcInput");
+    var statusEl = document.getElementById("status");
+    var listEl = document.getElementById("bcList");
+
+    var DEMOS = {
+        CODE128: "ZK-2026-8801\nSF142857990123",
+        EAN13: "690123456789\n6923450657713",
+        UPCA: "036000291452",
+        EAN8: "6901234",
+        CODE39: "ASSET-2026",
+        ITF14: "1690123456789"
+    };
+
+    function downloadBlob(blob, filename) {
+        var u = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = u;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 1500);
+    }
+
+    function exportPngFromSvg(svgMarkup, filename) {
+        var svgBlob = new Blob([svgMarkup], { type: "image/svg+xml;charset=utf-8" });
+        var url = URL.createObjectURL(svgBlob);
+        var img = new Image();
+        img.onload = function () {
+            var scale = 2;
+            var c = document.createElement("canvas");
+            c.width = img.width * scale;
+            c.height = img.height * scale;
+            var cx = c.getContext("2d");
+            cx.fillStyle = "#ffffff";
+            cx.fillRect(0, 0, c.width, c.height);
+            cx.drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            c.toBlob(function (pngBlob) {
+                if (pngBlob) downloadBlob(pngBlob, filename);
+            }, "image/png");
+        };
+        img.onerror = function () { URL.revokeObjectURL(url); };
+        img.src = url;
+    }
+
+    function renderAll() {
+        var lines = (inputEl.value || "")
+            .split("\n")
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean)
+            .slice(0, 50);
+
+        listEl.innerHTML = "";
+        if (!lines.length) {
+            statusEl.className = "bc-status bad";
+            statusEl.textContent = EN ? "Enter at least one barcode value." : "请至少输入一行需要生成条形码的内容。";
+            return;
+        }
+
+        var fmt = fmtSelect.value;
+        var modW = Number(widthRange.value) || 2;
+        var barH = Number(heightRange.value) || 76;
+        var showText = showTextCheck.checked;
+        var okCount = 0;
+        var firstErr = "";
+
+        lines.forEach(function (line, idx) {
+            try {
+                var enc = encodeBarcode(line, fmt);
+                var svgStr = buildBarcodeSvg(enc, modW, barH, showText);
+                okCount++;
+
+                var card = document.createElement("div");
+                card.className = "bc-card";
+                var holder = document.createElement("div");
+                holder.innerHTML = svgStr;
+                card.appendChild(holder.firstChild);
+
+                var bar = document.createElement("div");
+                bar.className = "bc-card-bar";
+                var codeTag = document.createElement("code");
+                codeTag.textContent = fmt + " · " + enc.label;
+
+                var btns = document.createElement("div");
+                btns.className = "bc-card-btns";
+
+                var safeName = (enc.label.replace(/[^A-Za-z0-9_-]+/g, "_") || ("barcode_" + (idx + 1))).slice(0, 40);
+
+                var btnPng = document.createElement("button");
+                btnPng.type = "button";
+                btnPng.className = "bc-mini-btn";
+                btnPng.textContent = EN ? "PNG" : "下载 PNG";
+                btnPng.addEventListener("click", function () {
+                    exportPngFromSvg(svgStr, safeName + ".png");
+                });
+
+                var btnSvg = document.createElement("button");
+                btnSvg.type = "button";
+                btnSvg.className = "bc-mini-btn";
+                btnSvg.textContent = EN ? "SVG" : "下载 SVG";
+                btnSvg.addEventListener("click", function () {
+                    downloadBlob(new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" }), safeName + ".svg");
+                });
+
+                var btnCopy = document.createElement("button");
+                btnCopy.type = "button";
+                btnCopy.className = "bc-mini-btn";
+                btnCopy.textContent = EN ? "Copy SVG" : "复制 SVG";
+                btnCopy.addEventListener("click", function () {
+                    if (window.copyText) copyText(svgStr); else navigator.clipboard.writeText(svgStr);
+                    statusEl.className = "bc-status ok";
+                    statusEl.textContent = (EN ? "Copied SVG markup for " : "已复制矢量 SVG 源码：") + enc.label;
+                });
+
+                btns.appendChild(btnPng);
+                btns.appendChild(btnSvg);
+                btns.appendChild(btnCopy);
+                bar.appendChild(codeTag);
+                bar.appendChild(btns);
+                card.appendChild(bar);
+                listEl.appendChild(card);
+            } catch (err) {
+                if (!firstErr) firstErr = (lines.length > 1 ? ("[" + line + "] ") : "") + err.message;
+            }
+        });
+
+        if (firstErr && okCount === 0) {
+            statusEl.className = "bc-status bad";
+            statusEl.textContent = firstErr;
+        } else if (firstErr) {
+            statusEl.className = "bc-status bad";
+            statusEl.textContent = (EN ? ("Rendered " + okCount + ", error: ") : ("成功生成 " + okCount + " 条，部分格式不符：")) + firstErr;
+        } else {
+            statusEl.className = "bc-status ok";
+            statusEl.textContent = EN
+                ? ("Generated " + okCount + " " + fmt + " barcode(s) locally.")
+                : ("已在本地生成 " + okCount + " 个标准 " + fmt + " 条形码。");
+        }
+    }
+
+    document.querySelectorAll("[data-bc-demo]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            var f = chip.getAttribute("data-bc-demo");
+            fmtSelect.value = f;
+            fmtSelect.dispatchEvent(new Event("zk:refresh"));
+            inputEl.value = DEMOS[f] || DEMOS.CODE128;
+            renderAll();
+        });
+    });
+
+    fmtSelect.addEventListener("change", function () {
+        var cur = (inputEl.value || "").trim();
+        if (fmtSelect.value !== "CODE128" && /[A-Za-z-]/.test(cur) && fmtSelect.value !== "CODE39") {
+            inputEl.value = DEMOS[fmtSelect.value] || "";
+        }
+        renderAll();
+    });
+    widthRange.addEventListener("input", function () { widthVal.textContent = widthRange.value + " px"; renderAll(); });
+    heightRange.addEventListener("input", function () { heightVal.textContent = heightRange.value + " px"; renderAll(); });
+    showTextCheck.addEventListener("change", renderAll);
+    inputEl.addEventListener("input", renderAll);
+    document.getElementById("renderBtn").addEventListener("click", renderAll);
+    document.getElementById("clearBtn").addEventListener("click", function () {
+        inputEl.value = "";
+        renderAll();
+        inputEl.focus();
+    });
+
+    renderAll();
+})();
+</script>
+</body>
+</html>

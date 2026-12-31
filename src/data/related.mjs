@@ -47,6 +47,12 @@ const tasks = [
   'morse-code chinese-converter word-counter unit-converter',
   'unit-converter chinese-converter stopwatch-timer css-length-unit ico-generator',
   'stopwatch-timer unit-converter css-length-unit ico-generator',
+  'reaction-tester stopwatch-timer random-picker barcode-generator mouse-tester',
+  'stopwatch-timer reaction-tester random-picker barcode-generator',
+  'random-picker reaction-tester random-generator barcode-generator stopwatch-timer',
+  'random-generator random-picker barcode-generator stopwatch-timer',
+  'barcode-generator qr-scanner random-picker ico-generator',
+  'qr-scanner barcode-generator random-picker ico-generator',
 ].map(row => row.split(' '));
 
 export function buildRecommendations(tools) {

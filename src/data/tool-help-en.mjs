@@ -564,5 +564,32 @@ export const toolHelpEn = {
       ['What download speed in MB/s corresponds to a 1000 Mbps internet plan?', 'Network bandwidth is measured in megabits per second (Mbps) while file downloads are shown in megabytes per second (MB/s). Since 1 Byte = 8 bits, 1000 Mbps equals a theoretical maximum of 125 MB/s.'],
       ['How are Celsius (°C) and Fahrenheit (°F) converted?', 'Temperature scales have different zero points, so conversion uses °F = °C × 1.8 + 32 (for example 0 °C = 32 °F, 37 °C = 98.6 °F, and -40 °C = -40 °F).']
     ]
+  },
+  'reaction-tester': {
+    title: 'Online Reaction Time Test - Visual, Audio & Aim Trainer | zktool',
+    intro: 'Benchmark your human reaction time in milliseconds right in your browser without accounts or ads. Test 5-round visual red-to-green reflex speed, pure 880 Hz auditory reflex speed, and 15-target mouse aiming accuracy—sampled instantly on pointerdown / Space keydown with performance.now() to eliminate mouse-release lag.',
+    faqs: [
+      ['What is the average human reaction time in milliseconds?', 'On desktop browsers, median visual reaction time sits around 215–250 ms, while auditory reflex is faster at roughly 150–190 ms. Competitive esports players on 144Hz–240Hz monitors with 1000Hz wired mice often score 145–175 ms.'],
+      ['Why do scores differ by 30–60 ms across monitors, mice, and phones?', 'Measured reaction time includes display scanout and input device latency. A 60Hz office display paired with a Bluetooth mouse or mobile touch compositor typically adds 35–60 ms compared to a 240Hz monitor and 1000Hz gaming mouse.'],
+      ['Why sample on pointerdown instead of standard click events?', 'A DOM click event only fires after you press AND release the button, adding 40–80 ms of finger-lift time. Sampling pointerdown and Space keydown captures the exact instant your muscle triggers the switch.']
+    ]
+  },
+  'random-picker': {
+    title: 'Random Number Generator, Decision Wheel & Name Picker | zktool',
+    intro: 'Pick unbiased random numbers in any integer or decimal range (with or without replacement), spin a customizable HTML5 decision wheel, or draw raffle winners and balanced random teams from a list—powered 100% locally by your browser’s Web Crypto CSPRNG with rejection sampling.',
+    faqs: [
+      ['How do I pick 10 unique random numbers between 1 and 100 without duplicates?', 'Set Minimum to 1, Maximum to 100, and Count to 10 with Unique values checked (or click the 10 unique 1–100 preset). Robert Floyd’s CSPRNG sampling algorithm draws exact non-repeating integers even across huge ranges.'],
+      ['Why use Web Crypto rejection sampling instead of Math.random()?', 'Math.random() is a non-cryptographic PRNG, and naive modulo arithmetic introduces slight bias when ranges do not divide 2^32 evenly. Web Crypto rejection sampling guarantees every outcome has strictly uniform 1/N probability.'],
+      ['Are raffle participant names or wheel items uploaded to any server?', 'Never. All number generation, wheel physics, and Fisher-Yates list shuffling happen strictly inside your local browser memory.']
+    ]
+  },
+  'barcode-generator': {
+    title: 'Online Barcode Generator - Batch Code 128 & EAN-13 SVG | zktool',
+    intro: 'Generate standards-compliant 1D barcodes in batches locally in your browser: Code 128 (automatic Set B/C high-density compression), EAN-13, EAN-8, UPC-A, Code 39, and ITF-14 shipping barcodes with automatic GS1 modulo-10 check-digit calculation and crisp vector SVG or 2x PNG export.',
+    faqs: [
+      ['Which barcode format should I choose for SKUs, shipping labels, or retail products?', 'Use Code 128 for internal SKUs, order numbers, and alphanumeric tracking IDs because it encodes full ASCII compactly. Use 13-digit EAN-13 (or 12-digit UPC-A in North America) for retail store checkout items, and 14-digit ITF-14 for outer shipping cartons.'],
+      ['Why do printed barcodes sometimes fail to scan?', 'Most scan failures come from cropping off the white margins (Quiet Zones) on the left and right ends of the barcode or printing with low contrast. Always keep the built-in white Quiet Zones intact and prefer vector SVG for print layouts.'],
+      ['Can I enter 12 digits for EAN-13 and let the tool compute the 13th check digit?', 'Yes. Entering 12 digits automatically appends the official GS1 modulo-10 check digit; entering all 13 digits validates the final digit and alerts you immediately if there is a typo.']
+    ]
   }
 };

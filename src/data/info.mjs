@@ -52,9 +52,9 @@ export const privacyUpdated = "2026-12-13";
 // Newest first. Only include shipped changes with an existing commit.
 export const releases = [
   {
-    date: "2026-12-31", commit: "c21f03f", tools: ["webcam-tester", "word-counter", "ico-generator", "stopwatch-timer", "chinese-converter", "unit-converter", "audio-tester", "random-generator"],
-    "zh-CN": ["新增摄像头检测、字数统计、ICO 生成、计时器、繁简拼音与单位换算，加固音视频流释放", "新增 6 款纯本地工具：摄像头真实分辨率/帧率与黑屏检测、Word 口径中英字数统计、多尺寸合一 favicon.ico 生成、全屏倒计时/毫秒秒表/番茄钟、内置 9,600+ 字一简对多繁与多音字拼音转换、八大类工程与存储单位换算；同时为麦克风测试、扫码与摄像头工具引入请求会话令牌，彻底消除并发点击或初始化异常下的采集流残留风险。"],
-    en: ["Webcam tester, word counter, ICO packer, timer, Chinese/Pinyin & unit tools, plus stream safety", "Added six local-first tools—webcam resolution/FPS tester, Word-standard character counter, multi-size binary ICO packer, drift-free timer/stopwatch/Pomodoro clock, 9,600-character offline Chinese/Pinyin converter, and 8-category unit converter—and hardened getUserMedia stream cleanup under rapid clicks or Web Audio errors."]
+    date: "2026-12-31", commit: "88767eb", tools: ["reaction-tester", "random-picker", "barcode-generator", "stopwatch-timer", "chinese-converter", "unit-converter", "webcam-tester", "word-counter", "ico-generator", "audio-tester"],
+    "zh-CN": ["新增反应速度测试、随机数转盘、条形码生成、计时器、繁简拼音、单位换算等 9 款本地工具，加固音视频流释放", "新增 9 款纯本地工具：毫秒级视觉/听觉反应力与 15 靶位瞄准手速测试、密码学无偏随机数与幸运大转盘/名单抽签、Code128/EAN-13 批量矢量条形码生成、全屏倒计时/秒表/番茄钟、9,600+ 字离线繁简与多音字拼音转换、八大类单位换算、在线摄像头检测、Word 口径字数统计与多尺寸 favicon.ico 生成；并为音视频采集工具引入请求会话令牌，彻底消除并发或异常下的采集流残留隐患。"],
+    en: ["Reaction tester, random wheel, barcode generator, timer, Chinese/Pinyin & 4 more local tools, plus stream safety", "Added nine local-first tools—millisecond visual/audio reflex & aim trainer, CSPRNG random picker & decision wheel, batch Code 128/EAN-13 SVG barcode generator, timer/stopwatch/Pomodoro clock, 9,600-character offline Chinese/Pinyin converter, 8-category unit converter, webcam tester, Word-standard character counter, and multi-size ICO packer—and hardened getUserMedia stream cleanup."]
   },
   {
     date: "2026-12-28", commit: "4c95e5a", tools: ["keyboard-tester", "mouse-tester", "audio-tester", "gamepad-tester", "morse-code", "id-card-checker"],

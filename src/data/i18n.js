@@ -79,7 +79,10 @@
         "tools/ico-generator/": ["PNG/JPG to Multi-Size ICO Generator", "Convert PNG, JPG, WebP, or SVG images into multi-resolution favicon.ico and Windows app icons (16x16 to 256x256) locally with rounded corners and preview.", "Icons"],
         "tools/stopwatch-timer/": ["Online Timer, Stopwatch & Pomodoro", "Full-screen countdown timer, millisecond lap stopwatch, and 25/5 Pomodoro focus clock with drift-free background timing and synthesized Web Audio chimes.", "Timer"],
         "tools/chinese-converter/": ["Chinese Simplified/Traditional & Pinyin", "Convert Simplified and Traditional Chinese offline with context disambiguation and HK/TW IT terms, or transcribe 9,600+ characters into tone-marked Pinyin.", "Chinese / Pinyin"],
-        "tools/unit-converter/": ["Universal Unit Converter", "Convert length, weight, area, volume, temperature, tire pressure (bar/psi), digital storage (GB vs GiB), and network bandwidth (Mbps to MB/s) live.", "Units"]
+        "tools/unit-converter/": ["Universal Unit Converter", "Convert length, weight, area, volume, temperature, tire pressure (bar/psi), digital storage (GB vs GiB), and network bandwidth (Mbps to MB/s) live.", "Units"],
+        "tools/reaction-tester/": ["Reaction Time & Aim Tester", "Measure millisecond visual color reflex, 880 Hz audio reflex, and 15-target mouse aiming speed with zero-latency pointerdown sampling and 5-round averages.", "Reflex"],
+        "tools/random-picker/": ["Random Number Picker & Decision Wheel", "Generate unbiased random integers or decimals without replacement, spin an interactive decision wheel, or draw winners and balanced teams via Web Crypto.", "Random / Wheel"],
+        "tools/barcode-generator/": ["Online Barcode Generator", "Batch-generate ISO/GS1 standard Code 128, EAN-13, EAN-8, UPC-A, Code 39, and ITF-14 barcodes locally with auto check digits and crisp SVG/PNG export.", "Barcodes"]
     };
 
     var strings = {

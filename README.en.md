@@ -42,7 +42,7 @@ Most online utility sites are cluttered with ads or send your payloads, tokens, 
 ## 🧰 Tool Catalog
 
 <!-- TOOLS:START -->
-Currently **62** built-in tools (+ 1 companion service) across **9** categories:
+Currently **65** built-in tools (+ 1 companion service) across **9** categories:
 
 ### Formatting & Data (6)
 
@@ -101,7 +101,7 @@ Currently **62** built-in tools (+ 1 companion service) across **9** categories:
 | [Date Difference Calculator](https://tools.zktww.cn/en/tools/date-calculator/) | `Dates` | Calculate calendar days, Monday-Friday business days, weeks, and year-month-day intervals, or add and subtract 30/60/90/180 days locally. |
 | [Online Timer, Stopwatch & Pomodoro](https://tools.zktww.cn/en/tools/stopwatch-timer/) | `Timer` | Full-screen countdown timer, millisecond lap stopwatch, and 25/5 Pomodoro focus clock with drift-free background timing and synthesized Web Audio chimes. |
 
-### Generators & Credentials (8)
+### Generators & Credentials (10)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -113,6 +113,8 @@ Currently **62** built-in tools (+ 1 companion service) across **9** categories:
 | [AES Encrypt & Decrypt](https://tools.zktww.cn/en/tools/aes-tool/) | `Encryption` | Encrypt text locally with AES-256-GCM and a password. Decrypt zktool’s zkaes1: output in the same browser tool. Raw Base64, CBC and ECB inputs are not supported. |
 | [X.509 Certificate Decoder](https://tools.zktww.cn/en/tools/cert-decoder/) | `Certificates` | Decode an X.509 PEM certificate or chain in your browser. Check expiry and SANs, extract the public key and compare the first certificate’s SHA-256 fingerprint. |
 | [US Tax-Free Address Generator](https://tools.zktww.cn/en/tools/us-address-generator/) | `Address` | Generate real street addresses across the 5 US tax-free states and all 50 states with matched ZIP codes, area-code phone numbers, and batch export. |
+| [Random Number Picker & Decision Wheel](https://tools.zktww.cn/en/tools/random-picker/) | `Random / Wheel` | Generate unbiased random integers or decimals without replacement, spin an interactive decision wheel, or draw winners and balanced teams via Web Crypto. |
+| [Online Barcode Generator](https://tools.zktww.cn/en/tools/barcode-generator/) | `Barcodes` | Batch-generate ISO/GS1 standard Code 128, EAN-13, EAN-8, UPC-A, Code 39, and ITF-14 barcodes locally with auto check digits and crisp SVG/PNG export. |
 
 ### Charts & Images (7)
 
@@ -126,7 +128,7 @@ Currently **62** built-in tools (+ 1 companion service) across **9** categories:
 | [HTML Drag and Drop Playground](https://tools.zktww.cn/en/tools/drag-and-drop-playground/) | `DnD` | Test native HTML drag and drop, list sorting, file drops, and live event logs. |
 | [PNG/JPG to Multi-Size ICO Generator](https://tools.zktww.cn/en/tools/ico-generator/) | `Icons` | Convert PNG, JPG, WebP, or SVG images into multi-resolution favicon.ico and Windows app icons (16x16 to 256x256) locally with rounded corners and preview. |
 
-### Devices & Mobile (11)
+### Devices & Mobile (12)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -141,6 +143,7 @@ Currently **62** built-in tools (+ 1 companion service) across **9** categories:
 | [Microphone & Stereo Speaker Tester](https://tools.zktww.cn/en/tools/audio-tester/) | `Audio` | Test microphone input waveform, spectrum, estimated dB level, and 3s local playback, plus left/right headphone stereo channels, phase, and 165Hz water eject. |
 | [Online Gamepad Tester](https://tools.zktww.cn/en/tools/gamepad-tester/) | `Gamepad` | Test Xbox, PlayStation DualSense, Switch Pro, and USB/Bluetooth controllers online: inspect analog stick drift, circularity error %, triggers, and rumble. |
 | [Online Webcam Tester](https://tools.zktww.cn/en/tools/webcam-tester/) | `Webcam` | Test built-in or USB webcams locally in your browser: verify output resolution (720p/1080p/4K), live FPS, mirror preview, black-screen shutter, and snapshots. |
+| [Reaction Time & Aim Tester](https://tools.zktww.cn/en/tools/reaction-tester/) | `Reflex` | Measure millisecond visual color reflex, 880 Hz audio reflex, and 15-target mouse aiming speed with zero-latency pointerdown sampling and 5-round averages. |
 
 ### Quick Reference (5)
 

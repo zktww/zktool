@@ -414,6 +414,11 @@ export const collections = [
         slug: 'touch-tester',
         'zh-CN': '第七步 · 在触控屏笔记本、平板或手机上划线检查 48 格多指触控覆盖与断触',
         en: 'Step 7 · Sweep the 48-cell multi-touch grid on touch laptops, tablets, or phones for dead zones'
+      },
+      {
+        slug: 'reaction-tester',
+        'zh-CN': '第八步 · 毫秒级实测视觉变色反应力、听觉声音反射与 15 靶位鼠标瞄准手速',
+        en: 'Step 8 · Benchmark millisecond visual/audio reflex speed and 15-target mouse aiming accuracy'
       }
     ]
   }

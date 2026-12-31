@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线随机数生成器与抽签大转盘 - 指定范围不重复随机抽号、名单抽奖工具 | zktool</title>
+    <meta name="description" content="免费无广告在线随机数生成器与随机转盘抽奖模拟器：基于浏览器密码学真随机数（Web Crypto CSPRNG 拒绝采样零偏差）在任意整数或小数区间生成不重复随机数字，支持自定义选项可视化幸运大转盘旋转决定与多人名单随机分组抽签，全程本地公平透明。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线随机数生成器与抽签大转盘 - 指定范围不重复随机抽号、名单抽奖工具 | zktool" />
+    <meta property="og:description" content="免费无广告在线随机数生成器与随机转盘抽奖模拟器：基于浏览器密码学真随机数（Web Crypto CSPRNG 拒绝采样零偏差）在任意整数或小数区间生成不重复随机数字，支持自定义选项可视化幸运大转盘旋转决定与多人名单随机分组抽签，全程本地公平透明。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/random-picker/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/random-picker/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .rp-tabs { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.85rem; }
+        .rp-tab { flex:1 1 auto; padding:.52rem .75rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); color:var(--text-2); font:650 .83rem/1.2 var(--font); cursor:pointer; text-align:center; transition:border-color .15s, background .15s, color .15s; }
+        .rp-tab:hover, .rp-tab:focus-visible { border-color:var(--brand-ring); outline:none; }
+        .rp-tab.active { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
+        .rp-grid { display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr); gap:.9rem; }
+        .rp-fields { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.55rem; margin-bottom:.7rem; }
+        .rp-fields > div { min-width:0; }
+        .rp-fields label { display:block; font-size:.77rem; font-weight:650; color:var(--text-2); margin-bottom:.22rem; }
+        .rp-fields input, .rp-fields select { width:100%; max-width:100%; font-family:var(--mono); }
+        .rp-presets { display:flex; flex-wrap:wrap; gap:.38rem; margin-bottom:.7rem; }
+        .rp-chip { padding:.3rem .58rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-soft); color:var(--text-2); font:600 .76rem/1.2 var(--font); cursor:pointer; }
+        .rp-chip:hover { border-color:var(--brand-ring); color:var(--brand); }
+        .rp-check-row { display:flex; flex-wrap:wrap; align-items:center; gap:.7rem; margin-bottom:.8rem; font-size:.81rem; color:var(--text-2); }
+        .rp-balls { display:flex; flex-wrap:wrap; gap:.5rem; min-height:5.5rem; padding:.85rem; border:1px solid var(--border); border-radius:12px; background:var(--bg-soft); align-content:flex-start; margin-bottom:.75rem; }
+        .rp-ball { display:inline-flex; align-items:center; justify-content:center; min-width:2.6rem; height:2.6rem; padding:0 .65rem; border-radius:999px; background:var(--brand-soft); border:1.5px solid var(--brand-ring); color:var(--brand); font:800 1.05rem/1 var(--mono); }
+        .wheel-stage { display:flex; flex-direction:column; align-items:center; gap:.7rem; }
+        .wheel-wrap { position:relative; width:min(100%, 300px); aspect-ratio:1 / 1; }
+        .wheel-wrap canvas { width:100%; height:100%; display:block; }
+        .wheel-pin { position:absolute; top:-8px; left:50%; transform:translateX(-50%); width:0; height:0; border-left:12px solid transparent; border-right:12px solid transparent; border-top:24px solid #ef4444; filter:drop-shadow(0 2px 4px rgba(0,0,0,.3)); z-index:2; }
+        .wheel-win { width:100%; padding:.7rem .9rem; border:1px solid var(--border); border-radius:11px; background:var(--bg-soft); text-align:center; font:750 1.05rem/1.35 var(--font); color:var(--text); overflow-wrap:anywhere; }
+        .wheel-win.ok { border-color:color-mix(in srgb, var(--ok) 48%, var(--border)); background:color-mix(in srgb, var(--ok) 10%, var(--surface)); color:var(--ok); }
+        .rp-list-out { min-height:11.5rem; padding:.75rem .85rem; border:1px solid var(--border); border-radius:11px; background:var(--bg-soft); font:550 .88rem/1.65 var(--mono); white-space:pre-wrap; overflow-wrap:anywhere; margin:0 0 .7rem; }
+        @media (max-width: 880px) {
+            .rp-grid { grid-template-columns:minmax(0, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .rp-fields { grid-template-columns:minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Random Number / Wheel / Draw</p></div>
+    <h1><span class="title">随机数生成器与抽签大转盘</span></h1>
+    <p class="lead">基于操作系统密码学随机数（Web Crypto CSPRNG）在任意区间无偏生成不重复随机数字、转动可视化幸运大转盘或对名单随机抽签分组。</p>
+
+    <div class="rp-tabs" role="group" aria-label="随机工具模式切换">
+        <button class="rp-tab active" type="button" data-rp-tab="number">区间随机数生成器</button>
+        <button class="rp-tab" type="button" data-rp-tab="wheel">幸运决定大转盘</button>
+        <button class="rp-tab" type="button" data-rp-tab="list">名单随机抽签与分组</button>
+    </div>
+
+    <div id="paneNumber" class="rp-grid">
+        <section class="panel">
+            <h2>区间范围与不重复规则</h2>
+            <div class="rp-presets" role="group" aria-label="常用随机数预设">
+                <button class="rp-chip" type="button" data-np="1,100,1,0,1">1~100 抽 1 个</button>
+                <button class="rp-chip" type="button" data-np="1,100,10,0,1">1~100 不重复抽 10 个</button>
+                <button class="rp-chip" type="button" data-np="1,6,2,0,0">掷双骰子 (1~6)</button>
+                <button class="rp-chip" type="button" data-np="1,33,6,0,1">1~33 选 6 个号码</button>
+                <button class="rp-chip" type="button" data-np="0,1,5,4,0">0~1 四位随机小数</button>
+            </div>
+
+            <div class="rp-fields">
+                <div><label for="minVal">最小值 (Min)</label><input id="minVal" type="number" step="any" value="1" /></div>
+                <div><label for="maxVal">最大值 (Max)</label><input id="maxVal" type="number" step="any" value="100" /></div>
+                <div><label for="numCount">生成个数 (1~500)</label><input id="numCount" type="number" min="1" max="500" value="5" /></div>
+                <div><label for="decPlaces">小数位数 (0=纯整数)</label><input id="decPlaces" type="number" min="0" max="6" value="0" /></div>
+            </div>
+
+            <div class="rp-check-row">
+                <label><input type="checkbox" id="uniqueCheck" checked /> 不重复抽取（每个数字仅出现一次）</label>
+                <label for="sortSelect">排序
+                    <select id="sortSelect">
+                        <option value="none">保持抽取顺序</option>
+                        <option value="asc">从小到大升序</option>
+                        <option value="desc">从大到小降序</option>
+                    </select>
+                </label>
+            </div>
+
+            <div class="row">
+                <button class="btn primary" id="genNumBtn" type="button">生成随机数</button>
+                <button class="btn" id="copyNumBtn" type="button">复制结果</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>随机抽取结果</h2>
+            <div class="rp-balls" id="numBalls"></div>
+            <p class="hint" id="numStatus" role="status" aria-live="polite">采用 Web Crypto 拒绝采样算法，每个数字中签概率严格相等。</p>
+        </section>
+    </div>
+
+    <div id="paneWheel" class="rp-grid" hidden>
+        <section class="panel">
+            <h2>大转盘选项配置（每行一项）</h2>
+            <div class="rp-presets" role="group" aria-label="转盘预设主题">
+                <button class="rp-chip" type="button" data-wp="lunch">今天吃什么</button>
+                <button class="rp-chip" type="button" data-wp="yesno">做决定（是/否）</button>
+                <button class="rp-chip" type="button" data-wp="prize">年会奖项示例</button>
+            </div>
+            <textarea id="wheelInput" rows="8" aria-label="大转盘选项列表"></textarea>
+            <div class="rp-check-row" style="margin-top:.6rem;margin-bottom:0">
+                <label><input type="checkbox" id="removeAfterWin" /> 抽中后下次旋转前自动剔除该项</label>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>可视化幸运大转盘</h2>
+            <div class="wheel-stage">
+                <div class="wheel-wrap">
+                    <div class="wheel-pin" aria-hidden="true"></div>
+                    <canvas id="wheelCanvas" width="320" height="320" aria-label="随机抽奖大转盘画布"></canvas>
+                </div>
+                <div class="wheel-win" id="wheelWinBox" role="status" aria-live="polite">点击下方按钮开始旋转转盘</div>
+                <div class="row">
+                    <button class="btn primary" id="spinBtn" type="button">开始旋转大转盘</button>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="paneList" class="rp-grid" hidden>
+        <section class="panel">
+            <h2>待抽签名单（每行一个名字或编号）</h2>
+            <textarea id="listInput" rows="9" placeholder="每行输入一个候选人姓名、工号或签条…"></textarea>
+            <div class="rp-fields" style="margin-top:.65rem">
+                <div><label for="drawWinnersCount">抽取中签人数</label><input id="drawWinnersCount" type="number" min="1" max="500" value="3" /></div>
+                <div><label for="splitGroupCount">或随机均分为几组</label><input id="splitGroupCount" type="number" min="2" max="50" value="2" /></div>
+            </div>
+            <div class="row">
+                <button class="btn primary" id="drawListBtn" type="button">随机抽签</button>
+                <button class="btn secondary" id="groupListBtn" type="button">随机分组</button>
+                <button class="btn" id="sampleListBtn" type="button">填入示例名单</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>抽签 / 分组结果</h2>
+            <pre class="rp-list-out" id="listOutput"></pre>
+            <div class="row">
+                <button class="btn" id="copyListBtn" type="button">复制名单结果</button>
+                <span class="hint" id="listStatus" role="status" aria-live="polite">使用 Fisher-Yates 洗牌算法保证每种排列等概率</span>
+            </div>
+        </section>
+    </div>
+
+    <section class="seo-notes">
+        <h2>为什么正式抽奖和课堂点名不该用普通 Math.random()？</h2>
+        <p>很多简易网页随机数工具直接写 <code>Math.floor(Math.random() * N)</code>，其底层采用伪随机异或移位生成器，不仅周期与种子可被推断，而且在部分数值范围转换时会引入浮点舍入偏差。本工具直接调用浏览器底层密码学安全随机数源（<code>window.crypto.getRandomValues</code>，读取操作系统硬件熵池），配合<strong>拒绝采样（Rejection Sampling）</strong>剔除 <code>2³² mod N</code> 余数高位区间，使任意区间 <code>[Min, Max]</code> 内每一个整数被抽中的数学概率严格等于 <code>1 / N</code>；多名单抽签与随机分组则采用标准 <strong>Fisher-Yates 原地洗牌算法</strong>，全程离线无暗箱，适合课堂随机点名、年会尾牙抽奖、比赛出场抽签与小决定转盘。</p>
+        <h2>常见问题</h2>
+        <details><summary>如何在 1 到 100 之间一次性抽出 10 个完全不重复的随机数字？</summary><p>在「区间随机数生成器」面板将最小值设为 <code>1</code>、最大值设为 <code>100</code>、生成个数设为 <code>10</code>，并保持勾选「不重复抽取」，点击「生成随机数」即可（也可以直接点击上方预设「1~100 不重复抽 10 个」）；若希望按号码大小排列便于核对，将排序切换为「从小到大升序」即可。</p></details>
+        <details><summary>大转盘最多可以放多少个选项？支持抽完一个少一个吗？</summary><p>大转盘支持 2 ~ 48 个自定义选项，左侧每输入一行就会实时等分绘制对应扇区；如果用于多轮淘汰或不重复发奖，只需勾选下方的「抽中后下次旋转前自动剔除该项」。</p></details>
+        <details><summary>导入的员工姓名或学生学号名单会被上传保存吗？</summary><p>绝不会。名单切分、洗牌与转盘渲染 100% 在你当前设备的浏览器内存中本地完成，不会产生任何后台请求。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"随机数生成器与抽签大转盘","url":"https://tools.zktww.cn/tools/random-picker/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线随机数生成器、不重复随机抽号、自定义幸运决定大转盘与多人名单随机抽签分组工具，基于 Web Crypto 密码学真随机无偏采样。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"生成与凭证","item":"https://tools.zktww.cn/#group-gen"},{"@type":"ListItem","position":3,"name":"随机数生成器与抽签大转盘","item":"https://tools.zktww.cn/tools/random-picker/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如何在 1 到 100 之间生成不重复的随机数？","acceptedAnswer":{"@type":"Answer","text":"设置最小值 1、最大值 100 与所需抽取数量，勾选「不重复抽取」后点击生成，系统将通过密码学无放回采样给出完全不重复的随机整数。"}},{"@type":"Question","name":"大转盘的结果是真正随机的吗？","acceptedAnswer":{"@type":"Answer","text":"是的。每次点击旋转时均由浏览器 Web Crypto 硬件熵池实时计算中签角度，不存在任何预设权重或伪随机偏差。"}},{"@type":"Question","name":"导入的抽奖名单会上传服务器吗？","acceptedAnswer":{"@type":"Answer","text":"不会。所有抽号、转盘与名单洗牌均在浏览器本地离线运行，零网络上传。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+
+    function cryptoRandUint32() {
+        var a = new Uint32Array(1);
+        crypto.getRandomValues(a);
+        return a[0];
+    }
+
+    // Unbiased integer in [0, span - 1] for span up to Number.MAX_SAFE_INTEGER
+    function cryptoRandBelow(span) {
+        if (span <= 1) return 0;
+        if (span <= 0x100000000) {
+            var limit = Math.floor(0x100000000 / span) * span;
+            var v;
+            do { v = cryptoRandUint32(); } while (v >= limit);
+            return v % span;
+        }
+        // 53-bit unbiased rejection sampling for huge spans > 2^32
+        var max53 = 9007199254740992; // 2^53
+        var limit53 = Math.floor(max53 / span) * span;
+        var buf = new Uint32Array(2);
+        var val;
+        do {
+            crypto.getRandomValues(buf);
+            val = (buf[0] & 0x001fffff) * 0x100000000 + buf[1];
+        } while (val >= limit53);
+        return val % span;
+    }
+
+    function cryptoRandFloat() {
+        var buf = new Uint32Array(2);
+        crypto.getRandomValues(buf);
+        return ((buf[0] & 0x001fffff) * 0x100000000 + buf[1]) / 9007199254740992;
+    }
+
+    function shuffleInPlace(arr) {
+        for (var i = arr.length - 1; i > 0; i--) {
+            var j = cryptoRandBelow(i + 1);
+            var tmp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = tmp;
+        }
+        return arr;
+    }
+
+    // Tab switching
+    var panes = {
+        number: document.getElementById("paneNumber"),
+        wheel: document.getElementById("paneWheel"),
+        list: document.getElementById("paneList")
+    };
+    document.querySelectorAll("[data-rp-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var target = btn.getAttribute("data-rp-tab");
+            document.querySelectorAll("[data-rp-tab]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+            Object.keys(panes).forEach(function (k) { panes[k].hidden = k !== target; });
+            if (target === "wheel") drawWheel();
+        });
+    });
+
+    /* ── 1. Number Generator ── */
+    var minInput = document.getElementById("minVal");
+    var maxInput = document.getElementById("maxVal");
+    var countInput = document.getElementById("numCount");
+    var decInput = document.getElementById("decPlaces");
+    var uniqueCheck = document.getElementById("uniqueCheck");
+    var sortSelect = document.getElementById("sortSelect");
+    var ballsEl = document.getElementById("numBalls");
+    var numStatus = document.getElementById("numStatus");
+    var lastNumbers = [];
+
+    function generateNumbers() {
+        var min = Number(minInput.value);
+        var max = Number(maxInput.value);
+        var count = Math.max(1, Math.min(500, parseInt(countInput.value, 10) || 1));
+        var dec = Math.max(0, Math.min(6, parseInt(decInput.value, 10) || 0));
+        countInput.value = String(count);
+        decInput.value = String(dec);
+
+        if (!Number.isFinite(min) || !Number.isFinite(max) || min > max) {
+            ballsEl.innerHTML = "";
+            lastNumbers = [];
+            numStatus.className = "hint bad";
+            numStatus.textContent = EN
+                ? "Invalid range: Minimum must be less than or equal to Maximum."
+                : "区间范围无效：最小值不能大于最大值，请检查输入。";
+            return;
+        }
+
+        var results = [];
+        if (dec === 0) {
+            var lo = Math.ceil(min);
+            var hi = Math.floor(max);
+            if (lo > hi) {
+                ballsEl.innerHTML = "";
+                lastNumbers = [];
+                numStatus.className = "hint bad";
+                numStatus.textContent = EN
+                    ? "No integer exists between Min and Max."
+                    : "该小数区间内不存在任何整数，请扩大范围或增加小数位数。";
+                return;
+            }
+            var span = hi - lo + 1;
+            if (!Number.isSafeInteger(span) || span <= 0) {
+                ballsEl.innerHTML = "";
+                lastNumbers = [];
+                numStatus.className = "hint bad";
+                numStatus.textContent = EN ? "Range exceeds 53-bit safe integer limit." : "区间跨度过大（超过安全整数范围）。";
+                return;
+            }
+            if (uniqueCheck.checked) {
+                if (count > span) {
+                    ballsEl.innerHTML = "";
+                    lastNumbers = [];
+                    numStatus.className = "hint bad";
+                    numStatus.textContent = EN
+                        ? ("Cannot pick " + count + " unique integers from a range of only " + span + " numbers.")
+                        : ("不重复模式下无法从仅含 " + span + " 个整数的区间里抽出 " + count + " 个数字。");
+                    return;
+                }
+                // Robert Floyd's unbiased O(count) sampling without replacement — works even for span = 10^12!
+                var pickedSet = new Set();
+                for (var k = span - count; k < span; k++) {
+                    var t = lo + cryptoRandBelow(k + 1);
+                    if (pickedSet.has(t)) pickedSet.add(lo + k);
+                    else pickedSet.add(t);
+                }
+                results = shuffleInPlace(Array.from(pickedSet));
+            } else {
+                for (var i = 0; i < count; i++) {
+                    results.push(lo + cryptoRandBelow(span));
+                }
+            }
+        } else {
+            var seen = new Set();
+            var guard = 0;
+            while (results.length < count && guard < count * 40) {
+                guard++;
+                var val = min + cryptoRandFloat() * (max - min);
+                var str = val.toFixed(dec);
+                if (uniqueCheck.checked) {
+                    if (seen.has(str)) continue;
+                    seen.add(str);
+                }
+                results.push(Number(str));
+            }
+        }
+
+        if (sortSelect.value === "asc") {
+            results.sort(function (a, b) { return a - b; });
+        } else if (sortSelect.value === "desc") {
+            results.sort(function (a, b) { return b - a; });
+        }
+
+        lastNumbers = results.map(function (n) { return dec > 0 ? n.toFixed(dec) : String(n); });
+        ballsEl.innerHTML = "";
+        lastNumbers.forEach(function (txt) {
+            var b = document.createElement("span");
+            b.className = "rp-ball";
+            b.textContent = txt;
+            ballsEl.appendChild(b);
+        });
+
+        var sum = results.reduce(function (a, b) { return a + b; }, 0);
+        numStatus.className = "hint ok";
+        numStatus.textContent = EN
+            ? ("Generated " + lastNumbers.length + " numbers · Sum: " + (dec > 0 ? sum.toFixed(dec) : sum))
+            : ("已无偏生成 " + lastNumbers.length + " 个随机数 · 总和：" + (dec > 0 ? sum.toFixed(dec) : sum));
+    }
+
+    document.querySelectorAll("[data-np]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            var p = chip.getAttribute("data-np").split(",");
+            minInput.value = p[0];
+            maxInput.value = p[1];
+            countInput.value = p[2];
+            decInput.value = p[3];
+            uniqueCheck.checked = p[4] === "1";
+            generateNumbers();
+        });
+    });
+
+    document.getElementById("genNumBtn").addEventListener("click", generateNumbers);
+    document.getElementById("copyNumBtn").addEventListener("click", function () {
+        if (!lastNumbers.length) return;
+        var out = lastNumbers.join(", ");
+        if (window.copyText) copyText(out); else navigator.clipboard.writeText(out);
+        numStatus.className = "hint ok";
+        numStatus.textContent = EN ? "Copied numbers to clipboard." : "随机数结果已复制到剪贴板。";
+    });
+
+    /* ── 2. Decision Wheel ── */
+    var wheelInput = document.getElementById("wheelInput");
+    var wheelCanvas = document.getElementById("wheelCanvas");
+    var wctx = wheelCanvas.getContext("2d");
+    var wheelWinBox = document.getElementById("wheelWinBox");
+    var spinBtn = document.getElementById("spinBtn");
+    var removeAfterWin = document.getElementById("removeAfterWin");
+
+    var WHEEL_COLORS = ["#2563eb", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4", "#ef4444", "#14b8a6"];
+    var WHEEL_PRESETS = {
+        lunch: EN
+            ? ["Ramen / Noodles", "Poke / Salad", "Burgers & Fries", "Thai Curry", "Sushi / Bento", "Tacos / Burrito"]
+            : ["隆江猪脚饭 / 快餐", "麻辣烫 / 米线", "麦当劳 / 汉堡", "轻食沙拉", "沙县小吃 / 水饺", "川湘小炒"],
+        yesno: EN
+            ? ["YES — Go for it!", "NO — Skip it", "Wait 10 minutes", "YES — Go for it!", "NO — Skip it", "Spin Again"]
+            : ["立刻行动 (YES)", "算了吧 (NO)", "再等一等", "立刻行动 (YES)", "算了吧 (NO)", "重转一次"],
+        prize: EN
+            ? ["Grand Prize", "1st Prize", "2nd Prize", "3rd Prize", "Lucky Bonus", "Mystery Gift"]
+            : ["特等奖", "一等奖", "二等奖", "三等奖", "阳光普照奖", "神秘盲盒"]
+    };
+
+    var wheelAngle = 0;
+    var spinning = false;
+    var pendingRemoveIdx = -1;
+
+    function getWheelOptions() {
+        return (wheelInput.value || "")
+            .split("\n")
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean)
+            .slice(0, 48);
+    }
+
+    function drawWheel() {
+        var opts = getWheelOptions();
+        var w = wheelCanvas.width, h = wheelCanvas.height;
+        var cx = w / 2, cy = h / 2, r = Math.min(cx, cy) - 8;
+        wctx.clearRect(0, 0, w, h);
+        if (!opts.length) return;
+
+        var arc = (Math.PI * 2) / opts.length;
+        for (var i = 0; i < opts.length; i++) {
+            var a0 = wheelAngle + i * arc;
+            var a1 = a0 + arc;
+            wctx.beginPath();
+            wctx.moveTo(cx, cy);
+            wctx.arc(cx, cy, r, a0, a1);
+            wctx.closePath();
+            wctx.fillStyle = WHEEL_COLORS[i % WHEEL_COLORS.length];
+            wctx.fill();
+            wctx.lineWidth = 2;
+            wctx.strokeStyle = "#ffffff";
+            wctx.stroke();
+
+            wctx.save();
+            wctx.translate(cx, cy);
+            wctx.rotate(a0 + arc / 2);
+            wctx.fillStyle = "#ffffff";
+            wctx.font = "700 13px system-ui, -apple-system, sans-serif";
+            wctx.textAlign = "right";
+            wctx.textBaseline = "middle";
+            var label = opts[i].length > 11 ? (opts[i].slice(0, 10) + "…") : opts[i];
+            wctx.fillText(label, r - 14, 0);
+            wctx.restore();
+        }
+
+        wctx.beginPath();
+        wctx.arc(cx, cy, 18, 0, Math.PI * 2);
+        wctx.fillStyle = "#ffffff";
+        wctx.fill();
+        wctx.lineWidth = 3;
+        wctx.strokeStyle = "#0f172a";
+        wctx.stroke();
+    }
+
+    document.querySelectorAll("[data-wp]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            if (spinning) return;
+            var key = chip.getAttribute("data-wp");
+            pendingRemoveIdx = -1;
+            wheelInput.value = (WHEEL_PRESETS[key] || WHEEL_PRESETS.lunch).join("\n");
+            drawWheel();
+        });
+    });
+
+    wheelInput.addEventListener("input", function () {
+        pendingRemoveIdx = -1;
+        drawWheel();
+    });
+
+    spinBtn.addEventListener("click", function () {
+        if (spinning) return;
+        if (removeAfterWin.checked && pendingRemoveIdx >= 0) {
+            var prevOpts = getWheelOptions();
+            if (prevOpts.length > 2 && pendingRemoveIdx < prevOpts.length) {
+                prevOpts.splice(pendingRemoveIdx, 1);
+                wheelInput.value = prevOpts.join("\n");
+            }
+            pendingRemoveIdx = -1;
+        }
+        var opts = getWheelOptions();
+        if (opts.length < 2) {
+            wheelWinBox.className = "wheel-win";
+            wheelWinBox.textContent = EN ? "Enter at least 2 options (one per line)." : "请至少输入 2 个转盘选项（每行一个）。";
+            return;
+        }
+
+        spinning = true;
+        spinBtn.disabled = true;
+        wheelWinBox.className = "wheel-win";
+        wheelWinBox.textContent = EN ? "Spinning..." : "转盘高速旋转中…";
+
+        // Pick winner via CSPRNG and align pointer at -PI/2 (top 12 o'clock)
+        var winIdx = cryptoRandBelow(opts.length);
+        var arc = (Math.PI * 2) / opts.length;
+        var jitter = (0.18 + cryptoRandFloat() * 0.64) * arc;
+        var targetSectorAngle = winIdx * arc + jitter;
+        var pointerAngle = (Math.PI * 1.5); // -PI/2 normalized
+        var desiredMod = (pointerAngle - targetSectorAngle + Math.PI * 4) % (Math.PI * 2);
+        var currentMod = ((wheelAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+        var delta = (desiredMod - currentMod + Math.PI * 2) % (Math.PI * 2);
+        var extraSpins = (5 + cryptoRandBelow(3)) * Math.PI * 2;
+
+        var startAngle = wheelAngle;
+        var totalDelta = extraSpins + delta;
+        var duration = 2200;
+        var t0 = performance.now();
+
+        function step(now) {
+            var p = Math.min(1, (now - t0) / duration);
+            var ease = 1 - Math.pow(1 - p, 3);
+            wheelAngle = startAngle + totalDelta * ease;
+            drawWheel();
+            if (p < 1) {
+                requestAnimationFrame(step);
+            } else {
+                spinning = false;
+                spinBtn.disabled = false;
+                pendingRemoveIdx = winIdx;
+                wheelWinBox.className = "wheel-win ok";
+                wheelWinBox.textContent = (EN ? "Selected: " : "抽中结果：") + opts[winIdx];
+            }
+        }
+        requestAnimationFrame(step);
+    });
+
+    /* ── 3. List Draw & Grouping ── */
+    var listInput = document.getElementById("listInput");
+    var listOutput = document.getElementById("listOutput");
+    var listStatus = document.getElementById("listStatus");
+
+    function parseListEntries() {
+        return (listInput.value || "")
+            .split("\n")
+            .map(function (s) { return s.trim(); })
+            .filter(Boolean);
+    }
+
+    document.getElementById("sampleListBtn").addEventListener("click", function () {
+        listInput.value = EN
+            ? "Alice\nBob\nCharlie\nDiana\nEthan\nFiona\nGeorge\nHannah"
+            : "张伟\n王芳\n李娜\n刘洋\n陈晨\n杨帆\n赵敏\n周杰";
+    });
+
+    document.getElementById("drawListBtn").addEventListener("click", function () {
+        var entries = parseListEntries();
+        var n = Math.max(1, parseInt(document.getElementById("drawWinnersCount").value, 10) || 1);
+        if (!entries.length) {
+            listStatus.className = "hint bad";
+            listStatus.textContent = EN ? "Enter at least one name first." : "请先在左侧输入待抽签名单（每行一个）。";
+            return;
+        }
+        if (n > entries.length) {
+            listStatus.className = "hint bad";
+            listStatus.textContent = EN
+                ? ("Cannot draw " + n + " winners from only " + entries.length + " entries.")
+                : ("候选名单仅有 " + entries.length + " 人，无法抽取 " + n + " 人。");
+            return;
+        }
+        var pool = shuffleInPlace(entries.slice());
+        var winners = pool.slice(0, n);
+        listOutput.textContent = winners.map(function (w, idx) {
+            return "#" + (idx + 1) + "  " + w;
+        }).join("\n");
+        listStatus.className = "hint ok";
+        listStatus.textContent = EN
+            ? ("Drew " + winners.length + " of " + entries.length + " entries.")
+            : ("已从 " + entries.length + " 人中公平抽出 " + winners.length + " 位中签者。");
+    });
+
+    document.getElementById("groupListBtn").addEventListener("click", function () {
+        var entries = parseListEntries();
+        var g = Math.max(2, Math.min(50, parseInt(document.getElementById("splitGroupCount").value, 10) || 2));
+        if (entries.length < g) {
+            listStatus.className = "hint bad";
+            listStatus.textContent = EN
+                ? ("Need at least " + g + " entries to split into " + g + " groups.")
+                : ("名单人数不足 " + g + " 人，无法拆分为 " + g + " 组。");
+            return;
+        }
+        var pool = shuffleInPlace(entries.slice());
+        var groups = Array.from({ length: g }, function () { return []; });
+        pool.forEach(function (person, idx) {
+            groups[idx % g].push(person);
+        });
+        listOutput.textContent = groups.map(function (members, idx) {
+            return (EN ? ("Group " + (idx + 1) + " (") : ("第 " + (idx + 1) + " 组（")) + members.length + (EN ? "): " : "人）：") + members.join(", ");
+        }).join("\n");
+        listStatus.className = "hint ok";
+        listStatus.textContent = EN
+            ? ("Shuffled " + entries.length + " entries into " + g + " balanced groups.")
+            : ("已将 " + entries.length + " 人随机均分为 " + g + " 组。");
+    });
+
+    document.getElementById("copyListBtn").addEventListener("click", function () {
+        if (!listOutput.textContent) return;
+        if (window.copyText) copyText(listOutput.textContent); else navigator.clipboard.writeText(listOutput.textContent);
+        listStatus.className = "hint ok";
+        listStatus.textContent = EN ? "Copied list output." : "抽签/分组结果已复制。";
+    });
+
+    wheelInput.value = WHEEL_PRESETS.lunch.join("\n");
+    generateNumbers();
+    drawWheel();
+})();
+</script>
+</body>
+</html>

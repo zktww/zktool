@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线字数统计 - 实时查中文汉字、英文单词、标点、行数与字节数工具 | zktool</title>
+    <meta name="description" content="免费无广告在线字数统计工具：粘贴或输入文本即可毫秒级实时统计总字符数（含空格/不含空格）、Word 常用字数口径、中文汉字数、英文单词数、中英文标点与数字个数、段落行数、UTF-8 字节大小及预计阅读时长，适配毕业论文、公文写作与公众号排版自检。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线字数统计 - 实时查中文汉字、英文单词、标点、行数与字节数工具 | zktool" />
+    <meta property="og:description" content="免费无广告在线字数统计工具：粘贴或输入文本即可毫秒级实时统计总字符数（含空格/不含空格）、Word 常用字数口径、中文汉字数、英文单词数、中英文标点与数字个数、段落行数、UTF-8 字节大小及预计阅读时长，适配毕业论文、公文写作与公众号排版自检。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/word-counter/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/word-counter/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .wc-kpis { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:.6rem; margin-bottom:.9rem; }
+        .wc-kpi { padding:.7rem .82rem; border:1px solid var(--border); border-radius:11px; background:var(--bg-soft); min-width:0; }
+        .wc-kpi.primary { border-color:var(--brand-ring-soft); background:var(--brand-soft); }
+        .wc-kpi .k { display:block; font-size:.76rem; color:var(--text-2); margin-bottom:.22rem; }
+        .wc-kpi .v { display:block; font:750 1.35rem/1.2 var(--mono); color:var(--text); overflow-wrap:anywhere; }
+        .wc-kpi.primary .v { color:var(--brand); }
+        .wc-kpi .sub { display:block; font-size:.72rem; color:var(--text-3); margin-top:.18rem; }
+        .wc-main { display:grid; grid-template-columns:minmax(0, 1.45fr) minmax(0, 1fr); gap:.9rem; }
+        .wc-editor { min-height:15.5rem; line-height:1.7; font-size:.92rem; }
+        .wc-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; margin-top:.65rem; }
+        .wc-btns { display:flex; flex-wrap:wrap; gap:.45rem; }
+        .wc-detail-list { display:grid; gap:.42rem; }
+        .wc-row { display:flex; justify-content:space-between; align-items:baseline; gap:.6rem; padding:.44rem .65rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-soft); font-size:.82rem; min-width:0; }
+        .wc-row span { color:var(--text-2); }
+        .wc-row strong { font:650 .84rem var(--mono); color:var(--text); overflow-wrap:anywhere; }
+        .wc-freq { display:flex; flex-wrap:wrap; gap:.38rem; margin-top:.55rem; }
+        .wc-chip { display:inline-flex; align-items:center; gap:.32rem; padding:.24rem .52rem; border:1px solid var(--border); border-radius:7px; background:var(--bg-soft); font:600 .76rem/1.25 var(--mono); color:var(--text); }
+        .wc-chip small { color:var(--brand); font-weight:700; }
+        @media (max-width: 900px) {
+            .wc-main { grid-template-columns:minmax(0, 1fr); }
+            .wc-kpis { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Words / CJK / UTF-8 Bytes</p></div>
+    <h1><span class="title">在线字数统计</span></h1>
+    <p class="lead">粘贴或输入文章内容，实时区分 Word 常用字数口径、中文汉字、英文单词、标点符号、段落行数、UTF-8 字节与预计阅读时长。</p>
+
+    <div class="wc-kpis" aria-live="polite">
+        <div class="wc-kpi primary">
+            <span class="k">Word 常用字数口径</span>
+            <strong class="v" id="statWordLike">0</strong>
+            <span class="sub">汉字 + 中文标点 + 西文词组</span>
+        </div>
+        <div class="wc-kpi">
+            <span class="k">总字符（不计空格换行）</span>
+            <strong class="v" id="statNoSpace">0</strong>
+            <span class="sub">纯可见字符总数</span>
+        </div>
+        <div class="wc-kpi">
+            <span class="k">总字符（含空格换行）</span>
+            <strong class="v" id="statTotal">0</strong>
+            <span class="sub">字符串实际码点数</span>
+        </div>
+        <div class="wc-kpi">
+            <span class="k">中文汉字 / 英文单词</span>
+            <strong class="v" id="statCjkEn">0 / 0</strong>
+            <span class="sub">中英混排分项统计</span>
+        </div>
+    </div>
+
+    <div class="wc-main">
+        <section class="panel">
+            <h2>输入或粘贴待统计文本</h2>
+            <textarea class="wc-editor" id="input" data-zk-pipe placeholder="在此粘贴论文段落、公众号草稿、公文、小红书文案或英文邮件，所有字数指标实时本地计算，绝不上传服务器…"></textarea>
+            <div class="wc-bar">
+                <div class="wc-btns">
+                    <button class="btn secondary" id="sampleBtn" type="button">试算示例</button>
+                    <button class="btn" id="cleanWsBtn" type="button">清理多余空行</button>
+                    <button class="btn" id="copyReportBtn" type="button">复制统计摘要</button>
+                    <button class="btn" id="clearBtn" type="button">清空</button>
+                </div>
+                <span class="hint" id="status" role="status" aria-live="polite">全程本地实时统计</span>
+            </div>
+        </section>
+
+        <aside>
+            <section class="panel">
+                <h2>分项明细与阅读时长</h2>
+                <div class="wc-detail-list">
+                    <div class="wc-row"><span>中文汉字 (CJK)</span><strong id="dCjk">0</strong></div>
+                    <div class="wc-row"><span>英文 / 西文单词</span><strong id="dEnWords">0</strong></div>
+                    <div class="wc-row"><span>阿拉伯数字字符</span><strong id="dDigits">0</strong></div>
+                    <div class="wc-row"><span>中文全角标点</span><strong id="dCnPunct">0</strong></div>
+                    <div class="wc-row"><span>英文半角标点</span><strong id="dEnPunct">0</strong></div>
+                    <div class="wc-row"><span>空白符（空格/制表）</span><strong id="dSpaces">0</strong></div>
+                    <div class="wc-row"><span>段落数 / 总行数</span><strong id="dLines">0 / 0</strong></div>
+                    <div class="wc-row"><span>UTF-8 字节大小</span><strong id="dBytes">0 B</strong></div>
+                    <div class="wc-row"><span>预计默读时长</span><strong id="dReadTime">0 秒</strong></div>
+                    <div class="wc-row"><span>播音口播时长 (240/分)</span><strong id="dSpeakTime">0 秒</strong></div>
+                </div>
+
+                <h2 style="margin-top:.95rem">高频词 / 字符 Top 8</h2>
+                <div class="wc-freq" id="freqList">
+                    <span class="hint">输入文本后自动提取高频英文单词与非虚词汉字。</span>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <section class="seo-notes">
+        <h2>为什么不同软件统计出来的「字数」不一样？</h2>
+        <p>在日常提交毕业论文、职称材料、公务员申论、微信公众号或投稿稿件时，最容易踩坑的是不同平台对「字数」的定义口径不同：① <strong>Microsoft Word / WPS 状态栏「字数」口径</strong>：每一个中文汉字和每一个中文全角标点各算 1 个字，而连续的一串英文字母或数字（如 <code>JavaScript</code> 或 <code>2026</code>）整体只算 1 个词（对应本页首张高亮卡片「Word 常用字数口径」）；② <strong>字符数（不计空格）</strong>：将每个英文字母、数字、汉字和标点全部按 1 个字符逐一累加；③ <strong>数据库与接口长度（UTF-8 字节）</strong>：1 个 ASCII 英文或数字占 1 字节，1 个常用中文汉字占 3 字节，1 个 Emoji 表情占 4 字节。本工具将三套口径并列展示，避免因统计标准差异导致字数超标或不足。</p>
+        <h2>常见问题</h2>
+        <details><summary>毕业论文和公文要求的「不少于 8000 字」通常看哪个指标？</summary><p>国内高校毕业论文、期刊投稿及机关公文默认以 Word「审阅 → 字数统计」中的第一行<strong>「字数」</strong>为准（即本页左上角的「Word 常用字数口径」：含中文标点，且一个英文单词计为 1 字）；若征文细则明确写明「纯文字不含标点」，则将「中文汉字 + 英文单词」相加即可。</p></details>
+        <details><summary>微信公众号、小红书或短信的字数限制看哪一项？</summary><p>新媒体平台与社交动态（如小红书正文上限 1000 字、公众号摘要 120 字）通常按「总字符（含空格换行）」或「不计空格总字符」校验；而运营商短信计费条数（70 字/条）包含签名、标点、空格与换行。</p></details>
+        <details><summary>粘贴未发表的论文初稿或公司商业合同进来安全吗？</summary><p>绝对安全。本工具完全由当前浏览器标签页内的本地 JavaScript 实时统计，不会向任何服务器发送网络请求，即使断开 Wi-Fi 也能正常使用。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"在线字数统计","url":"https://tools.zktww.cn/tools/word-counter/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费无广告在线字数统计工具：实时统计 Word 常用字数口径、总字符数、中文汉字、英文单词、标点符号、行数段落、UTF-8 字节大小与阅读口播时长。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"文本处理","item":"https://tools.zktww.cn/#group-text"},{"@type":"ListItem","position":3,"name":"在线字数统计","item":"https://tools.zktww.cn/tools/word-counter/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"毕业论文和公文要求的「不少于 8000 字」通常看哪个指标？","acceptedAnswer":{"@type":"Answer","text":"国内高校论文与公文默认对齐 Microsoft Word 状态栏的「字数」口径（即中文汉字 + 中文全角标点 + 英文/数字连续词组数），可直接参考本页第一项「Word 常用字数口径」。"}},{"@type":"Question","name":"微信公众号、小红书或短信的字数限制看哪一项？","acceptedAnswer":{"@type":"Answer","text":"社交平台与短信通常按总字符数（含标点、空格与换行）计算，请参考「总字符（含空格换行）」。"}},{"@type":"Question","name":"粘贴未发表的论文初稿或公司商业合同进来安全吗？","acceptedAnswer":{"@type":"Answer","text":"完全安全。所有字数与词频统计均在本地浏览器内存中离线运行，不产生任何网络上传。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var inputEl = document.getElementById("input");
+    var statusEl = document.getElementById("status");
+    var freqEl = document.getElementById("freqList");
+    var encoder = new TextEncoder();
+
+    var RE_HAN = /\p{Script=Han}/u;
+    var RE_CN_PUNCT = /[\u3000-\u303F\uFE10-\uFE1F\uFE30-\uFE6F\uFF01-\uFF0F\uFF1A-\uFF20\uFF3B-\uFF40\uFF5B-\uFF65\u2014\u2018\u2019\u201C\u201D\u2026]/;
+    var RE_ASCII_PUNCT = /[!"#$%&'()*+,\-./:;<=>?@[\\\]^_`{|}~]/;
+    var STOP_HAN = new Set(["的", "了", "和", "是", "在", "我", "有", "与", "或", "及", "对", "为", "等", "也", "都", "而", "及", "将", "中", "这", "那", "个", "上", "下", "不"]);
+    var STOP_EN = new Set(["the", "and", "for", "that", "this", "with", "from", "are", "was", "were", "have", "has", "not", "you", "your", "into", "can"]);
+
+    function formatBytes(n) {
+        if (n < 1024) return n + " B";
+        if (n < 1048576) return (n / 1024).toFixed(2) + " KiB";
+        return (n / 1048576).toFixed(2) + " MiB";
+    }
+
+    function formatDuration(minutesFloat) {
+        var totalSec = Math.ceil(minutesFloat * 60);
+        if (totalSec <= 0) return EN ? "0 sec" : "0 秒";
+        if (totalSec < 60) return totalSec + (EN ? " sec" : " 秒");
+        var m = Math.floor(totalSec / 60);
+        var s = totalSec % 60;
+        return EN
+            ? (m + " min" + (s ? (" " + s + " sec") : ""))
+            : (m + " 分" + (s ? (" " + s + " 秒") : ""));
+    }
+
+    function analyze(raw) {
+        var str = String(raw || "").replace(/\r\n/g, "\n");
+        if (!str) {
+            return {
+                total: 0, noSpace: 0, wordLike: 0, cjk: 0, enWords: 0, digits: 0,
+                cnPunct: 0, enPunct: 0, spaces: 0, lines: 0, paras: 0, bytes: 0,
+                readMin: 0, speakMin: 0, top: []
+            };
+        }
+
+        var total = 0, noSpace = 0, cjk = 0, digits = 0, cnPunct = 0, enPunct = 0, spaces = 0;
+        var freq = new Map();
+
+        for (var ch of str) {
+            total++;
+            if (/\s/.test(ch)) {
+                if (ch !== "\n") spaces++;
+                continue;
+            }
+            noSpace++;
+            if (RE_HAN.test(ch)) {
+                cjk++;
+                if (!STOP_HAN.has(ch)) freq.set(ch, (freq.get(ch) || 0) + 1);
+            } else if (ch >= "0" && ch <= "9") {
+                digits++;
+            } else if (RE_CN_PUNCT.test(ch)) {
+                cnPunct++;
+            } else if (RE_ASCII_PUNCT.test(ch)) {
+                enPunct++;
+            }
+        }
+
+        var latinTokens = str.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*/g) || [];
+        var enWordTokens = str.match(/[A-Za-z]+(?:['’-][A-Za-z]+)*/g) || [];
+        enWordTokens.forEach(function (w) {
+            var low = w.toLowerCase();
+            if (low.length >= 2 && !STOP_EN.has(low)) {
+                freq.set(low, (freq.get(low) || 0) + 1);
+            }
+        });
+
+        var wordLike = cjk + cnPunct + latinTokens.length;
+        var lineArr = str.split("\n");
+        var lines = lineArr.length;
+        var paras = lineArr.filter(function (l) { return l.trim().length > 0; }).length;
+        var bytes = encoder.encode(str).byteLength;
+
+        var readMin = (cjk / 400) + (latinTokens.length / 220);
+        var speakMin = (cjk / 240) + (latinTokens.length / 145);
+
+        var top = Array.from(freq.entries())
+            .sort(function (a, b) { return b[1] - a[1]; })
+            .slice(0, 8);
+
+        return {
+            total: total, noSpace: noSpace, wordLike: wordLike,
+            cjk: cjk, enWords: enWordTokens.length, digits: digits,
+            cnPunct: cnPunct, enPunct: enPunct, spaces: spaces,
+            lines: lines, paras: paras, bytes: bytes,
+            readMin: readMin, speakMin: speakMin, top: top
+        };
+    }
+
+    var lastStats = analyze("");
+
+    function render() {
+        var s = analyze(inputEl.value);
+        lastStats = s;
+        document.getElementById("statWordLike").textContent = String(s.wordLike);
+        document.getElementById("statNoSpace").textContent = String(s.noSpace);
+        document.getElementById("statTotal").textContent = String(s.total);
+        document.getElementById("statCjkEn").textContent = s.cjk + " / " + s.enWords;
+
+        document.getElementById("dCjk").textContent = String(s.cjk);
+        document.getElementById("dEnWords").textContent = String(s.enWords);
+        document.getElementById("dDigits").textContent = String(s.digits);
+        document.getElementById("dCnPunct").textContent = String(s.cnPunct);
+        document.getElementById("dEnPunct").textContent = String(s.enPunct);
+        document.getElementById("dSpaces").textContent = String(s.spaces);
+        document.getElementById("dLines").textContent = s.paras + " / " + s.lines;
+        document.getElementById("dBytes").textContent = formatBytes(s.bytes);
+        document.getElementById("dReadTime").textContent = formatDuration(s.readMin);
+        document.getElementById("dSpeakTime").textContent = formatDuration(s.speakMin);
+
+        freqEl.innerHTML = "";
+        if (!s.top.length) {
+            var h = document.createElement("span");
+            h.className = "hint";
+            h.textContent = EN
+                ? "Frequent words and characters appear here automatically as you type."
+                : "输入文本后自动提取高频英文单词与非虚词汉字。";
+            freqEl.appendChild(h);
+        } else {
+            s.top.forEach(function (pair) {
+                var chip = document.createElement("span");
+                chip.className = "wc-chip";
+                chip.textContent = pair[0] + " ";
+                var sm = document.createElement("small");
+                sm.textContent = "×" + pair[1];
+                chip.appendChild(sm);
+                freqEl.appendChild(chip);
+            });
+        }
+    }
+
+    inputEl.addEventListener("input", render);
+
+    document.getElementById("sampleBtn").addEventListener("click", function () {
+        inputEl.value = EN
+            ? "zktool runs 100% locally in your browser.\nPaste essays, articles, or release notes (2026) to count words, UTF-8 bytes, and reading time instantly!"
+            : "zktool 是一款优先在浏览器本地运行的在线工具箱。\n粘贴毕业论文、公文稿件或 2026 技术随笔，即可实时核对 Word 字数口径、UTF-8 字节数与预计阅读时长！";
+        inputEl.dispatchEvent(new Event("input"));
+    });
+
+    document.getElementById("cleanWsBtn").addEventListener("click", function () {
+        if (!inputEl.value) return;
+        inputEl.value = inputEl.value
+            .replace(/\r\n/g, "\n")
+            .split("\n")
+            .map(function (line) { return line.trim(); })
+            .filter(function (line, idx, arr) { return line !== "" || (idx > 0 && arr[idx - 1] !== ""); })
+            .join("\n")
+            .trim();
+        inputEl.dispatchEvent(new Event("input"));
+        statusEl.textContent = EN ? "Trimmed extra blank lines and spaces." : "已清理多余空行与首尾空格";
+    });
+
+    document.getElementById("copyReportBtn").addEventListener("click", function () {
+        var s = lastStats;
+        var report = EN
+            ? ("Word count (Word style): " + s.wordLike + "\nCharacters (no spaces): " + s.noSpace + "\nCharacters (with spaces): " + s.total + "\nCJK characters: " + s.cjk + "\nEnglish words: " + s.enWords + "\nParagraphs / Lines: " + s.paras + " / " + s.lines + "\nUTF-8 bytes: " + s.bytes)
+            : ("Word 常用字数：" + s.wordLike + "\n总字符（不含空白）：" + s.noSpace + "\n总字符（含空白）：" + s.total + "\n中文汉字：" + s.cjk + "\n英文单词：" + s.enWords + "\n段落 / 总行数：" + s.paras + " / " + s.lines + "\nUTF-8 字节：" + s.bytes);
+        if (window.copyText) copyText(report); else navigator.clipboard.writeText(report);
+        statusEl.textContent = EN ? "Summary copied" : "统计摘要已复制";
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", function () {
+        inputEl.value = "";
+        inputEl.dispatchEvent(new Event("input"));
+        statusEl.textContent = EN ? "Cleared" : "已清空";
+        inputEl.focus();
+    });
+
+    render();
+})();
+</script>
+</body>
+</html>

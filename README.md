@@ -42,7 +42,7 @@
 ## 🧰 工具一览
 
 <!-- TOOLS:START -->
-当前共收录 **56** 款站内工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
+当前共收录 **62** 款站内工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
 
 ### 格式化与数据 (6)
 
@@ -80,7 +80,7 @@
 | [User-Agent 解析与生成](https://tools.zktww.cn/tools/ua-parser/) | `UA` | 拆解 UA 字段，生成微信、浏览器与爬虫样例，对照本机 Client Hints。 |
 | [DNS / DoH 解析与记录诊断](https://tools.zktww.cn/tools/dns-lookup/) | `DNS` | 浏览器直连 Cloudflare 与 Google DoH 多源并发查询 A/AAAA/CNAME/MX/TXT/CAA，并支持离线诊断 SPF 与 DMARC 语法。 |
 
-### 文本处理 (4)
+### 文本处理 (6)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -88,8 +88,10 @@
 | [文本差异比较](https://tools.zktww.cn/tools/text-diff/) | `Diff` | 左右文本行级对比，高亮新增、删除与未变内容，适合配置和日志片段。 |
 | [文本命名与行处理](https://tools.zktww.cn/tools/text-case/) | `文本` | camelCase / snake_case 等命名互转，行去重、排序、去空行与统计。 |
 | [Markdown 排版预览](https://tools.zktww.cn/tools/markdown-preview/) | `MD` | Markdown 实时渲染，多套公众号主题与自定义主色，全屏编辑，一键复制到公众号。 |
+| [在线字数统计](https://tools.zktww.cn/tools/word-counter/) | `字数` | 实时统计 Word 常用字数口径、总字符数、中文汉字、英文单词、标点、段落行数、UTF-8 字节与预计阅读时长。 |
+| [繁简转换与汉字转拼音](https://tools.zktww.cn/tools/chinese-converter/) | `繁简 / 拼音` | 离线完成中文简体转繁体（自动识别头发/发财等一简对多繁与港台术语）、繁体转简体，以及带声调拼音、首字母缩写与多音字注音。 |
 
-### 时间与调度 (4)
+### 时间与调度 (5)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -97,12 +99,13 @@
 | [Cron 表达式解析](https://tools.zktww.cn/tools/cron-tool/) | `Cron` | 解析 5 字段 Cron，展示字段含义，并预览未来 10 次执行时间。 |
 | [时区会议规划](https://tools.zktww.cn/tools/timezone-planner/) | `时区` | 支持太平洋时间（PT）、北京、美东、UTC 等多时区互转与工作时段对照，跨时区约会看发布会不再算错。 |
 | [日期间隔计算器](https://tools.zktww.cn/tools/date-calculator/) | `日期` | 计算两个日期的自然日、工作日和年月日间隔，支持 30/60/90/180 天快捷推算与日期加减。 |
+| [在线计时器、倒计时与秒表](https://tools.zktww.cn/tools/stopwatch-timer/) | `计时器` | 全屏大字倒计时器、毫秒级计次秒表（自动高亮最快/最慢圈）与 25/5 番茄工作法专注时钟三合一，后台切页不丢秒。 |
 
 ### 生成与凭证 (8)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
-| [随机 ID 生成器](https://tools.zktww.cn/tools/random-generator/) | `随机` | 生成 UUID v4、随机密码、Token、数字串与批量自定义随机字符串。 |
+| [随机密码与 UUID 生成器](https://tools.zktww.cn/tools/random-generator/) | `密码 / UUID` | 生成高强度随机密码、UUID v4、API Token、数字 PIN 与批量自定义随机字符串，实时评估密码信息熵强度。 |
 | [Hash 计算器](https://tools.zktww.cn/tools/hash-tool/) | `摘要` | 计算文本或文件的 MD5 / SHA-1 / SHA-256 / SHA-512，支持拖拽文件。 |
 | [JWT 解析器](https://tools.zktww.cn/tools/jwt-decoder/) | `Token` | 本地解码 JWT 的 Header 与 Payload，标注过期状态，支持 HS / RS / ES 验签。 |
 | [二维码生成器](https://qc.zktww.cn/) | `外部` | 快速生成二维码，支持跳转到独立二维码生成服务，适合链接、文本和分享场景。 |
@@ -111,7 +114,7 @@
 | [X.509 证书解析](https://tools.zktww.cn/tools/cert-decoder/) | `证书` | 在线解析 SSL/TLS 证书 PEM：查看有效期、SAN、指纹与证书链，一键提取复制公钥 PEM，本地不上传。 |
 | [美国地址生成器](https://tools.zktww.cn/tools/us-address-generator/) | `地址` | 默认筛选五大免税州及全美 50 州真实街区地址、真实区号电话号码与 ZIP 邮编，支持一键复制与批量导出。 |
 
-### 图表与图像 (6)
+### 图表与图像 (7)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -121,8 +124,9 @@
 | [SVG 优化与预览](https://tools.zktww.cn/tools/svg-optimizer/) | `SVG` | SVG 本地优化压缩、预览与转 data URI，看体积对比。 |
 | [CSS 长度单位探索器](https://tools.zktww.cn/tools/css-length-unit/) | `CSS` | 交互对照 px、rem、vw 等 CSS 长度单位，支持基准调节、可视化示例与单位速查。 |
 | [HTML 拖拽交互测试器](https://tools.zktww.cn/tools/drag-and-drop-playground/) | `DnD` | 测试 HTML5 拖放、列表排序和文件拖入事件，附实时事件日志便于调试交互。 |
+| [图片转 ICO 图标生成](https://tools.zktww.cn/tools/ico-generator/) | `ICO` | 将 PNG、JPG、WebP 或 SVG 本地打包为含 16×16 至 256×256 多尺寸图层的标准 favicon.ico 与桌面应用图标。 |
 
-### 设备与移动 (10)
+### 设备与移动 (11)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -130,14 +134,15 @@
 | [图片 EXIF 查看清除](https://tools.zktww.cn/tools/exif-viewer/) | `隐私` | 查看照片拍摄时间、设备与 GPS 定位等元数据，一键抹除保护隐私。 |
 | [设备信息面板](https://tools.zktww.cn/tools/device-info/) | `调试` | 查看分辨率、DPR 与视口，估算刷新率，对比缩放前后尺寸并导出设备报告。 |
 | [触摸事件测试板](https://tools.zktww.cn/tools/touch-tester/) | `触屏` | 全屏划线检查 48 格触控覆盖，记录多指峰值、触控笔压力与事件日志。 |
-| [在线指南针与手机传感器测试](https://tools.zktww.cn/tools/sensor-viewer/) | `指南针 / 传感器` | 免安装在线测试手机指南针（0~360° 东南西北找北与罗盘校准）、陀螺仪旋转速率与三轴重力加速度计，排查传感器权限与方向偏差。 |
+| [在线指南针与手机传感器测试](https://tools.zktww.cn/tools/sensor-viewer/) | `指南针 / 传感器` | 免下载直接打开测试手机指南针（实时旋转罗盘圆盘显示东南西北与 0°~360° 方向度数）、陀螺仪角速度与三轴重力加速度计。 |
 | [在线屏幕检测](https://tools.zktww.cn/tools/screen-tester/) | `屏幕` | 全屏切换纯黑纯白与三原色排查显示器/手机坏点、漏光与烧屏，支持 32 级灰阶、色深渐变与屏幕刷新率 Hz 实测。 |
 | [在线键盘测试](https://tools.zktww.cn/tools/keyboard-tester/) | `键盘` | 支持 104/87/75% 配列与 Mac 键帽实时点亮，测全键无冲（NKRO）峰值并毫秒级抓包机械键盘双击连击与失灵按键。 |
 | [在线鼠标测试](https://tools.zktww.cn/tools/mouse-tester/) | `鼠标` | 五键微动双击连点毫秒抓包、滚轮回滚跳帧排查、125Hz~8000Hz 鼠标回报率（轮询率）实测与 CPS 连点速度测试。 |
 | [麦克风与耳机声道测试](https://tools.zktww.cn/tools/audio-tester/) | `音频` | 本地检测麦克风收音波形、环境参考分贝与 3 秒底噪回放，一键测试耳机左右声道、立体声相位与 165Hz 手机扬声器排水声波。 |
 | [在线手柄测试](https://tools.zktww.cn/tools/gamepad-tester/) | `手柄` | 连接 Xbox、PS5、Switch 或国产手柄即插即测：实时绘制左右摇杆死区漂移、平均画圆错误率、线性扳机压感与双马达震动。 |
+| [在线摄像头测试](https://tools.zktww.cn/tools/webcam-tester/) | `摄像头` | 免安装在线检测电脑或手机摄像头画面、真实输出分辨率（720p/1080p/4K）、实时帧率 FPS、防窥挡板黑屏与本地截图。 |
 
-### 速查参考 (4)
+### 速查参考 (5)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -145,6 +150,7 @@
 | [chmod 权限计算器](https://tools.zktww.cn/tools/chmod-calculator/) | `Linux` | 换算 chmod 权限，或用 umask 模拟新建文件和目录的权限。 |
 | [身份证校验码计算器](https://tools.zktww.cn/tools/id-card-checker/) | `证件` | 输入前 17 位按 GB 11643-1999 计算第 18 位校验码（末位 X）或核对完整号码，同步拆解前 6 位省市地址码、出生日期与奇偶性别含义。 |
 | [统一社会信用代码校验与生成](https://tools.zktww.cn/tools/credit-code-checker/) | `证件` | 按 GB 32100-2015（MOD 31）计算或校验 18 位企业税号/统一社会信用代码，展示逐位公式并生成双重合规测试代码。 |
+| [通用单位换算器](https://tools.zktww.cn/tools/unit-converter/) | `单位换算` | 支持长度尺寸、重量斤两、面积地亩、体积容量、温度、压力胎压（bar/psi）、硬盘存储（GB/GiB）与宽带网速（Mbps↔MB/s）八大类实时互转。 |
 <!-- TOOLS:END -->
 
 > 工具表格由 `pnpm docs:tools` 从 [`src/data/registry.js`](./src/data/registry.js) 自动生成，CI 会自动校验同步状态。

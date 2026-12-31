@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线摄像头测试网页版 - 电脑手机相机分辨率、帧率 FPS、镜像与黑屏检测 | zktool</title>
+    <meta name="description" content="免安装在线摄像头测试网页版（Webcam Test）：浏览器一键检测笔记本内置相机、USB 外接摄像头或手机镜头是否正常，实时测算真实输出分辨率（720p/1080p/2K/4K）、画面帧率 FPS 与画面亮度（自动排查物理隐私挡板黑屏），支持镜像翻转与本地截图自检，绝不上传视频画面。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线摄像头测试网页版 - 电脑手机相机分辨率、帧率 FPS、镜像与黑屏检测 | zktool" />
+    <meta property="og:description" content="免安装在线摄像头测试网页版（Webcam Test）：浏览器一键检测笔记本内置相机、USB 外接摄像头或手机镜头是否正常，实时测算真实输出分辨率（720p/1080p/2K/4K）、画面帧率 FPS 与画面亮度（自动排查物理隐私挡板黑屏），支持镜像翻转与本地截图自检，绝不上传视频画面。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/webcam-tester/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/webcam-tester/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .wc-grid { display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); gap:.9rem; }
+        .wc-opts { display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:.55rem; margin-bottom:.7rem; }
+        .wc-opts > div { min-width:0; }
+        .wc-opts label { display:block; font-size:.78rem; font-weight:650; color:var(--text-2); margin-bottom:.25rem; }
+        .wc-opts select { width:100%; max-width:100%; }
+        .wc-actions { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.75rem; }
+        .wc-status { padding:.58rem .78rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); color:var(--text-2); font-size:.82rem; line-height:1.5; margin-bottom:.75rem; }
+        .wc-status.ok { border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); background:color-mix(in srgb, var(--ok) 8%, var(--surface)); color:var(--ok); }
+        .wc-status.warn { border-color:color-mix(in srgb, #f59e0b 55%, var(--border)); background:color-mix(in srgb, #f59e0b 10%, var(--surface)); color:var(--text); }
+        .wc-status.bad { border-color:var(--danger-border); background:var(--danger-soft); color:var(--danger); }
+        .wc-stage { position:relative; border:1px solid var(--border); border-radius:14px; background:#0b1120; overflow:hidden; aspect-ratio:16 / 9; display:flex; align-items:center; justify-content:center; }
+        .wc-stage video { width:100%; height:100%; object-fit:contain; display:block; transition:transform .18s; }
+        .wc-stage video.mirrored { transform:scaleX(-1); }
+        .wc-placeholder { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.45rem; padding:1rem; color:#94a3b8; font-size:.84rem; text-align:center; pointer-events:none; }
+        .wc-grid-overlay { position:absolute; inset:0; pointer-events:none; display:none; background-image:linear-gradient(to right, rgba(255,255,255,.24) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.24) 1px, transparent 1px); background-size:33.333% 33.333%; }
+        .wc-stage.show-grid .wc-grid-overlay { display:block; }
+        .wc-specs { display:grid; gap:.45rem; }
+        .wc-kv { display:flex; justify-content:space-between; align-items:baseline; gap:.6rem; padding:.46rem .65rem; border:1px solid var(--border); border-radius:9px; background:var(--bg-soft); font-size:.81rem; min-width:0; }
+        .wc-kv span { color:var(--text-2); flex:0 0 auto; }
+        .wc-kv strong { font:650 .83rem/1.3 var(--mono); color:var(--text); text-align:right; overflow-wrap:anywhere; }
+        .wc-snap-box { margin-top:.85rem; padding:.75rem; border:1px solid var(--border); border-radius:12px; background:var(--bg-soft); }
+        .wc-snap-box h3 { margin:0 0 .5rem; font-size:.88rem; }
+        .wc-snap-img { width:100%; border-radius:8px; border:1px solid var(--border); display:block; margin-bottom:.55rem; background:#0b1120; }
+        @media (max-width: 900px) {
+            .wc-grid { grid-template-columns:minmax(0, 1fr); }
+        }
+        @media (max-width: 520px) {
+            .wc-opts { grid-template-columns:minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Webcam / Resolution / FPS</p></div>
+    <h1><span class="title">在线摄像头测试</span></h1>
+    <p class="lead">免安装在线检测电脑或手机摄像头画面、真实输出分辨率（720p/1080p/4K）、实时帧率 FPS 与黑屏遮挡，全程本地预览不上传。</p>
+
+    <div class="wc-grid">
+        <section class="panel">
+            <h2>实时画面预览与镜头控制</h2>
+            <div class="wc-opts">
+                <div>
+                    <label for="camSelect">选择摄像头设备</label>
+                    <select id="camSelect">
+                        <option value="">默认摄像头（授权后列出全部镜头）</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="resSelect">目标分辨率档位</label>
+                    <select id="resSelect">
+                        <option value="auto" selected>自动最佳（推荐 1080p+）</option>
+                        <option value="3840x2160">4K UHD (3840 × 2160)</option>
+                        <option value="2560x1440">2K QHD (2560 × 1440)</option>
+                        <option value="1920x1080">1080p FHD (1920 × 1080)</option>
+                        <option value="1280x720">720p HD (1280 × 720)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="wc-actions">
+                <button class="btn primary" id="startCamBtn" type="button">开始测试摄像头</button>
+                <button class="btn" id="snapBtn" type="button" disabled>本地截图自检</button>
+                <button class="btn" id="mirrorBtn" type="button" aria-pressed="true">镜像翻转：开</button>
+                <button class="btn" id="gridBtn" type="button" aria-pressed="false">构图网格：关</button>
+                <button class="btn" id="stopCamBtn" type="button" disabled>停止摄像头</button>
+            </div>
+
+            <div class="wc-status" id="camStatus" role="status" aria-live="polite">点击「开始测试摄像头」并允许浏览器相机权限，视频流仅在当前页面本地渲染，绝不录制或上传服务器。</div>
+
+            <div class="wc-stage" id="camStage">
+                <video id="camVideo" class="mirrored" autoplay playsinline muted aria-label="摄像头实时预览画面"></video>
+                <div class="wc-grid-overlay" aria-hidden="true"></div>
+                <div class="wc-placeholder" id="camPlaceholder">
+                    <span>摄像头尚未启动 · 点击上方按钮开启实时画面检测</span>
+                </div>
+            </div>
+        </section>
+
+        <aside>
+            <section class="panel">
+                <h2>摄像头硬件实测参数</h2>
+                <div class="wc-specs">
+                    <div class="wc-kv"><span>实际输出分辨率</span><strong id="specRes">—</strong></div>
+                    <div class="wc-kv"><span>有效像素 / 比例</span><strong id="specAspect">—</strong></div>
+                    <div class="wc-kv"><span>实测画面帧率</span><strong id="specFps">—</strong></div>
+                    <div class="wc-kv"><span>画面亮度诊断</span><strong id="specLight">—</strong></div>
+                    <div class="wc-kv"><span>当前设备名称</span><strong id="specLabel">—</strong></div>
+                    <div class="wc-kv"><span>镜头朝向模式</span><strong id="specFacing">—</strong></div>
+                </div>
+
+                <div class="wc-snap-box" id="snapCard" hidden>
+                    <h3>本地快照预览（未上传）</h3>
+                    <img class="wc-snap-img" id="snapImg" alt="Webcam snapshot" />
+                    <div class="wc-actions" style="margin-bottom:0">
+                        <a class="btn primary" id="snapDownload" download="webcam-test.png" href="#">下载 PNG 快照</a>
+                        <button class="btn" id="clearSnapBtn" type="button">关闭快照</button>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <section class="seo-notes">
+        <h2>关于在线摄像头测试、分辨率核验与黑屏排障</h2>
+        <p>视频面试、远程会议或新购 USB 直播摄像头开箱验机时，经常遇到「指示灯亮了但画面全黑」「标称 1080p/4K 实际只有 720p」或「文字左右反了」的问题。本工具基于浏览器标准 <code>MediaDevices.getUserMedia()</code> 接口直接向硬件请求目标分辨率，实时读取视频轨道原生宽高（<code>videoWidth × videoHeight</code>）、画面长宽比与每秒渲染帧率（FPS），并通过低开销亮度采样自动识别物理镜头防窥滑盖未打开导致的黑屏现象。所有视频帧与截图均在浏览器本地内存中处理，关闭标签页立即释放摄像头指示灯。</p>
+        <h2>常见问题</h2>
+        <details><summary>摄像头指示灯已经亮了，为什么画面还是一片漆黑？</summary><p>90% 以上的情况是因为笔记本屏幕顶部的<strong>物理隐私防窥拨片（镜头滑盖）</strong>处于关闭状态（滑盖关闭时常能看到镜头处有小红点或斜纹），或者外接摄像头镜头保护盖未取下；另外若同时打开了腾讯会议、Zoom、OBS 等独占摄像头的软件，也可能在部分 Windows 驱动下导致画面黑屏。</p></details>
+        <details><summary>买的 1080p 或 4K 摄像头，为什么默认测出来是 1280×720？</summary><p>浏览器默认不带分辨率约束调用摄像头时，往往优先选用兼顾功耗的 720p 或 640×480 模式。请在本页右上角「目标分辨率档位」切换为 1080p 或 4K 后重新开启即可验证硬件真实上限；若切换 4K 后仍回落到 1080p，请检查是否插在了 USB 2.0 低速接口或扩展坞带宽受限。</p></details>
+        <details><summary>为什么在镜像模式下举起带字的纸张，上面的文字是反的？</summary><p>为了符合照镜子的直觉，视频会议软件与本页默认开启了「水平镜像预览（仅本地自己看是镜像）」。实际会议中对方看到的画面通常是正向不反字的；你可以点击「镜像翻转」按钮切换关闭，直接核对镜头原始正向画面与对焦清晰度。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"在线摄像头测试","url":"https://tools.zktww.cn/tools/webcam-tester/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免安装在线摄像头测试网页版：检测电脑或手机相机画面、真实分辨率（720p/1080p/4K）、实时帧率 FPS、隐私挡板黑屏与本地快照自检。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"设备与移动","item":"https://tools.zktww.cn/#group-device"},{"@type":"ListItem","position":3,"name":"在线摄像头测试","item":"https://tools.zktww.cn/tools/webcam-tester/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"摄像头指示灯已经亮了，为什么画面还是一片漆黑？","acceptedAnswer":{"@type":"Answer","text":"最常见原因是笔记本屏幕顶部的物理隐私防窥滑盖处于关闭遮挡状态，或摄像头正被其他会议/直播软件独占。"}},{"@type":"Question","name":"买的 1080p 或 4K 摄像头，为什么默认测出来是 1280×720？","acceptedAnswer":{"@type":"Answer","text":"请在页面「目标分辨率档位」中选择 1080p 或 4K 重新请求高清视频流；若仍降级，请检查 USB 3.0 接口与线材带宽。"}},{"@type":"Question","name":"为什么在镜像模式下举起带字的纸张，上面的文字是反的？","acceptedAnswer":{"@type":"Answer","text":"本地自拍预览默认开启照镜子式的水平镜像，点击「镜像翻转」即可切换回对方实际看到的正向画面检查文字对焦。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var camSelect = document.getElementById("camSelect");
+    var resSelect = document.getElementById("resSelect");
+    var startBtn = document.getElementById("startCamBtn");
+    var stopBtn = document.getElementById("stopCamBtn");
+    var snapBtn = document.getElementById("snapBtn");
+    var mirrorBtn = document.getElementById("mirrorBtn");
+    var gridBtn = document.getElementById("gridBtn");
+    var statusEl = document.getElementById("camStatus");
+    var stageEl = document.getElementById("camStage");
+    var videoEl = document.getElementById("camVideo");
+    var placeholderEl = document.getElementById("camPlaceholder");
+
+    var snapCard = document.getElementById("snapCard");
+    var snapImg = document.getElementById("snapImg");
+    var snapDownload = document.getElementById("snapDownload");
+
+    var stream = null;
+    var camReqSeq = 0;
+    var mirrored = true;
+    var showGrid = false;
+    var fpsTimer = null;
+    var lastTime = -1;
+    var frameCount = 0;
+    var lastFpsCheck = 0;
+    var probeCanvas = document.createElement("canvas");
+    probeCanvas.width = 24;
+    probeCanvas.height = 18;
+    var probeCtx = probeCanvas.getContext("2d", { willReadFrequently: true });
+    var snapUrl = "";
+
+    function stopStreamTracks(s) {
+        if (!s) return;
+        try {
+            s.getTracks().forEach(function (t) {
+                try { t.stop(); } catch (_e) {}
+            });
+        } catch (_e) {}
+    }
+
+    function syncToggles() {
+        mirrorBtn.setAttribute("aria-pressed", String(mirrored));
+        mirrorBtn.textContent = EN ? ("Mirror: " + (mirrored ? "On" : "Off")) : ("镜像翻转：" + (mirrored ? "开" : "关"));
+        videoEl.classList.toggle("mirrored", mirrored);
+
+        gridBtn.setAttribute("aria-pressed", String(showGrid));
+        gridBtn.textContent = EN ? ("Grid: " + (showGrid ? "On" : "Off")) : ("构图网格：" + (showGrid ? "开" : "关"));
+        stageEl.classList.toggle("show-grid", showGrid);
+    }
+
+    function setStatus(msg, kind) {
+        statusEl.textContent = msg;
+        statusEl.className = "wc-status" + (kind ? " " + kind : "");
+    }
+
+    function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+
+    async function refreshCameras(selectedId) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+            var list = await navigator.mediaDevices.enumerateDevices();
+            var cams = list.filter(function (d) { return d.kind === "videoinput"; });
+            if (!cams.length) return;
+            camSelect.innerHTML = "";
+            cams.forEach(function (d, idx) {
+                var opt = document.createElement("option");
+                opt.value = d.deviceId;
+                opt.textContent = d.label || ((EN ? "Camera " : "摄像头 ") + (idx + 1));
+                if (selectedId && d.deviceId === selectedId) opt.selected = true;
+                camSelect.appendChild(opt);
+            });
+            camSelect.dispatchEvent(new Event("zk:refresh"));
+        } catch (_e) {}
+    }
+
+    function stopCam() {
+        camReqSeq++;
+        clearInterval(fpsTimer);
+        fpsTimer = null;
+        stopStreamTracks(stream);
+        stream = null;
+        videoEl.srcObject = null;
+        placeholderEl.hidden = false;
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        snapBtn.disabled = true;
+    }
+
+    function updateLiveMetrics() {
+        if (!stream) return;
+        var track = stream.getVideoTracks()[0];
+        var settings = (track && track.getSettings) ? track.getSettings() : {};
+        var w = videoEl.videoWidth || settings.width || 0;
+        var h = videoEl.videoHeight || settings.height || 0;
+
+        if (w > 0 && h > 0) {
+            var mp = ((w * h) / 1000000).toFixed(2);
+            var g = gcd(w, h);
+            document.getElementById("specRes").textContent = w + " × " + h;
+            document.getElementById("specAspect").textContent = mp + " MP · " + (w / g) + ":" + (h / g);
+        }
+
+        if (track) {
+            document.getElementById("specLabel").textContent = track.label || (EN ? "Active Camera" : "当前活跃摄像头");
+            var facing = settings.facingMode || (EN ? "Desktop / USB" : "桌面 / 外接镜头");
+            document.getElementById("specFacing").textContent = String(facing);
+        }
+
+        var now = performance.now();
+        if (settings.frameRate && frameCount === 0) {
+            document.getElementById("specFps").textContent = Math.round(settings.frameRate) + " fps";
+        } else if (lastFpsCheck > 0 && (now - lastFpsCheck) >= 900) {
+            var fps = Math.round((frameCount * 1000) / (now - lastFpsCheck));
+            if (fps > 0) document.getElementById("specFps").textContent = fps + " fps";
+            else if (settings.frameRate) document.getElementById("specFps").textContent = Math.round(settings.frameRate) + " fps";
+            frameCount = 0;
+            lastFpsCheck = now;
+        }
+
+        if (w > 0 && h > 0 && probeCtx) {
+            try {
+                probeCtx.drawImage(videoEl, 0, 0, 24, 18);
+                var data = probeCtx.getImageData(0, 0, 24, 18).data;
+                var sum = 0;
+                for (var i = 0; i < data.length; i += 4) {
+                    sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+                }
+                var luma = sum / (24 * 18);
+                var lightEl = document.getElementById("specLight");
+                if (luma < 7) {
+                    lightEl.textContent = EN ? "Very dark (check shutter)" : "接近全黑（检查防窥挡板）";
+                } else {
+                    lightEl.textContent = (EN ? "Normal (" : "亮度正常 (") + Math.round((luma / 255) * 100) + "%)";
+                }
+            } catch (_e) {}
+        }
+    }
+
+    function watchFrames() {
+        if (!stream) return;
+        if (videoEl.currentTime !== lastTime) {
+            lastTime = videoEl.currentTime;
+            frameCount++;
+        }
+        requestAnimationFrame(watchFrames);
+    }
+
+    async function startCam() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setStatus(EN ? "Camera capture is unavailable in this browser (HTTPS required)." : "当前浏览器不支持摄像头调用（需在 HTTPS 或现代浏览器下打开）。", "bad");
+            return;
+        }
+        stopCam();
+        var reqId = ++camReqSeq;
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        snapBtn.disabled = true;
+
+        var resVal = resSelect.value;
+        var videoConstraint = {};
+        if (camSelect.value) videoConstraint.deviceId = { exact: camSelect.value };
+        if (resVal === "auto") {
+            videoConstraint.width = { ideal: 1920 };
+            videoConstraint.height = { ideal: 1080 };
+        } else {
+            var parts = resVal.split("x");
+            videoConstraint.width = { ideal: Number(parts[0]) };
+            videoConstraint.height = { ideal: Number(parts[1]) };
+        }
+
+        var nextStream = null;
+        try {
+            nextStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraint, audio: false });
+            if (reqId !== camReqSeq) {
+                stopStreamTracks(nextStream);
+                return;
+            }
+            stream = nextStream;
+            videoEl.srcObject = nextStream;
+            Promise.resolve(videoEl.play()).catch(function () {});
+            placeholderEl.hidden = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            snapBtn.disabled = false;
+
+            var track = nextStream.getVideoTracks()[0];
+            var activeId = (track && track.getSettings && track.getSettings().deviceId) || camSelect.value;
+            await refreshCameras(activeId);
+            if (reqId !== camReqSeq) {
+                stopStreamTracks(nextStream);
+                return;
+            }
+
+            frameCount = 0;
+            lastTime = -1;
+            lastFpsCheck = performance.now();
+            setStatus(EN ? "Camera active — rendering live feed locally." : "摄像头已就绪：画面正在本地实时渲染中。", "ok");
+            updateLiveMetrics();
+            fpsTimer = setInterval(updateLiveMetrics, 950);
+            requestAnimationFrame(watchFrames);
+        } catch (err) {
+            stopStreamTracks(nextStream);
+            if (reqId !== camReqSeq) return;
+            stopCam();
+            var denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
+            setStatus(
+                denied
+                    ? (EN ? "Camera permission denied. Allow camera access in your browser address bar and retry." : "摄像头权限被拒绝：请在浏览器地址栏左侧允许访问相机后重试。")
+                    : (EN ? ("Unable to open camera: " + (err && err.message ? err.message : "Device busy or missing")) : ("无法打开摄像头：" + (err && err.message ? err.message : "未检测到相机或设备正被其他软件占用"))),
+                "bad"
+            );
+        }
+    }
+
+    snapBtn.addEventListener("click", function () {
+        if (!stream) return;
+        var w = videoEl.videoWidth || 640;
+        var h = videoEl.videoHeight || 360;
+        var c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        var cx = c.getContext("2d");
+        if (mirrored) {
+            cx.translate(w, 0);
+            cx.scale(-1, 1);
+        }
+        try { cx.drawImage(videoEl, 0, 0, w, h); } catch (_e) {}
+        var dataUrl = c.toDataURL("image/png");
+        if (snapUrl) URL.revokeObjectURL(snapUrl);
+        snapImg.src = dataUrl;
+        snapDownload.href = dataUrl;
+        snapCard.hidden = false;
+    });
+
+    document.getElementById("clearSnapBtn").addEventListener("click", function () {
+        snapCard.hidden = true;
+        snapImg.removeAttribute("src");
+    });
+
+    mirrorBtn.addEventListener("click", function () {
+        mirrored = !mirrored;
+        syncToggles();
+    });
+
+    gridBtn.addEventListener("click", function () {
+        showGrid = !showGrid;
+        syncToggles();
+    });
+
+    startBtn.addEventListener("click", startCam);
+    stopBtn.addEventListener("click", function () {
+        stopCam();
+        setStatus(EN ? "Camera stopped and hardware released." : "已关闭摄像头并释放硬件占用。", "");
+    });
+    camSelect.addEventListener("change", function () { if (stream || startBtn.disabled) startCam(); });
+    resSelect.addEventListener("change", function () { if (stream || startBtn.disabled) startCam(); });
+    videoEl.addEventListener("loadedmetadata", updateLiveMetrics);
+    window.addEventListener("pagehide", stopCam);
+
+    syncToggles();
+    refreshCameras();
+})();
+</script>
+</body>
+</html>

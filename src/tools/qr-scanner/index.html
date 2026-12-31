@@ -89,7 +89,11 @@
 (function () {
     "use strict";
     var video = document.getElementById("video"), startBtn = document.getElementById("start"), stopBtn = document.getElementById("stop"), drop = document.getElementById("drop"), file = document.getElementById("file"), status = document.getElementById("status"), output = document.getElementById("output"), copyBtn = document.getElementById("copy"), openBtn = document.getElementById("open"), histList = document.getElementById("hist"), histEmpty = document.getElementById("histEmpty");
-    var stream = null, scanning = false, paused = false, busy = false, rafId = 0, detector = null;
+    var stream = null, camReqSeq = 0, scanning = false, paused = false, busy = false, rafId = 0, detector = null;
+    function stopStreamTracks(s) {
+        if (!s) return;
+        try { s.getTracks().forEach(function (t) { try { t.stop(); } catch (_e) {} }); } catch (_e) {}
+    }
     var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
     var history = [], hintShown = false;
 
@@ -211,21 +215,37 @@
             msg("当前浏览器不支持摄像头，可改用图片识别", "bad");
             return;
         }
+        stopCamera();
+        var reqId = ++camReqSeq;
+        startBtn.disabled = true;
+        startBtn.hidden = true;
+        stopBtn.hidden = false;
         msg("正在请求摄像头权限...");
         initEngine(function (ok) {
-            if (!ok) { msg("解码引擎加载失败，请刷新重试", "bad"); return; }
+            if (reqId !== camReqSeq) return;
+            if (!ok) { stopCamera(); msg("解码引擎加载失败，请刷新重试", "bad"); return; }
             navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (s) {
-                stream = s;
-                video.srcObject = s;
-                video.hidden = false;
-                video.play();
-                scanning = true;
-                busy = false;
-                startBtn.hidden = true;
-                stopBtn.hidden = false;
-                msg("对准二维码即可自动识别", "ok");
-                rafId = requestAnimationFrame(tick);
+                if (reqId !== camReqSeq) { stopStreamTracks(s); return; }
+                try {
+                    stream = s;
+                    video.srcObject = s;
+                    video.hidden = false;
+                    Promise.resolve(video.play()).catch(function () {});
+                    scanning = true;
+                    busy = false;
+                    startBtn.hidden = true;
+                    stopBtn.hidden = false;
+                    msg("对准二维码即可自动识别", "ok");
+                    rafId = requestAnimationFrame(tick);
+                } catch (_e) {
+                    stopStreamTracks(s);
+                    if (reqId !== camReqSeq) return;
+                    stopCamera();
+                    msg("摄像头开启失败（权限被拒绝或设备不可用），可改用图片识别", "bad");
+                }
             }, function () {
+                if (reqId !== camReqSeq) return;
+                stopCamera();
                 showMobileHint("当前环境无法使用摄像头");
                 msg("摄像头开启失败（权限被拒绝或设备不可用），可改用图片识别", "bad");
             });
@@ -234,14 +254,14 @@
 
     // 停止扫描并释放摄像头
     function stopCamera() {
+        camReqSeq++;
         scanning = false;
         cancelAnimationFrame(rafId);
-        if (stream) {
-            stream.getTracks().forEach(function (t) { t.stop(); });
-            stream = null;
-        }
+        stopStreamTracks(stream);
+        stream = null;
         video.srcObject = null;
         video.hidden = true;
+        startBtn.disabled = false;
         startBtn.hidden = false;
         stopBtn.hidden = true;
     }

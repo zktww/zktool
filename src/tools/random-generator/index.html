@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>UUID生成器 - 在线UUID、随机密码、Token批量生成 | zktool</title>
-    <meta name="description" content="免费在线 UUID v4、高强度随机密码与 API Token 批量生成器：基于浏览器加密安全随机数生成器（Web Crypto CSPRNG）消除模偏差，支持自定义长度、字符集开关与最多 200 条批量生成，实时计算密码信息熵比特数。" />
+    <title>在线密码生成器与 UUID v4 生成工具 - 高强度随机密码、Token 批量生成 | zktool</title>
+    <meta name="description" content="免费在线随机密码生成器与 UUID v4 / API Token 批量生成工具：基于浏览器密码学安全随机数（Web Crypto CSPRNG）拒绝采样生成无偏差高强度密码，一键切换 16/24 位强密码、数字 PIN 与自定义字符集，实时测算密码信息熵（bit）与抗暴力破解强度，全程本地运行绝不上传或记录密码。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="UUID生成器 - 在线UUID、随机密码、Token批量生成 | zktool" />
-    <meta property="og:description" content="免费在线 UUID v4、高强度随机密码与 API Token 批量生成器：基于浏览器加密安全随机数生成器（Web Crypto CSPRNG）消除模偏差，支持自定义长度、字符集开关与最多 200 条批量生成，实时计算密码信息熵比特数。" />
+    <meta property="og:title" content="在线密码生成器与 UUID v4 生成工具 - 高强度随机密码、Token 批量生成 | zktool" />
+    <meta property="og:description" content="免费在线随机密码生成器与 UUID v4 / API Token 批量生成工具：基于浏览器密码学安全随机数（Web Crypto CSPRNG）拒绝采样生成无偏差高强度密码，一键切换 16/24 位强密码、数字 PIN 与自定义字符集，实时测算密码信息熵（bit）与抗暴力破解强度，全程本地运行绝不上传或记录密码。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/random-generator/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/random-generator/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -16,25 +16,38 @@
     <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
     <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
-    <link rel="stylesheet" href="../../assets/tool-page.css?v=cf7be6b7" />
-    <script src="../../assets/analytics.js?v=3b95695b"></script>
-    <script src="../../assets/theme.js?v=a8b19431"></script>
-    <script src="../../assets/clipboard.js?v=51b0c84d"></script>
-    <script defer src="../../assets/registry.js?v=7910a398"></script><script defer src="../../assets/i18n.js?v=b7a21dd2"></script>
-    <script defer src="../../assets/palette.js?v=1f6efcdf"></script>
-    <script defer src="../../assets/toolkit.js?v=21692c6f"></script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"生成与凭证","item":"https://tools.zktww.cn/#domain-gen"},{"@type":"ListItem","position":3,"name":"随机 ID 生成器","item":"https://tools.zktww.cn/tools/random-generator/"}]}</script>
-    <link rel="alternate" hreflang="zh-CN" href="https://tools.zktww.cn/tools/random-generator/" /><link rel="alternate" hreflang="en" href="https://tools.zktww.cn/en/tools/random-generator/" /><link rel="alternate" hreflang="x-default" href="https://tools.zktww.cn/tools/random-generator/" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"生成与凭证","item":"https://tools.zktww.cn/#group-gen"},{"@type":"ListItem","position":3,"name":"随机密码与 UUID 生成器","item":"https://tools.zktww.cn/tools/random-generator/"}]}</script>
+    <style>
+        .pw-presets { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.85rem; }
+        .pw-chip { padding:.34rem .66rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-soft); color:var(--text-2); font:600 .77rem/1.2 var(--font); cursor:pointer; transition:border-color .15s, background .15s, color .15s; }
+        .pw-chip:hover, .pw-chip:focus-visible { border-color:var(--brand-ring); color:var(--brand); outline:none; }
+        .ent-track { height:.48rem; border-radius:999px; background:var(--bg-soft); border:1px solid var(--border); overflow:hidden; margin-top:.65rem; }
+        .ent-fill { height:100%; width:100%; border-radius:999px; background:var(--ok); transition:width .2s, background .2s; }
+    </style>
 </head>
 <body>
 <div class="bg-fx" aria-hidden="true"></div>
 <main class="wrap">
-    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">UUID / Random</p></div>
-    <h1><span class="title">随机 ID 生成器</span></h1>
-    <p class="lead">用浏览器 Crypto API 生成 UUID、密码、Token 和批量随机字符串。</p>
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Password / UUID / CSPRNG</p></div>
+    <h1><span class="title">随机密码与 UUID 生成器</span></h1>
+    <p class="lead">基于浏览器密码学安全随机数（Web Crypto API）本地生成高强度随机密码、UUID v4、API Token 与 PIN 码，实时评估信息熵强度。</p>
     <div class="tool-grid">
         <section class="panel">
             <h2>配置</h2>
+            <div class="pw-presets" role="group" aria-label="快捷密码与凭证预设">
+                <button class="pw-chip" type="button" data-pw-preset="pw16">16 位强密码</button>
+                <button class="pw-chip" type="button" data-pw-preset="pw24">24 位高安全密码</button>
+                <button class="pw-chip" type="button" data-pw-preset="tok32">32 位 API 密钥</button>
+                <button class="pw-chip" type="button" data-pw-preset="pin6">6 位数字 PIN</button>
+                <button class="pw-chip" type="button" data-pw-preset="uuid">UUID v4</button>
+            </div>
             <div class="row"><label class="grow">类型<select id="type"><option value="uuid">UUID v4</option><option value="password">密码</option><option value="token">Token</option><option value="number">数字串</option><option value="custom">自定义字符集</option></select></label><label class="w-8">长度<input id="len" type="number" min="1" max="512" value="32" /></label><label class="w-8">数量<input id="count" type="number" min="1" max="200" value="10" /></label></div>
             <label for="charset">自定义字符集</label>
             <input id="charset" class="mono" value="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789" />
@@ -42,24 +55,28 @@
         </section>
         <aside>
             <section class="panel"><h2>结果</h2><pre class="output" id="output"></pre><p class="hint" id="status" aria-live="polite"></p></section>
-            <section class="panel"><h2>字符集</h2><div class="chips" id="chips"></div></section>
+            <section class="panel">
+                <h2>字符集</h2>
+                <div class="chips" id="chips"></div>
+                <div class="ent-track" aria-hidden="true"><div class="ent-fill" id="entropyFill"></div></div>
+            </section>
         </aside>
     </div>
 
 <section class="seo-notes">
-    <h2>关于UUID生成器</h2>
-    <p>本工具基于浏览器加密安全的 Crypto API（而非 Math.random）生成随机内容：UUID v4、随机密码、URL-safe Token、数字串和自定义字符集字符串，支持一次批量生成最多 200 条。密码模式默认排除易混淆字符（如 0/O、1/l），并实时显示熵值强度评估；随机数使用拒绝采样消除取模偏差，每个字符的概率严格均等。</p>
+    <h2>关于在线随机密码生成器与 UUID v4 工具</h2>
+    <p>本工具直接调用操作系统级密码学安全伪随机数发生器（<code>window.crypto.getRandomValues</code>，而非可预测的 <code>Math.random</code>）在本地生成高强度随机密码、UUID v4、URL-safe API Token、数字 PIN 码和自定义字符集字符串，支持单次最多 200 条批量生成。密码模式默认自动剔除视觉易混淆字符（如数字 <code>0</code> 与字母 <code>O</code>、数字 <code>1</code> 与小写 <code>l</code>），采用拒绝采样（Rejection Sampling）彻底消除取模偏差，并按信息熵公式 <code>H = L × log₂(N)</code> 实时评估抗暴力破解强度。</p>
     <h2>常见问题</h2>
-    <details><summary>UUID 会重复吗？</summary><p>UUID v4 有 122 位随机熵，重复概率低到可以忽略——生成十亿个 UUID，碰撞概率也远小于万亿分之一。实际工程中可以放心当作全局唯一 ID 使用。</p></details>
-    <details><summary>多长的密码才算安全？</summary><p>看熵值：熵 = 长度 × log2(字符集大小)。60 bit 以下容易被暴力破解，80 bit 够日常使用，128 bit 以上非常安全。本工具会实时显示当前配置的熵值和强度评级。</p></details>
-    <details><summary>这里生成的密码会被记录吗？</summary><p>不会。生成过程完全在你的浏览器本地完成，不经过任何服务器，页面也不存储生成结果；刷新即消失。</p></details>
+    <details><summary>账号密码设置多少位才算真正安全的强密码？</summary><p>密码安全性取决于信息熵（比特数 = 长度 × log₂ 字符集大小）：60 bit 以下易遭显卡集群离线暴力穷举；普通网站账号建议选择<strong>「16 位强密码」（约 95+ bit 信息熵）</strong>；服务器 SSH、数据库主密码或密码管理器主密钥建议选择<strong>「24 位高安全密码」或「32 位 API 密钥」（128 bit 以上信息熵）</strong>。</p></details>
+    <details><summary>UUID v4 随机生成会重复碰撞吗？</summary><p>UUID v4 拥有 122 位有效随机熵，碰撞概率极低——即使每秒生成 10 亿个 UUID 连续运行 85 年，出现一次重复的概率也不到 50%，在分布式业务系统中可直接作为全局唯一主键使用。</p></details>
+    <details><summary>在网页上生成的随机密码会被保存或上传服务器吗？</summary><p>绝不会。所有随机数均在你的浏览器本地内存中由本机芯片熵池直接生成，不产生任何网络请求，页面也不会将生成的密码写入后台日志，关闭或刷新页面即刻销毁。</p></details>
 </section>
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"UUID生成器","url":"https://tools.zktww.cn/tools/random-generator/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线 UUID 生成器与随机密码生成工具：基于加密安全的 Crypto API，批量生成 UUID v4、强密码、Token、自定义字符集字符串。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"UUID 会重复吗？","acceptedAnswer":{"@type":"Answer","text":"UUID v4 有 122 位随机熵，重复概率低到可以忽略——生成十亿个 UUID，碰撞概率也远小于万亿分之一。实际工程中可以放心当作全局唯一 ID 使用。"}},{"@type":"Question","name":"多长的密码才算安全？","acceptedAnswer":{"@type":"Answer","text":"看熵值：熵 = 长度 × log2(字符集大小)。60 bit 以下容易被暴力破解，80 bit 够日常使用，128 bit 以上非常安全。本工具会实时显示当前配置的熵值和强度评级。"}},{"@type":"Question","name":"这里生成的密码会被记录吗？","acceptedAnswer":{"@type":"Answer","text":"不会。生成过程完全在你的浏览器本地完成，不经过任何服务器，页面也不存储生成结果；刷新即消失。"}}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"随机密码与 UUID 生成器","url":"https://tools.zktww.cn/tools/random-generator/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线随机密码生成器与 UUID v4 生成工具：基于浏览器密码学安全 Crypto API，批量生成 16/24 位强密码、UUID v4、API Token 与数字 PIN，实时显示密码熵值强度。"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"账号密码设置多少位才算真正安全的强密码？","acceptedAnswer":{"@type":"Answer","text":"密码安全性取决于信息熵：日常账号建议使用包含大小写字母、数字与符号的 16 位强密码（95+ bit 熵）；数据库、服务器与 API 密钥建议使用 24~32 位（128+ bit 熵）。"}},{"@type":"Question","name":"UUID v4 随机生成会重复碰撞吗？","acceptedAnswer":{"@type":"Answer","text":"UUID v4 含 122 位随机熵，生成十亿个的碰撞概率远低于万亿分之一，可直接作为分布式唯一标识使用。"}},{"@type":"Question","name":"在网页上生成的随机密码会被保存或上传服务器吗？","acceptedAnswer":{"@type":"Answer","text":"不会。生成过程 100% 在本地浏览器内通过 Web Crypto 完成，零网络上传且刷新即销毁。"}}]}]}</script>
 </main>
 <script>
 (function () {
     "use strict";
-    var type = document.getElementById("type"), len = document.getElementById("len"), count = document.getElementById("count"), charset = document.getElementById("charset"), output = document.getElementById("output"), status = document.getElementById("status"), chips = document.getElementById("chips");
+    var type = document.getElementById("type"), len = document.getElementById("len"), count = document.getElementById("count"), charset = document.getElementById("charset"), output = document.getElementById("output"), status = document.getElementById("status"), chips = document.getElementById("chips"), entropyFill = document.getElementById("entropyFill");
     var sets = { password: "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*", token: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_", number: "0123456789" };
     function randInt(max) {
         // 拒绝采样：丢弃会导致取模偏差的高位区间
@@ -70,12 +87,21 @@
     }
     function randomString(n, chars) { var s = ""; for (var i = 0; i < n; i++) s += chars[randInt(chars.length)]; return s; }
     function uuid() { return crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, function (c) { return (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16); }); }
+    function setEntropyBar(bits) {
+        if (!entropyFill) return;
+        var pct = Math.min(100, Math.max(8, Math.round((bits / 128) * 100)));
+        entropyFill.style.width = pct + "%";
+        entropyFill.style.background = bits >= 80 ? "var(--ok)" : (bits >= 60 ? "#f59e0b" : "var(--danger)");
+    }
     function updateChips(chars, l) {
         var html = "<span class='chip'>字符集 " + chars.length + "</span><span class='chip'>模式 " + type.value + "</span>";
         if (typeof l === "number" && chars.length > 1) {
             var entropy = Math.round(l * Math.log2(chars.length));
             var grade = entropy >= 128 ? "极强" : entropy >= 80 ? "强" : entropy >= 60 ? "中等" : "弱";
             html += "<span class='chip'>熵 " + entropy + " bit · " + grade + "</span>";
+            setEntropyBar(entropy);
+        } else {
+            setEntropyBar(0);
         }
         chips.innerHTML = html;
     }
@@ -91,26 +117,46 @@
         var arr = [];
         for (var i = 0; i < n; i++) arr.push(type.value === "uuid" ? uuid() : randomString(l, chars));
         output.textContent = arr.join("\n");
-        if (type.value === "uuid") { chips.innerHTML = "<span class='chip'>模式 uuid</span><span class='chip'>熵 122 bit · 极强</span>"; }
-        else updateChips(chars, l);
+        if (type.value === "uuid") {
+            chips.innerHTML = "<span class='chip'>模式 uuid</span><span class='chip'>熵 122 bit · 极强</span>";
+            setEntropyBar(122);
+        } else {
+            updateChips(chars, l);
+        }
         status.textContent = "已生成 " + n + " 条"; status.className = "hint ok";
     }
     function refreshChips() {
-        if (type.value === "uuid") { chips.innerHTML = "<span class='chip'>模式 uuid</span><span class='chip'>熵 122 bit · 极强</span>"; return; }
+        if (type.value === "uuid") {
+            chips.innerHTML = "<span class='chip'>模式 uuid</span><span class='chip'>熵 122 bit · 极强</span>";
+            setEntropyBar(122);
+            return;
+        }
         var chars = Array.from(type.value === "custom" ? charset.value : (sets[type.value] || ""));
         var l = Math.max(1, Math.min(512, parseInt(len.value, 10) || 32));
-        if (!chars.length) { chips.innerHTML = "<span class='chip'>字符集 0</span><span class='chip'>模式 " + type.value + "</span>"; return; }
+        if (!chars.length) { chips.innerHTML = "<span class='chip'>字符集 0</span><span class='chip'>模式 " + type.value + "</span>"; setEntropyBar(0); return; }
         updateChips(chars, l);
     }
     type.onchange = function () { charset.disabled = type.value !== "custom"; len.disabled = type.value === "uuid"; gen(); };
     [len, count, charset].forEach(function (el) { el.addEventListener("input", refreshChips); });
+    document.querySelectorAll("[data-pw-preset]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var p = btn.getAttribute("data-pw-preset");
+            if (p === "pw16") { type.value = "password"; len.value = "16"; count.value = "5"; }
+            else if (p === "pw24") { type.value = "password"; len.value = "24"; count.value = "5"; }
+            else if (p === "tok32") { type.value = "token"; len.value = "32"; count.value = "5"; }
+            else if (p === "pin6") { type.value = "number"; len.value = "6"; count.value = "5"; }
+            else if (p === "uuid") { type.value = "uuid"; count.value = "10"; }
+            type.dispatchEvent(new Event("zk:refresh"));
+            type.onchange();
+        });
+    });
     document.getElementById("gen").onclick = gen;
     document.getElementById("copy").onclick = function () {
         copyText(output.textContent || "").then(function () { status.textContent = "已复制"; status.className = "hint ok"; },
             function () { status.textContent = "复制失败，请手动选择复制"; status.className = "hint bad"; });
     };
     document.getElementById("clear").onclick = function () { output.textContent = ""; status.textContent = "已清空"; };
-    charset.disabled = true; gen();
+    charset.disabled = true; len.disabled = true; gen();
 })();
 </script>
 </body>

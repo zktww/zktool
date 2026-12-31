@@ -24,7 +24,7 @@
         "tools/url-codec/": ["URL Encoder & Query Parser", "Encode and decode URLs, inspect query parameters, and convert between query strings and objects.", "URL"],
         "tools/base64-converter/": ["Base64 Converter", "Encode and decode UTF-8 Base64, Hex, and Unicode escapes with byte statistics.", "Encoding"],
         "tools/regex-tester/": ["Regular Expression Tester", "Test JavaScript regular expressions with live highlights, capture groups, flags, and replacement previews.", "Regex"],
-        "tools/random-generator/": ["Random ID Generator", "Generate cryptographically strong UUID v4 values, passwords, API tokens, PIN codes, and custom random strings in batches locally.", "Random"],
+        "tools/random-generator/": ["Password & UUID Generator", "Generate cryptographically strong passwords, UUID v4 values, API tokens, PIN codes, and custom random strings in batches locally with live entropy scoring.", "Passwords"],
         "tools/cron-tool/": ["Cron Expression Parser", "Parse five-field Cron expressions, explain each field, and preview the next ten run times.", "Cron"],
         "tools/color-tool/": ["Color Converter & Contrast Checker", "Convert HEX, RGB, and HSL colors, generate shades, and check WCAG foreground/background contrast.", "Color"],
         "tools/text-diff/": ["Text Diff", "Compare two texts line by line and highlight additions, removals, and unchanged lines.", "Diff"],
@@ -73,7 +73,13 @@
         "tools/mouse-tester/": ["Online Mouse Tester", "Check left, right, middle, and side mouse buttons for <80ms double-click switch faults, reverse scroll-wheel glitches, 125Hz–8000Hz polling rate, and CPS.", "Mouse"],
         "tools/audio-tester/": ["Microphone & Stereo Speaker Tester", "Test microphone input waveform, spectrum, estimated dB level, and 3s local playback, plus left/right headphone stereo channels, phase, and 165Hz water eject.", "Audio"],
         "tools/gamepad-tester/": ["Online Gamepad Tester", "Test Xbox, PlayStation DualSense, Switch Pro, and USB/Bluetooth controllers online: inspect analog stick drift, circularity error %, triggers, and rumble.", "Gamepad"],
-        "tools/morse-code/": ["Morse Code Translator & Audio Player", "Translate English, numbers, punctuation, and Unicode text to and from ITU Morse code locally with adjustable WPM Web Audio playback, beacon lamp, and chart.", "Morse"]
+        "tools/morse-code/": ["Morse Code Translator & Audio Player", "Translate English, numbers, punctuation, and Unicode text to and from ITU Morse code locally with adjustable WPM Web Audio playback, beacon lamp, and chart.", "Morse"],
+        "tools/webcam-tester/": ["Online Webcam Tester", "Test built-in or USB webcams locally in your browser: verify output resolution (720p/1080p/4K), live FPS, mirror preview, black-screen shutter, and snapshots.", "Webcam"],
+        "tools/word-counter/": ["Online Word & Character Counter", "Count words (Word/WPS standard), characters with or without spaces, CJK characters, punctuation, lines, UTF-8 bytes, and reading time locally in real time.", "Text"],
+        "tools/ico-generator/": ["PNG/JPG to Multi-Size ICO Generator", "Convert PNG, JPG, WebP, or SVG images into multi-resolution favicon.ico and Windows app icons (16x16 to 256x256) locally with rounded corners and preview.", "Icons"],
+        "tools/stopwatch-timer/": ["Online Timer, Stopwatch & Pomodoro", "Full-screen countdown timer, millisecond lap stopwatch, and 25/5 Pomodoro focus clock with drift-free background timing and synthesized Web Audio chimes.", "Timer"],
+        "tools/chinese-converter/": ["Chinese Simplified/Traditional & Pinyin", "Convert Simplified and Traditional Chinese offline with context disambiguation and HK/TW IT terms, or transcribe 9,600+ characters into tone-marked Pinyin.", "Chinese / Pinyin"],
+        "tools/unit-converter/": ["Universal Unit Converter", "Convert length, weight, area, volume, temperature, tire pressure (bar/psi), digital storage (GB vs GiB), and network bandwidth (Mbps to MB/s) live.", "Units"]
     };
 
     var strings = {

@@ -510,5 +510,59 @@ export const toolHelpEn = {
       ['How are non-Latin characters such as Chinese encoded into Morse code?', 'Standard ITU Morse defines 1-to-7-symbol sequences for Latin letters, digits, and punctuation. Characters outside the ITU set are encoded without collision as fixed-width binary Unicode code points (0 as dit, 1 as dah), enabling lossless mixed-script round-trips.'],
       ['Can I paste Morse strings formatted with middle dots (·) or underscores (_)?', 'Yes. Under default dit/dah settings, the decoder automatically normalizes middle dots (·, •) to . and em/en dashes or underscores (—, –, _) to - before decoding.']
     ]
+  },
+  'webcam-tester': {
+    title: 'Online Webcam Tester - Resolution, FPS, Mirror & Snapshot | zktool',
+    intro: 'Verify built-in laptop cameras, USB webcams, and phone lenses directly in your browser without installing software. Request 720p, 1080p, 2K, or 4K video streams, inspect true hardware resolution (videoWidth × videoHeight), aspect ratio, and live frame rate (FPS), detect closed privacy shutters, and capture local PNG test snapshots.',
+    faqs: [
+      ['Why is my webcam indicator light on while the video preview is completely black?', 'On most laptops, a dark feed with an active LED means the physical privacy slider above the lens is closed, or an external lens cap is still attached. Also close apps like Zoom, Teams, or OBS that may hold exclusive camera access.'],
+      ['Why does my 1080p or 4K webcam default to 1280×720 in some apps?', 'Browsers often request 720p by default to save bandwidth. Select 1080p FHD or 4K UHD in the Target Resolution menu above to test your camera’s true ceiling, and ensure high-resolution USB cameras are plugged into a USB 3.0 port.'],
+      ['Why does text held up to the camera look reversed in the preview?', 'Self-view defaults to horizontal mirror mode so movements feel natural like a mirror. Toggle Mirror Off to inspect the unflipped orientation that remote meeting participants actually see.']
+    ]
+  },
+  'word-counter': {
+    title: 'Online Word & Character Counter - CJK, Bytes & Read Time | zktool',
+    intro: 'Count words and characters instantly in your browser across mixed English and CJK text: compare Microsoft Word / WPS word-count convention, total characters with or without whitespace, CJK characters, English words, punctuation, paragraphs, UTF-8 byte length, estimated reading/speaking duration, and top recurring terms.',
+    faqs: [
+      ['Why do Microsoft Word and character counters report different totals on mixed text?', 'Microsoft Word counts each CJK character and full-width CJK punctuation mark as 1 word while grouping contiguous Latin letters or digits (such as JavaScript or 2026) as 1 word. Character counters instead count every individual letter and digit separately. Both metrics are shown side by side above.'],
+      ['How are UTF-8 byte sizes calculated compared to character counts?', 'In UTF-8, standard ASCII letters and digits occupy 1 byte each, most CJK characters occupy 3 bytes each, and supplementary Emoji code points occupy 4 bytes each.'],
+      ['Is confidential draft text or academic writing uploaded anywhere?', 'Never. All counting, whitespace cleanup, and frequency analysis execute 100% locally inside your browser tab with zero network requests.']
+    ]
+  },
+  'ico-generator': {
+    title: 'PNG/JPG to ICO Converter - Multi-Size Favicon Generator | zktool',
+    intro: 'Convert PNG, JPG, WebP, or SVG images into a genuine multi-resolution binary .ico container locally in your browser. Embed 16×16, 32×32, 48×48, 64×64, 128×128, and 256×256 32-bit RGBA layers into a single favicon.ico or Windows desktop icon with optional rounded corners, padding, and live light/dark browser-tab previews.',
+    faqs: [
+      ['Which icon sizes should I include in a website favicon.ico?', 'Use the Web Favicon Preset (16×16, 32×32, and 48×48): 16px and 32px keep standard and Retina browser tabs crisp, while 48×48 satisfies Google and Bing Search favicon guidelines (multiples of 48px) in just a few kilobytes. For Windows desktop .exe icons, include up to 256×256.'],
+      ['Will non-square rectangular images be stretched or distorted?', 'No. Rectangular images are centered proportionally (aspect-fit) inside a square canvas so logos keep their exact aspect ratio.'],
+      ['Are brand logos uploaded to a server during ICO conversion?', 'No. Image decoding, high-quality canvas downsampling, and binary ICONDIR byte packing run strictly in local browser memory without server uploads.']
+    ]
+  },
+  'stopwatch-timer': {
+    title: 'Online Timer, Countdown, Stopwatch & Pomodoro Clock | zktool',
+    intro: 'Run a full-screen countdown timer, millisecond lap-split stopwatch, and 25/5 Pomodoro focus clock in your browser without ads or downloads. Anchored to your device’s monotonic clock (performance.now()) so background tabs never drift or lose seconds, with keyboard Space start/pause and local Web Audio chimes.',
+    faqs: [
+      ['Why does this browser timer stay accurate even when the tab is in the background?', 'Instead of incrementing a counter inside setInterval (which browsers throttle in background tabs to save battery), this timer compares real monotonic hardware timestamps from performance.now(), snapping immediately to exact elapsed milliseconds.'],
+      ['How do I display a full-screen countdown for exams, talks, or meetings?', 'Choose a preset or enter custom hours/minutes/seconds, then click Full screen. Tabular monospaced numerals prevent horizontal jitter, Space pauses or resumes, and Esc exits full-screen view.'],
+      ['How are fastest and slowest laps highlighted in Stopwatch mode?', 'Each press of Lap records both the incremental split since the previous lap and the cumulative elapsed time. Once two or more laps exist, the quickest split highlights in green and the slowest in red.']
+    ]
+  },
+  'chinese-converter': {
+    title: 'Chinese Simplified ⇄ Traditional & Pinyin Converter | zktool',
+    intro: 'Convert between Simplified and Traditional Chinese or transcribe 9,600+ Chinese characters into Mandarin Pinyin 100% offline in your browser. Includes phrase-level disambiguation for one-to-many characters, optional Hong Kong/Taiwan IT terminology mapping, polyphone phrase pronunciation, tone marks, tone numbers, and initials.',
+    faqs: [
+      ['Why does naive character-by-character Simplified-to-Traditional replacement make mistakes?', 'One Simplified character often merges multiple distinct Traditional characters—for example U+53D1 (fa) maps to different Traditional glyphs for prosperity versus hair, and U+540E (hou) differs between empress and later/behind. Context phrase matching resolves these automatically.'],
+      ['What does the HK/TW regional IT & office vocabulary option change?', 'Unchecked conversion maps character glyphs strictly one-to-one. Checked conversion also localizes regional IT and office terminology differences used in Taiwan and Hong Kong (such as software, server, database, memory, and mouse).'],
+      ['Can Traditional Chinese text be converted directly to Pinyin without simplifying first?', 'Yes. Both GB2312 Simplified characters and nearly 3,000 Traditional variants are indexed directly in the embedded ICU Pinyin dictionary with polyphone phrase overrides.']
+    ]
+  },
+  'unit-converter': {
+    title: 'Online Unit Converter - Length, Weight, Storage & Mbps | zktool',
+    intro: 'Convert across eight everyday and engineering categories in real time: length (metric, imperial, Chinese chi/cun), weight (kg, lb, oz, jin), area (m², acre, hectare, mu), volume, temperature (°C/°F/K), pressure (bar, psi, kPa, atm), digital storage (decimal GB/TB vs binary GiB/TiB), and network speed (Mbps to MB/s).',
+    faqs: [
+      ['Why does a 1 TB SSD show up as about 931 GB in Windows?', 'Drive manufacturers use decimal SI prefixes (1 TB = 1,000,000,000,000 bytes), whereas Windows reports binary IEC GiB blocks (1024³ bytes) labeled as GB: 10¹² ÷ 1024³ ≈ 931.32 GiB. Select Digital Storage above to compare decimal and binary units side by side.'],
+      ['What download speed in MB/s corresponds to a 1000 Mbps internet plan?', 'Network bandwidth is measured in megabits per second (Mbps) while file downloads are shown in megabytes per second (MB/s). Since 1 Byte = 8 bits, 1000 Mbps equals a theoretical maximum of 125 MB/s.'],
+      ['How are Celsius (°C) and Fahrenheit (°F) converted?', 'Temperature scales have different zero points, so conversion uses °F = °C × 1.8 + 32 (for example 0 °C = 32 °F, 37 °C = 98.6 °F, and -40 °C = -40 °F).']
+    ]
   }
 };

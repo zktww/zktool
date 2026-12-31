@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线单位换算器 - 长度、重量、面积、体积、温度、压力与数据存储转换 | zktool</title>
+    <meta name="description" content="免费无广告在线通用单位换算器：覆盖长度尺寸（米/厘米/英寸/英尺/市尺）、重量质量（千克/斤/两/磅/盎司）、面积（平方米/亩/公顷）、体积容量、温度（摄氏/华氏/开尔文）、压力压强（bar/psi/kPa）、数据存储（GB/GiB/TB）与网络带宽（Mbps↔MB/s）八大类实时联动换算。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线单位换算器 - 长度、重量、面积、体积、温度、压力与数据存储转换 | zktool" />
+    <meta property="og:description" content="免费无广告在线通用单位换算器：覆盖长度尺寸（米/厘米/英寸/英尺/市尺）、重量质量（千克/斤/两/磅/盎司）、面积（平方米/亩/公顷）、体积容量、温度（摄氏/华氏/开尔文）、压力压强（bar/psi/kPa）、数据存储（GB/GiB/TB）与网络带宽（Mbps↔MB/s）八大类实时联动换算。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/unit-converter/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/unit-converter/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .uc-cats { display:flex; flex-wrap:wrap; gap:.42rem; margin-bottom:.9rem; }
+        .uc-cat { padding:.45rem .72rem; border:1px solid var(--border); border-radius:9px; background:var(--bg-soft); color:var(--text-2); font:650 .8rem/1.2 var(--font); cursor:pointer; transition:border-color .15s, background .15s, color .15s; }
+        .uc-cat:hover, .uc-cat:focus-visible { border-color:var(--brand-ring); outline:none; }
+        .uc-cat.active { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
+        .uc-input-bar { display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, 1.2fr) auto; gap:.6rem; align-items:end; margin-bottom:.85rem; }
+        .uc-input-bar > div { min-width:0; }
+        .uc-input-bar label { display:block; font-size:.78rem; font-weight:650; color:var(--text-2); margin-bottom:.25rem; }
+        .uc-input-bar input, .uc-input-bar select { width:100%; max-width:100%; font-family:var(--mono); }
+        .uc-presets { display:flex; flex-wrap:wrap; gap:.38rem; margin-bottom:.85rem; }
+        .uc-chip { padding:.28rem .58rem; border:1px solid var(--border); border-radius:7px; background:var(--bg-soft); color:var(--text-2); font:600 .75rem/1.25 var(--mono); cursor:pointer; }
+        .uc-chip:hover { border-color:var(--brand-ring); color:var(--brand); }
+        .uc-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.48rem; }
+        .uc-card { display:flex; justify-content:space-between; align-items:baseline; gap:.65rem; padding:.56rem .75rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); cursor:pointer; text-align:left; min-width:0; transition:border-color .15s, background .15s; }
+        .uc-card:hover, .uc-card:focus-visible { border-color:var(--brand-ring); background:var(--surface); outline:none; }
+        .uc-card.current { border-color:var(--brand); background:var(--brand-soft); }
+        .uc-name { font-size:.8rem; color:var(--text-2); flex:0 1 auto; min-width:0; }
+        .uc-name small { color:var(--text-3); font-family:var(--mono); margin-left:.25rem; }
+        .uc-val { font:700 .9rem/1.3 var(--mono); color:var(--text); text-align:right; overflow-wrap:anywhere; }
+        .uc-card.current .uc-val { color:var(--brand); }
+        @media (max-width: 780px) {
+            .uc-input-bar { grid-template-columns:minmax(0, 1fr); }
+            .uc-grid { grid-template-columns:minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Length / Weight / Area / Storage</p></div>
+    <h1><span class="title">通用单位换算器</span></h1>
+    <p class="lead">支持长度尺寸、重量斤两、面积地亩、体积容量、温度、胎压压强、数据存储（GB/GiB）与宽带网速（Mbps↔MB/s）八大类实时互转，点击任意结果即可复制。</p>
+
+    <section class="panel">
+        <div class="uc-cats" id="catTabs" role="group" aria-label="选择物理量或工程单位分类">
+            <button class="uc-cat active" type="button" data-cat="length">长度尺寸</button>
+            <button class="uc-cat" type="button" data-cat="weight">重量质量</button>
+            <button class="uc-cat" type="button" data-cat="area">面积地亩</button>
+            <button class="uc-cat" type="button" data-cat="volume">体积容量</button>
+            <button class="uc-cat" type="button" data-cat="temp">温度温标</button>
+            <button class="uc-cat" type="button" data-cat="pressure">压力胎压</button>
+            <button class="uc-cat" type="button" data-cat="storage">数据存储</button>
+            <button class="uc-cat" type="button" data-cat="speed">网速带宽</button>
+        </div>
+
+        <div class="uc-input-bar">
+            <div>
+                <label for="valInput">输入数值</label>
+                <input id="valInput" type="text" inputmode="decimal" value="1" aria-label="待换算的数值" />
+            </div>
+            <div>
+                <label for="unitSelect">基准单位</label>
+                <select id="unitSelect"></select>
+            </div>
+            <div>
+                <button class="btn" id="copyAllBtn" type="button">复制全表</button>
+            </div>
+        </div>
+
+        <div class="uc-presets" id="presetBar" aria-label="常用换算示例"></div>
+
+        <p class="hint" id="status" role="status" aria-live="polite" style="margin-bottom:.7rem">输入任意数字（支持小数、负数与科学计数法），点击下方任意单位卡片即可一键复制换算值。</p>
+
+        <div class="uc-grid" id="resultGrid"></div>
+    </section>
+
+    <section class="seo-notes">
+        <h2>工程、海淘与日常高频单位换算避坑指南</h2>
+        <p>跨国海淘尺码、汽车轮胎打气、购买移动硬盘或办理千兆宽带时，最容易混淆四组常见换算关系：① <strong>硬盘容量 1000 与 1024 进制之差</strong>：硬盘厂商按十进制 <code>1 TB = 1000 GB = 10¹² B</code> 标称，而 Windows 系统按二进制 <code>GiB（1024³ B）</code> 显示，因此 1 TB 硬盘格式化前在系统里恰好显示约 <code>931.32 GiB</code>，并非容量缩水；② <strong>宽带兆数 Mbps 与下载速度 MB/s</strong>：运营商宣传的「1000M 宽带」单位是比特每秒（<code>1000 Mbps</code>），除以 8 才是软件显示的字节每秒（理论峰值 <code>125 MB/s</code>）；③ <strong>汽车胎压 bar 与 psi</strong>：国内车主常说的「打 2.5 个压」指 <code>2.5 bar = 250 kPa ≈ 36.26 psi</code>；④ <strong>英制与市制</strong>：<code>1 英寸 (in) = 2.54 厘米</code>、<code>1 磅 (lb) ≈ 453.59 克 ≈ 0.907 斤</code>、<code>1 市亩 ≈ 666.67 平方米</code>。</p>
+        <h2>常见问题</h2>
+        <details><summary>为什么买的 1TB 固态硬盘，插到电脑上只显示 931GB？</summary><p>这是国际电工委员会（IEC）二进制前缀与十进制前缀的换算差异：存储厂商以 <code>1000</code> 为阶梯（<code>1 TB = 1,000,000,000,000 字节</code>），而 Windows 资源管理器沿用传统 <code>1024</code> 阶梯计算（实际应写作 <code>GiB</code>），<code>10¹² ÷ 1024³ ≈ 931.32 GiB</code>。你可切换到上方「数据存储」分类输入 <code>1 TB</code> 直观核对。</p></details>
+        <details><summary>家里装了 500M 或 1000M 宽带，测速下载多少 MB/s 才算达标？</summary><p>网络带宽用小写的 <code>b</code>（bit 比特），文件体积用大写的 <code>B</code>（Byte 字节），<code>1 Byte = 8 bits</code>。因此 500 Mbps 宽带理论满速为 <code>62.5 MB/s</code>，1000 Mbps 千兆宽带理论满速为 <code>125 MB/s</code>（扣除以太网帧头开销通常实测在 110~118 MB/s 即属跑满）。</p></details>
+        <details><summary>摄氏度（°C）与华氏度（°F）是怎么换算的？</summary><p>华氏度与摄氏度存在零点偏移而非简单倍数关系，精确公式为 <code>°F = °C × 1.8 + 32</code>。例如冰水混合物 <code>0 °C = 32 °F</code>，人体正常体温 <code>37 °C = 98.6 °F</code>，标准沸点 <code>100 °C = 212 °F</code>。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"通用单位换算器","url":"https://tools.zktww.cn/tools/unit-converter/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费在线通用单位换算器：覆盖长度、重量、面积、体积、温度、压力胎压、数据存储（GB/GiB）与宽带网速（Mbps/MB/s）八大类实时互转。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"速查参考","item":"https://tools.zktww.cn/#group-ref"},{"@type":"ListItem","position":3,"name":"通用单位换算器","item":"https://tools.zktww.cn/tools/unit-converter/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"为什么买的 1TB 固态硬盘，插到电脑上只显示 931GB？","acceptedAnswer":{"@type":"Answer","text":"硬盘厂商采用十进制（1 TB = 10¹² B），而 Windows 按 1024 二进制阶梯（GiB）换算，10¹² ÷ 1024³ ≈ 931.32 GiB，属于正常进制换算差异。"}},{"@type":"Question","name":"家里装了 500M 或 1000M 宽带，测速下载多少 MB/s 才算达标？","acceptedAnswer":{"@type":"Answer","text":"1 Byte = 8 bits，因此 500 Mbps 理论下载峰值约 62.5 MB/s，1000 Mbps 千兆宽带理论峰值约 125 MB/s。"}},{"@type":"Question","name":"摄氏度（°C）与华氏度（°F）是怎么换算的？","acceptedAnswer":{"@type":"Answer","text":"换算公式为 °F = °C × 1.8 + 32，例如 0 °C 等于 32 °F，37 °C 等于 98.6 °F。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var valInput = document.getElementById("valInput");
+    var unitSelect = document.getElementById("unitSelect");
+    var presetBar = document.getElementById("presetBar");
+    var statusEl = document.getElementById("status");
+    var resultGrid = document.getElementById("resultGrid");
+
+    var CATALOG = {
+        length: {
+            defUnit: "m",
+            presets: [
+                { v: "1", u: "in", zh: "1 英寸 → cm", en: "1 in → cm" },
+                { v: "6", u: "ft", zh: "6 英尺身高", en: "6 ft height" },
+                { v: "3", u: "chi", zh: "3 市尺 → 米", en: "3 chi → m" },
+                { v: "42.195", u: "km", zh: "全马 42.195km", en: "Marathon 42.195km" }
+            ],
+            units: [
+                { id: "km", sym: "km", zh: "千米 / 公里", en: "Kilometer", k: 1000 },
+                { id: "m", sym: "m", zh: "米", en: "Meter", k: 1 },
+                { id: "dm", sym: "dm", zh: "分米", en: "Decimeter", k: 0.1 },
+                { id: "cm", sym: "cm", zh: "厘米", en: "Centimeter", k: 0.01 },
+                { id: "mm", sym: "mm", zh: "毫米", en: "Millimeter", k: 0.001 },
+                { id: "um", sym: "μm", zh: "微米", en: "Micrometer", k: 1e-6 },
+                { id: "in", sym: "in", zh: "英寸", en: "Inch", k: 0.0254 },
+                { id: "ft", sym: "ft", zh: "英尺", en: "Foot", k: 0.3048 },
+                { id: "yd", sym: "yd", zh: "码", en: "Yard", k: 0.9144 },
+                { id: "mi", sym: "mi", zh: "英里", en: "Mile", k: 1609.344 },
+                { id: "nmi", sym: "nmi", zh: "海里", en: "Nautical mile", k: 1852 },
+                { id: "chi", sym: "尺", symEn: "chi", zh: "中国市尺", en: "Chinese chi", k: 1 / 3 },
+                { id: "cun", sym: "寸", symEn: "cun", zh: "中国市寸", en: "Chinese cun", k: 1 / 30 },
+                { id: "li", sym: "里", symEn: "li", zh: "中国市里", en: "Chinese li", k: 500 }
+            ]
+        },
+        weight: {
+            defUnit: "kg",
+            presets: [
+                { v: "1", u: "jin", zh: "1 市斤 = 10 两", en: "1 jin (500g)" },
+                { v: "1", u: "lb", zh: "1 磅 → 克/斤", en: "1 lb → g" },
+                { v: "16", u: "oz", zh: "16 盎司 = 1 磅", en: "16 oz = 1 lb" }
+            ],
+            units: [
+                { id: "t", sym: "t", zh: "吨", en: "Metric ton", k: 1000 },
+                { id: "kg", sym: "kg", zh: "千克 / 公斤", en: "Kilogram", k: 1 },
+                { id: "g", sym: "g", zh: "克", en: "Gram", k: 0.001 },
+                { id: "mg", sym: "mg", zh: "毫克", en: "Milligram", k: 1e-6 },
+                { id: "jin", sym: "斤", symEn: "jin", zh: "市斤", en: "Chinese jin", k: 0.5 },
+                { id: "liang", sym: "两", symEn: "liang", zh: "市两 (50g)", en: "Chinese liang", k: 0.05 },
+                { id: "lb", sym: "lb", zh: "磅", en: "Pound", k: 0.45359237 },
+                { id: "oz", sym: "oz", zh: "常衡盎司", en: "Ounce", k: 0.028349523125 },
+                { id: "ozt", sym: "oz t", zh: "金衡盎司 (黄金)", en: "Troy ounce", k: 0.0311034768 },
+                { id: "ct", sym: "ct", zh: "克拉", en: "Carat", k: 0.0002 }
+            ]
+        },
+        area: {
+            defUnit: "m2",
+            presets: [
+                { v: "1", u: "mu", zh: "1 市亩 ≈ 666.67m²", en: "1 mu → m²" },
+                { v: "100", u: "m2", zh: "100 m² 户型", en: "100 m² floor" },
+                { v: "1", u: "ha", zh: "1 公顷 = 15 亩", en: "1 hectare" }
+            ],
+            units: [
+                { id: "km2", sym: "km²", zh: "平方千米", en: "Square kilometer", k: 1e6 },
+                { id: "ha", sym: "ha", zh: "公顷", en: "Hectare", k: 1e4 },
+                { id: "mu", sym: "亩", symEn: "mu", zh: "中国市亩", en: "Chinese mu", k: 2000 / 3 },
+                { id: "m2", sym: "m²", zh: "平方米", en: "Square meter", k: 1 },
+                { id: "cm2", sym: "cm²", zh: "平方厘米", en: "Square centimeter", k: 1e-4 },
+                { id: "ft2", sym: "ft²", zh: "平方英尺", en: "Square foot", k: 0.09290304 },
+                { id: "in2", sym: "in²", zh: "平方英寸", en: "Square inch", k: 0.00064516 },
+                { id: "acre", sym: "ac", zh: "英亩", en: "Acre", k: 4046.8564224 }
+            ]
+        },
+        volume: {
+            defUnit: "l",
+            presets: [
+                { v: "1", u: "gal", zh: "1 美制加仑", en: "1 US gallon" },
+                { v: "16", u: "floz", zh: "16 fl oz 咖啡杯", en: "16 fl oz cup" },
+                { v: "500", u: "ml", zh: "500 mL 瓶装", en: "500 mL bottle" }
+            ],
+            units: [
+                { id: "m3", sym: "m³", zh: "立方米", en: "Cubic meter", k: 1000 },
+                { id: "l", sym: "L", zh: "升", en: "Liter", k: 1 },
+                { id: "ml", sym: "mL", zh: "毫升 / cm³", en: "Milliliter", k: 0.001 },
+                { id: "gal", sym: "gal", zh: "美制加仑", en: "US gallon", k: 3.785411784 },
+                { id: "pt", sym: "pt", zh: "美制品脱", en: "US pint", k: 0.473176473 },
+                { id: "floz", sym: "fl oz", zh: "美制液量盎司", en: "US fluid ounce", k: 0.0295735295625 },
+                { id: "tbsp", sym: "tbsp", zh: "汤匙 (15mL)", en: "Tablespoon", k: 0.015 },
+                { id: "tsp", sym: "tsp", zh: "茶匙 (5mL)", en: "Teaspoon", k: 0.005 }
+            ]
+        },
+        temp: {
+            defUnit: "c",
+            presets: [
+                { v: "0", u: "c", zh: "0 °C 冰点", en: "0 °C freezing" },
+                { v: "37", u: "c", zh: "37 °C 体温", en: "37 °C body temp" },
+                { v: "100", u: "c", zh: "100 °C 沸点", en: "100 °C boiling" },
+                { v: "72", u: "f", zh: "72 °F 室温", en: "72 °F room temp" }
+            ],
+            units: [
+                { id: "c", sym: "°C", zh: "摄氏度", en: "Celsius", toBase: function (v) { return v; }, fromBase: function (b) { return b; } },
+                { id: "f", sym: "°F", zh: "华氏度", en: "Fahrenheit", toBase: function (v) { return (v - 32) / 1.8; }, fromBase: function (b) { return b * 1.8 + 32; } },
+                { id: "k", sym: "K", zh: "开尔文", en: "Kelvin", toBase: function (v) { return v - 273.15; }, fromBase: function (b) { return b + 273.15; } }
+            ]
+        },
+        pressure: {
+            defUnit: "bar",
+            presets: [
+                { v: "2.5", u: "bar", zh: "轿车胎压 2.5 bar", en: "Tire 2.5 bar" },
+                { v: "36", u: "psi", zh: "胎压 36 psi", en: "Tire 36 psi" },
+                { v: "1", u: "atm", zh: "1 标准大气压", en: "1 atm" }
+            ],
+            units: [
+                { id: "bar", sym: "bar", zh: "巴 (常用于胎压)", en: "Bar", k: 1e5 },
+                { id: "psi", sym: "psi", zh: "磅力/平方英寸", en: "PSI", k: 6894.757293168 },
+                { id: "kpa", sym: "kPa", zh: "千帕", en: "Kilopascal", k: 1000 },
+                { id: "mpa", sym: "MPa", zh: "兆帕", en: "Megapascal", k: 1e6 },
+                { id: "pa", sym: "Pa", zh: "帕斯卡", en: "Pascal", k: 1 },
+                { id: "hpa", sym: "hPa", zh: "百帕 / 毫巴", en: "Hectopascal", k: 100 },
+                { id: "atm", sym: "atm", zh: "标准大气压", en: "Standard atmosphere", k: 101325 },
+                { id: "mmhg", sym: "mmHg", zh: "毫米汞柱 (Torr)", en: "mmHg / Torr", k: 133.322387415 }
+            ]
+        },
+        storage: {
+            defUnit: "tb",
+            presets: [
+                { v: "1", u: "tb", zh: "1 TB 硬盘实际 GiB", en: "1 TB disk in GiB" },
+                { v: "512", u: "gb", zh: "512 GB 固态实际 GiB", en: "512 GB SSD in GiB" },
+                { v: "16", u: "gib", zh: "16 GiB 内存字节数", en: "16 GiB RAM" }
+            ],
+            units: [
+                { id: "b", sym: "B", zh: "字节 (Byte)", en: "Byte", k: 1 },
+                { id: "bit", sym: "bit", zh: "比特 (位)", en: "Bit", k: 0.125 },
+                { id: "kb", sym: "KB", zh: "千字节 (10³)", en: "Kilobyte (10³)", k: 1e3 },
+                { id: "kib", sym: "KiB", zh: "二进制千字节 (1024)", en: "Kibibyte (1024)", k: 1024 },
+                { id: "mb", sym: "MB", zh: "兆字节 (10⁶)", en: "Megabyte (10⁶)", k: 1e6 },
+                { id: "mib", sym: "MiB", zh: "二进制兆字节 (1024²)", en: "Mebibyte (1024²)", k: 1048576 },
+                { id: "gb", sym: "GB", zh: "吉字节 (10⁹ 厂商标称)", en: "Gigabyte (10⁹)", k: 1e9 },
+                { id: "gib", sym: "GiB", zh: "二进制吉字节 (系统显示)", en: "Gibibyte (1024³)", k: 1073741824 },
+                { id: "tb", sym: "TB", zh: "太字节 (10¹² 硬盘标称)", en: "Terabyte (10¹²)", k: 1e12 },
+                { id: "tib", sym: "TiB", zh: "二进制太字节 (1024⁴)", en: "Tebibyte (1024⁴)", k: 1099511627776 }
+            ]
+        },
+        speed: {
+            defUnit: "mbps",
+            presets: [
+                { v: "1000", u: "mbps", zh: "1000M 千兆宽带", en: "1000 Mbps fiber" },
+                { v: "500", u: "mbps", zh: "500M 宽带 → MB/s", en: "500 Mbps → MB/s" },
+                { v: "100", u: "mbps", zh: "100M 宽带 → MB/s", en: "100 Mbps → MB/s" }
+            ],
+            units: [
+                { id: "mbps", sym: "Mbps", zh: "兆比特/秒 (宽带兆数)", en: "Megabits/sec (Mbps)", k: 1e6 },
+                { id: "mbs", sym: "MB/s", zh: "兆字节/秒 (下载速度)", en: "Megabytes/sec (MB/s)", k: 8e6 },
+                { id: "mibs", sym: "MiB/s", zh: "MiB/秒 (Steam/BT 显示)", en: "Mebibytes/sec (MiB/s)", k: 8 * 1048576 },
+                { id: "gbps", sym: "Gbps", zh: "吉比特/秒 (万兆/2.5G)", en: "Gigabits/sec (Gbps)", k: 1e9 },
+                { id: "kbps", sym: "Kbps", zh: "千比特/秒", en: "Kilobits/sec (Kbps)", k: 1e3 },
+                { id: "kbs", sym: "KB/s", zh: "千字节/秒", en: "Kilobytes/sec (KB/s)", k: 8e3 },
+                { id: "bps", sym: "bps", zh: "比特/秒", en: "Bits/sec (bps)", k: 1 }
+            ]
+        }
+    };
+
+    var currentCat = "length";
+
+    function fmtNum(n) {
+        if (!Number.isFinite(n)) return "—";
+        if (Object.is(n, -0) || Math.abs(n) < 1e-15) return "0";
+        var abs = Math.abs(n);
+        if (abs >= 1e12 || (abs > 0 && abs < 1e-6)) {
+            return n.toExponential(6).replace(/\.?0+e/, "e");
+        }
+        var fixed = Number(n.toPrecision(10));
+        return String(fixed);
+    }
+
+    function unitSym(u) {
+        return (EN && u.symEn) ? u.symEn : u.sym;
+    }
+
+    function populateCategory(catKey) {
+        currentCat = catKey;
+        var cat = CATALOG[catKey];
+        unitSelect.innerHTML = "";
+        cat.units.forEach(function (u) {
+            var opt = document.createElement("option");
+            opt.value = u.id;
+            opt.textContent = (EN ? u.en : u.zh) + " (" + unitSym(u) + ")";
+            if (u.id === cat.defUnit) opt.selected = true;
+            unitSelect.appendChild(opt);
+        });
+        unitSelect.dispatchEvent(new Event("zk:refresh"));
+
+        presetBar.innerHTML = "";
+        cat.presets.forEach(function (p) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "uc-chip";
+            btn.textContent = EN ? p.en : p.zh;
+            btn.addEventListener("click", function () {
+                valInput.value = p.v;
+                unitSelect.value = p.u;
+                unitSelect.dispatchEvent(new Event("zk:refresh"));
+                render();
+            });
+            presetBar.appendChild(btn);
+        });
+        render();
+    }
+
+    function computeAll() {
+        var raw = valInput.value.trim();
+        var num = Number(raw);
+        if (!raw || !Number.isFinite(num)) return null;
+        var cat = CATALOG[currentCat];
+        var src = cat.units.find(function (u) { return u.id === unitSelect.value; }) || cat.units[0];
+        var baseVal = src.toBase ? src.toBase(num) : (num * src.k);
+        return cat.units.map(function (u) {
+            var out = u.fromBase ? u.fromBase(baseVal) : (baseVal / u.k);
+            return { unit: u, val: fmtNum(out) };
+        });
+    }
+
+    function render() {
+        var rows = computeAll();
+        resultGrid.innerHTML = "";
+        if (!rows) {
+            statusEl.textContent = EN ? "Enter a valid number (e.g. 12.5 or 1e3)." : "请输入有效数字（例如 12.5、-40 或 1e3）。";
+            statusEl.className = "hint bad";
+            return;
+        }
+        statusEl.className = "hint";
+        statusEl.textContent = EN
+            ? "Click any unit card below to copy its converted value."
+            : "点击下方任意单位卡片即可一键复制对应数值。";
+
+        rows.forEach(function (r) {
+            var u = r.unit;
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "uc-card" + (u.id === unitSelect.value ? " current" : "");
+            btn.setAttribute("data-unit-card", u.id);
+
+            var nameSpan = document.createElement("span");
+            nameSpan.className = "uc-name";
+            nameSpan.textContent = EN ? u.en : u.zh;
+            var sm = document.createElement("small");
+            var sTxt = unitSym(u);
+            sm.textContent = sTxt;
+            nameSpan.appendChild(sm);
+
+            var valStrong = document.createElement("strong");
+            valStrong.className = "uc-val";
+            valStrong.textContent = r.val + " " + sTxt;
+
+            btn.appendChild(nameSpan);
+            btn.appendChild(valStrong);
+            btn.addEventListener("click", function () {
+                var copyStr = r.val;
+                if (window.copyText) copyText(copyStr); else navigator.clipboard.writeText(copyStr);
+                statusEl.className = "hint ok";
+                statusEl.textContent = (EN ? "Copied: " : "已复制：") + r.val + " " + sTxt;
+            });
+            resultGrid.appendChild(btn);
+        });
+    }
+
+    document.querySelectorAll("[data-cat]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var catKey = btn.getAttribute("data-cat");
+            document.querySelectorAll("[data-cat]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+            valInput.value = "1";
+            populateCategory(catKey);
+        });
+    });
+
+    valInput.addEventListener("input", render);
+    unitSelect.addEventListener("change", render);
+
+    document.getElementById("copyAllBtn").addEventListener("click", function () {
+        var rows = computeAll();
+        if (!rows) return;
+        var text = rows.map(function (r) {
+            return (EN ? r.unit.en : r.unit.zh) + ": " + r.val + " " + unitSym(r.unit);
+        }).join("\n");
+        if (window.copyText) copyText(text); else navigator.clipboard.writeText(text);
+        statusEl.className = "hint ok";
+        statusEl.textContent = EN ? "Copied full conversion table." : "已复制当前分类全部换算结果。";
+    });
+
+    populateCategory("length");
+})();
+</script>
+</body>
+</html>

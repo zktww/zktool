@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线计时器网页版 - 免费全屏倒计时、毫秒计次秒表与番茄钟专注工具 | zktool</title>
+    <meta name="description" content="免安装在线计时器与全屏倒计时网页版：集毫秒级高精度计次秒表、考试演讲倒计时器（含本地提示音与常用时长预设）及 25/5 分钟番茄工作法专注时钟于一体，基于系统高精度时间戳切到后台标签页也不丢秒，支持空格键启停与全屏大字投影展示。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线计时器网页版 - 免费全屏倒计时、毫秒计次秒表与番茄钟专注工具 | zktool" />
+    <meta property="og:description" content="免安装在线计时器与全屏倒计时网页版：集毫秒级高精度计次秒表、考试演讲倒计时器（含本地提示音与常用时长预设）及 25/5 分钟番茄工作法专注时钟于一体，基于系统高精度时间戳切到后台标签页也不丢秒，支持空格键启停与全屏大字投影展示。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/stopwatch-timer/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/stopwatch-timer/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .tm-grid { display:grid; grid-template-columns:minmax(0, 1.35fr) minmax(0, 1fr); gap:.9rem; }
+        .tm-tabs { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.85rem; }
+        .tm-tab { flex:1 1 auto; padding:.52rem .75rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); color:var(--text-2); font:650 .83rem/1.2 var(--font); cursor:pointer; text-align:center; transition:border-color .16s, background .16s, color .16s; }
+        .tm-tab:hover, .tm-tab:focus-visible { border-color:var(--brand-ring); outline:none; }
+        .tm-tab.active { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
+        .tm-stage { position:relative; padding:1.6rem 1rem 1.35rem; border:1px solid var(--border); border-radius:14px; background:var(--bg-soft); text-align:center; margin-bottom:.8rem; }
+        .tm-stage.is-expanded { position:fixed; inset:.75rem; z-index:80; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--surface); box-shadow:0 20px 50px rgba(0,0,0,.35); margin:0; }
+        .tm-stage.done-alert { border-color:var(--ok); box-shadow:0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+        .tm-badge { display:inline-block; padding:.22rem .65rem; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--text-2); font:600 .76rem/1.3 var(--font); margin-bottom:.55rem; }
+        .tm-digits { font:800 clamp(2.35rem, 8.2vw, 4.3rem)/1.08 var(--mono); font-variant-numeric:tabular-nums; letter-spacing:.02em; color:var(--text); margin:.2rem 0 .65rem; user-select:all; overflow-wrap:anywhere; }
+        .tm-stage.is-expanded .tm-digits { font-size:clamp(3.2rem, 15vw, 8.5rem); }
+        .tm-sub { font:600 .82rem/1.4 var(--mono); color:var(--text-3); margin-bottom:.75rem; }
+        .tm-prog { width:100%; max-width:28rem; height:.5rem; margin:0 auto .95rem; border-radius:999px; background:var(--surface); border:1px solid var(--border); overflow:hidden; }
+        .tm-prog-fill { height:100%; width:100%; border-radius:999px; background:linear-gradient(90deg, var(--brand), #10b981); transition:width .1s linear; }
+        .tm-controls { display:flex; flex-wrap:wrap; justify-content:center; gap:.5rem; }
+        .tm-presets { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:.75rem; }
+        .tm-chip { padding:.34rem .62rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-soft); color:var(--text-2); font:600 .77rem/1.2 var(--mono); cursor:pointer; }
+        .tm-chip:hover, .tm-chip.active { border-color:var(--brand); background:var(--brand-soft); color:var(--brand); }
+        .tm-custom { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)) auto; gap:.45rem; align-items:end; margin-bottom:.75rem; }
+        .tm-custom label { display:block; font-size:.75rem; color:var(--text-2); margin-bottom:.22rem; }
+        .tm-custom input { width:100%; font-family:var(--mono); text-align:center; }
+        .tm-sound-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem; padding:.52rem .7rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); font-size:.81rem; color:var(--text-2); }
+        .tm-laps { max-height:17.5rem; overflow:auto; display:grid; gap:.38rem; }
+        .tm-lap-row { display:grid; grid-template-columns:auto 1fr 1fr; gap:.6rem; align-items:baseline; padding:.44rem .65rem; border:1px solid var(--border); border-radius:8px; background:var(--bg-soft); font:600 .8rem/1.3 var(--mono); }
+        .tm-lap-row.best { border-color:color-mix(in srgb, var(--ok) 48%, var(--border)); color:var(--ok); }
+        .tm-lap-row.worst { border-color:var(--danger-border); color:var(--danger); }
+        .tm-lap-row span:last-child { text-align:right; color:var(--text-2); }
+        @media (max-width: 900px) {
+            .tm-grid { grid-template-columns:minmax(0, 1fr); }
+        }
+        @media (max-width: 480px) {
+            .tm-custom { grid-template-columns:repeat(3, minmax(0, 1fr)); }
+            .tm-custom button { grid-column:1 / -1; }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">Timer / Stopwatch / Pomodoro</p></div>
+    <h1><span class="title">在线计时器、倒计时与秒表</span></h1>
+    <p class="lead">免安装全屏倒计时器、毫秒级计次秒表与 25/5 番茄工作钟三合一，后台切页不丢秒，内置本地合成提示音。</p>
+
+    <div class="tm-grid">
+        <section class="panel">
+            <div class="tm-tabs" role="group" aria-label="计时模式切换">
+                <button class="tm-tab active" type="button" data-tm-tab="countdown">倒计时器</button>
+                <button class="tm-tab" type="button" data-tm-tab="stopwatch">毫秒秒表</button>
+                <button class="tm-tab" type="button" data-tm-tab="pomodoro">番茄专注钟</button>
+            </div>
+
+            <div class="tm-stage" id="timerStage">
+                <span class="tm-badge" id="modeBadge">倒计时待机 · 按空格键快速启停</span>
+                <div class="tm-digits" id="clockDisplay" aria-live="off">05:00</div>
+                <div class="tm-sub" id="subDisplay">总时长 05:00</div>
+                <div class="tm-prog" id="progTrack" aria-hidden="true"><div class="tm-prog-fill" id="progFill"></div></div>
+                <div class="tm-controls">
+                    <button class="btn primary" id="startPauseBtn" type="button">开始</button>
+                    <button class="btn" id="lapBtn" type="button" hidden>计次 (Lap)</button>
+                    <button class="btn" id="resetBtn" type="button">重置</button>
+                    <button class="btn" id="fsBtn" type="button" aria-pressed="false">全屏显示</button>
+                </div>
+            </div>
+
+            <div id="countdownBox">
+                <h2>快捷倒计时与自定义时长</h2>
+                <div class="tm-presets" role="group" aria-label="快捷倒计时预设">
+                    <button class="tm-chip" type="button" data-cd-sec="60">1 分钟</button>
+                    <button class="tm-chip" type="button" data-cd-sec="180">3 分钟</button>
+                    <button class="tm-chip active" type="button" data-cd-sec="300">5 分钟</button>
+                    <button class="tm-chip" type="button" data-cd-sec="600">10 分钟</button>
+                    <button class="tm-chip" type="button" data-cd-sec="900">15 分钟</button>
+                    <button class="tm-chip" type="button" data-cd-sec="1800">30 分钟</button>
+                    <button class="tm-chip" type="button" data-cd-sec="2700">45 分钟</button>
+                    <button class="tm-chip" type="button" data-cd-sec="3600">60 分钟</button>
+                </div>
+                <div class="tm-custom">
+                    <div><label for="inHours">小时</label><input id="inHours" type="number" min="0" max="99" value="0" /></div>
+                    <div><label for="inMins">分钟</label><input id="inMins" type="number" min="0" max="59" value="5" /></div>
+                    <div><label for="inSecs">秒钟</label><input id="inSecs" type="number" min="0" max="59" value="0" /></div>
+                    <button class="btn secondary" id="applyCustomBtn" type="button">设定时长</button>
+                </div>
+            </div>
+
+            <div id="pomoBox" hidden>
+                <h2>番茄工作法阶段切换</h2>
+                <div class="tm-presets" role="group" aria-label="番茄钟阶段选择">
+                    <button class="tm-chip active" type="button" data-pomo="1500">专注 25 分钟</button>
+                    <button class="tm-chip" type="button" data-pomo="300">短休息 5 分钟</button>
+                    <button class="tm-chip" type="button" data-pomo="900">长休息 15 分钟</button>
+                    <button class="tm-chip" type="button" data-pomo="3000">深度专注 50 分钟</button>
+                </div>
+            </div>
+
+            <div class="tm-sound-row">
+                <label><input type="checkbox" id="soundCheck" checked /> 到点播放清脆双音提醒</label>
+                <button class="btn" id="testChimeBtn" type="button">试听提示音</button>
+            </div>
+        </section>
+
+        <aside>
+            <section class="panel">
+                <h2>计次记录与状态摘要</h2>
+                <p class="hint" id="status" role="status" aria-live="polite">倒计时已设定为 5 分钟，点击「开始」或按空格键启动。</p>
+                <div class="tm-laps" id="lapList" style="margin-top:.65rem">
+                    <span class="hint">切换到「毫秒秒表」点击「计次」后，这里会自动列出每圈分段时间并高亮最快/最慢圈。</span>
+                </div>
+                <div class="row" style="margin-top:.75rem">
+                    <button class="btn" id="copyLapsBtn" type="button" disabled>复制计次记录</button>
+                    <span class="hint" id="pomoSummary">已完成番茄：0</span>
+                </div>
+            </section>
+        </aside>
+    </div>
+
+    <section class="seo-notes">
+        <h2>为什么网页计时器切到后台标签页也不会慢或丢秒？</h2>
+        <p>许多简陋的网页秒表直接用 <code>setInterval(..., 10)</code> 每隔 10 毫秒累加一次计数器，一旦你把浏览器切到其他标签页或最小化窗口，现代浏览器出于省电策略会将后台定时器节流至 1 秒甚至更久，导致计时严重偏慢。本工具底层采用操作系统单调高精度时钟（<code>performance.now()</code>）记录绝对起止锚点，每次刷新与回到前台时直接用真实硬件时间差计算剩余毫秒数，无论后台挂机多久都能保持毫秒级零累积误差；到点提醒音则由 <code>Web Audio API</code> 本地实时合成双音清脆和弦，无需加载外部 MP3 音频文件，断网离线同样可用。</p>
+        <h2>常见问题</h2>
+        <details><summary>如何在考场投影、辩论赛或会议室大屏上全屏展示倒计时？</summary><p>设定好所需分钟数后，点击计时面板下方的「全屏显示」按钮即可进入超大等宽数字（<code>tabular-nums</code> 固定字宽不跳动）全屏投影视图，按键盘 <code>Esc</code> 键即可随时退出全屏，按 <code>Space</code>（空格键）可盲操暂停或继续。</p></details>
+        <details><summary>秒表的「计次（Lap）」最快圈与最慢圈是怎么算的？</summary><p>在毫秒秒表运行过程中每次点击「计次」，系统会同时记录「本圈分段用时（自上一圈以来的增量）」和「累计总用时」。当记录达到 2 圈及以上时，会自动用绿色标出分段最快的一圈、红色标出最慢的一圈，并支持一键复制完整计次文本表格。</p></details>
+        <details><summary>什么是 25 / 5 番茄工作法（Pomodoro）？</summary><p>番茄工作法将高强度脑力任务拆分为「25 分钟全神贯注 + 5 分钟起身休息」的循环单元（每完成 4 个番茄钟进行一次 15 分钟长休息），有效降低多任务切换带来的注意力损耗。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"在线计时器、倒计时与秒表","url":"https://tools.zktww.cn/tools/stopwatch-timer/","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免安装在线计时器、全屏倒计时网页版、毫秒级计次秒表与 25/5 番茄工作钟三合一工具，后台不丢秒并内置本地提示音。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"时间与调度","item":"https://tools.zktww.cn/#group-time"},{"@type":"ListItem","position":3,"name":"在线计时器、倒计时与秒表","item":"https://tools.zktww.cn/tools/stopwatch-timer/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"如何在考场投影、辩论赛或会议室大屏上全屏展示倒计时？","acceptedAnswer":{"@type":"Answer","text":"设定时长后点击「全屏显示」即可开启超大防抖等宽数字投影视图，支持按空格键启停、按 Esc 退出全屏。"}},{"@type":"Question","name":"为什么网页计时器切到后台标签页也不会慢或丢秒？","acceptedAnswer":{"@type":"Answer","text":"本工具以浏览器单调时钟 performance.now() 的绝对时间差为准，不受后台标签页定时器节流影响，切回前台即刻对齐精确毫秒数。"}},{"@type":"Question","name":"什么是 25 / 5 番茄工作法（Pomodoro）？","acceptedAnswer":{"@type":"Answer","text":"每专注工作 25 分钟后短暂休息 5 分钟，每满 4 轮进行一次 15 分钟长休息，以保持持续专注力。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var stageEl = document.getElementById("timerStage");
+    var badgeEl = document.getElementById("modeBadge");
+    var clockEl = document.getElementById("clockDisplay");
+    var subEl = document.getElementById("subDisplay");
+    var progTrack = document.getElementById("progTrack");
+    var progFill = document.getElementById("progFill");
+    var startPauseBtn = document.getElementById("startPauseBtn");
+    var lapBtn = document.getElementById("lapBtn");
+    var resetBtn = document.getElementById("resetBtn");
+    var fsBtn = document.getElementById("fsBtn");
+    var countdownBox = document.getElementById("countdownBox");
+    var pomoBox = document.getElementById("pomoBox");
+    var soundCheck = document.getElementById("soundCheck");
+    var statusEl = document.getElementById("status");
+    var lapListEl = document.getElementById("lapList");
+    var copyLapsBtn = document.getElementById("copyLapsBtn");
+    var pomoSummary = document.getElementById("pomoSummary");
+
+    var mode = "countdown"; // countdown | stopwatch | pomodoro
+    var running = false;
+    var tickTimer = 0;
+
+    // Countdown & Pomodoro state
+    var cdTotalMs = 300 * 1000;
+    var cdRemainMs = 300 * 1000;
+    var cdEndAt = 0;
+    var pomoTotalMs = 1500 * 1000;
+    var pomoRemainMs = 1500 * 1000;
+    var pomoDoneCount = 0;
+
+    // Stopwatch state
+    var swBaseMs = 0;
+    var swStartAt = 0;
+    var laps = []; // [{ num, splitMs, totalMs }]
+    var baseTitle = document.title;
+
+    function pad2(n) { return n < 10 ? "0" + n : String(n); }
+
+    function fmtCountdown(ms) {
+        var totalSec = Math.max(0, Math.ceil(ms / 1000));
+        var h = Math.floor(totalSec / 3600);
+        var m = Math.floor((totalSec % 3600) / 60);
+        var s = totalSec % 60;
+        return h > 0 ? (pad2(h) + ":" + pad2(m) + ":" + pad2(s)) : (pad2(m) + ":" + pad2(s));
+    }
+
+    function fmtStopwatch(ms) {
+        var clamped = Math.max(0, Math.floor(ms));
+        var totalCentis = Math.floor(clamped / 10);
+        var cs = totalCentis % 100;
+        var totalSec = Math.floor(totalCentis / 100);
+        var s = totalSec % 60;
+        var m = Math.floor(totalSec / 60) % 60;
+        var h = Math.floor(totalSec / 3600);
+        return (h > 0 ? (pad2(h) + ":") : "") + pad2(m) + ":" + pad2(s) + "." + pad2(cs);
+    }
+
+    function playChime() {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        try {
+            var ctx = new Ctx();
+            if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+                Promise.resolve(ctx.resume()).catch(function () {});
+            }
+            var notes = [523.25, 659.25, 783.99];
+            notes.forEach(function (freq, idx) {
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                var t0 = ctx.currentTime + idx * 0.14;
+                osc.type = "sine";
+                osc.frequency.setValueAtTime(freq, t0);
+                gain.gain.setValueAtTime(0.001, t0);
+                gain.gain.exponentialRampToValueAtTime(0.22, t0 + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t0);
+                osc.stop(t0 + 0.45);
+            });
+            setTimeout(function () { try { ctx.close().catch(function () {}); } catch (_e) {} }, 1200);
+        } catch (_e) {}
+    }
+
+    function currentSwMs() {
+        return running ? (swBaseMs + (performance.now() - swStartAt)) : swBaseMs;
+    }
+
+    function renderLaps() {
+        lapListEl.innerHTML = "";
+        if (!laps.length) {
+            var h = document.createElement("span");
+            h.className = "hint";
+            h.textContent = EN
+                ? "Switch to Stopwatch and click Lap to record split times and highlight fastest/slowest laps."
+                : "切换到「毫秒秒表」点击「计次」后，这里会自动列出每圈分段时间并高亮最快/最慢圈。";
+            lapListEl.appendChild(h);
+            copyLapsBtn.disabled = true;
+            return;
+        }
+        copyLapsBtn.disabled = false;
+        var minSplit = Infinity, maxSplit = -Infinity;
+        if (laps.length >= 2) {
+            laps.forEach(function (l) {
+                if (l.splitMs < minSplit) minSplit = l.splitMs;
+                if (l.splitMs > maxSplit) maxSplit = l.splitMs;
+            });
+        }
+        for (var i = laps.length - 1; i >= 0; i--) {
+            var item = laps[i];
+            var row = document.createElement("div");
+            var cls = "tm-lap-row";
+            if (laps.length >= 2 && minSplit !== maxSplit) {
+                if (item.splitMs === minSplit) cls += " best";
+                else if (item.splitMs === maxSplit) cls += " worst";
+            }
+            row.className = cls;
+            var c1 = document.createElement("span");
+            c1.textContent = "#" + pad2(item.num);
+            var c2 = document.createElement("span");
+            c2.textContent = "+" + fmtStopwatch(item.splitMs);
+            var c3 = document.createElement("span");
+            c3.textContent = fmtStopwatch(item.totalMs);
+            row.appendChild(c1);
+            row.appendChild(c2);
+            row.appendChild(c3);
+            lapListEl.appendChild(row);
+        }
+    }
+
+    function syncDisplay() {
+        if (mode === "stopwatch") {
+            var sw = currentSwMs();
+            clockEl.textContent = fmtStopwatch(sw);
+            subEl.textContent = EN ? ("Laps recorded: " + laps.length) : ("已记录圈数：" + laps.length);
+            progTrack.hidden = true;
+            badgeEl.textContent = running
+                ? (EN ? "Stopwatch running" : "秒表计时中")
+                : (EN ? "Stopwatch ready · Space to start/pause" : "毫秒秒表待机 · 按空格键快速启停");
+        } else {
+            var total = mode === "countdown" ? cdTotalMs : pomoTotalMs;
+            var rem = mode === "countdown" ? cdRemainMs : pomoRemainMs;
+            var txt = fmtCountdown(rem);
+            clockEl.textContent = txt;
+            subEl.textContent = (EN ? "Target " : "设定总时长 ") + fmtCountdown(total);
+            progTrack.hidden = false;
+            var pct = total > 0 ? Math.max(0, Math.min(100, (rem / total) * 100)) : 0;
+            progFill.style.width = pct.toFixed(2) + "%";
+            if (mode === "countdown") {
+                badgeEl.textContent = running
+                    ? (EN ? "Countdown active" : "倒计时进行中")
+                    : (rem === 0 ? (EN ? "Time is up!" : "倒计时结束！") : (EN ? "Countdown ready · Space to start/pause" : "倒计时待机 · 按空格键快速启停"));
+            } else {
+                badgeEl.textContent = running
+                    ? (EN ? "Pomodoro session in progress" : "番茄专注进行中")
+                    : (EN ? "Pomodoro ready · 25/5 workflow" : "番茄钟待机 · 劳逸结合专注模式");
+            }
+        }
+        startPauseBtn.textContent = running ? (EN ? "Pause" : "暂停") : (EN ? "Start" : "开始");
+        lapBtn.hidden = mode !== "stopwatch";
+        lapBtn.disabled = !running;
+        if (running) {
+            document.title = "[" + clockEl.textContent + "] " + baseTitle;
+        } else {
+            document.title = baseTitle;
+        }
+    }
+
+    function stopLoop() {
+        running = false;
+        if (tickTimer) { clearInterval(tickTimer); tickTimer = 0; }
+    }
+
+    function onCountdownFinished() {
+        stopLoop();
+        stageEl.classList.add("done-alert");
+        if (soundCheck.checked) playChime();
+        if (mode === "pomodoro") {
+            if (pomoTotalMs >= 1200 * 1000) {
+                pomoDoneCount++;
+                pomoSummary.textContent = (EN ? "Completed Pomodoros: " : "已完成番茄：") + pomoDoneCount;
+            }
+            statusEl.textContent = EN ? "Pomodoro session complete! Take a breather." : "本轮番茄钟已完成！起身活动放松一下吧。";
+        } else {
+            statusEl.textContent = EN ? "Countdown finished!" : "倒计时时间到！";
+        }
+        syncDisplay();
+    }
+
+    function tick() {
+        if (!running) return;
+        var now = performance.now();
+        if (mode === "stopwatch") {
+            syncDisplay();
+            return;
+        }
+        var rem = Math.max(0, cdEndAt - now);
+        if (mode === "countdown") cdRemainMs = rem;
+        else pomoRemainMs = rem;
+
+        if (rem <= 0) {
+            onCountdownFinished();
+            return;
+        }
+        syncDisplay();
+    }
+
+    function toggleRun() {
+        stageEl.classList.remove("done-alert");
+        if (running) {
+            var now = performance.now();
+            if (mode === "stopwatch") {
+                swBaseMs += now - swStartAt;
+            } else if (mode === "countdown") {
+                cdRemainMs = Math.max(0, cdEndAt - now);
+            } else {
+                pomoRemainMs = Math.max(0, cdEndAt - now);
+            }
+            stopLoop();
+            statusEl.textContent = EN ? "Paused." : "已暂停计时。";
+            syncDisplay();
+            return;
+        }
+
+        if (mode !== "stopwatch") {
+            var cur = mode === "countdown" ? cdRemainMs : pomoRemainMs;
+            var tot = mode === "countdown" ? cdTotalMs : pomoTotalMs;
+            if (cur <= 0) {
+                if (tot <= 0) {
+                    statusEl.textContent = EN ? "Set a duration greater than 0 seconds first." : "请先设定大于 0 秒的倒计时时长。";
+                    return;
+                }
+                if (mode === "countdown") cdRemainMs = tot;
+                else pomoRemainMs = tot;
+                cur = tot;
+            }
+            cdEndAt = performance.now() + cur;
+        } else {
+            swStartAt = performance.now();
+        }
+
+        running = true;
+        statusEl.textContent = EN ? "Timer running..." : "正在精准计时中…";
+        syncDisplay();
+        tickTimer = setInterval(tick, mode === "stopwatch" ? 33 : 100);
+    }
+
+    function resetCurrent() {
+        stopLoop();
+        stageEl.classList.remove("done-alert");
+        if (mode === "stopwatch") {
+            swBaseMs = 0;
+            laps = [];
+            renderLaps();
+            statusEl.textContent = EN ? "Stopwatch reset." : "秒表与计次已清零。";
+        } else if (mode === "countdown") {
+            cdRemainMs = cdTotalMs;
+            statusEl.textContent = EN ? "Countdown reset." : "倒计时已重置。";
+        } else {
+            pomoRemainMs = pomoTotalMs;
+            statusEl.textContent = EN ? "Pomodoro timer reset." : "番茄钟已重置。";
+        }
+        syncDisplay();
+    }
+
+    document.querySelectorAll("[data-tm-tab]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var next = btn.getAttribute("data-tm-tab");
+            if (next === mode) return;
+            if (running) toggleRun();
+            stageEl.classList.remove("done-alert");
+            mode = next;
+            document.querySelectorAll("[data-tm-tab]").forEach(function (b) {
+                b.classList.toggle("active", b === btn);
+            });
+            countdownBox.hidden = mode !== "countdown";
+            pomoBox.hidden = mode !== "pomodoro";
+            syncDisplay();
+        });
+    });
+
+    document.querySelectorAll("[data-cd-sec]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            var sec = Number(chip.getAttribute("data-cd-sec")) || 300;
+            stopLoop();
+            stageEl.classList.remove("done-alert");
+            cdTotalMs = sec * 1000;
+            cdRemainMs = cdTotalMs;
+            document.getElementById("inHours").value = String(Math.floor(sec / 3600));
+            document.getElementById("inMins").value = String(Math.floor((sec % 3600) / 60));
+            document.getElementById("inSecs").value = String(sec % 60);
+            document.querySelectorAll("[data-cd-sec]").forEach(function (c) { c.classList.toggle("active", c === chip); });
+            statusEl.textContent = (EN ? "Duration set to " : "已切换倒计时预设：") + fmtCountdown(cdTotalMs);
+            syncDisplay();
+        });
+    });
+
+    document.getElementById("applyCustomBtn").addEventListener("click", function () {
+        var h = Math.max(0, Math.min(99, parseInt(document.getElementById("inHours").value, 10) || 0));
+        var m = Math.max(0, Math.min(59, parseInt(document.getElementById("inMins").value, 10) || 0));
+        var s = Math.max(0, Math.min(59, parseInt(document.getElementById("inSecs").value, 10) || 0));
+        var totalSec = h * 3600 + m * 60 + s;
+        if (totalSec <= 0) {
+            statusEl.textContent = EN ? "Duration must be at least 1 second." : "倒计时总时长至少为 1 秒。";
+            statusEl.className = "hint bad";
+            return;
+        }
+        statusEl.className = "hint";
+        stopLoop();
+        stageEl.classList.remove("done-alert");
+        cdTotalMs = totalSec * 1000;
+        cdRemainMs = cdTotalMs;
+        document.querySelectorAll("[data-cd-sec]").forEach(function (c) {
+            c.classList.toggle("active", Number(c.getAttribute("data-cd-sec")) === totalSec);
+        });
+        statusEl.textContent = (EN ? "Custom countdown set: " : "自定义倒计时已设定：") + fmtCountdown(cdTotalMs);
+        syncDisplay();
+    });
+
+    document.querySelectorAll("[data-pomo]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+            var sec = Number(chip.getAttribute("data-pomo")) || 1500;
+            stopLoop();
+            stageEl.classList.remove("done-alert");
+            pomoTotalMs = sec * 1000;
+            pomoRemainMs = pomoTotalMs;
+            document.querySelectorAll("[data-pomo]").forEach(function (c) { c.classList.toggle("active", c === chip); });
+            statusEl.textContent = (EN ? "Switched stage: " : "已切换番茄阶段：") + fmtCountdown(pomoTotalMs);
+            syncDisplay();
+        });
+    });
+
+    startPauseBtn.addEventListener("click", toggleRun);
+    resetBtn.addEventListener("click", resetCurrent);
+
+    lapBtn.addEventListener("click", function () {
+        if (mode !== "stopwatch" || !running) return;
+        var total = currentSwMs();
+        var prevTotal = laps.length ? laps[laps.length - 1].totalMs : 0;
+        laps.push({
+            num: laps.length + 1,
+            splitMs: Math.max(0, total - prevTotal),
+            totalMs: total
+        });
+        renderLaps();
+        syncDisplay();
+    });
+
+    copyLapsBtn.addEventListener("click", function () {
+        if (!laps.length) return;
+        var lines = laps.map(function (l) {
+            return "#" + pad2(l.num) + "  +" + fmtStopwatch(l.splitMs) + "  (" + fmtStopwatch(l.totalMs) + ")";
+        }).join("\n");
+        if (window.copyText) copyText(lines); else navigator.clipboard.writeText(lines);
+        statusEl.textContent = EN ? "Copied lap splits to clipboard." : "已复制全部计次数据。";
+    });
+
+    document.getElementById("testChimeBtn").addEventListener("click", playChime);
+
+    function syncFsState(active) {
+        fsBtn.setAttribute("aria-pressed", String(active));
+        fsBtn.textContent = active ? (EN ? "Exit full screen" : "退出全屏") : (EN ? "Full screen" : "全屏显示");
+    }
+
+    fsBtn.addEventListener("click", function () {
+        var isExpanded = stageEl.classList.contains("is-expanded") || document.fullscreenElement === stageEl;
+        if (isExpanded) {
+            stageEl.classList.remove("is-expanded");
+            if (document.fullscreenElement) {
+                Promise.resolve(document.exitFullscreen()).catch(function () {});
+            }
+            syncFsState(false);
+            return;
+        }
+        if (document.fullscreenEnabled && stageEl.requestFullscreen) {
+            Promise.resolve(stageEl.requestFullscreen()).then(function () {
+                syncFsState(true);
+            }).catch(function () {
+                stageEl.classList.add("is-expanded");
+                syncFsState(true);
+            });
+        } else {
+            stageEl.classList.add("is-expanded");
+            syncFsState(true);
+        }
+    });
+
+    document.addEventListener("fullscreenchange", function () {
+        if (!document.fullscreenElement && !stageEl.classList.contains("is-expanded")) {
+            syncFsState(false);
+        }
+    });
+
+    window.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && stageEl.classList.contains("is-expanded")) {
+            stageEl.classList.remove("is-expanded");
+            syncFsState(false);
+            return;
+        }
+        var tag = (e.target && e.target.tagName) || "";
+        if (e.code === "Space" && tag !== "INPUT" && tag !== "TEXTAREA" && tag !== "BUTTON" && tag !== "SELECT") {
+            e.preventDefault();
+            toggleRun();
+        }
+    });
+
+    document.addEventListener("visibilitychange", function () {
+        if (!document.hidden && running) tick();
+    });
+
+    syncDisplay();
+})();
+</script>
+</body>
+</html>

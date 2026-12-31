@@ -52,6 +52,11 @@ export const privacyUpdated = "2026-12-13";
 // Newest first. Only include shipped changes with an existing commit.
 export const releases = [
   {
+    date: "2026-12-31", commit: "c21f03f", tools: ["webcam-tester", "word-counter", "ico-generator", "stopwatch-timer", "chinese-converter", "unit-converter", "audio-tester", "random-generator"],
+    "zh-CN": ["新增摄像头检测、字数统计、ICO 生成、计时器、繁简拼音与单位换算，加固音视频流释放", "新增 6 款纯本地工具：摄像头真实分辨率/帧率与黑屏检测、Word 口径中英字数统计、多尺寸合一 favicon.ico 生成、全屏倒计时/毫秒秒表/番茄钟、内置 9,600+ 字一简对多繁与多音字拼音转换、八大类工程与存储单位换算；同时为麦克风测试、扫码与摄像头工具引入请求会话令牌，彻底消除并发点击或初始化异常下的采集流残留风险。"],
+    en: ["Webcam tester, word counter, ICO packer, timer, Chinese/Pinyin & unit tools, plus stream safety", "Added six local-first tools—webcam resolution/FPS tester, Word-standard character counter, multi-size binary ICO packer, drift-free timer/stopwatch/Pomodoro clock, 9,600-character offline Chinese/Pinyin converter, and 8-category unit converter—and hardened getUserMedia stream cleanup under rapid clicks or Web Audio errors."]
+  },
+  {
     date: "2026-12-28", commit: "4c95e5a", tools: ["keyboard-tester", "mouse-tester", "audio-tester", "gamepad-tester", "morse-code", "id-card-checker"],
     "zh-CN": ["新增电脑外设在线检测四件套、摩斯电码与身份证结构解析", "无需安装驱动即可在浏览器检测机械键盘全键无冲与 80ms 连击、鼠标微动双击与 1000Hz+ 回报率、麦克风波形与耳机左右声道、手柄摇杆漂移与画圆误差；新增中英文摩斯密码电报发报器，并支持拆解 18 位身份证号码四段结构含义。"],
     en: ["Keyboard, mouse, audio and gamepad testers, Morse code, and ID structure", "Test keyboard rollover and switch chatter, mouse double-click faults and polling rate, microphone and stereo channels, and gamepad circularity in your browser, plus ITU/Unicode Morse audio playback and 18-digit Chinese ID segment breakdown."]

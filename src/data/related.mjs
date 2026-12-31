@@ -34,8 +34,19 @@ const tasks = [
   'drag-and-drop-playground css-length-unit touch-tester screen-tester',
   'keyboard-tester mouse-tester gamepad-tester audio-tester screen-tester',
   'mouse-tester keyboard-tester touch-tester drag-and-drop-playground screen-tester',
-  'audio-tester gamepad-tester sensor-viewer device-info qr-scanner',
+  'audio-tester webcam-tester gamepad-tester qr-scanner',
   'morse-code unicode-inspector mojibake-fixer html-entities emoji-tool',
+  'webcam-tester audio-tester gamepad-tester keyboard-tester mouse-tester',
+  'word-counter text-case markdown-preview morse-code text-diff',
+  'morse-code word-counter text-case markdown-preview',
+  'ico-generator image-compressor svg-optimizer color-tool exif-viewer',
+  'image-compressor ico-generator svg-optimizer color-tool exif-viewer',
+  'stopwatch-timer timestamp-converter date-calculator timezone-planner cron-tool',
+  'date-calculator stopwatch-timer timestamp-converter cron-tool',
+  'chinese-converter word-counter morse-code unit-converter',
+  'morse-code chinese-converter word-counter unit-converter',
+  'unit-converter chinese-converter stopwatch-timer css-length-unit ico-generator',
+  'stopwatch-timer unit-converter css-length-unit ico-generator',
 ].map(row => row.split(' '));
 
 export function buildRecommendations(tools) {

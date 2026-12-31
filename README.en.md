@@ -42,7 +42,7 @@ Most online utility sites are cluttered with ads or send your payloads, tokens, 
 ## 🧰 Tool Catalog
 
 <!-- TOOLS:START -->
-Currently **56** built-in tools (+ 1 companion service) across **9** categories:
+Currently **62** built-in tools (+ 1 companion service) across **9** categories:
 
 ### Formatting & Data (6)
 
@@ -80,7 +80,7 @@ Currently **56** built-in tools (+ 1 companion service) across **9** categories:
 | [User-Agent Parser & Generator](https://tools.zktww.cn/en/tools/ua-parser/) | `UA` | Parse User-Agent strings or load Chrome, WeChat WebView and Googlebot examples. Compare reduced UA tokens with Client Hints from your current browser. |
 | [DNS over HTTPS Lookup & SPF/DMARC Inspector](https://tools.zktww.cn/en/tools/dns-lookup/) | `DNS` | Query A, AAAA, CNAME, MX, TXT, NS, and CAA records directly from your browser via Cloudflare and Google DoH, and validate SPF or DMARC policies offline. |
 
-### Text Processing (4)
+### Text Processing (6)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -88,8 +88,10 @@ Currently **56** built-in tools (+ 1 companion service) across **9** categories:
 | [Text Diff](https://tools.zktww.cn/en/tools/text-diff/) | `Diff` | Compare two texts line by line and highlight additions, removals, and unchanged lines. |
 | [Text Case & Line Tools](https://tools.zktww.cn/en/tools/text-case/) | `Text` | Convert camelCase, snake_case, and other naming styles, or deduplicate, sort, and clean lines. |
 | [Markdown Preview & Publisher](https://tools.zktww.cn/en/tools/markdown-preview/) | `Markdown` | Render Markdown live, apply publishing themes, customize colors, and copy styled rich text or HTML. |
+| [Online Word & Character Counter](https://tools.zktww.cn/en/tools/word-counter/) | `Text` | Count words (Word/WPS standard), characters with or without spaces, CJK characters, punctuation, lines, UTF-8 bytes, and reading time locally in real time. |
+| [Chinese Simplified/Traditional & Pinyin](https://tools.zktww.cn/en/tools/chinese-converter/) | `Chinese / Pinyin` | Convert Simplified and Traditional Chinese offline with context disambiguation and HK/TW IT terms, or transcribe 9,600+ characters into tone-marked Pinyin. |
 
-### Time & Scheduling (4)
+### Time & Scheduling (5)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -97,12 +99,13 @@ Currently **56** built-in tools (+ 1 companion service) across **9** categories:
 | [Cron Expression Parser](https://tools.zktww.cn/en/tools/cron-tool/) | `Cron` | Parse five-field Cron expressions, explain each field, and preview the next ten run times. |
 | [Time Zone Meeting Planner](https://tools.zktww.cn/en/tools/timezone-planner/) | `Time zones` | Convert Pacific Time (PT), Eastern Time (ET), UTC, Beijing, and global cities as the base zone with live DST and working-hour overlap. |
 | [Date Difference Calculator](https://tools.zktww.cn/en/tools/date-calculator/) | `Dates` | Calculate calendar days, Monday-Friday business days, weeks, and year-month-day intervals, or add and subtract 30/60/90/180 days locally. |
+| [Online Timer, Stopwatch & Pomodoro](https://tools.zktww.cn/en/tools/stopwatch-timer/) | `Timer` | Full-screen countdown timer, millisecond lap stopwatch, and 25/5 Pomodoro focus clock with drift-free background timing and synthesized Web Audio chimes. |
 
 ### Generators & Credentials (8)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
-| [Random ID Generator](https://tools.zktww.cn/en/tools/random-generator/) | `Random` | Generate cryptographically strong UUID v4 values, passwords, API tokens, PIN codes, and custom random strings in batches locally. |
+| [Password & UUID Generator](https://tools.zktww.cn/en/tools/random-generator/) | `Passwords` | Generate cryptographically strong passwords, UUID v4 values, API tokens, PIN codes, and custom random strings in batches locally with live entropy scoring. |
 | [Hash Calculator](https://tools.zktww.cn/en/tools/hash-tool/) | `Hash` | Calculate MD5, SHA-1, SHA-256, and SHA-512 hashes for text or files locally in your browser. |
 | [JWT Decoder & Verifier](https://tools.zktww.cn/en/tools/jwt-decoder/) | `Token` | Decode JWT headers and payloads, inspect expiration, and verify HS, RS, and ES signatures locally. |
 | [QR Code Generator](https://qc.zktww.cn/) | `External` | Generate QR codes for links, text, and sharing in a separate service. |
@@ -111,7 +114,7 @@ Currently **56** built-in tools (+ 1 companion service) across **9** categories:
 | [X.509 Certificate Decoder](https://tools.zktww.cn/en/tools/cert-decoder/) | `Certificates` | Decode an X.509 PEM certificate or chain in your browser. Check expiry and SANs, extract the public key and compare the first certificate’s SHA-256 fingerprint. |
 | [US Tax-Free Address Generator](https://tools.zktww.cn/en/tools/us-address-generator/) | `Address` | Generate real street addresses across the 5 US tax-free states and all 50 states with matched ZIP codes, area-code phone numbers, and batch export. |
 
-### Charts & Images (6)
+### Charts & Images (7)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -121,8 +124,9 @@ Currently **56** built-in tools (+ 1 companion service) across **9** categories:
 | [SVG Optimizer & Preview](https://tools.zktww.cn/en/tools/svg-optimizer/) | `SVG` | Optimize SVG markup locally, preview the result, and generate encoded or Base64 data URIs. |
 | [CSS Length Unit Explorer](https://tools.zktww.cn/en/tools/css-length-unit/) | `CSS` | Compare px, rem, vw, and other CSS length units with adjustable visual examples. |
 | [HTML Drag and Drop Playground](https://tools.zktww.cn/en/tools/drag-and-drop-playground/) | `DnD` | Test native HTML drag and drop, list sorting, file drops, and live event logs. |
+| [PNG/JPG to Multi-Size ICO Generator](https://tools.zktww.cn/en/tools/ico-generator/) | `Icons` | Convert PNG, JPG, WebP, or SVG images into multi-resolution favicon.ico and Windows app icons (16x16 to 256x256) locally with rounded corners and preview. |
 
-### Devices & Mobile (10)
+### Devices & Mobile (11)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -136,8 +140,9 @@ Currently **56** built-in tools (+ 1 companion service) across **9** categories:
 | [Online Mouse Tester](https://tools.zktww.cn/en/tools/mouse-tester/) | `Mouse` | Check left, right, middle, and side mouse buttons for <80ms double-click switch faults, reverse scroll-wheel glitches, 125Hz–8000Hz polling rate, and CPS. |
 | [Microphone & Stereo Speaker Tester](https://tools.zktww.cn/en/tools/audio-tester/) | `Audio` | Test microphone input waveform, spectrum, estimated dB level, and 3s local playback, plus left/right headphone stereo channels, phase, and 165Hz water eject. |
 | [Online Gamepad Tester](https://tools.zktww.cn/en/tools/gamepad-tester/) | `Gamepad` | Test Xbox, PlayStation DualSense, Switch Pro, and USB/Bluetooth controllers online: inspect analog stick drift, circularity error %, triggers, and rumble. |
+| [Online Webcam Tester](https://tools.zktww.cn/en/tools/webcam-tester/) | `Webcam` | Test built-in or USB webcams locally in your browser: verify output resolution (720p/1080p/4K), live FPS, mirror preview, black-screen shutter, and snapshots. |
 
-### Quick Reference (4)
+### Quick Reference (5)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -145,6 +150,7 @@ Currently **56** built-in tools (+ 1 companion service) across **9** categories:
 | [chmod Permission Calculator](https://tools.zktww.cn/en/tools/chmod-calculator/) | `Linux` | Convert chmod 755, 644 or 600 to rwx permissions and copy the Linux command. Compare what umask 022, 027 and 077 do to new files and directories. |
 | [Chinese ID Checksum Calculator](https://tools.zktww.cn/en/tools/id-card-checker/) | `Identity` | Calculate or verify the 18th check digit (0–9 or X) of a Chinese resident ID under GB 11643-1999, and inspect the 6-digit region, birth date, and gender. |
 | [China Unified Social Credit Code Validator](https://tools.zktww.cn/en/tools/credit-code-checker/) | `Identity` | Calculate or verify 18-character Chinese Unified Social Credit Codes (GB 32100-2015 MOD 31 + GB 11714) with step-by-step weights and test generation. |
+| [Universal Unit Converter](https://tools.zktww.cn/en/tools/unit-converter/) | `Units` | Convert length, weight, area, volume, temperature, tire pressure (bar/psi), digital storage (GB vs GiB), and network bandwidth (Mbps to MB/s) live. |
 <!-- TOOLS:END -->
 
 > This catalog is generated automatically from [`src/data/registry.js`](./src/data/registry.js) and [`src/data/i18n.js`](./src/data/i18n.js) via `pnpm docs:tools` and verified in CI.

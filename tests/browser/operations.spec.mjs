@@ -377,7 +377,9 @@ const cases = {
     await fill('bin', '102');
     await bad();
   },
-  'random-generator': async ({ el, fill, click, text, bad }) => {
+  'random-generator': async ({ page, el, fill, click, text, bad }) => {
+    await page.locator('[data-pw-preset="pw16"]').click();
+    await expect(el('status')).toHaveClass(/\bok\b/);
     await el('type').selectOption('custom', { force: true });
     await fill('charset', 'Z');
     await fill('len', '3');
@@ -691,6 +693,24 @@ const cases = {
     await expect(el('micStatus')).toHaveClass(/\bok\b/);
     await expect(el('stopMicBtn')).toBeEnabled();
     await click('stopMicBtn');
+
+    // Regression: post-getUserMedia AudioContext failure must stop acquired tracks immediately
+    const leaked = await page.evaluate(async () => {
+      let stopped = false;
+      const fakeTrack = { stop() { stopped = true; }, getSettings: () => ({}) };
+      navigator.mediaDevices.getUserMedia = async () => ({
+        getTracks: () => [fakeTrack],
+        getAudioTracks: () => [fakeTrack]
+      });
+      const OrigCtx = window.AudioContext;
+      window.AudioContext = function () { throw new Error('Audio hardware busy'); };
+      document.getElementById('startMicBtn').click();
+      await new Promise(r => setTimeout(r, 25));
+      window.AudioContext = OrigCtx;
+      return { stopped, stopDisabled: document.getElementById('stopMicBtn').disabled };
+    });
+    expect(leaked).toEqual({ stopped: true, stopDisabled: true });
+    await bad('micStatus');
   },
   'gamepad-tester': async ({ page, el, click, text }) => {
     await click('demoPadBtn');
@@ -727,6 +747,129 @@ const cases = {
     await fill('input', '........');
     await click('decBtn');
     await bad('status');
+  },
+  'webcam-tester': async ({ page, el, click, bad }) => {
+    await click('mirrorBtn');
+    await expect(el('mirrorBtn')).toHaveAttribute('aria-pressed', 'false');
+    await click('gridBtn');
+    await expect(el('gridBtn')).toHaveAttribute('aria-pressed', 'true');
+
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: {
+          getUserMedia: async () => { throw Object.assign(new Error('denied'), { name: 'NotAllowedError' }); },
+          enumerateDevices: async () => []
+        }
+      });
+    });
+    await click('startCamBtn');
+    await bad('camStatus');
+
+    await page.evaluate(() => {
+      navigator.mediaDevices.getUserMedia = async () => {
+        const c = document.createElement('canvas');
+        c.width = 320;
+        c.height = 180;
+        const cx = c.getContext('2d');
+        const stream = (c.captureStream || c.mozCaptureStream).call(c, 15);
+        cx.fillStyle = '#38bdf8';
+        cx.fillRect(0, 0, 320, 180);
+        return stream;
+      };
+    });
+    await click('startCamBtn');
+    await expect(el('camStatus')).toHaveClass(/\bok\b/);
+    await expect(el('snapBtn')).toBeEnabled();
+    await click('snapBtn');
+    await expect(el('snapCard')).toBeVisible();
+    await click('clearSnapBtn');
+    await expect(el('snapCard')).toBeHidden();
+    await click('stopCamBtn');
+    await expect(el('stopCamBtn')).toBeDisabled();
+  },
+  'word-counter': async ({ fill, click, text, value }) => {
+    await click('sampleBtn');
+    await text('statWordLike', /[1-9]\d*/);
+    await text('dBytes', /B/);
+    await fill('input', '  你好  World 2026! \n\n\n 第二行  ');
+    await text('statCjkEn', '5 / 1');
+    await text('statWordLike', '7');
+    await text('dDigits', '4');
+    await text('dLines', '2 / 4');
+    await click('cleanWsBtn');
+    await value('input', '你好  World 2026!\n\n第二行');
+    await click('clearBtn');
+    await text('statTotal', '0');
+  },
+  'ico-generator': async ({ page, el, click, text, bad, upload }) => {
+    await upload(false);
+    await bad('status');
+    await expect(el('downloadBtn')).toBeDisabled();
+    await upload(true);
+    await expect(el('status')).toHaveClass(/\bok\b/);
+    await expect(el('downloadBtn')).toBeEnabled();
+    await click('demoIconBtn');
+    await expect(el('status')).toHaveClass(/\bok\b/);
+    await click('presetWebBtn');
+    await text('status', '16/32/48px');
+    for (const sz of ['16', '32', '48']) {
+      await page.locator('[data-ico-size="' + sz + '"]').uncheck();
+    }
+    await bad('status');
+    await expect(el('downloadBtn')).toBeDisabled();
+  },
+  'stopwatch-timer': async ({ page, el, fill, click, text, bad }) => {
+    await page.locator('[data-cd-sec="600"]').click();
+    await text('clockDisplay', '10:00');
+    await fill('inHours', '0');
+    await fill('inMins', '0');
+    await fill('inSecs', '0');
+    await click('applyCustomBtn');
+    await bad('status');
+    await fill('inSecs', '15');
+    await click('applyCustomBtn');
+    await text('clockDisplay', '00:15');
+    await page.locator('[data-tm-tab="stopwatch"]').click();
+    await click('startPauseBtn');
+    await click('lapBtn');
+    await click('lapBtn');
+    await expect(el('copyLapsBtn')).toBeEnabled();
+    await click('resetBtn');
+    await expect(el('copyLapsBtn')).toBeDisabled();
+    await page.locator('[data-tm-tab="pomodoro"]').click();
+    await text('clockDisplay', '25:00');
+  },
+  'chinese-converter': async ({ page, fill, click, text }) => {
+    await fill('input', '头发与发财，皇后在后台，软件服务器');
+    await text('output', '頭髮與發財，皇后在後台，軟件服務器');
+    await page.locator('#twIdiomCheck').check();
+    await text('output', '頭髮與發財，皇后在後台，軟體伺服器');
+    await click('swapBtn');
+    await page.locator('[data-zh-mode="t2s"]').click();
+    await text('output', '头发与发财，皇后在后台，软件服务器');
+    await fill('input', '重庆的银行很重要');
+    await page.locator('[data-zh-mode="py_tone"]').click();
+    await text('output', 'chóng qìng de yín háng hěn zhòng yào');
+    await page.locator('[data-zh-mode="py_init"]').click();
+    await page.locator('#compactPyCheck').check();
+    await text('output', 'cqdyhhzy');
+    await click('clearBtn');
+    await expect(page.locator('#output')).toBeEmpty();
+  },
+  'unit-converter': async ({ page, el, fill, text, bad }) => {
+    await page.locator('[data-cat="storage"]').click();
+    await fill('valInput', '1');
+    await expect(page.locator('[data-unit-card="gib"]')).toContainText('931.3225746');
+    await page.locator('[data-cat="speed"]').click();
+    await fill('valInput', '1000');
+    await expect(page.locator('[data-unit-card="mbs"]')).toContainText('125 MB/s');
+    await page.locator('[data-cat="temp"]').click();
+    await fill('valInput', '37');
+    await expect(page.locator('[data-unit-card="f"]')).toContainText('98.6 °F');
+    await fill('valInput', 'not-a-num');
+    await bad('status');
+    await expect(el('resultGrid')).toBeEmpty();
   },
 };
 

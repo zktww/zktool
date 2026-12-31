@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>图片转 ICO 在线生成 - PNG/JPG/SVG 免费制作多尺寸 favicon.ico 图标 | zktool</title>
+    <meta name="description" content="免费纯本地图片转 ICO 图标在线生成器（PNG/JPG/WebP/SVG 转 ICO）：无需上传服务器，浏览器一键将图片裁剪缩放并封装为包含 16×16、32×32、48×48、64×64、128×128、256×256 多尺寸合一的标准 Windows 应用图标与网站 favicon.ico，支持圆角裁剪与透明背景。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="图片转 ICO 在线生成 - PNG/JPG/SVG 免费制作多尺寸 favicon.ico 图标 | zktool" />
+    <meta property="og:description" content="免费纯本地图片转 ICO 图标在线生成器（PNG/JPG/WebP/SVG 转 ICO）：无需上传服务器，浏览器一键将图片裁剪缩放并封装为包含 16×16、32×32、48×48、64×64、128×128、256×256 多尺寸合一的标准 Windows 应用图标与网站 favicon.ico，支持圆角裁剪与透明背景。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/ico-generator/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/ico-generator/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .ico-grid { display:grid; grid-template-columns:minmax(0, 1.1fr) minmax(0, 1fr); gap:.9rem; }
+        .ico-drop { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.35rem; min-height:7.5rem; padding:1rem; border:2px dashed var(--brand-ring); border-radius:12px; background:var(--bg-soft); color:var(--text-2); font-size:.84rem; text-align:center; cursor:pointer; transition:border-color .18s, background .18s; }
+        .ico-drop:hover, .ico-drop.over { border-color:var(--brand); background:var(--brand-soft); }
+        .ico-presets { display:flex; flex-wrap:wrap; gap:.42rem; margin:.75rem 0 .6rem; }
+        .ico-sizes { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:.45rem; margin-bottom:.75rem; }
+        .ico-size-item { display:flex; align-items:center; gap:.42rem; padding:.45rem .6rem; border:1px solid var(--border); border-radius:9px; background:var(--bg-soft); font:600 .8rem var(--mono); color:var(--text); cursor:pointer; }
+        .ico-size-item input { accent-color:var(--brand); }
+        .ico-sliders { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.6rem; margin-bottom:.75rem; }
+        .ico-sl { padding:.55rem .68rem; border:1px solid var(--border); border-radius:9px; background:var(--bg-soft); }
+        .ico-sl label { display:flex; justify-content:space-between; font-size:.77rem; color:var(--text-2); margin-bottom:.25rem; }
+        .ico-sl code { font-family:var(--mono); color:var(--brand); font-weight:700; }
+        .ico-sl input[type="range"] { width:100%; accent-color:var(--brand); }
+        .ico-bg-row { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin-bottom:.8rem; font-size:.81rem; color:var(--text-2); }
+        .ico-status { padding:.58rem .78rem; border:1px solid var(--border); border-radius:10px; background:var(--bg-soft); color:var(--text-2); font-size:.82rem; line-height:1.5; margin-bottom:.75rem; overflow-wrap:anywhere; }
+        .ico-status.ok { border-color:color-mix(in srgb, var(--ok) 45%, var(--border)); background:color-mix(in srgb, var(--ok) 8%, var(--surface)); color:var(--ok); }
+        .ico-status.bad { border-color:var(--danger-border); background:var(--danger-soft); color:var(--danger); }
+        .tab-mock-row { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:.55rem; margin-bottom:.8rem; }
+        .tab-mock { display:flex; align-items:center; gap:.5rem; padding:.5rem .7rem; border-radius:10px; font-size:.78rem; font-weight:600; border:1px solid var(--border); min-width:0; }
+        .tab-mock.light { background:#f1f5f9; color:#0f172a; }
+        .tab-mock.dark { background:#1e293b; color:#f8fafc; }
+        .tab-mock img { width:16px; height:16px; flex:0 0 auto; image-rendering:auto; }
+        .tab-mock span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+        .ico-previews { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.75rem; padding:.85rem; border:1px solid var(--border); border-radius:12px; background-color:var(--bg-soft); background-image:linear-gradient(45deg, rgba(148,163,184,.14) 25%, transparent 25%), linear-gradient(-45deg, rgba(148,163,184,.14) 25%, transparent 25%), linear-gradient(45deg, transparent 75%, rgba(148,163,184,.14) 75%), linear-gradient(-45deg, transparent 75%, rgba(148,163,184,.14) 75%); background-size:16px 16px; background-position:0 0, 0 8px, 8px -8px, -8px 0; min-height:7.5rem; margin-bottom:.8rem; }
+        .ico-prev-card { display:flex; flex-direction:column; align-items:center; gap:.32rem; font:600 .72rem var(--mono); color:var(--text-2); }
+        .ico-prev-card img { border-radius:3px; box-shadow:0 1px 3px rgba(0,0,0,.15); display:block; }
+        .ico-actions { display:flex; flex-wrap:wrap; gap:.45rem; }
+        @media (max-width: 880px) {
+            .ico-grid { grid-template-columns:minmax(0, 1fr); }
+        }
+        @media (max-width: 520px) {
+            .ico-sizes { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+            .ico-sliders, .tab-mock-row { grid-template-columns:minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">PNG / JPG / SVG → Multi-Size .ICO</p></div>
+    <h1><span class="title">图片转 ICO 图标生成器</span></h1>
+    <p class="lead">将 PNG、JPG、WebP 或 SVG 本地打包为包含 16×16 至 256×256 多尺寸图层的标准 favicon.ico 与桌面应用图标，支持圆角与透明背景。</p>
+
+    <div class="ico-grid">
+        <section class="panel">
+            <h2>上传图片与多尺寸封装配置</h2>
+            <label class="ico-drop" id="dropZone" for="file">
+                <strong>拖入 PNG / JPG / WebP / SVG 图片，或点击选择</strong>
+                <span>建议上传正方形高清图标（512×512 以上效果最佳），全程本地转换不上传</span>
+                <input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/gif" hidden />
+            </label>
+
+            <div class="ico-presets">
+                <button class="btn secondary" id="demoIconBtn" type="button">试用示例图标</button>
+                <button class="btn" id="presetWebBtn" type="button">网站 Favicon 标准包 (16/32/48)</button>
+                <button class="btn" id="presetAppBtn" type="button">Windows 全尺寸包 (16~256)</button>
+            </div>
+
+            <div class="ico-sizes" role="group" aria-label="选择包含在 ICO 文件内的图层尺寸">
+                <label class="ico-size-item"><input type="checkbox" data-ico-size="16" checked /><span>16 × 16</span></label>
+                <label class="ico-size-item"><input type="checkbox" data-ico-size="32" checked /><span>32 × 32</span></label>
+                <label class="ico-size-item"><input type="checkbox" data-ico-size="48" checked /><span>48 × 48</span></label>
+                <label class="ico-size-item"><input type="checkbox" data-ico-size="64" /><span>64 × 64</span></label>
+                <label class="ico-size-item"><input type="checkbox" data-ico-size="128" /><span>128 × 128</span></label>
+                <label class="ico-size-item"><input type="checkbox" data-ico-size="256" checked /><span>256 × 256</span></label>
+            </div>
+
+            <div class="ico-sliders">
+                <div class="ico-sl">
+                    <label for="radiusRange"><span>圆角裁剪比例</span><code id="radiusVal">0%</code></label>
+                    <input id="radiusRange" type="range" min="0" max="50" value="0" />
+                </div>
+                <div class="ico-sl">
+                    <label for="padRange"><span>四周留白内边距</span><code id="padVal">0%</code></label>
+                    <input id="padRange" type="range" min="0" max="22" value="0" />
+                </div>
+            </div>
+
+            <div class="ico-bg-row">
+                <label><input type="checkbox" id="useSolidBg" /> 填充纯色背景（默认保留透明通道）</label>
+                <input type="color" id="bgColor" value="#ffffff" aria-label="选择图标背景填充颜色" />
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>浏览器标签页效果与多尺寸预览</h2>
+            <div class="ico-status" id="status" role="status" aria-live="polite">选择图片（或点击「试用示例图标」）后自动在本地打包多尺寸 .ico 文件。</div>
+
+            <div class="tab-mock-row" aria-label="浅色与深色浏览器标签页预览">
+                <div class="tab-mock light"><img id="tabIconLight" alt="" /><span>浅色标签页 · zktool</span></div>
+                <div class="tab-mock dark"><img id="tabIconDark" alt="" /><span>深色标签页 · zktool</span></div>
+            </div>
+
+            <div class="ico-previews" id="previewGrid">
+                <span class="hint">各尺寸图层像素预览将显示在这里</span>
+            </div>
+
+            <div class="ico-actions">
+                <button class="btn primary" id="downloadBtn" type="button" disabled>下载 favicon.ico</button>
+                <button class="btn" id="copyHtmlBtn" type="button">复制 HTML 引用代码</button>
+            </div>
+        </section>
+    </div>
+
+    <section class="seo-notes">
+        <h2>为什么要打包「多尺寸合一」的 ICO 图标，而不是直接把 PNG 改后缀？</h2>
+        <p>很多新手直接把一张 <code>logo.png</code> 重命名为 <code>favicon.ico</code>，虽然部分现代浏览器能容错显示，但在 Windows 资源管理器、桌面快捷方式、Electron / Tauri / C# 桌面程序打包以及搜索引擎搜索结果站点小图标（Google 与必应明确要求 Favicon 为 48×48 的整数倍）中往往会报格式损坏或缩放发虚。真正的 <code>.ico</code> 是一种二进制图像目录容器（<code>ICONDIR</code> 文件头 + 多条 16 字节 <code>ICONDIRENTRY</code> 索引偏移表）：同一个 <code>favicon.ico</code> 文件内部可以同时内嵌 16×16（1x 浏览器标签页）、32×32（2x Retina 高分屏标签页）、48×48（搜索引擎 SERP 结果图标与任务栏）和 256×256（Windows 大图标视图）多张 32 位 RGBA 透明图层，系统会自动挑最匹配的一层点对点清晰渲染。</p>
+        <h2>常见问题</h2>
+        <details><summary>网站根目录的 favicon.ico 推荐勾选哪几个尺寸？</summary><p>如果仅用于网页 Favicon，点击「网站 Favicon 标准包（16 / 32 / 48）」即可：兼顾普通屏标签页（16px）、高分屏标签页（32px）以及 Google / Bing 搜索结果页要求的 48×48 尺寸，生成后的 <code>favicon.ico</code> 体积通常只有几 KB；如果是给 Windows <code>.exe</code> 桌面客户端打包图标，请选「Windows 全尺寸包（16~256）」。</p></details>
+        <details><summary>上传长方形（非 1:1 正方形）的 JPG 或 PNG 会被拉扁变形吗？</summary><p>不会变形。工具会自动按长边等比居中缩放（Contain 模式）绘制在正方形透明画布中央，确保品牌 Logo 比例不变。</p></details>
+        <details><summary>公司的未发布产品 Logo 传进来做图标会泄露吗？</summary><p>绝不泄露。整个解码、抗锯齿缩放与二进制 <code>ICONDIR</code> 字节封装全部在你的浏览器本地内存中完成，没有任何服务器上传步骤。</p></details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"图片转 ICO 图标生成器","url":"https://tools.zktww.cn/tools/ico-generator/","applicationCategory":"DeveloperApplication","operatingSystem":"Web","offers":{"@type":"Offer","price":"0","priceCurrency":"CNY"},"description":"免费纯本地 PNG/JPG/WebP/SVG 转多尺寸 .ico 图标在线生成器：一键打包 16×16 至 256×256 多图层标准 favicon.ico 与 Windows 应用图标。"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://tools.zktww.cn/"},{"@type":"ListItem","position":2,"name":"图表与图像","item":"https://tools.zktww.cn/#group-visual"},{"@type":"ListItem","position":3,"name":"图片转 ICO 图标生成器","item":"https://tools.zktww.cn/tools/ico-generator/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"网站根目录的 favicon.ico 推荐勾选哪几个尺寸？","acceptedAnswer":{"@type":"Answer","text":"网站 Favicon 推荐包含 16×16、32×32 与 48×48 三个尺寸（满足 Retina 标签页与搜索引擎 48px 倍数规范），体积小且清晰；Windows 桌面应用图标建议勾选 16~256 全尺寸。"}},{"@type":"Question","name":"上传长方形（非 1:1 正方形）的 JPG 或 PNG 会被拉扁变形吗？","acceptedAnswer":{"@type":"Answer","text":"不会。生成器采用等比居中模式将其放入正方形透明画布，保持原始宽高比不拉伸。"}},{"@type":"Question","name":"公司的未发布产品 Logo 传进来做图标会泄露吗？","acceptedAnswer":{"@type":"Answer","text":"不会。图片缩放与二进制 ICO 容器封装 100% 在本地浏览器内离线运行，零网络上传。"}}]}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = document.documentElement.lang === "en";
+    var fileInput = document.getElementById("file");
+    var dropZone = document.getElementById("dropZone");
+    var radiusRange = document.getElementById("radiusRange");
+    var radiusVal = document.getElementById("radiusVal");
+    var padRange = document.getElementById("padRange");
+    var padVal = document.getElementById("padVal");
+    var useSolidBg = document.getElementById("useSolidBg");
+    var bgColor = document.getElementById("bgColor");
+    var statusEl = document.getElementById("status");
+    var previewGrid = document.getElementById("previewGrid");
+    var downloadBtn = document.getElementById("downloadBtn");
+    var tabLight = document.getElementById("tabIconLight");
+    var tabDark = document.getElementById("tabIconDark");
+    var sizeChecks = document.querySelectorAll("[data-ico-size]");
+
+    var sourceImage = null;
+    var sourceName = "favicon";
+    var currentIcoBlob = null;
+
+    function setStatus(msg, kind) {
+        statusEl.textContent = msg;
+        statusEl.className = "ico-status" + (kind ? " " + kind : "");
+    }
+
+    function packIcoFromPngBuffers(layers) {
+        var count = layers.length;
+        var dirSize = 6 + count * 16;
+        var totalSize = dirSize;
+        for (var i = 0; i < count; i++) totalSize += layers[i].bytes.byteLength;
+
+        var buf = new ArrayBuffer(totalSize);
+        var view = new DataView(buf);
+        var out = new Uint8Array(buf);
+
+        view.setUint16(0, 0, true);
+        view.setUint16(2, 1, true);
+        view.setUint16(4, count, true);
+
+        var offset = dirSize;
+        for (var j = 0; j < count; j++) {
+            var s = layers[j].size;
+            var png = layers[j].bytes;
+            var entryPos = 6 + j * 16;
+            view.setUint8(entryPos, s >= 256 ? 0 : s);
+            view.setUint8(entryPos + 1, s >= 256 ? 0 : s);
+            view.setUint8(entryPos + 2, 0);
+            view.setUint8(entryPos + 3, 0);
+            view.setUint16(entryPos + 4, 1, true);
+            view.setUint16(entryPos + 6, 32, true);
+            view.setUint32(entryPos + 8, png.byteLength, true);
+            view.setUint32(entryPos + 12, offset, true);
+            out.set(png, offset);
+            offset += png.byteLength;
+        }
+        return buf;
+    }
+
+    function dataUrlToUint8(dataUrl) {
+        var b64 = dataUrl.split(",")[1] || "";
+        var bin = atob(b64);
+        var arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        return arr;
+    }
+
+    function drawSizedCanvas(img, size) {
+        var c = document.createElement("canvas");
+        c.width = size;
+        c.height = size;
+        var ctx = c.getContext("2d");
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        var radPct = (Number(radiusRange.value) || 0) / 100;
+        var r = size * radPct;
+        if (r > 0) {
+            ctx.beginPath();
+            ctx.moveTo(r, 0);
+            ctx.arcTo(size, 0, size, size, r);
+            ctx.arcTo(size, size, 0, size, r);
+            ctx.arcTo(0, size, 0, 0, r);
+            ctx.arcTo(0, 0, size, 0, r);
+            ctx.closePath();
+            ctx.clip();
+        }
+
+        if (useSolidBg.checked) {
+            ctx.fillStyle = bgColor.value || "#ffffff";
+            ctx.fillRect(0, 0, size, size);
+        }
+
+        var pad = size * ((Number(padRange.value) || 0) / 100);
+        var avail = Math.max(1, size - pad * 2);
+        var iw = img.naturalWidth || img.width || size;
+        var ih = img.naturalHeight || img.height || size;
+        var scale = Math.min(avail / iw, avail / ih);
+        var dw = iw * scale;
+        var dh = ih * scale;
+        var dx = (size - dw) / 2;
+        var dy = (size - dh) / 2;
+        ctx.drawImage(img, dx, dy, dw, dh);
+        return c;
+    }
+
+    function selectedSizes() {
+        var list = [];
+        sizeChecks.forEach(function (cb) {
+            if (cb.checked) list.push(Number(cb.getAttribute("data-ico-size")));
+        });
+        return list.sort(function (a, b) { return a - b; });
+    }
+
+    function rebuildIco() {
+        if (!sourceImage) return;
+        var sizes = selectedSizes();
+        if (!sizes.length) {
+            currentIcoBlob = null;
+            downloadBtn.disabled = true;
+            setStatus(EN ? "Select at least one icon size (e.g. 16×16, 32×32, 48×48)." : "请至少勾选一个需要打包的图标尺寸（如 16×16、32×32、48×48）。", "bad");
+            return;
+        }
+
+        var layers = [];
+        previewGrid.innerHTML = "";
+        var tabUrl = "";
+
+        sizes.forEach(function (sz) {
+            var c = drawSizedCanvas(sourceImage, sz);
+            var url = c.toDataURL("image/png");
+            if (sz === 32 || !tabUrl) tabUrl = url;
+            layers.push({ size: sz, bytes: dataUrlToUint8(url), url: url });
+
+            var card = document.createElement("div");
+            card.className = "ico-prev-card";
+            var im = document.createElement("img");
+            var disp = Math.min(64, sz);
+            im.src = url;
+            im.width = disp;
+            im.height = disp;
+            im.alt = sz + "x" + sz;
+            var lbl = document.createElement("span");
+            lbl.textContent = sz + "px";
+            card.appendChild(im);
+            card.appendChild(lbl);
+            previewGrid.appendChild(card);
+        });
+
+        if (tabUrl) {
+            tabLight.src = tabUrl;
+            tabDark.src = tabUrl;
+        }
+
+        var icoBuf = packIcoFromPngBuffers(layers);
+        currentIcoBlob = new Blob([icoBuf], { type: "image/x-icon" });
+        downloadBtn.disabled = false;
+        var kb = (icoBuf.byteLength / 1024).toFixed(1);
+        setStatus(
+            EN
+                ? ("Ready: " + sourceName + ".ico (" + layers.length + " sizes: " + sizes.join("/") + "px · " + kb + " KiB)")
+                : ("已打包完成：" + sourceName + ".ico（内含 " + layers.length + " 个尺寸图层：" + sizes.join("/") + "px · " + kb + " KiB）"),
+            "ok"
+        );
+    }
+
+    function loadFile(file) {
+        if (!file) return;
+        if (!/^image\//i.test(file.type) && !/\.(png|jpe?g|webp|svg|gif)$/i.test(file.name || "")) {
+            sourceImage = null;
+            currentIcoBlob = null;
+            downloadBtn.disabled = true;
+            setStatus(EN ? "Unsupported file format — choose a PNG, JPG, WebP, or SVG image." : "文件格式不支持：请选择 PNG、JPG、WebP 或 SVG 图片文件。", "bad");
+            return;
+        }
+        var base = (file.name || "favicon").replace(/\.[^.]+$/, "") || "favicon";
+        sourceName = base.slice(0, 48);
+        var url = URL.createObjectURL(file);
+        var img = new Image();
+        img.onload = function () {
+            URL.revokeObjectURL(url);
+            sourceImage = img;
+            rebuildIco();
+        };
+        img.onerror = function () {
+            URL.revokeObjectURL(url);
+            setStatus(EN ? "Could not decode image file." : "图片解码失败，请确认图片未损坏。", "bad");
+        };
+        img.src = url;
+    }
+
+    document.getElementById("demoIconBtn").addEventListener("click", function () {
+        var c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 256;
+        var cx = c.getContext("2d");
+        var grad = cx.createLinearGradient(0, 0, 256, 256);
+        grad.addColorStop(0, "#2563eb");
+        grad.addColorStop(1, "#7c3aed");
+        cx.fillStyle = grad;
+        cx.beginPath();
+        cx.moveTo(52, 0);
+        cx.arcTo(256, 0, 256, 256, 52);
+        cx.arcTo(256, 256, 0, 256, 52);
+        cx.arcTo(0, 256, 0, 0, 52);
+        cx.arcTo(0, 0, 256, 0, 52);
+        cx.closePath();
+        cx.fill();
+        cx.fillStyle = "#ffffff";
+        cx.font = "800 116px system-ui, -apple-system, sans-serif";
+        cx.textAlign = "center";
+        cx.textBaseline = "middle";
+        cx.fillText("ZK", 128, 134);
+        sourceImage = c;
+        sourceName = "favicon";
+        rebuildIco();
+    });
+
+    document.getElementById("presetWebBtn").addEventListener("click", function () {
+        var webSet = new Set([16, 32, 48]);
+        sizeChecks.forEach(function (cb) {
+            cb.checked = webSet.has(Number(cb.getAttribute("data-ico-size")));
+        });
+        rebuildIco();
+    });
+
+    document.getElementById("presetAppBtn").addEventListener("click", function () {
+        sizeChecks.forEach(function (cb) { cb.checked = true; });
+        rebuildIco();
+    });
+
+    fileInput.addEventListener("change", function () {
+        if (fileInput.files && fileInput.files[0]) loadFile(fileInput.files[0]);
+    });
+    dropZone.addEventListener("dragover", function (e) { e.preventDefault(); dropZone.classList.add("over"); });
+    dropZone.addEventListener("dragleave", function () { dropZone.classList.remove("over"); });
+    dropZone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dropZone.classList.remove("over");
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+            loadFile(e.dataTransfer.files[0]);
+        }
+    });
+
+    sizeChecks.forEach(function (cb) { cb.addEventListener("change", rebuildIco); });
+    radiusRange.addEventListener("input", function () { radiusVal.textContent = radiusRange.value + "%"; rebuildIco(); });
+    padRange.addEventListener("input", function () { padVal.textContent = padRange.value + "%"; rebuildIco(); });
+    useSolidBg.addEventListener("change", rebuildIco);
+    bgColor.addEventListener("input", function () { if (useSolidBg.checked) rebuildIco(); });
+
+    downloadBtn.addEventListener("click", function () {
+        if (!currentIcoBlob) return;
+        var a = document.createElement("a");
+        var u = URL.createObjectURL(currentIcoBlob);
+        a.href = u;
+        a.download = (sourceName || "favicon") + ".ico";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(u); }, 1500);
+    });
+
+    document.getElementById("copyHtmlBtn").addEventListener("click", function () {
+        var snippet = '<link rel="icon" href="/favicon.ico" sizes="48x48" />';
+        if (window.copyText) copyText(snippet); else navigator.clipboard.writeText(snippet);
+        setStatus(EN ? "Copied HTML <link rel=\"icon\"> tag." : "已复制 Favicon HTML 引用标签。", "ok");
+    });
+})();
+</script>
+</body>
+</html>

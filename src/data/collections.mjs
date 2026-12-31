@@ -396,19 +396,24 @@ export const collections = [
         en: 'Step 3 · Inspect microphone waveform & 3s loopback, and test L/R stereo channels & speaker tones'
       },
       {
+        slug: 'webcam-tester',
+        'zh-CN': '第四步 · 开启摄像头检测 720p/1080p/4K 真实输出分辨率、实时帧率 FPS 与防窥挡板黑屏',
+        en: 'Step 4 · Test webcam true output resolution (720p/1080p/4K), live FPS, mirror view, and shutter'
+      },
+      {
         slug: 'gamepad-tester',
-        'zh-CN': '第四步 · 连接 Xbox/PS5/Switch 手柄检查左右摇杆回中漂移、画圆错误率与扳机震动',
-        en: 'Step 4 · Measure Xbox/DualSense/Switch stick drift, circularity error %, triggers, and vibration'
+        'zh-CN': '第五步 · 连接 Xbox/PS5/Switch 手柄检查左右摇杆回中漂移、画圆错误率与扳机震动',
+        en: 'Step 5 · Measure Xbox/DualSense/Switch stick drift, circularity error %, triggers, and vibration'
       },
       {
         slug: 'screen-tester',
-        'zh-CN': '第五步 · 全屏切换纯黑纯白与三原色排查显示器坏点漏光，并实测 60Hz~240Hz 刷新率',
-        en: 'Step 5 · Inspect full-screen pure colors for dead pixels/bleed and verify 60Hz–240Hz refresh rate'
+        'zh-CN': '第六步 · 全屏切换纯黑纯白与三原色排查显示器坏点漏光，并实测 60Hz~240Hz 刷新率',
+        en: 'Step 6 · Inspect full-screen pure colors for dead pixels/bleed and verify 60Hz–240Hz refresh rate'
       },
       {
         slug: 'touch-tester',
-        'zh-CN': '第六步 · 在触控屏笔记本、平板或手机上划线检查 48 格多指触控覆盖与断触',
-        en: 'Step 6 · Sweep the 48-cell multi-touch grid on touch laptops, tablets, or phones for dead zones'
+        'zh-CN': '第七步 · 在触控屏笔记本、平板或手机上划线检查 48 格多指触控覆盖与断触',
+        en: 'Step 7 · Sweep the 48-cell multi-touch grid on touch laptops, tablets, or phones for dead zones'
       }
     ]
   }

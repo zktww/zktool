@@ -176,6 +176,20 @@
     var rafId = 0;
     var peakPct = 0;
     var silentFrames = 0;
+    var micReqSeq = 0;
+    var activeRecorder = null;
+    var activeLoopTimer = 0;
+    var activeLoopAudio = null;
+    var activeLoopUrl = "";
+
+    function stopStreamTracks(s) {
+        if (!s) return;
+        try {
+            s.getTracks().forEach(function (t) {
+                try { t.stop(); } catch (_e) {}
+            });
+        } catch (_e) {}
+    }
 
     function setMicStatus(msg, kind) {
         micStatus.textContent = msg;
@@ -213,13 +227,28 @@
     }
 
     function stopMic() {
+        micReqSeq++;
         if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
-        if (micStream) {
-            micStream.getTracks().forEach(function (t) { t.stop(); });
-            micStream = null;
+        if (activeLoopTimer) { clearTimeout(activeLoopTimer); activeLoopTimer = 0; }
+        if (activeRecorder) {
+            activeRecorder.ondataavailable = null;
+            activeRecorder.onstop = null;
+            try { if (activeRecorder.state !== "inactive") activeRecorder.stop(); } catch (_e) {}
+            activeRecorder = null;
         }
+        if (activeLoopAudio) {
+            activeLoopAudio.onended = null;
+            try { activeLoopAudio.pause(); activeLoopAudio.removeAttribute("src"); } catch (_e) {}
+            activeLoopAudio = null;
+        }
+        if (activeLoopUrl) {
+            try { URL.revokeObjectURL(activeLoopUrl); } catch (_e) {}
+            activeLoopUrl = "";
+        }
+        stopStreamTracks(micStream);
+        micStream = null;
         if (micAudioCtx) {
-            micAudioCtx.close().catch(function () {});
+            try { micAudioCtx.close().catch(function () {}); } catch (_e) {}
             micAudioCtx = null;
         }
         analyser = null;
@@ -307,36 +336,65 @@
             return;
         }
         stopMic();
+        var reqId = ++micReqSeq;
         peakPct = 0;
         silentFrames = 0;
+        startMicBtn.disabled = true;
+        stopMicBtn.disabled = false;
+        loopbackBtn.disabled = true;
+
         var devId = micSelect.value;
         var constraints = {
             audio: devId ? { deviceId: { exact: devId }, echoCancellation: false, noiseSuppression: false } : true
         };
+        var nextStream = null;
+        var nextCtx = null;
         try {
-            micStream = await navigator.mediaDevices.getUserMedia(constraints);
-            var Ctx = window.AudioContext || window.webkitAudioContext;
-            micAudioCtx = new Ctx();
-            if (micAudioCtx.state === "suspended" && typeof micAudioCtx.resume === "function") {
-                Promise.resolve(micAudioCtx.resume()).catch(function () {});
+            nextStream = await navigator.mediaDevices.getUserMedia(constraints);
+            if (reqId !== micReqSeq) {
+                stopStreamTracks(nextStream);
+                return;
             }
-            var source = micAudioCtx.createMediaStreamSource(micStream);
-            analyser = micAudioCtx.createAnalyser();
-            analyser.fftSize = 256;
-            analyser.smoothingTimeConstant = 0.78;
-            source.connect(analyser);
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) {
+                throw new Error(EN ? "Web Audio API unavailable" : "当前浏览器不支持 Web Audio 音频分析");
+            }
+            nextCtx = new Ctx();
+            if (nextCtx.state === "suspended" && typeof nextCtx.resume === "function") {
+                Promise.resolve(nextCtx.resume()).catch(function () {});
+            }
+            var source = nextCtx.createMediaStreamSource(nextStream);
+            var nextAnalyser = nextCtx.createAnalyser();
+            nextAnalyser.fftSize = 256;
+            nextAnalyser.smoothingTimeConstant = 0.78;
+            source.connect(nextAnalyser);
 
-            var track = micStream.getAudioTracks()[0];
+            micStream = nextStream;
+            micAudioCtx = nextCtx;
+            analyser = nextAnalyser;
+
+            var track = nextStream.getAudioTracks()[0];
             var activeId = (track && track.getSettings && track.getSettings().deviceId) || devId;
             await refreshMicDevices(activeId);
+            if (reqId !== micReqSeq) {
+                stopStreamTracks(nextStream);
+                try { nextCtx.close().catch(function () {}); } catch (_e) {}
+                return;
+            }
 
-            rateEl.textContent = (micAudioCtx.sampleRate || 48000) + " Hz";
+            rateEl.textContent = (nextCtx.sampleRate || 48000) + " Hz";
             startMicBtn.disabled = true;
             stopMicBtn.disabled = false;
             loopbackBtn.disabled = typeof window.MediaRecorder === "undefined";
             setMicStatus(EN ? "Microphone active — speak to test waveform and level." : "麦克风已开启：请对着麦克风说话观察波形跳动。", "ok");
             renderMicLoop();
         } catch (err) {
+            stopStreamTracks(nextStream);
+            if (nextCtx) {
+                try { nextCtx.close().catch(function () {}); } catch (_e) {}
+            }
+            if (reqId !== micReqSeq) return;
+            stopMic();
             var denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
             setMicStatus(
                 denied
@@ -349,6 +407,7 @@
 
     loopbackBtn.addEventListener("click", function () {
         if (!micStream || typeof window.MediaRecorder === "undefined") return;
+        var sessionAtStart = micReqSeq;
         loopbackBtn.disabled = true;
         var chunks = [];
         var rec;
@@ -358,27 +417,37 @@
             loopbackBtn.disabled = false;
             return;
         }
+        activeRecorder = rec;
         setMicStatus(EN ? "Recording 3s local check clip..." : "正在录制 3 秒本地试听片段，请说话…", "ok");
         rec.ondataavailable = function (ev) { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
         rec.onstop = function () {
+            activeRecorder = null;
+            if (sessionAtStart !== micReqSeq || !micStream) return;
             var blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
             var url = URL.createObjectURL(blob);
+            activeLoopUrl = url;
             var audio = new Audio(url);
+            activeLoopAudio = audio;
             setMicStatus(EN ? "Playing back your 3s clip locally..." : "正在本地回放刚才的 3 秒录音…", "ok");
             audio.onended = function () {
+                if (activeLoopUrl === url) activeLoopUrl = "";
+                if (activeLoopAudio === audio) activeLoopAudio = null;
                 URL.revokeObjectURL(url);
-                if (micStream) {
+                if (sessionAtStart === micReqSeq && micStream) {
                     loopbackBtn.disabled = false;
                     setMicStatus(EN ? "Playback complete — microphone monitoring active." : "本地回放完成（录音缓存已销毁，继续实时监测中）。", "ok");
                 }
             };
             audio.play().catch(function () {
+                if (activeLoopUrl === url) activeLoopUrl = "";
+                if (activeLoopAudio === audio) activeLoopAudio = null;
                 URL.revokeObjectURL(url);
-                if (micStream) loopbackBtn.disabled = false;
+                if (sessionAtStart === micReqSeq && micStream) loopbackBtn.disabled = false;
             });
         };
         rec.start();
-        setTimeout(function () {
+        activeLoopTimer = setTimeout(function () {
+            activeLoopTimer = 0;
             if (rec.state === "recording") rec.stop();
         }, 3000);
     });
@@ -389,7 +458,7 @@
         setMicStatus(EN ? "Microphone stopped." : "已停止麦克风采集。", "");
     });
     micSelect.addEventListener("change", function () {
-        if (micStream) startMic();
+        if (micStream || startMicBtn.disabled) startMic();
     });
 
     /* ── 耳机左右声道与声波发生器 ── */

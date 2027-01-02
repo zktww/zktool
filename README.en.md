@@ -42,7 +42,7 @@ Most online utility sites are cluttered with ads or send your payloads, tokens, 
 ## 🧰 Tool Catalog
 
 <!-- TOOLS:START -->
-Currently **65** built-in tools (+ 1 companion service) across **9** categories:
+Currently **69** built-in tools (+ 1 companion service) across **9** categories:
 
 ### Formatting & Data (6)
 
@@ -116,7 +116,7 @@ Currently **65** built-in tools (+ 1 companion service) across **9** categories:
 | [Random Number Picker & Decision Wheel](https://tools.zktww.cn/en/tools/random-picker/) | `Random / Wheel` | Generate unbiased random integers or decimals without replacement, spin an interactive decision wheel, or draw winners and balanced teams via Web Crypto. |
 | [Online Barcode Generator](https://tools.zktww.cn/en/tools/barcode-generator/) | `Barcodes` | Batch-generate ISO/GS1 standard Code 128, EAN-13, EAN-8, UPC-A, Code 39, and ITF-14 barcodes locally with auto check digits and crisp SVG/PNG export. |
 
-### Charts & Images (7)
+### Charts & Images (8)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -127,8 +127,9 @@ Currently **65** built-in tools (+ 1 companion service) across **9** categories:
 | [CSS Length Unit Explorer](https://tools.zktww.cn/en/tools/css-length-unit/) | `CSS` | Compare px, rem, vw, and other CSS length units with adjustable visual examples. |
 | [HTML Drag and Drop Playground](https://tools.zktww.cn/en/tools/drag-and-drop-playground/) | `DnD` | Test native HTML drag and drop, list sorting, file drops, and live event logs. |
 | [PNG/JPG to Multi-Size ICO Generator](https://tools.zktww.cn/en/tools/ico-generator/) | `Icons` | Convert PNG, JPG, WebP, or SVG images into multi-resolution favicon.ico and Windows app icons (16x16 to 256x256) locally with rounded corners and preview. |
+| [Image to PDF & Multi-Image Merger](https://tools.zktww.cn/en/tools/image-to-pdf/) | `PDF` | Combine multiple JPG, PNG, or WebP images into a multi-page A4 or fit-to-image PDF document 100% locally in your browser with page reordering and zero uploads. |
 
-### Devices & Mobile (12)
+### Devices & Mobile (13)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -144,8 +145,9 @@ Currently **65** built-in tools (+ 1 companion service) across **9** categories:
 | [Online Gamepad Tester](https://tools.zktww.cn/en/tools/gamepad-tester/) | `Gamepad` | Test Xbox, PlayStation DualSense, Switch Pro, and USB/Bluetooth controllers online: inspect analog stick drift, circularity error %, triggers, and rumble. |
 | [Online Webcam Tester](https://tools.zktww.cn/en/tools/webcam-tester/) | `Webcam` | Test built-in or USB webcams locally in your browser: verify output resolution (720p/1080p/4K), live FPS, mirror preview, black-screen shutter, and snapshots. |
 | [Reaction Time & Aim Tester](https://tools.zktww.cn/en/tools/reaction-tester/) | `Reflex` | Measure millisecond visual color reflex, 880 Hz audio reflex, and 15-target mouse aiming speed with zero-latency pointerdown sampling and 5-round averages. |
+| [Online 1:1 Screen Ruler](https://tools.zktww.cn/en/tools/online-ruler/) | `Ruler` | Measure real-world lengths in millimeters, centimeters, and inches on your screen with a draggable caliper cursor and 1:1 bank-card (85.60 mm) or PPI calibration. |
 
-### Quick Reference (5)
+### Quick Reference (7)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -154,6 +156,8 @@ Currently **65** built-in tools (+ 1 companion service) across **9** categories:
 | [Chinese ID Checksum Calculator](https://tools.zktww.cn/en/tools/id-card-checker/) | `Identity` | Calculate or verify the 18th check digit (0–9 or X) of a Chinese resident ID under GB 11643-1999, and inspect the 6-digit region, birth date, and gender. |
 | [China Unified Social Credit Code Validator](https://tools.zktww.cn/en/tools/credit-code-checker/) | `Identity` | Calculate or verify 18-character Chinese Unified Social Credit Codes (GB 32100-2015 MOD 31 + GB 11714) with step-by-step weights and test generation. |
 | [Universal Unit Converter](https://tools.zktww.cn/en/tools/unit-converter/) | `Units` | Convert length, weight, area, volume, temperature, tire pressure (bar/psi), digital storage (GB vs GiB), and network bandwidth (Mbps to MB/s) live. |
+| [VAT & Tax-Inclusive/Exclusive Calculator](https://tools.zktww.cn/en/tools/vat-calculator/) | `Tax / Finance` | Split tax-inclusive totals into net price and VAT or add 13%, 9%, 6%, 3%, 1%, or custom tax rates with cent-exact invoice rounding and Chinese RMB uppercase. |
+| [Bank Card Luhn Validator & Test Generator](https://tools.zktww.cn/en/tools/bank-card-validator/) | `Checksum` | Validate 12–19 digit payment card numbers using the ISO/IEC 7812 Luhn (MOD 10) checksum, detect UnionPay/Visa/Mastercard IIN ranges, and generate QA test numbers. |
 <!-- TOOLS:END -->
 
 > This catalog is generated automatically from [`src/data/registry.js`](./src/data/registry.js) and [`src/data/i18n.js`](./src/data/i18n.js) via `pnpm docs:tools` and verified in CI.

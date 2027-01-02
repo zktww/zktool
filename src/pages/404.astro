@@ -1,9 +1,11 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
+import { urls } from "../data/site.mjs";
+const validPaths = urls.map((u) => new URL(u).pathname);
 ---
 <SiteLayout title="404 页面不存在 | zktool" description="请求的页面不存在或已移动。" locale="zh-CN" path="/404.html" noindex={true}>
   <main class="not-found">
-    <div class="not-found-card">
+    <div class="not-found-card" id="nf-card" data-routes={JSON.stringify(validPaths)}>
       <span class="badge">404</span>
       <h1 id="nf-title">页面不存在</h1>
       <p id="nf-desc">你访问的链接可能已移动或输入有误，请返回首页浏览全部工具。</p>
@@ -52,6 +54,37 @@ import SiteLayout from "../layouts/SiteLayout.astro";
       if (document.querySelector(".site-footer")) localizeFooter();
       else document.addEventListener("DOMContentLoaded", localizeFooter, { once: true });
     }
+    (function () {
+      var rawPath = location.pathname || "";
+      var decoded = rawPath;
+      try { decoded = decodeURIComponent(rawPath); } catch (e) {}
+      var cleaned = decoded
+        .replace(/[\s\u00A0\u180E\u2000-\u200F\u2028-\u202F\u205F-\u206F\u3000\uFEFF]+/g, "")
+        .replace(/[，。！？；：、）》】」』"'.,!?;:)\]]+$/g, "");
+      if (cleaned && cleaned !== "/" && cleaned.slice(-1) !== "/" && !/\.html$/.test(cleaned)) cleaned += "/";
+      if (!cleaned || cleaned === rawPath) return;
+      var card = document.getElementById("nf-card");
+      var routesAttr = card && card.getAttribute("data-routes");
+      var matched = false;
+      if (routesAttr) {
+        try { matched = JSON.parse(routesAttr).indexOf(cleaned) !== -1; } catch (e) {}
+      } else {
+        matched = /^(?:\/en)?\/(?:tools|collections)\/[a-z0-9-]+\/$/.test(cleaned);
+      }
+      if (!matched) return;
+      var target = cleaned + (location.search || "") + (location.hash || "");
+      var en = /^\/en(?:\/|$)/.test(cleaned);
+      var dEl = document.getElementById("nf-desc");
+      var bEl = document.getElementById("nf-btn");
+      if (dEl) dEl.textContent = en
+        ? "Removed trailing invisible characters or punctuation from the link — opening the tool…"
+        : "检测到链接中含有零宽不可见字符或末尾多余标点，正在为您自动打开对应页面…";
+      if (bEl) {
+        bEl.href = target;
+        bEl.textContent = en ? "Open intended page" : "立即打开目标页面";
+      }
+      if (typeof location.replace === "function") location.replace(target);
+    })();
   </script>
 </SiteLayout>
 

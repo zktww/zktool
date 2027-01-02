@@ -130,8 +130,10 @@
         if (!sensitivePage) return;
         var input = document.querySelector("textarea[id]");
         if (!input) return;
-        var notice = document.createElement("div");
+        var pre = typeof document.querySelector === "function" ? document.querySelector(".zk-privacy-note[data-zk-prerendered]") : null;
+        var notice = pre || document.createElement("div");
         notice.className = "zk-privacy-note";
+        if (pre) { pre.removeAttribute("data-zk-prerendered"); notice.innerHTML = ""; }
         var description = document.createElement("p");
         description.textContent = text("Sensitive input: draft saving is off. Previously saved drafts can be cleared below. Share only with trusted recipients.", "敏感内容默认不保存草稿；此前已保存的草稿可在下方清除。分享内容仅应发送给可信接收者。");
         var label = document.createElement("label");
@@ -174,7 +176,7 @@
             restore.addEventListener("click", function () { toast(zkShare.restore(true) ? text("Input loaded", "已载入") : text("Invalid shared input", "分享内容无效")); });
             notice.appendChild(restore);
         }
-        input.parentNode.insertBefore(notice, input);
+        if (!pre) input.parentNode.insertBefore(notice, input);
     }
 
     function previewSensitiveShare() {

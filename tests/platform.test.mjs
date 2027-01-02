@@ -533,3 +533,34 @@ test('public/_headers enforces edge security headers and allows same-origin came
   assert.match(ppLine, /\bgyroscope=\(self\)/);
   assert.match(ppLine, /\bmagnetometer=\(self\)/);
 });
+
+test('404 inline script auto-recovers URLs with trailing zero-width characters or CJK punctuation', async () => {
+  const astro = await readFile(new URL('../src/pages/404.astro', import.meta.url), 'utf8');
+  const scriptMatch = /<script is:inline>([\s\S]*?)<\/script>/.exec(astro);
+  assert.ok(scriptMatch);
+
+  function run404(pathname) {
+    let replacedTo = null;
+    const attrs = new Map([['data-routes', JSON.stringify(['/tools/unicode-inspector/', '/en/tools/id-card-checker/'])]]);
+    const card = { getAttribute: (k) => attrs.get(k) ?? null };
+    const mk = () => ({ textContent: '', href: '', setAttribute() {}, getAttribute: () => null });
+    const els = { 'nf-card': card, 'nf-title': mk(), 'nf-desc': mk(), 'nf-btn': mk() };
+    const doc = {
+      documentElement: { lang: 'zh-CN' },
+      title: '',
+      getElementById: (id) => els[id] || null,
+      querySelector: () => null,
+      querySelectorAll: () => [],
+      addEventListener() {}
+    };
+    vm.runInNewContext(scriptMatch[1], {
+      document: doc,
+      location: { pathname, search: '?x=1', hash: '#top', replace: (u) => { replacedTo = u; } }
+    });
+    return { replacedTo, btnHref: els['nf-btn'].href };
+  }
+
+  assert.equal(run404('/tools/unicode-inspector/%20%E2%80%8B').replacedTo, '/tools/unicode-inspector/?x=1#top');
+  assert.equal(run404('/en/tools/id-card-checker/%EF%BC%89').replacedTo, '/en/tools/id-card-checker/?x=1#top');
+  assert.equal(run404('/en/tools/non-existent/%20%E2%80%8B').replacedTo, null);
+});

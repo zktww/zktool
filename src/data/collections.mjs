@@ -286,6 +286,16 @@ export const collections = [
         en: 'Convert numeric RMB amounts to formal Chinese invoice uppercase characters and back'
       },
       {
+        slug: 'vat-calculator',
+        'zh-CN': '按 13%/9%/6%/3%/1% 税率精确拆分含税金额、不含税金额与增值税税额，消除发票 1 分钱尾差并联动生成大写',
+        en: 'Split tax-inclusive invoice totals into net price and VAT across 13%/9%/6%/3%/1% rates without rounding drift'
+      },
+      {
+        slug: 'bank-card-validator',
+        'zh-CN': '按 ISO/IEC 7812 Luhn（模 10）公式核验 12~19 位银行卡号并识别银联/Visa 卡组织，或生成支付沙盒测试卡号',
+        en: 'Verify 12–19 digit card numbers with step-by-step ISO/IEC 7812 Luhn (MOD 10) weights or generate QA sandbox cards'
+      },
+      {
         slug: 'date-calculator',
         'zh-CN': '计算合同起止自然日与工作日天数，或一键推算 +30 / +60 / +90 / +180 天账期到期日',
         en: 'Count calendar and business days between dates, or project +30/+60/+90/+180-day invoice terms'

@@ -53,6 +53,14 @@ const tasks = [
   'random-generator random-picker barcode-generator stopwatch-timer',
   'barcode-generator qr-scanner random-picker ico-generator',
   'qr-scanner barcode-generator random-picker ico-generator',
+  'vat-calculator rmb-uppercase credit-code-checker bank-card-validator date-calculator',
+  'bank-card-validator us-address-generator id-card-checker credit-code-checker vat-calculator',
+  'us-address-generator bank-card-validator credit-code-checker id-card-checker',
+  'rmb-uppercase vat-calculator bank-card-validator credit-code-checker',
+  'online-ruler unit-converter screen-tester css-length-unit device-info',
+  'unit-converter online-ruler image-to-pdf ico-generator',
+  'image-to-pdf image-compressor ico-generator online-ruler exif-viewer',
+  'ico-generator image-to-pdf online-ruler image-compressor',
 ].map(row => row.split(' '));
 
 export function buildRecommendations(tools) {

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>银行卡号校验器与 Luhn 算法在线计算 - 卡组织识别及测试卡号生成 | zktool</title>
+    <meta name="description" content="免费在线银行卡号校验工具与 ISO/IEC 7812 Luhn（模 10）校验码计算器：支持检验 13~19 位银联、Visa、Mastercard、JCB、运通卡号合法性，可视化展开从右向左偶数位乘 2 求和步骤，并支持生成软件联调沙盒测试卡号，全程本地离线不留存。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="银行卡号校验器与 Luhn 算法在线计算 - 卡组织识别及测试卡号生成 | zktool" />
+    <meta property="og:description" content="免费在线银行卡号校验工具与 ISO/IEC 7812 Luhn（模 10）校验码计算器：支持检验 13~19 位银联、Visa、Mastercard、JCB、运通卡号合法性，可视化展开从右向左偶数位乘 2 求和步骤，并支持生成软件联调沙盒测试卡号，全程本地离线不留存。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/bank-card-validator/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/bank-card-validator/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .field-label { display: block; margin-bottom: 0.45rem; color: var(--text-2); font-size: 0.85rem; font-weight: 650; }
+        .input-row { display: flex; align-items: center; gap: 0.55rem; }
+        .input-row input { min-width: 0; flex: 1; letter-spacing: 0.04em; font-family: var(--mono); font-size: 1rem; }
+        .example-row { display: flex; flex-wrap: wrap; gap: 0.48rem; margin-top: 0.8rem; }
+        .status-box { padding: 0.85rem 0.95rem; border: 1px dashed var(--border); border-radius: 10px; color: var(--text-2); line-height: 1.65; font-size: 0.86rem; }
+        .status-box.ok { border-style: solid; border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+        .status-box.bad { border-style: solid; border-color: var(--danger-border); color: var(--danger); background: var(--danger-soft); }
+        .seg-grid { display: grid; gap: 0.48rem; margin-top: 0.8rem; }
+        .seg-item { display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem; padding: 0.5rem 0.72rem; border: 1px solid var(--border); border-radius: 9px; background: var(--bg-soft); font-size: 0.83rem; }
+        .seg-item .k { color: var(--text-2); flex: 0 0 auto; }
+        .seg-item .v { font-family: var(--mono); font-weight: 600; color: var(--text); text-align: right; word-break: break-all; }
+        .seg-item .v.accent { color: var(--brand); font-size: 1.15rem; }
+        .formula-panel { margin-top: 1rem; }
+        .formula-steps { margin: 0.25rem 0 0.85rem; padding-left: 1.2rem; color: var(--text-2); font-size: 0.85rem; line-height: 1.75; }
+        .formula-steps li + li { margin-top: 0.25rem; }
+        .calc-summary { margin: 0.75rem 0; padding: 0.78rem 0.9rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); font-size: 0.84rem; line-height: 1.72; color: var(--text-2); }
+        .calc-summary.active { border-color: var(--brand-ring-soft); background: var(--brand-soft); color: var(--text); }
+        .calc-summary strong { color: var(--brand); font-family: var(--mono); }
+        .table-scroll { overflow-x: auto; margin-top: 0.55rem; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+        .step-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; text-align: center; font-family: var(--mono); }
+        .step-table th, .step-table td { padding: 0.4rem 0.34rem; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); white-space: nowrap; }
+        .step-table tr:last-child th, .step-table tr:last-child td { border-bottom: none; }
+        .step-table th:last-child, .step-table td:last-child { border-right: none; }
+        .step-table th { position: sticky; left: 0; z-index: 1; background: var(--bg-soft); color: var(--text-2); font-family: var(--font); font-weight: 600; text-align: left; padding-inline: 0.55rem; }
+        .step-table td.dbl { background: color-mix(in srgb, var(--brand) 10%, var(--surface)); color: var(--brand); font-weight: 650; }
+        .step-table td.chk { background: color-mix(in srgb, var(--ok) 14%, var(--surface)); color: var(--ok); font-weight: 700; }
+        .gen-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; margin-bottom: 0.8rem; }
+        .gen-grid label { display: flex; flex-direction: column; min-width: 0; font-size: 0.82rem; font-weight: 600; color: var(--text-2); }
+        .gen-list { min-height: 7rem; max-height: 15rem; font-family: var(--mono); }
+        @media (max-width: 720px) { .gen-grid { grid-template-columns: minmax(0, 1fr); } }
+        @media (max-width: 600px) {
+            .seg-item { flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+            .seg-item .v { text-align: left; }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">ISO/IEC 7812 · Luhn</p></div>
+    <h1><span class="title">银行卡号 Luhn 校验与测试生成器</span></h1>
+    <p class="lead">基于国际标准 ISO/IEC 7812 Luhn（模 10）公式离线检验 12~19 位银行卡号校验位合法性，识别银联、Visa、Mastercard 等卡组织号段规范，展示逐位加权过程并支持生成支付沙盒联调测试卡号。</p>
+
+    <div class="tool-grid">
+        <section class="panel">
+            <h2>校验卡号或计算末位校验码</h2>
+            <label class="field-label" for="cardInput">输入完整卡号核验模 10 校验位，或输入前缀点击「计算末位」</label>
+            <div class="input-row">
+                <input id="cardInput" data-zk-pipe data-zk-off type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="26" placeholder="例如：6222 0202 0000 0000 015" aria-label="输入银行卡号或数字前缀" />
+                <button class="btn" id="clearBtn" type="button">清空</button>
+            </div>
+            <p class="hint">自动忽略空格与连字符。本页关闭草稿保存且不发起任何网络请求；Luhn 算法仅校验卡号数字编码一致性，不验证真实银行账户开户状态。</p>
+            <div class="example-row">
+                <button class="btn" type="button" id="sampleUpBtn">银联 19 位示例</button>
+                <button class="btn" type="button" id="sampleVisaBtn">Visa 16 位示例</button>
+                <button class="btn" type="button" id="calcNextBtn">按当前前缀追加末位校验码</button>
+                <button class="btn" type="button" id="copyCardBtn" hidden>复制完整卡号</button>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Luhn 校验与卡组织识别结果</h2>
+            <div id="status" class="status-box" aria-live="polite">输入 12~19 位数字卡号后即时显示 Luhn 模 10 校验结论与 IIN/BIN 卡组织信息。</div>
+            <div id="segGrid" class="seg-grid" hidden>
+                <div class="seg-item"><span class="k">分组格式化卡号</span><span class="v" id="outFormatted"></span></div>
+                <div class="seg-item"><span class="k">末位 Luhn 校验码</span><span class="v accent" id="outCheckDigit"></span></div>
+                <div class="seg-item"><span class="k">卡组织 / IIN 号段</span><span class="v" id="outNetwork"></span></div>
+                <div class="seg-item"><span class="k">卡号总位数与规范</span><span class="v" id="outLength"></span></div>
+                <div class="seg-item"><span class="k">首位数行业标识（MII）</span><span class="v" id="outMii"></span></div>
+            </div>
+        </section>
+    </div>
+
+    <section class="panel formula-panel">
+        <h2>ISO/IEC 7812 Luhn（MOD 10）校验码计算公式与逐位步骤</h2>
+        <ol class="formula-steps">
+            <li><strong>从右向左编号：</strong>设最右侧末位（校验位）序号为第 1 位，向左依次为第 2、3、4…位。</li>
+            <li><strong>偶数位乘 2 折算：</strong>所有右起<strong>偶数位</strong>（第 2、4、6…位）数字乘以 2；若乘积大于 9，则减去 9（等价于十位与个位数字相加，如 8×2=16 → 16-9=7）。右起奇数位保持原值不变。</li>
+            <li><strong>模 10 判定与求校验位：</strong>将折算后的全部数字相加得总和 S。若 <code>S mod 10 = 0</code> 则卡号校验通过；若已知不含校验位的前缀，将其最右位视作右起第 2 位按同法求得前缀和 P，则末位校验码为 <code>(10 - (P mod 10)) mod 10</code>。</li>
+        </ol>
+        <div id="calcSummary" class="calc-summary">点击上方「银联 19 位示例」或输入任意数字串，即可在此展开右起奇偶位乘 2 折算与模 10 求和明细表。</div>
+        <div class="table-scroll" id="tableWrap" hidden>
+            <table class="step-table" aria-label="Luhn 算法逐位折算明细表">
+                <tbody id="stepBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel formula-panel">
+        <h2>支付联调沙盒测试卡号生成器（仅限研发与表单测试）</h2>
+        <div class="gen-grid">
+            <label>卡组织与公开测试号段
+                <select id="genBrand" data-zk-off aria-label="选择测试卡组织号段">
+                    <option value="up16">银联 UnionPay · 16 位借记/贷记测试段 (622202)</option>
+                    <option value="up19">银联 UnionPay · 19 位借记卡测试段 (621226)</option>
+                    <option value="visa16">Visa · 16 位标准沙盒段 (411111)</option>
+                    <option value="mc16">Mastercard 万事达 · 16 位标准沙盒段 (555555)</option>
+                    <option value="amex15">American Express 运通 · 15 位沙盒段 (378282)</option>
+                    <option value="jcb16">JCB · 16 位标准沙盒段 (353011)</option>
+                </select>
+            </label>
+            <label>生成条数
+                <select id="genCount" data-zk-off aria-label="选择生成卡号条数">
+                    <option value="5">5 条</option>
+                    <option value="10">10 条</option>
+                    <option value="20">20 条</option>
+                </select>
+            </label>
+        </div>
+        <div class="row" style="margin-bottom:0.7rem">
+            <button class="btn primary" type="button" id="genBtn">生成 Luhn 合规测试卡号</button>
+            <button class="btn" type="button" id="copyGenBtn">复制生成列表</button>
+            <button class="btn" type="button" id="verifyFirstBtn">填入首条查看步骤</button>
+        </div>
+        <textarea id="genOutput" data-zk-off class="mono gen-list" readonly aria-label="生成的测试银行卡号列表"></textarea>
+        <p class="hint">仅使用密码学随机数生成满足 Luhn 模 10 公式的纯数字测试串，不生成有效期、CVV 安全码或持卡人信息，严禁用于任何非授权支付场景。</p>
+    </section>
+
+    <section class="seo-notes">
+        <h2>关于银行卡号 Luhn（模 10）校验算法</h2>
+        <p>Luhn 算法（又称模 10 算法，定义于国际标准 ISO/IEC 7812-1 附录 B）由 IBM 科学家 Hans Peter Luhn 提出，广泛用于银联（UnionPay）、Visa、Mastercard、JCB、American Express 等银行卡号、IMEI 手机串号及部分社保金融卡号的录入防错校验。它能够 100% 捕获任意单数字输错，以及绝大多数相邻两位数字顺序颠倒（除 09 ↔ 90 外）的手工输入错误。</p>
+        <h2>常见问题</h2>
+        <details>
+            <summary>国内常见的银行卡号一共有多少位？</summary>
+            <p>国内商业银行发行的信用卡（贷记卡）与新一代借记卡多为 16 位数字；部分早期或国有银行发行的银联借记卡（储蓄卡）为 19 位（少量为 17 或 18 位）；美国运通（American Express）卡号标准长度为 15 位。</p>
+        </details>
+        <details>
+            <summary>通过 Luhn 校验就代表这张银行卡真实存在且可用吗？</summary>
+            <p>不是。Luhn 校验码纯粹是数学上的抗录入错位公式，任何满足模 10 余数为 0 的数字串都会通过格式校验。确认银行卡是否真实开户、是否挂失或与持卡人姓名一致，必须通过银联或商业银行官方四要素鉴权接口核实。</p>
+        </details>
+        <details>
+            <summary>输入的银行卡号会被保存或上传到服务器吗？</summary>
+            <p>绝不会。本工具全部校验逻辑均在当前浏览器标签页内存中离线运行，不发起任何网络请求，且已显式禁用浏览器本地 localStorage 草稿自动保存，关闭页面即刻销毁。</p>
+        </details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"国内常见的银行卡号一共有多少位？","acceptedAnswer":{"@type":"Answer","text":"国内商业银行发行的信用卡（贷记卡）与新一代借记卡多为 16 位数字；部分早期或国有银行发行的银联借记卡（储蓄卡）为 19 位（少量为 17 或 18 位）；美国运通（American Express）卡号标准长度为 15 位。"}},{"@type":"Question","name":"通过 Luhn 校验就代表这张银行卡真实存在且可用吗？","acceptedAnswer":{"@type":"Answer","text":"不是。Luhn 校验码纯粹是数学上的抗录入错位公式，任何满足模 10 余数为 0 的数字串都会通过格式校验。确认银行卡是否真实开户、是否挂失或与持卡人姓名一致，必须通过银联或商业银行官方四要素鉴权接口核实。"}},{"@type":"Question","name":"输入的银行卡号会被保存或上传到服务器吗？","acceptedAnswer":{"@type":"Answer","text":"绝不会。本工具全部校验逻辑均在当前浏览器标签页内存中离线运行，不发起任何网络请求，且已显式禁用浏览器本地 localStorage 草稿自动保存，关闭页面即刻销毁。"}}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var cardInput = document.getElementById("cardInput");
+    var statusEl = document.getElementById("status");
+    var segGrid = document.getElementById("segGrid");
+    var outFormatted = document.getElementById("outFormatted");
+    var outCheckDigit = document.getElementById("outCheckDigit");
+    var outNetwork = document.getElementById("outNetwork");
+    var outLength = document.getElementById("outLength");
+    var outMii = document.getElementById("outMii");
+    var calcSummary = document.getElementById("calcSummary");
+    var tableWrap = document.getElementById("tableWrap");
+    var stepBody = document.getElementById("stepBody");
+    var copyCardBtn = document.getElementById("copyCardBtn");
+    var genBrand = document.getElementById("genBrand");
+    var genCount = document.getElementById("genCount");
+    var genOutput = document.getElementById("genOutput");
+
+    var MII_MAP = {
+        "1": "1 · 航空与交通行业",
+        "2": "2 · 航空、金融与新万事达号段",
+        "3": "3 · 旅行娱乐与金融（运通 / JCB / 大来）",
+        "4": "4 · 银行与金融机构（Visa 专属）",
+        "5": "5 · 银行与金融机构（Mastercard）",
+        "6": "6 · 商品与银行金融（银联 UnionPay / Discover）",
+        "7": "7 · 石油与能源行业",
+        "8": "8 · 医疗、电信与银联金融（81 号段）",
+        "9": "9 · 国家标准机构分配号段"
+    };
+
+    var BRAND_SPECS = {
+        up16: { prefix: "622202", len: 16 },
+        up19: { prefix: "621226", len: 19 },
+        visa16: { prefix: "411111", len: 16 },
+        mc16: { prefix: "555555", len: 16 },
+        amex15: { prefix: "378282", len: 15 },
+        jcb16: { prefix: "353011", len: 16 }
+    };
+
+    var currentClean = "";
+
+    function detectNetwork(digits) {
+        var p2 = Number(digits.slice(0, 2) || 0);
+        var p3 = Number(digits.slice(0, 3) || 0);
+        var p4 = Number(digits.slice(0, 4) || 0);
+        if (/^(62|81)/.test(digits)) return { name: "中国银联 (UnionPay)", lens: [16, 17, 18, 19] };
+        if (/^4/.test(digits)) return { name: "Visa", lens: [13, 16, 19] };
+        if ((p2 >= 51 && p2 <= 55) || (p4 >= 2221 && p4 <= 2720)) return { name: "万事达 (Mastercard)", lens: [16] };
+        if (/^3[47]/.test(digits)) return { name: "美国运通 (American Express)", lens: [15] };
+        if (p4 >= 3528 && p4 <= 3589) return { name: "JCB", lens: [16, 17, 18, 19] };
+        if (/^6011|^65/.test(digits) || (p3 >= 644 && p3 <= 649)) return { name: "Discover (发现卡)", lens: [16, 19] };
+        if ((p3 >= 300 && p3 <= 305) || /^3[689]/.test(digits)) return { name: "大来卡 (Diners Club)", lens: [14, 16] };
+        return { name: "通用卡号 / 其他发卡机构", lens: [12, 13, 14, 15, 16, 17, 18, 19] };
+    }
+
+    function formatCard(digits) {
+        if (/^3[47]/.test(digits) && digits.length === 15) {
+            return digits.slice(0, 4) + " " + digits.slice(4, 10) + " " + digits.slice(10);
+        }
+        return digits.replace(/(\d{4})(?=\d)/g, "$1 ");
+    }
+
+    function computeLuhnCheckDigit(payloadDigits) {
+        var sum = 0;
+        for (var i = 0; i < payloadDigits.length; i++) {
+            var d = Number(payloadDigits.charAt(payloadDigits.length - 1 - i));
+            if (i % 2 === 0) {
+                d *= 2;
+                if (d > 9) d -= 9;
+            }
+            sum += d;
+        }
+        return (10 - (sum % 10)) % 10;
+    }
+
+    function inspectLuhn(digits) {
+        var len = digits.length;
+        var steps = [];
+        var sum = 0;
+        for (var i = 0; i < len; i++) {
+            var rightPos = len - i;
+            var raw = Number(digits.charAt(i));
+            var isDouble = rightPos % 2 === 0;
+            var doubled = isDouble ? raw * 2 : raw;
+            var adjusted = doubled > 9 ? doubled - 9 : doubled;
+            sum += adjusted;
+            steps.push({ leftPos: i + 1, rightPos: rightPos, raw: raw, isDouble: isDouble, doubled: doubled, adjusted: adjusted });
+        }
+        var payload = digits.slice(0, -1);
+        var expectedCheck = computeLuhnCheckDigit(payload);
+        return { valid: sum % 10 === 0, sum: sum, steps: steps, actualCheck: Number(digits.slice(-1)), expectedCheck: expectedCheck };
+    }
+
+    function renderStepTable(res) {
+        var rLeft = ["<tr><th>左起位置</th>"];
+        var rRight = ["<tr><th>右起序号</th>"];
+        var rRaw = ["<tr><th>原始数字</th>"];
+        var rRule = ["<tr><th>奇偶倍率</th>"];
+        var rAdj = ["<tr><th>折算累加值</th>"];
+        res.steps.forEach(function (st, idx) {
+            var isLast = idx === res.steps.length - 1;
+            var cls = isLast ? " class=\"chk\"" : (st.isDouble ? " class=\"dbl\"" : "");
+            rLeft.push("<td>" + st.leftPos + "</td>");
+            rRight.push("<td>" + st.rightPos + "</td>");
+            rRaw.push("<td" + cls + ">" + st.raw + "</td>");
+            rRule.push("<td>" + (st.isDouble ? "×2" : "×1") + "</td>");
+            rAdj.push("<td" + cls + ">" + (st.doubled > 9 ? st.doubled + "→" + st.adjusted : st.adjusted) + "</td>");
+        });
+        stepBody.innerHTML = [rLeft.join("") + "</tr>", rRight.join("") + "</tr>", rRaw.join("") + "</tr>", rRule.join("") + "</tr>", rAdj.join("") + "</tr>"].join("");
+        tableWrap.hidden = false;
+    }
+
+    function evaluateInput() {
+        var raw = String(cardInput.value || "").replace(/[\s-]+/g, "");
+        if (!raw) {
+            statusEl.textContent = "输入 12~19 位数字卡号后即时显示 Luhn 模 10 校验结论与 IIN/BIN 卡组织信息。";
+            statusEl.className = "status-box";
+            segGrid.hidden = true;
+            tableWrap.hidden = true;
+            copyCardBtn.hidden = true;
+            calcSummary.className = "calc-summary";
+            calcSummary.textContent = "点击上方「银联 19 位示例」或输入任意数字串，即可在此展开右起奇偶位乘 2 折算与模 10 求和明细表。";
+            currentClean = "";
+            return;
+        }
+        if (!/^\d+$/.test(raw)) {
+            statusEl.textContent = "卡号仅允许包含数字 0~9（空格与短横线会自动忽略），请检查是否存在字母或符号。";
+            statusEl.className = "status-box bad";
+            segGrid.hidden = true;
+            tableWrap.hidden = true;
+            copyCardBtn.hidden = true;
+            return;
+        }
+        if (raw.length < 12 || raw.length > 19) {
+            var nextChk = computeLuhnCheckDigit(raw);
+            statusEl.textContent = "当前已输入 " + raw.length + " 位数字（标准银行卡号为 12~19 位）。若将当前串作为前缀，追加末位校验码应为 " + nextChk + "。";
+            statusEl.className = "status-box bad";
+            segGrid.hidden = true;
+            tableWrap.hidden = true;
+            copyCardBtn.hidden = true;
+            return;
+        }
+
+        currentClean = raw;
+        var res = inspectLuhn(raw);
+        var net = detectNetwork(raw);
+        var lenMatched = net.lens.indexOf(raw.length) !== -1;
+
+        outFormatted.textContent = formatCard(raw);
+        outCheckDigit.textContent = res.actualCheck + (res.valid ? "（校验一致）" : "（期望值应为 " + res.expectedCheck + "）");
+        outNetwork.textContent = net.name + "（前缀 " + raw.slice(0, 6) + "）";
+        outLength.textContent = raw.length + " 位" + (lenMatched ? " · 符合该卡组织标准位数" : " · 非该卡组织常见位数 (" + net.lens.join("/") + " 位)");
+        outMii.textContent = MII_MAP[raw.charAt(0)] || (raw.charAt(0) + " · 行业标识");
+        segGrid.hidden = false;
+        copyCardBtn.hidden = false;
+        renderStepTable(res);
+
+        var eqStr = res.steps.map(function (s) { return s.adjusted; }).join(" + ") + " = " + res.sum;
+        calcSummary.className = "calc-summary active";
+        if (res.valid) {
+            statusEl.textContent = "Luhn 校验通过：共 " + raw.length + " 位数字，折算总和 " + res.sum + " mod 10 = 0，识别为 " + net.name + "。";
+            statusEl.className = "status-box ok";
+            calcSummary.innerHTML = "逐位折算总和：<strong>" + eqStr + "</strong>，<strong>" + res.sum + " mod 10 = 0</strong>（末位校验码 <strong>" + res.actualCheck + "</strong> 核验无误）。";
+        } else {
+            statusEl.textContent = "Luhn 校验未通过：折算总和 " + res.sum + " mod 10 = " + (res.sum % 10) + " ≠ 0；若前 " + (raw.length - 1) + " 位无误，正确的末位校验码应为 " + res.expectedCheck + "。";
+            statusEl.className = "status-box bad";
+            calcSummary.innerHTML = "逐位折算总和：<strong>" + eqStr + "</strong>，余数为 <strong>" + (res.sum % 10) + "</strong>（不等于 0）；保持前 " + (raw.length - 1) + " 位不变时末位应改为 <strong>" + res.expectedCheck + "</strong>。";
+        }
+    }
+
+    function randomDigits(n) {
+        var arr = new Uint32Array(n);
+        window.crypto.getRandomValues(arr);
+        var out = "";
+        for (var i = 0; i < n; i++) out += String(arr[i] % 10);
+        return out;
+    }
+
+    function generateBatch() {
+        var spec = BRAND_SPECS[genBrand.value] || BRAND_SPECS.up16;
+        var count = Math.min(50, Math.max(1, Number(genCount.value) || 5));
+        var bodyLen = spec.len - spec.prefix.length - 1;
+        var list = [];
+        for (var i = 0; i < count; i++) {
+            var payload = spec.prefix + randomDigits(bodyLen);
+            var chk = computeLuhnCheckDigit(payload);
+            list.push(payload + String(chk));
+        }
+        genOutput.value = list.join("\n");
+    }
+
+    cardInput.addEventListener("input", evaluateInput);
+
+    document.getElementById("clearBtn").addEventListener("click", function () {
+        cardInput.value = "";
+        evaluateInput();
+        cardInput.focus();
+    });
+
+    document.getElementById("sampleUpBtn").addEventListener("click", function () {
+        var payload = "621226120200000001";
+        cardInput.value = formatCard(payload + computeLuhnCheckDigit(payload));
+        evaluateInput();
+    });
+
+    document.getElementById("sampleVisaBtn").addEventListener("click", function () {
+        var payload = "411111111111111";
+        cardInput.value = formatCard(payload + computeLuhnCheckDigit(payload));
+        evaluateInput();
+    });
+
+    document.getElementById("calcNextBtn").addEventListener("click", function () {
+        var raw = String(cardInput.value || "").replace(/[\s-]+/g, "");
+        if (!/^\d+$/.test(raw) || raw.length < 11 || raw.length > 18) {
+            statusEl.textContent = "请输入 11~18 位纯数字前缀，再点击追加末位 Luhn 校验码（生成 12~19 位完整卡号）。";
+            statusEl.className = "status-box bad";
+            return;
+        }
+        var full = raw + String(computeLuhnCheckDigit(raw));
+        cardInput.value = formatCard(full);
+        evaluateInput();
+    });
+
+    copyCardBtn.addEventListener("click", function () {
+        if (!currentClean) return;
+        copyText(currentClean).then(function () {
+            if (window.zkToast) window.zkToast("已复制纯数字卡号");
+        });
+    });
+
+    document.getElementById("genBtn").addEventListener("click", generateBatch);
+    genBrand.addEventListener("change", generateBatch);
+    genCount.addEventListener("change", generateBatch);
+
+    document.getElementById("copyGenBtn").addEventListener("click", function () {
+        if (!genOutput.value) return;
+        copyText(genOutput.value).then(function () {
+            if (window.zkToast) window.zkToast("已复制测试卡号列表");
+        });
+    });
+
+    document.getElementById("verifyFirstBtn").addEventListener("click", function () {
+        var first = String(genOutput.value || "").split(/\r?\n/)[0];
+        if (!first) return;
+        cardInput.value = formatCard(first);
+        evaluateInput();
+    });
+
+    generateBatch();
+})();
+</script>
+</body>
+</html>

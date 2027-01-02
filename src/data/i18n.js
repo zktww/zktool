@@ -82,7 +82,11 @@
         "tools/unit-converter/": ["Universal Unit Converter", "Convert length, weight, area, volume, temperature, tire pressure (bar/psi), digital storage (GB vs GiB), and network bandwidth (Mbps to MB/s) live.", "Units"],
         "tools/reaction-tester/": ["Reaction Time & Aim Tester", "Measure millisecond visual color reflex, 880 Hz audio reflex, and 15-target mouse aiming speed with zero-latency pointerdown sampling and 5-round averages.", "Reflex"],
         "tools/random-picker/": ["Random Number Picker & Decision Wheel", "Generate unbiased random integers or decimals without replacement, spin an interactive decision wheel, or draw winners and balanced teams via Web Crypto.", "Random / Wheel"],
-        "tools/barcode-generator/": ["Online Barcode Generator", "Batch-generate ISO/GS1 standard Code 128, EAN-13, EAN-8, UPC-A, Code 39, and ITF-14 barcodes locally with auto check digits and crisp SVG/PNG export.", "Barcodes"]
+        "tools/barcode-generator/": ["Online Barcode Generator", "Batch-generate ISO/GS1 standard Code 128, EAN-13, EAN-8, UPC-A, Code 39, and ITF-14 barcodes locally with auto check digits and crisp SVG/PNG export.", "Barcodes"],
+        "tools/vat-calculator/": ["VAT & Tax-Inclusive/Exclusive Calculator", "Split tax-inclusive totals into net price and VAT or add 13%, 9%, 6%, 3%, 1%, or custom tax rates with cent-exact invoice rounding and Chinese RMB uppercase.", "Tax / Finance"],
+        "tools/bank-card-validator/": ["Bank Card Luhn Validator & Test Generator", "Validate 12–19 digit payment card numbers using the ISO/IEC 7812 Luhn (MOD 10) checksum, detect UnionPay/Visa/Mastercard IIN ranges, and generate QA test numbers.", "Checksum"],
+        "tools/online-ruler/": ["Online 1:1 Screen Ruler", "Measure real-world lengths in millimeters, centimeters, and inches on your screen with a draggable caliper cursor and 1:1 bank-card (85.60 mm) or PPI calibration.", "Ruler"],
+        "tools/image-to-pdf/": ["Image to PDF & Multi-Image Merger", "Combine multiple JPG, PNG, or WebP images into a multi-page A4 or fit-to-image PDF document 100% locally in your browser with page reordering and zero uploads.", "PDF"]
     };
 
     var strings = {

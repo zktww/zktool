@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>增值税税率与价税分离计算器 - 含税不含税转换及人民币大写开票金额 | zktool</title>
+    <meta name="description" content="免费在线增值税计算器与价税分离转换工具：支持 13%、9%、6%、5%、3%、1% 常用开票税率与征收率及自定义税率，输入含税金额（价税合计）、不含税金额或增值税税额任意一项即可采用精确整数分定点运算反推其余两项，无 1 分钱尾差，并同步生成财务发票规范人民币大写金额与多笔明细汇总表。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="增值税税率与价税分离计算器 - 含税不含税转换及人民币大写开票金额 | zktool" />
+    <meta property="og:description" content="免费在线增值税计算器与价税分离转换工具：支持 13%、9%、6%、5%、3%、1% 常用开票税率与征收率及自定义税率，输入含税金额（价税合计）、不含税金额或增值税税额任意一项即可采用精确整数分定点运算反推其余两项，无 1 分钱尾差，并同步生成财务发票规范人民币大写金额与多笔明细汇总表。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/vat-calculator/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/vat-calculator/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .vat-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 0.95rem; }
+        .vat-mode-btn {
+            padding: 0.58rem 0.68rem; border: 1px solid var(--border); border-radius: 11px;
+            background: var(--bg-soft); color: var(--text-2); font: 600 0.82rem/1.35 var(--font);
+            cursor: pointer; text-align: left; transition: border-color 0.18s, background 0.18s, color 0.18s;
+        }
+        .vat-mode-btn small { display: block; margin-top: 0.16rem; font-weight: 450; font-size: 0.74rem; color: var(--text-3); }
+        .vat-mode-btn:hover { border-color: var(--border-hover); color: var(--text); }
+        .vat-mode-btn.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+        .vat-mode-btn.active small { color: var(--text-2); }
+        .field-label { display: block; margin-bottom: 0.4rem; color: var(--text-2); font-size: 0.84rem; font-weight: 650; }
+        .amt-row { display: flex; align-items: center; gap: 0.55rem; margin-bottom: 0.85rem; }
+        .amt-row input { flex: 1; min-width: 0; font-family: var(--mono); font-size: 1.05rem; font-weight: 600; }
+        .rate-pills { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-bottom: 0.65rem; }
+        .rate-pill {
+            padding: 0.36rem 0.68rem; border: 1px solid var(--border); border-radius: 999px;
+            background: var(--surface); color: var(--text-2); font: 600 0.78rem/1.2 var(--font); cursor: pointer;
+        }
+        .rate-pill:hover { border-color: var(--border-hover); color: var(--text); }
+        .rate-pill.active { border-color: var(--brand); background: var(--brand); color: var(--brand-fg); }
+        .custom-rate-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; margin-bottom: 0.85rem; font-size: 0.82rem; color: var(--text-2); }
+        .custom-rate-row input { width: 6.5rem; font-family: var(--mono); }
+        .status-box { padding: 0.72rem 0.9rem; border: 1px dashed var(--border); border-radius: 10px; font-size: 0.84rem; color: var(--text-2); line-height: 1.6; }
+        .status-box.ok { border-style: solid; border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+        .status-box.bad { border-style: solid; border-color: var(--danger-border); color: var(--danger); background: var(--danger-soft); }
+        .res-cards { display: grid; gap: 0.58rem; }
+        .res-card {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 0.75rem;
+            padding: 0.72rem 0.88rem; border: 1px solid var(--border); border-radius: 11px; background: var(--bg-soft);
+        }
+        .res-card.highlight { border-color: var(--brand-ring-soft); background: var(--brand-soft); }
+        .res-meta { min-width: 0; }
+        .res-meta .k { display: block; font-size: 0.78rem; font-weight: 600; color: var(--text-2); }
+        .res-meta .v { display: block; margin-top: 0.14rem; font: 700 1.2rem/1.3 var(--mono); color: var(--text); word-break: break-all; }
+        .res-card.highlight .res-meta .v { color: var(--brand); }
+        .res-meta .v-zh { font-family: var(--font); font-size: 1.02rem; letter-spacing: 0.02em; }
+        .formula-box {
+            margin-top: 0.8rem; padding: 0.75rem 0.9rem; border: 1px solid var(--border); border-radius: 10px;
+            background: var(--surface); font-size: 0.82rem; line-height: 1.7; color: var(--text-2);
+        }
+        .formula-box code { font-family: var(--mono); color: var(--text); font-weight: 600; }
+        .batch-panel { margin-top: 1rem; }
+        .batch-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 0.9rem; margin-top: 0.65rem; }
+        .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+        .vat-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; font-family: var(--mono); }
+        .vat-table th, .vat-table td { padding: 0.45rem 0.55rem; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }
+        .vat-table th:first-child, .vat-table td:first-child { text-align: left; }
+        .vat-table th { background: var(--bg-soft); font-family: var(--font); font-weight: 650; color: var(--text-2); }
+        .vat-table tfoot td { font-weight: 700; color: var(--brand); background: var(--brand-soft); border-bottom: none; }
+        @media (max-width: 760px) {
+            .vat-modes { grid-template-columns: 1fr; }
+            .batch-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">财税 / 票据</p></div>
+    <h1><span class="title">增值税税率与价税分离计算器</span></h1>
+    <p class="lead">支持含税金额（价税合计）、不含税金额与增值税税额三向精确互推，覆盖 13%、9%、6%、5%、3%、1% 常用开票税率及自定义比例，同步输出无 1 分钱尾差的分项明细与财务规范人民币大写金额。</p>
+
+    <div class="tool-grid">
+        <section class="panel">
+            <h2>选择已知金额类型与税率</h2>
+            <div class="vat-modes" role="tablist" aria-label="计算方向">
+                <button type="button" class="vat-mode-btn active" data-mode="gross" aria-selected="true">
+                    已知含税金额
+                    <small>价税分离算不含税与税额</small>
+                </button>
+                <button type="button" class="vat-mode-btn" data-mode="net" aria-selected="false">
+                    已知不含税金额
+                    <small>正向加税算税额与合计</small>
+                </button>
+                <button type="button" class="vat-mode-btn" data-mode="tax" aria-selected="false">
+                    已知增值税税额
+                    <small>按税额反推不含税与合计</small>
+                </button>
+            </div>
+
+            <label class="field-label" for="amountInput" id="amountLabel">输入含税金额（价税合计，单位：元）</label>
+            <div class="amt-row">
+                <input id="amountInput" data-zk-pipe type="text" inputmode="decimal" autocomplete="off" value="10000" placeholder="例如：10000 或 11300.50" aria-label="输入金额数值" />
+                <button type="button" class="btn" id="sampleBtn">示例 11300</button>
+                <button type="button" class="btn" id="clearBtn">清空</button>
+            </div>
+
+            <span class="field-label">常用增值税税率 / 征收率</span>
+            <div class="rate-pills" id="ratePills">
+                <button type="button" class="rate-pill active" data-rate="13">13% 货物销售</button>
+                <button type="button" class="rate-pill" data-rate="9">9% 运输/建筑</button>
+                <button type="button" class="rate-pill" data-rate="6">6% 现代服务/软件</button>
+                <button type="button" class="rate-pill" data-rate="5">5% 劳务/不动产差额</button>
+                <button type="button" class="rate-pill" data-rate="3">3% 小规模标准</button>
+                <button type="button" class="rate-pill" data-rate="1">1% 小规模优惠</button>
+            </div>
+            <div class="custom-rate-row">
+                <label for="rateInput">当前税率（%）</label>
+                <input id="rateInput" type="text" inputmode="decimal" value="13" aria-label="税率百分比" />
+                <span>支持输入 0.01 ~ 100 任意税率或扣除率</span>
+            </div>
+
+            <div class="status-box ok" id="status" aria-live="polite">已完成价税分离计算，不含税金额 + 税额严格等于价税合计。</div>
+        </section>
+
+        <section class="panel">
+            <h2>开票金额拆分与大写结果</h2>
+            <div class="res-cards">
+                <div class="res-card">
+                    <div class="res-meta">
+                        <span class="k">不含税金额（发票金额栏）</span>
+                        <span class="v" id="outNet">8,849.56</span>
+                    </div>
+                    <button type="button" class="btn" data-copy="net">复制数字</button>
+                </div>
+                <div class="res-card">
+                    <div class="res-meta">
+                        <span class="k">增值税税额（发票税额栏）</span>
+                        <span class="v" id="outTax">1,150.44</span>
+                    </div>
+                    <button type="button" class="btn" data-copy="tax">复制数字</button>
+                </div>
+                <div class="res-card highlight">
+                    <div class="res-meta">
+                        <span class="k">价税合计（小写含税总额）</span>
+                        <span class="v" id="outGross">10,000.00</span>
+                    </div>
+                    <button type="button" class="btn" data-copy="gross">复制数字</button>
+                </div>
+                <div class="res-card">
+                    <div class="res-meta">
+                        <span class="k">价税合计（票据规范人民币大写）</span>
+                        <span class="v v-zh" id="upper">--</span>
+                    </div>
+                    <button type="button" class="btn" data-copy="upper">复制大写</button>
+                </div>
+            </div>
+            <div class="formula-box" id="formulaBox">
+                <span>计算过程：</span><code id="formulaEq">--</code>
+            </div>
+            <div class="row" style="margin-top:0.75rem">
+                <button type="button" class="btn primary" id="copyAllBtn">复制完整开票清单</button>
+                <a class="btn" href="../rmb-uppercase/">人民币大写双向转换 →</a>
+                <a class="btn" href="../credit-code-checker/">企业税号校验 →</a>
+            </div>
+        </section>
+    </div>
+
+    <section class="panel batch-panel">
+        <h2>多笔明细批量价税分离汇总</h2>
+        <p class="hint">每行输入一笔金额（按上方所选「已知金额类型」与「当前税率」逐笔计算并汇总合计，方便核对多行发票清单尾差）。</p>
+        <div class="batch-grid">
+            <div>
+                <label class="field-label" for="batchInput">多行金额列表（每行一笔，单位：元）</label>
+                <textarea id="batchInput" rows="5" placeholder="每行一笔金额，例如 5000 或 3200.50" aria-label="多行金额输入">5000
+3200.50
+1799.50</textarea>
+                <div class="row" style="margin-top:0.55rem">
+                    <button type="button" class="btn" id="copyBatchBtn">复制汇总表格文本</button>
+                </div>
+            </div>
+            <div class="table-scroll">
+                <table class="vat-table" aria-label="多笔金额价税分离明细表">
+                    <thead>
+                        <tr>
+                            <th>序号</th>
+                            <th>不含税金额</th>
+                            <th>增值税税额</th>
+                            <th>价税合计</th>
+                        </tr>
+                    </thead>
+                    <tbody id="batchBody"></tbody>
+                    <tfoot id="batchFoot"></tfoot>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="seo-notes">
+        <h2>增值税价税分离计算公式与尾差规避说明</h2>
+        <p>在开具数电发票、增值税专用发票或普通发票时，核心换算公式为：<strong>不含税金额 = 含税金额 ÷ (1 + 税率)</strong>，<strong>增值税税额 = 含税金额 - 不含税金额</strong>（或 <strong>不含税金额 × 税率</strong>）。为彻底消除浮点数四舍五入导致的「不含税 + 税额 ≠ 价税合计」1 分钱发票尾差，本工具在已知含税金额时与开票系统保持一致：先将不含税金额四舍五入精确到分（0.01 元），再用含税总额减去不含税金额得出精确税额。</p>
+        <h2>常见问题</h2>
+        <details>
+            <summary>一般纳税人 13%、9%、6% 税率分别适用于哪些常见业务？</summary>
+            <p>13% 适用于销售或进口一般货物、加工修理修配劳务及有形动产租赁；9% 适用于交通运输、邮政、基础电信、建筑工程、不动产租赁与销售、自来水燃气及农产品；6% 适用于软件研发、信息技术服务、设计咨询、广告策划、金融及现代生活服务业。</p>
+        </details>
+        <details>
+            <summary>小规模纳税人开票应该选 3% 还是 1% 征收率？</summary>
+            <p>小规模纳税人法定标准征收率为 3%（不动产租赁等特定业务为 5%）；在阶段性增值税减免优惠政策执行期内，适用 3% 征收率的应税销售收入可减按 1% 征收率计算缴纳增值税并开具 1% 发票，具体以当期税务机关公告及实际开票税率栏为准。</p>
+        </details>
+        <details>
+            <summary>为什么逐行四舍五入的合计税额有时与按总额一次算出的税额差 1 分钱？</summary>
+            <p>当一张发票包含多行商品明细时，开票系统会对每一行的不含税金额和税额分别四舍五入到「分」后再纵向相加；多行舍入误差累加可能与总额单次折算产生 0.01~0.02 元差异。使用本页下方的「多笔明细批量价税分离汇总」可提前逐行核对明细与合计。</p>
+        </details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"一般纳税人 13%、9%、6% 税率分别适用于哪些常见业务？","acceptedAnswer":{"@type":"Answer","text":"13% 适用于销售或进口一般货物、加工修理修配劳务及有形动产租赁；9% 适用于交通运输、邮政、基础电信、建筑工程、不动产租赁与销售、自来水燃气及农产品；6% 适用于软件研发、信息技术服务、设计咨询、广告策划、金融及现代生活服务业。"}},{"@type":"Question","name":"小规模纳税人开票应该选 3% 还是 1% 征收率？","acceptedAnswer":{"@type":"Answer","text":"小规模纳税人法定标准征收率为 3%（不动产租赁等特定业务为 5%）；在阶段性增值税减免优惠政策执行期内，适用 3% 征收率的应税销售收入可减按 1% 征收率计算缴纳增值税并开具 1% 发票，具体以当期税务机关公告及实际开票税率栏为准。"}},{"@type":"Question","name":"为什么逐行四舍五入的合计税额有时与按总额一次算出的税额差 1 分钱？","acceptedAnswer":{"@type":"Answer","text":"当一张发票包含多行商品明细时，开票系统会对每一行的不含税金额和税额分别四舍五入到「分」后再纵向相加；多行舍入误差累加可能与总额单次折算产生 0.01~0.02 元差异。使用本页下方的「多笔明细批量价税分离汇总」可提前逐行核对明细与合计。"}}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var mode = "gross";
+    var amountInput = document.getElementById("amountInput");
+    var amountLabel = document.getElementById("amountLabel");
+    var rateInput = document.getElementById("rateInput");
+    var statusEl = document.getElementById("status");
+    var outNet = document.getElementById("outNet");
+    var outTax = document.getElementById("outTax");
+    var outGross = document.getElementById("outGross");
+    var outUpper = document.getElementById("upper");
+    var formulaEq = document.getElementById("formulaEq");
+    var batchInput = document.getElementById("batchInput");
+    var batchBody = document.getElementById("batchBody");
+    var batchFoot = document.getElementById("batchFoot");
+
+    var last = { netCents: 0, taxCents: 0, grossCents: 0, upper: "零元整", valid: false };
+
+    function toRmbUpper(cents) {
+        if (!Number.isFinite(cents) || cents < 0) return "--";
+        if (cents === 0) return "零元整";
+        if (cents > 9999999999999999) return "超出大写上限";
+        var digits = ["零", "壹", "贰", "叁", "肆", "伍", "陆", "柒", "捌", "玖"];
+        var radices = ["", "拾", "佰", "仟"];
+        var bigRadices = ["", "万", "亿", "兆"];
+        var integral = Math.floor(cents / 100);
+        var dec = Math.round(cents % 100);
+        var jiao = Math.floor(dec / 10);
+        var fen = dec % 10;
+        var out = "";
+        if (integral > 0) {
+            var s = String(integral);
+            var zeroCount = 0;
+            for (var i = 0; i < s.length; i++) {
+                var p = s.length - 1 - i;
+                var d = Number(s.charAt(i));
+                var quotient = Math.floor(p / 4);
+                var modulus = p % 4;
+                if (d === 0) {
+                    zeroCount++;
+                } else {
+                    if (zeroCount > 0) out += digits[0];
+                    zeroCount = 0;
+                    out += digits[d] + radices[modulus];
+                }
+                if (modulus === 0 && zeroCount < 4) out += bigRadices[quotient];
+            }
+            out += "元";
+        }
+        if (jiao === 0 && fen === 0) {
+            out += "整";
+        } else {
+            if (jiao > 0) out += digits[jiao] + "角";
+            else if (integral > 0 && fen > 0) out += "零";
+            if (fen > 0) out += digits[fen] + "分";
+        }
+        return out;
+    }
+
+    function fmtMoney(cents) {
+        var neg = cents < 0 ? "-" : "";
+        var abs = Math.abs(Math.round(cents));
+        var yuan = Math.floor(abs / 100);
+        var dec = String(abs % 100).padStart(2, "0");
+        var intStr = String(yuan).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        return neg + intStr + "." + dec;
+    }
+
+    function rawMoney(cents) {
+        var neg = cents < 0 ? "-" : "";
+        var abs = Math.abs(Math.round(cents));
+        return neg + Math.floor(abs / 100) + "." + String(abs % 100).padStart(2, "0");
+    }
+
+    function parseAmountCents(str) {
+        var clean = String(str || "").replace(/[,，\s¥￥元]/g, "").trim();
+        if (!clean || !/^\d+(?:\.\d{1,4})?$/.test(clean)) return null;
+        var val = Number(clean);
+        if (!Number.isFinite(val) || val < 0 || val > 9999999999999) return null;
+        return Math.round(val * 100);
+    }
+
+    function parseRate() {
+        var clean = String(rateInput.value || "").replace(/[%％\s]/g, "").trim();
+        if (!clean || !/^\d+(?:\.\d{1,4})?$/.test(clean)) return null;
+        var r = Number(clean);
+        if (!Number.isFinite(r) || r <= 0 || r > 100) return null;
+        return r;
+    }
+
+    function calcRow(cents, ratePct) {
+        var r = ratePct / 100;
+        var netCents, taxCents, grossCents;
+        if (mode === "gross") {
+            grossCents = cents;
+            netCents = Math.round(grossCents / (1 + r));
+            taxCents = grossCents - netCents;
+        } else if (mode === "net") {
+            netCents = cents;
+            taxCents = Math.round(netCents * r);
+            grossCents = netCents + taxCents;
+        } else {
+            taxCents = cents;
+            netCents = Math.round(taxCents / r);
+            grossCents = netCents + taxCents;
+        }
+        return { netCents: netCents, taxCents: taxCents, grossCents: grossCents };
+    }
+
+    function updateLabels() {
+        if (mode === "gross") amountLabel.textContent = "输入含税金额（价税合计，单位：元）";
+        else if (mode === "net") amountLabel.textContent = "输入不含税金额（发票金额栏，单位：元）";
+        else amountLabel.textContent = "输入增值税税额（发票税额栏，单位：元）";
+    }
+
+    function syncRatePills() {
+        var cur = String(rateInput.value || "").trim();
+        Array.prototype.forEach.call(document.querySelectorAll(".rate-pill"), function (btn) {
+            btn.classList.toggle("active", btn.getAttribute("data-rate") === cur);
+        });
+    }
+
+    function renderBatch(ratePct) {
+        batchBody.innerHTML = "";
+        batchFoot.innerHTML = "";
+        if (ratePct == null) return [];
+        var lines = String(batchInput.value || "").split(/\r?\n/);
+        var rows = [];
+        var sumNet = 0, sumTax = 0, sumGross = 0;
+        lines.forEach(function (line) {
+            var trimmed = line.trim();
+            if (!trimmed) return;
+            var cents = parseAmountCents(trimmed);
+            if (cents == null) return;
+            var res = calcRow(cents, ratePct);
+            rows.push(res);
+            sumNet += res.netCents;
+            sumTax += res.taxCents;
+            sumGross += res.grossCents;
+            var tr = document.createElement("tr");
+            tr.innerHTML = "<td>#" + rows.length + "</td><td>" + fmtMoney(res.netCents) + "</td><td>" + fmtMoney(res.taxCents) + "</td><td>" + fmtMoney(res.grossCents) + "</td>";
+            batchBody.appendChild(tr);
+        });
+        if (rows.length) {
+            var ftr = document.createElement("tr");
+            ftr.innerHTML = "<td>合计 (" + rows.length + " 笔)</td><td>" + fmtMoney(sumNet) + "</td><td>" + fmtMoney(sumTax) + "</td><td>" + fmtMoney(sumGross) + "</td>";
+            batchFoot.appendChild(ftr);
+        }
+        return { rows: rows, sumNet: sumNet, sumTax: sumTax, sumGross: sumGross };
+    }
+
+    function calculate() {
+        syncRatePills();
+        var ratePct = parseRate();
+        if (ratePct == null) {
+            statusEl.textContent = "请输入 0.01 ~ 100 之间的有效税率百分比。";
+            statusEl.className = "status-box bad";
+            last.valid = false;
+            return;
+        }
+        renderBatch(ratePct);
+        var cents = parseAmountCents(amountInput.value);
+        if (cents == null) {
+            statusEl.textContent = "请输入有效的非负金额数字（最多支持 4 位小数，自动四舍五入到分）。";
+            statusEl.className = "status-box bad";
+            outNet.textContent = "--";
+            outTax.textContent = "--";
+            outGross.textContent = "--";
+            outUpper.textContent = "--";
+            formulaEq.textContent = "--";
+            last.valid = false;
+            return;
+        }
+        var res = calcRow(cents, ratePct);
+        var upper = toRmbUpper(res.grossCents);
+        last = { netCents: res.netCents, taxCents: res.taxCents, grossCents: res.grossCents, upper: upper, ratePct: ratePct, valid: true };
+        outNet.textContent = fmtMoney(res.netCents);
+        outTax.textContent = fmtMoney(res.taxCents);
+        outGross.textContent = fmtMoney(res.grossCents);
+        outUpper.textContent = upper;
+
+        if (mode === "gross") {
+            formulaEq.textContent = "不含税 = " + rawMoney(res.grossCents) + " ÷ (1 + " + ratePct + "%) = " + rawMoney(res.netCents) + "；税额 = " + rawMoney(res.grossCents) + " - " + rawMoney(res.netCents) + " = " + rawMoney(res.taxCents);
+        } else if (mode === "net") {
+            formulaEq.textContent = "税额 = " + rawMoney(res.netCents) + " × " + ratePct + "% = " + rawMoney(res.taxCents) + "；价税合计 = " + rawMoney(res.netCents) + " + " + rawMoney(res.taxCents) + " = " + rawMoney(res.grossCents);
+        } else {
+            formulaEq.textContent = "不含税 = " + rawMoney(res.taxCents) + " ÷ " + ratePct + "% = " + rawMoney(res.netCents) + "；价税合计 = " + rawMoney(res.netCents) + " + " + rawMoney(res.taxCents) + " = " + rawMoney(res.grossCents);
+        }
+        statusEl.textContent = "已完成价税分离计算，不含税金额 + 税额严格等于价税合计。";
+        statusEl.className = "status-box ok";
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll(".vat-mode-btn"), function (btn) {
+        btn.addEventListener("click", function () {
+            mode = btn.getAttribute("data-mode");
+            Array.prototype.forEach.call(document.querySelectorAll(".vat-mode-btn"), function (b) {
+                var act = b === btn;
+                b.classList.toggle("active", act);
+                b.setAttribute("aria-selected", act ? "true" : "false");
+            });
+            updateLabels();
+            calculate();
+        });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll(".rate-pill"), function (btn) {
+        btn.addEventListener("click", function () {
+            rateInput.value = btn.getAttribute("data-rate");
+            calculate();
+        });
+    });
+
+    amountInput.addEventListener("input", calculate);
+    rateInput.addEventListener("input", calculate);
+    batchInput.addEventListener("input", calculate);
+
+    document.getElementById("sampleBtn").addEventListener("click", function () {
+        amountInput.value = "11300";
+        rateInput.value = "13";
+        calculate();
+    });
+    document.getElementById("clearBtn").addEventListener("click", function () {
+        amountInput.value = "";
+        calculate();
+        amountInput.focus();
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll("[data-copy]"), function (btn) {
+        btn.addEventListener("click", function () {
+            if (!last.valid) return;
+            var key = btn.getAttribute("data-copy");
+            var val = key === "net" ? rawMoney(last.netCents)
+                : key === "tax" ? rawMoney(last.taxCents)
+                : key === "gross" ? rawMoney(last.grossCents)
+                : last.upper;
+            copyText(val).then(function () {
+                if (window.zkToast) window.zkToast("已复制：" + val);
+            });
+        });
+    });
+
+    document.getElementById("copyAllBtn").addEventListener("click", function () {
+        if (!last.valid) return;
+        var summary = [
+            "增值税税率：" + last.ratePct + "%",
+            "不含税金额：" + rawMoney(last.netCents),
+            "增值税税额：" + rawMoney(last.taxCents),
+            "价税合计（小写）：" + rawMoney(last.grossCents),
+            "价税合计（大写）：" + last.upper
+        ].join("\n");
+        copyText(summary).then(function () {
+            if (window.zkToast) window.zkToast("已复制完整开票金额清单");
+        });
+    });
+
+    document.getElementById("copyBatchBtn").addEventListener("click", function () {
+        var ratePct = parseRate();
+        if (ratePct == null) return;
+        var b = renderBatch(ratePct);
+        if (!b.rows || !b.rows.length) return;
+        var lines = ["序号\t不含税金额\t增值税税额\t价税合计"];
+        b.rows.forEach(function (r, idx) {
+            lines.push((idx + 1) + "\t" + rawMoney(r.netCents) + "\t" + rawMoney(r.taxCents) + "\t" + rawMoney(r.grossCents));
+        });
+        lines.push("合计\t" + rawMoney(b.sumNet) + "\t" + rawMoney(b.sumTax) + "\t" + rawMoney(b.sumGross));
+        copyText(lines.join("\n")).then(function () {
+            if (window.zkToast) window.zkToast("已复制多笔汇总表格");
+        });
+    });
+
+    calculate();
+})();
+</script>
+</body>
+</html>

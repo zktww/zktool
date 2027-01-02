@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>在线指南针测试（免下载直接用）- 手机电子罗盘方向度数、陀螺仪与加速度计检测 | zktool</title>
-    <meta name="description" content="在线指南针测试网页版（免下载 App 打开即用）：实时旋转电子罗盘圆盘，精准显示东南西北朝向、0°~360° 方位角度数与水平仪倾角校准状态，快速判断手机指南针与磁力计准不准；同页检测 3D 陀螺仪角速度与三轴重力加速度计（9.8 m/s²），纯本地运行。" />
+    <title>在线指南针测试与手机电子水平仪（免下载）- 罗盘度数、陀螺仪与加速度检测 | zktool</title>
+    <meta name="description" content="在线指南针测试与手机电子水平仪网页版（免下载直接用）：实时旋转电子罗盘显示东南西北与 0°~360° 方位角，内置高精度气泡水平仪测量桌面墙体水平倾角（支持一键清零校准），同页检测手机 3D 陀螺仪角速度与三轴重力加速度计（9.8 m/s²）。" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="zktool" />
-    <meta property="og:title" content="在线指南针测试（免下载直接用）- 手机电子罗盘方向度数、陀螺仪与加速度计检测 | zktool" />
-    <meta property="og:description" content="在线指南针测试网页版（免下载 App 打开即用）：实时旋转电子罗盘圆盘，精准显示东南西北朝向、0°~360° 方位角度数与水平仪倾角校准状态，快速判断手机指南针与磁力计准不准；同页检测 3D 陀螺仪角速度与三轴重力加速度计（9.8 m/s²），纯本地运行。" />
+    <meta property="og:title" content="在线指南针测试与手机电子水平仪（免下载）- 罗盘度数、陀螺仪与加速度检测 | zktool" />
+    <meta property="og:description" content="在线指南针测试与手机电子水平仪网页版（免下载直接用）：实时旋转电子罗盘显示东南西北与 0°~360° 方位角，内置高精度气泡水平仪测量桌面墙体水平倾角（支持一键清零校准），同页检测手机 3D 陀螺仪角速度与三轴重力加速度计（9.8 m/s²）。" />
     <meta property="og:url" content="https://tools.zktww.cn/tools/sensor-viewer/" />
     <link rel="canonical" href="https://tools.zktww.cn/tools/sensor-viewer/" />
     <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
@@ -119,6 +119,35 @@
         }
         .sv-level.ok { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 38%, var(--border)); background: color-mix(in srgb, var(--ok) 10%, transparent); }
         .sv-level.warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 42%, var(--border)); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+        /* 电子水平仪气泡盘 */
+        .sv-spirit-row { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-bottom: 0.7rem; }
+        .sv-bubble-pad {
+            position: relative; flex: 0 0 auto; width: 7.4rem; height: 7.4rem; margin: 0 auto;
+            border-radius: 50%; border: 1.5px solid var(--border-hover);
+            background:
+                radial-gradient(circle at 50% 50%, transparent 0 18%, color-mix(in srgb, var(--text-3) 35%, transparent) 18.5% 19.5%, transparent 20% 48%, color-mix(in srgb, var(--text-3) 25%, transparent) 48.5% 49.5%, transparent 50%),
+                linear-gradient(to right, transparent calc(50% - 0.5px), color-mix(in srgb, var(--text-3) 28%, transparent) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+                linear-gradient(to bottom, transparent calc(50% - 0.5px), color-mix(in srgb, var(--text-3) 28%, transparent) calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)),
+                radial-gradient(circle at 50% 35%, var(--surface-2), var(--surface));
+            box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06);
+        }
+        .sv-bubble-pad.is-level { border-color: color-mix(in srgb, var(--ok) 58%, var(--border)); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 14%, transparent); }
+        .sv-bubble {
+            position: absolute; left: 50%; top: 50%;
+            width: 1.36rem; height: 1.36rem; margin: -0.68rem 0 0 -0.68rem;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 32%, #fff 0%, color-mix(in srgb, var(--brand) 78%, #fff) 35%, var(--brand) 100%);
+            box-shadow: 0 2px 6px rgba(0, 102, 255, 0.28);
+            transition: background 0.15s;
+            will-change: transform;
+        }
+        .sv-bubble-pad.is-level .sv-bubble {
+            background: radial-gradient(circle at 35% 32%, #fff 0%, color-mix(in srgb, var(--ok) 72%, #fff) 35%, var(--ok) 100%);
+            box-shadow: 0 2px 8px color-mix(in srgb, var(--ok) 40%, transparent);
+        }
+        .sv-spirit-info { flex: 1 1 11rem; min-width: 0; display: flex; flex-direction: column; gap: 0.35rem; }
+        .sv-tare-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+        .sv-tare-row .btn { padding: 0.3rem 0.65rem; font-size: 0.76rem; }
         /* 条形图：-max ~ +max 映射，正负从中间向两边延伸，x/y/z 三色 */
         .sv-bars { display: flex; flex-direction: column; gap: 0.45rem; margin-bottom: 0.6rem; }
         .sv-barrow { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr) 4.6rem; align-items: center; gap: 0.55rem; }
@@ -200,6 +229,24 @@
             </nav>
         </section>
         <aside>
+            <section class="panel" id="spiritPanel">
+                <h2>电子水平仪与倾角测量</h2>
+                <div class="sv-spirit-row">
+                    <div class="sv-bubble-pad" id="lvlPad" aria-hidden="true">
+                        <div class="sv-bubble" id="lvlBubble"></div>
+                    </div>
+                    <div class="sv-spirit-info">
+                        <div class="sv-num"><span>综合水平倾角</span><b id="lvlTilt">--</b></div>
+                        <div class="sv-num"><span>前后俯仰（Pitch）</span><b id="lvlPitch">--</b></div>
+                        <div class="sv-num"><span>左右横滚（Roll）</span><b id="lvlRoll">--</b></div>
+                    </div>
+                </div>
+                <div class="sv-tare-row">
+                    <span class="sv-level" id="lvlBadge">待检测水平度</span>
+                    <button class="btn" type="button" id="lvlZeroBtn">设为零位基准</button>
+                    <button class="btn" type="button" id="lvlResetBtn" hidden>恢复绝对水平</button>
+                </div>
+            </section>
             <section class="panel">
                 <h2>加速度 DeviceMotion</h2>
                 <div class="sv-nums">
@@ -263,7 +310,8 @@
     var grid = document.getElementById("grid"), fallback = document.getElementById("fallback");
     var phone = document.getElementById("phone"), dial = document.getElementById("dial"), headingText = document.getElementById("headingText"), compassState = document.getElementById("compassState");
     var el = {};
-    ["ch", "cmeta", "oa", "ob", "og", "ag", "an", "amag", "rr", "bax", "bay", "baz", "vax", "vay", "vaz", "bra", "brb", "brg", "vra", "vrb", "vrg"].forEach(function (id) { el[id] = document.getElementById(id); });
+    ["ch", "cmeta", "oa", "ob", "og", "ag", "an", "amag", "rr", "bax", "bay", "baz", "vax", "vay", "vaz", "bra", "brb", "brg", "vra", "vrb", "vrg", "lvlPad", "lvlBubble", "lvlTilt", "lvlPitch", "lvlRoll", "lvlBadge", "lvlZeroBtn", "lvlResetBtn"].forEach(function (id) { el[id] = document.getElementById(id); });
+    var tare = { beta: 0, gamma: 0, active: false };
     var DIRS = ["北 N", "东北 NE", "东 E", "东南 SE", "南 S", "西南 SW", "西 W", "西北 NW"];
     var running = false, started = false, gotAny = false, rafId = 0;
     var ticks = { orient: [], motion: [] };
@@ -345,6 +393,25 @@
         el.og.textContent = fmt(s.gamma);
         phone.style.transform = "rotateZ(" + (s.alpha || 0) + "deg) rotateX(" + (s.beta || 0) + "deg) rotateY(" + (s.gamma || 0) + "deg)";
         var tilt = (s.beta == null && s.gamma == null) ? null : Math.min(180, Math.hypot(s.beta || 0, s.gamma || 0));
+        if (s.beta != null || s.gamma != null) {
+            var adjPitch = (s.beta || 0) - tare.beta;
+            var adjRoll = (s.gamma || 0) - tare.gamma;
+            var adjTilt = Math.min(180, Math.hypot(adjPitch, adjRoll));
+            /* 空气泡朝高处偏移：手机向右倾(gamma>0)时气泡向左移 */
+            var maxDeg = 30, maxPx = 38;
+            var bx = Math.max(-1, Math.min(1, -adjRoll / maxDeg)) * maxPx;
+            var by = Math.max(-1, Math.min(1, -adjPitch / maxDeg)) * maxPx;
+            var norm = Math.hypot(bx, by);
+            if (norm > maxPx) { bx = (bx / norm) * maxPx; by = (by / norm) * maxPx; }
+            el.lvlBubble.style.transform = "translate(" + bx.toFixed(1) + "px, " + by.toFixed(1) + "px)";
+            el.lvlTilt.textContent = adjTilt.toFixed(1) + "°";
+            el.lvlPitch.textContent = (adjPitch >= 0 ? "+" : "") + adjPitch.toFixed(1) + "°";
+            el.lvlRoll.textContent = (adjRoll >= 0 ? "+" : "") + adjRoll.toFixed(1) + "°";
+            var isLevel = adjTilt <= 1.0;
+            el.lvlPad.classList.toggle("is-level", isLevel);
+            el.lvlBadge.textContent = isLevel ? "已水平（≤1.0°）" : (adjTilt <= 5.0 ? "轻微倾斜" : "明显倾斜");
+            el.lvlBadge.className = "sv-level " + (isLevel ? "ok" : "warn");
+        }
         if (s.heading != null) {
             var dir = s.hasAbs ? DIRS[Math.round(s.heading / 45) % 8] : "";
             dial.hidden = !s.hasAbs;
@@ -477,6 +544,25 @@
     };
 
     /* 传感器 API 只在安全上下文可用：file:// 或 http 直接给出提示 */
+    el.lvlZeroBtn.onclick = function () {
+        tare.beta = s.beta || 0;
+        tare.gamma = s.gamma || 0;
+        tare.active = true;
+        el.lvlResetBtn.hidden = false;
+        if (!running && (s.beta != null || s.gamma != null)) renderOnceLevel();
+    };
+    el.lvlResetBtn.onclick = function () {
+        tare.beta = 0; tare.gamma = 0; tare.active = false;
+        el.lvlResetBtn.hidden = true;
+        if (!running && (s.beta != null || s.gamma != null)) renderOnceLevel();
+    };
+    function renderOnceLevel() {
+        var adjPitch = (s.beta || 0) - tare.beta, adjRoll = (s.gamma || 0) - tare.gamma;
+        var adjTilt = Math.min(180, Math.hypot(adjPitch, adjRoll));
+        el.lvlTilt.textContent = adjTilt.toFixed(1) + "°";
+        el.lvlPitch.textContent = (adjPitch >= 0 ? "+" : "") + adjPitch.toFixed(1) + "°";
+        el.lvlRoll.textContent = (adjRoll >= 0 ? "+" : "") + adjRoll.toFixed(1) + "°";
+    }
     if (!window.isSecureContext) {
         setStatus("提示：传感器 API 需要 HTTPS 安全上下文，file:// 或 http 页面读不到数据，请通过 https 访问本页。", "bad");
     }

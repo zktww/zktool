@@ -591,5 +591,41 @@ export const toolHelpEn = {
       ['Why do printed barcodes sometimes fail to scan?', 'Most scan failures come from cropping off the white margins (Quiet Zones) on the left and right ends of the barcode or printing with low contrast. Always keep the built-in white Quiet Zones intact and prefer vector SVG for print layouts.'],
       ['Can I enter 12 digits for EAN-13 and let the tool compute the 13th check digit?', 'Yes. Entering 12 digits automatically appends the official GS1 modulo-10 check digit; entering all 13 digits validates the final digit and alerts you immediately if there is a typo.']
     ]
+  },
+  'vat-calculator': {
+    title: 'VAT & Tax-Inclusive/Exclusive Calculator - Invoice Split | zktool',
+    intro: 'Free browser-local VAT and tax-inclusive/exclusive calculator: convert between gross total, net price, and VAT amount across 13%, 9%, 6%, 5%, 3%, 1%, or custom tax rates using cent-exact rounding with multi-line invoice totals and formal RMB uppercase notation.',
+    faqs: [
+      ['How does tax-inclusive to tax-exclusive splitting avoid a 1-cent rounding discrepancy?', 'When starting from a tax-inclusive invoice total, the calculator divides by (1 + tax rate) and rounds the net amount to the nearest 0.01 cent first, then subtracts net from gross so net + VAT always equals the exact gross invoice total.'],
+      ['Can I reverse-calculate the net amount and invoice total from a known VAT tax figure?', 'Yes. Switch to the From VAT tax amount mode, enter the tax figure and tax rate, and the calculator derives both the pre-tax net amount and the tax-inclusive total immediately.'],
+      ['Why can a multi-line invoice total differ by 1 cent from a single lump-sum calculation?', 'Invoice systems round each line item to two decimal places before summing vertically. Paste every line item into the Batch Multi-Line Summary table below to verify line-by-line rounding totals before issuing an invoice.']
+    ]
+  },
+  'bank-card-validator': {
+    title: 'Bank Card Luhn Validator & MOD 10 Calculator - IIN & QA | zktool',
+    intro: 'Validate 12–19 digit payment card numbers offline using the ISO/IEC 7812 Luhn (modulo-10) algorithm, inspect every doubled digit step by step, identify UnionPay, Visa, Mastercard, Amex, and JCB IIN ranges, or generate Luhn-valid sandbox test numbers.',
+    faqs: [
+      ['How does the ISO/IEC 7812 Luhn (MOD 10) checksum work?', 'Counting from right to left (with the rightmost check digit at position 1), double every even-positioned digit and subtract 9 if the product exceeds 9. Sum all resulting digits: a valid card number produces a total divisible by 10 (sum mod 10 = 0).'],
+      ['Does passing the Luhn check mean a bank card account is real and active?', 'No. Luhn is purely a mathematical typo-detection formula designed to catch single-digit errors and adjacent transpositions. Verifying whether an account exists requires an official payment processor or issuer API.'],
+      ['Are entered card numbers stored in browser drafts or sent over the network?', 'Never. Automatic draft storage is disabled on this page and all checksum math runs 100% offline in local browser memory with zero network requests.']
+    ]
+  },
+  'online-ruler': {
+    title: 'Online 1:1 Screen Ruler (cm, mm & inch) - Card Calibrated | zktool',
+    intro: 'Measure physical objects directly against your phone or monitor screen in millimeters, centimeters, and inches (1/16-inch ticks) using a draggable caliper hairline and 1:1 calibration via a standard bank card (85.60 mm), screen diagonal inches, or custom PPI.',
+    faqs: [
+      ['Why should I calibrate an online web ruler before measuring?', 'Web browsers hardcode 1 CSS inch to 96 pixels and do not expose physical monitor dimensions for privacy reasons. Aligning the on-screen box once against any standard ISO/IEC 7810 ID-1 card (85.60 mm wide) locks in true 1:1 physical scale for your display.'],
+      ['What everyday items share the standard 85.60 mm calibration width?', 'Any ISO/IEC 7810 ID-1 plastic card—bank debit or credit cards, transit cards, driver licenses, and gym or library cards—measures exactly 85.60 mm by 53.98 mm.'],
+      ['Does changing browser zoom affect the calibrated ruler scale?', 'Yes. Changing page zoom (Ctrl/Cmd + or -) scales CSS pixels proportionally. Calibrate at 100% browser zoom and keep the same zoom level when measuring.']
+    ]
+  },
+  'image-to-pdf': {
+    title: 'Image to PDF Converter - Merge JPG/PNG Locally Offline | zktool',
+    intro: 'Convert and merge multiple JPG, PNG, or WebP images into a clean, watermark-free multi-page PDF document 100% locally in your browser. Choose A4 portrait/landscape, US Letter, or fit-to-image sizing, reorder or rotate pages by 90 degrees, and export offline without uploading sensitive files.',
+    faqs: [
+      ['Are my ID scans, receipts, or photos uploaded to any server during PDF conversion?', 'Never. Images are decoded on a local HTML5 Canvas and packed directly into a binary PDF 1.4 document stream inside your browser tab—you can even disconnect from the internet before exporting.'],
+      ['When should I choose A4 Portrait versus Fit to Original Image?', 'Choose A4 Portrait with Medium margin when printing documents or submitting standardized forms so every photo scales proportionally onto A4 paper. Choose Fit to Original Image for long screenshots or digital reading with zero white borders.'],
+      ['How can I reduce the output PDF file size below an upload portal limit?', 'Select Compact size (1600px max) under Output quality & size. High-megapixel phone photos are downscaled cleanly and JPEG-encoded inside the PDF, typically shrinking multi-photo bundles to under 1 MB.']
+    ]
   }
 };

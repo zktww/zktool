@@ -52,6 +52,11 @@ export const privacyUpdated = "2026-12-13";
 // Newest first. Only include shipped changes with an existing commit.
 export const releases = [
   {
+    date: "2027-01-02", commit: "c6cd01c", tools: ["vat-calculator", "bank-card-validator", "online-ruler", "image-to-pdf", "sensor-viewer"],
+    "zh-CN": ["新增增值税价税分离、银行卡 Luhn 校验、在线 1:1 尺子与纯本地多图转 PDF，传感器页补齐电子水平仪", "新增 4 款纯浏览器本地工具：支持 13%/9%/6%/3%/1% 零尾差拆分与人民币大写联动的增值税计算器、逐位展示 ISO/IEC 7812 模 10 公式与卡组织识别的银行卡校验器、支持银行卡（85.60 mm）校准的 1:1 双刻度在线直尺，以及零上传多图合并转 PDF 工具；同时为在线指南针传感器页新增带零位校准的电子水平仪气泡盘。"],
+    en: ["VAT calculator, bank card Luhn validator, 1:1 screen ruler, local Image-to-PDF & spirit bubble level", "Added four local-first tools—cent-exact VAT tax-inclusive/exclusive calculator, ISO/IEC 7812 Luhn (MOD 10) card validator & sandbox generator, bank-card-calibrated 1:1 screen ruler, and zero-upload multi-image to PDF merger—plus a tare-capable spirit bubble level inside the mobile sensor tester."]
+  },
+  {
     date: "2026-12-31", commit: "88767eb", tools: ["reaction-tester", "random-picker", "barcode-generator", "stopwatch-timer", "chinese-converter", "unit-converter", "webcam-tester", "word-counter", "ico-generator", "audio-tester"],
     "zh-CN": ["新增反应速度测试、随机数转盘、条形码生成、计时器、繁简拼音、单位换算等 9 款本地工具，加固音视频流释放", "新增 9 款纯本地工具：毫秒级视觉/听觉反应力与 15 靶位瞄准手速测试、密码学无偏随机数与幸运大转盘/名单抽签、Code128/EAN-13 批量矢量条形码生成、全屏倒计时/秒表/番茄钟、9,600+ 字离线繁简与多音字拼音转换、八大类单位换算、在线摄像头检测、Word 口径字数统计与多尺寸 favicon.ico 生成；并为音视频采集工具引入请求会话令牌，彻底消除并发或异常下的采集流残留隐患。"],
     en: ["Reaction tester, random wheel, barcode generator, timer, Chinese/Pinyin & 4 more local tools, plus stream safety", "Added nine local-first tools—millisecond visual/audio reflex & aim trainer, CSPRNG random picker & decision wheel, batch Code 128/EAN-13 SVG barcode generator, timer/stopwatch/Pomodoro clock, 9,600-character offline Chinese/Pinyin converter, 8-category unit converter, webcam tester, Word-standard character counter, and multi-size ICO packer—and hardened getUserMedia stream cleanup."]

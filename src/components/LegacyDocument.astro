@@ -149,6 +149,13 @@ if (currentTool && sourceTool) {
 }
 
 const languageLink = `<a class="language-link zk-lang-link" href="${alternatePath}" lang="${languageCode}" hreflang="${languageCode}">${language}</a>`;
+const isSensitiveTool = /^(jwt-decoder|curl-parser|aes-tool|docker-compose-converter|id-card-checker|http-header-analyzer)$/.test(slug);
+if (isSensitiveTool && !document.bodyAttrs["data-zk-manual"] && !/class=["'][^"']*\bzk-privacy-note\b/i.test(body)) {
+    const preNote = isEn
+        ? `<div class="zk-privacy-note" data-zk-prerendered="1"><p>Sensitive input: draft saving is off. Previously saved drafts can be cleared below. Share only with trusted recipients.</p><label><input type="checkbox" />Save inputs locally during this visit</label><button type="button" class="btn">Clear saved drafts</button></div>`
+        : `<div class="zk-privacy-note" data-zk-prerendered="1"><p>敏感内容默认不保存草稿；此前已保存的草稿可在下方清除。分享内容仅应发送给可信接收者。</p><label><input type="checkbox" />本次访问允许保存输入到本机</label><button type="button" class="btn">清除已存草稿</button></div>`;
+    body = body.replace(/<textarea\b[^>]*\bid=["'][^"']+["'][^>]*>/i, (m) => `${preNote}${m}`);
+}
 const topContainer = /(<(?:div|header)\s+[^>]*class=["'][^"']*(?:\btop\b|\btopbar\b|\bshell-bar\b)[^"']*["'][^>]*>)/i;
 body = topContainer.test(body)
   ? body.replace(topContainer, (m) => `${m}${languageLink}`)

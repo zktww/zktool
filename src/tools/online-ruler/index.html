@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线尺子（网页版 1:1 标准厘米毫米刻度尺）- 银行卡精准校准测量 | zktool</title>
+    <meta name="description" content="免费免安装在线尺子网页版（1:1 真实物理尺寸厘米/毫米与英寸双刻度直尺）：支持用标准银行卡/身份证（85.60mm）、屏幕对角线英寸或自定义 PPI 一键校准真实比例，提供屏幕可拖拽游标测量线精准读取物件毫米长度，手机与电脑浏览器打开即测。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线尺子（网页版 1:1 标准厘米毫米刻度尺）- 银行卡精准校准测量 | zktool" />
+    <meta property="og:description" content="免费免安装在线尺子网页版（1:1 真实物理尺寸厘米/毫米与英寸双刻度直尺）：支持用标准银行卡/身份证（85.60mm）、屏幕对角线英寸或自定义 PPI 一键校准真实比例，提供屏幕可拖拽游标测量线精准读取物件毫米长度，手机与电脑浏览器打开即测。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/online-ruler/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/online-ruler/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .ruler-panel { margin-bottom: 1.05rem; }
+        .readout-bar {
+            display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin-bottom: 0.85rem;
+        }
+        .readout-card {
+            padding: 0.62rem 0.78rem; border: 1px solid var(--border); border-radius: 11px; background: var(--bg-soft); min-width: 0;
+        }
+        .readout-card .k { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-2); }
+        .readout-card .v { display: block; margin-top: 0.14rem; font: 700 1.15rem/1.25 var(--mono); color: var(--brand); overflow-wrap: anywhere; }
+        .ruler-scroll {
+            position: relative; width: 100%; overflow-x: auto; border: 1.5px solid var(--border-hover); border-radius: 12px;
+            background: linear-gradient(180deg, var(--surface) 0%, var(--bg-soft) 100%);
+            box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.05);
+            touch-action: pan-x; user-select: none; -webkit-user-select: none;
+        }
+        .ruler-stage { position: relative; height: 148px; cursor: ew-resize; }
+        .ruler-stage svg { display: block; height: 148px; pointer-events: none; }
+        .caliper-fill {
+            position: absolute; left: 0; top: 0; bottom: 0;
+            background: color-mix(in srgb, var(--brand) 12%, transparent);
+            border-right: 2px solid var(--brand);
+            pointer-events: none;
+        }
+        .caliper-tag {
+            position: absolute; top: 50%; transform: translate(6px, -50%);
+            padding: 0.2rem 0.52rem; border-radius: 999px;
+            background: var(--brand); color: var(--brand-fg);
+            font: 700 0.76rem/1.2 var(--mono); white-space: nowrap; pointer-events: none;
+            box-shadow: var(--shadow-sm);
+        }
+        .caliper-ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-top: 0.75rem; }
+        .caliper-ctrl input[type="range"] { flex: 1 1 12rem; min-width: 0; }
+        .cal-tabs { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-bottom: 0.85rem; }
+        .cal-tab {
+            padding: 0.38rem 0.75rem; border: 1px solid var(--border); border-radius: 999px;
+            background: var(--bg-soft); color: var(--text-2); font: 600 0.8rem/1.2 var(--font); cursor: pointer;
+        }
+        .cal-tab.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+        .card-box-wrap { overflow-x: auto; padding: 0.5rem 0; }
+        .ref-card {
+            display: flex; flex-direction: column; justify-content: space-between;
+            padding: 0.75rem 0.9rem; border: 2px dashed var(--brand); border-radius: 10px;
+            background: color-mix(in srgb, var(--brand) 8%, var(--surface));
+            color: var(--text); font-size: 0.8rem; box-sizing: border-box;
+        }
+        .ref-card strong { color: var(--brand); font-family: var(--mono); }
+        .preset-pills { display: flex; flex-wrap: wrap; gap: 0.42rem; margin: 0.55rem 0 0.75rem; }
+        .preset-pill {
+            padding: 0.32rem 0.62rem; border: 1px solid var(--border); border-radius: 999px;
+            background: var(--surface); color: var(--text-2); font: 600 0.76rem/1.2 var(--font); cursor: pointer;
+        }
+        .preset-pill:hover { border-color: var(--border-hover); color: var(--text); }
+        .field-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; }
+        .field-row input { width: 7.5rem; font-family: var(--mono); }
+        .status-box { margin-top: 0.75rem; padding: 0.68rem 0.85rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); font-size: 0.83rem; color: var(--text-2); }
+        .status-box.ok { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+        .status-box.bad { border-color: var(--danger-border); color: var(--danger); background: var(--danger-soft); }
+        @media (max-width: 760px) {
+            .readout-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">屏幕 / 测量</p></div>
+    <h1><span class="title">在线 1:1 屏幕尺子与长度测量</span></h1>
+    <p class="lead">网页版真实比例厘米（cm）、毫米（mm）与英寸（inch）双刻度直尺：把小物件贴在屏幕零刻度线旁，点击或拖动蓝色游标即可精准读数；首次使用建议用标准银行卡或输入屏幕英寸校准 1:1 比例。</p>
+
+    <section class="panel ruler-panel">
+        <h2>双刻度直尺与游标卡尺读数</h2>
+        <div class="readout-bar">
+            <div class="readout-card"><span class="k">游标测量（毫米）</span><span class="v" id="readMm">50.0 mm</span></div>
+            <div class="readout-card"><span class="k">游标测量（厘米）</span><span class="v" id="readCm">5.00 cm</span></div>
+            <div class="readout-card"><span class="k">游标测量（英寸）</span><span class="v" id="readIn">1.97 in</span></div>
+            <div class="readout-card"><span class="k">当前屏幕比例（PPI）</span><span class="v" id="readPpi">96.0 PPI</span></div>
+        </div>
+
+        <div class="ruler-scroll" id="rulerScroll">
+            <div class="ruler-stage" id="rulerStage" aria-label="在线刻度尺画布，点击或拖动游标测量长度">
+                <svg id="rulerSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+                <div class="caliper-fill" id="caliperFill"></div>
+                <div class="caliper-tag" id="caliperTag">50.0 mm</div>
+            </div>
+        </div>
+
+        <div class="caliper-ctrl">
+            <label for="measureSlider" style="font-size:0.82rem;font-weight:600;color:var(--text-2)">微调游标位置（mm）</label>
+            <input id="measureSlider" type="range" min="0" max="300" step="0.5" value="50" aria-label="微调游标毫米位置" />
+            <button type="button" class="btn" id="zeroCaliperBtn">游标归零</button>
+            <button type="button" class="btn primary" id="copyMeasureBtn">复制当前读数</button>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>1:1 真实物理尺寸校准（自动记忆在本机）</h2>
+        <p class="hint" style="margin-bottom:0.75rem">由于浏览器无法直接读取外接显示器的物理尺寸（默认按 96 CSS PPI 渲染），首次测量前用下方任一方式完成 10 秒校准，即可获得毫米级 1:1 真实刻度。</p>
+
+        <div class="cal-tabs" role="tablist" aria-label="校准方式">
+            <button type="button" class="cal-tab active" data-cal="card">方式一：拿银行卡/身份证贴屏对比（最准）</button>
+            <button type="button" class="cal-tab" data-cal="diag">方式二：按屏幕对角线尺寸（英寸）校准</button>
+            <button type="button" class="cal-tab" data-cal="ppi">方式三：直接输入已知 PPI</button>
+        </div>
+
+        <div id="calPaneCard">
+            <p class="hint">将任意标准银行卡、身份证、公交卡或医保卡（国际标准 ID-1 宽度均为 <strong>85.60 mm</strong>）横贴在下方虚线框上，拖动滑块使虚线框宽度与实体卡片完全重合：</p>
+            <div class="caliper-ctrl" style="margin-bottom:0.5rem">
+                <button type="button" class="btn" id="cardMinusBtn">- 缩小</button>
+                <input id="cardSlider" type="range" min="160" max="680" step="1" value="324" aria-label="调节银行卡参考框像素宽度" />
+                <button type="button" class="btn" id="cardPlusBtn">+ 放大</button>
+            </div>
+            <div class="card-box-wrap">
+                <div class="ref-card" id="refCard">
+                    <span>标准银行卡 / 居民身份证 1:1 校准框</span>
+                    <strong>85.60 mm × 53.98 mm（ISO/IEC 7810 ID-1）</strong>
+                </div>
+            </div>
+        </div>
+
+        <div id="calPaneDiag" hidden>
+            <p class="hint">选择常见设备屏幕对角线尺寸，或输入显示器说明书上的英寸数（结合当前系统分辨率自动折算）：</p>
+            <div class="preset-pills">
+                <button type="button" class="preset-pill" data-diag="6.1">6.1 寸手机</button>
+                <button type="button" class="preset-pill" data-diag="6.7">6.7 寸手机</button>
+                <button type="button" class="preset-pill" data-diag="13.3">13.3 寸笔记本</button>
+                <button type="button" class="preset-pill" data-diag="14">14 寸笔记本</button>
+                <button type="button" class="preset-pill" data-diag="15.6">15.6 寸笔记本</button>
+                <button type="button" class="preset-pill" data-diag="16">16 寸笔记本</button>
+                <button type="button" class="preset-pill" data-diag="23.8">23.8 寸显示器</button>
+                <button type="button" class="preset-pill" data-diag="27">27 寸显示器</button>
+                <button type="button" class="preset-pill" data-diag="32">32 寸显示器</button>
+            </div>
+            <div class="field-row">
+                <label for="diagInput" style="font-size:0.83rem;font-weight:600;color:var(--text-2)">屏幕对角线（英寸）</label>
+                <input id="diagInput" type="text" inputmode="decimal" placeholder="如 15.6 或 27" aria-label="输入屏幕对角线英寸" />
+                <button type="button" class="btn primary" id="applyDiagBtn">按英寸计算校准</button>
+            </div>
+        </div>
+
+        <div id="calPanePpi" hidden>
+            <div class="field-row">
+                <label for="ppiInput" style="font-size:0.83rem;font-weight:600;color:var(--text-2)">CSS 等效像素密度（PPI）</label>
+                <input id="ppiInput" type="text" inputmode="decimal" value="96" aria-label="输入屏幕 PPI 数值" />
+                <button type="button" class="btn primary" id="applyPpiBtn">应用 PPI</button>
+                <button type="button" class="btn" id="resetCalBtn">重置默认 96 PPI</button>
+            </div>
+        </div>
+
+        <div class="status-box" id="status" aria-live="polite">当前使用浏览器标准 96.0 PPI 比例（每毫米 3.78 CSS 像素）；用银行卡对齐校准后可保存 1:1 真实物理比例。</div>
+    </section>
+
+    <section class="seo-notes">
+        <h2>为什么网页在线尺子需要校准才能达到 1:1 真实尺寸？</h2>
+        <p>根据 W3C CSS 规范，所有现代网页浏览器都将 <code>1in（CSS 英寸）</code> 固定映射为 <code>96px</code>（因此 <code>1cm = 37.795px</code>），并且出于指纹隐私保护，浏览器不会向网页暴露外接显示器或手机屏幕的真实物理毫米尺寸。由于 24 寸 1080P 显示器、27 寸 4K 显示器（开启 150%/200% 缩放）与笔记本屏幕的实际像素间距各不相同，借助随身携带的标准银行卡（国际统一宽度 85.60 毫米）对齐一次，就能精确反推出当前屏幕与缩放比例下的真实像素密度。</p>
+        <h2>常见问题</h2>
+        <details>
+            <summary>手边没有银行卡，还有哪些标准物品可以用来校准在线尺子？</summary>
+            <p>凡是遵循 ISO/IEC 7810 ID-1 标准的卡片尺寸完全一致（宽 85.60 mm × 高 53.98 mm），包括第二代居民身份证、社保卡、城市交通卡、驾照塑封内芯以及各类超市会员硬卡；此外标准 A4 打印纸短边宽度固定为 210.0 mm，也可将游标拉到 210 mm 处比对校准。</p>
+        </details>
+        <details>
+            <summary>调整浏览器网页缩放（如 110% 或 125%）会影响刻度尺准确性吗？</summary>
+            <p>会的。按下 Ctrl + 滚轮改变浏览器页面缩放比例会直接放大或缩小 CSS 像素尺寸。建议在浏览器默认 100% 缩放下完成校准并保持同一缩放比例测量；若更换了外接显示器，重新微调一次即可。</p>
+        </details>
+        <details>
+            <summary>校准数据会上传吗？下次打开还需要重新校准吗？</summary>
+            <p>校准得出的像素比例仅保存在您当前浏览器的 localStorage 本地存储中，绝不上传服务器；同一台设备下次打开本页会自动加载上次保存的 1:1 比例。</p>
+        </details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"手边没有银行卡，还有哪些标准物品可以用来校准在线尺子？","acceptedAnswer":{"@type":"Answer","text":"凡是遵循 ISO/IEC 7810 ID-1 标准的卡片尺寸完全一致（宽 85.60 mm × 高 53.98 mm），包括第二代居民身份证、社保卡、城市交通卡、驾照塑封内芯以及各类超市会员硬卡；此外标准 A4 打印纸短边宽度固定为 210.0 mm，也可将游标拉到 210 mm 处比对校准。"}},{"@type":"Question","name":"调整浏览器网页缩放（如 110% 或 125%）会影响刻度尺准确性吗？","acceptedAnswer":{"@type":"Answer","text":"会的。按下 Ctrl + 滚轮改变浏览器页面缩放比例会直接放大或缩小 CSS 像素尺寸。建议在浏览器默认 100% 缩放下完成校准并保持同一缩放比例测量；若更换了外接显示器，重新微调一次即可。"}},{"@type":"Question","name":"校准数据会上传吗？下次打开还需要重新校准吗？","acceptedAnswer":{"@type":"Answer","text":"校准得出的像素比例仅保存在您当前浏览器的 localStorage 本地存储中，绝不上传服务器；同一台设备下次打开本页会自动加载上次保存的 1:1 比例。"}}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var LS_KEY = "zktool.ruler.pxPerMm";
+    var CARD_W_MM = 85.60;
+    var CARD_H_MM = 53.98;
+    var DEFAULT_PX_PER_MM = 96 / 25.4;
+    var MAX_MM = 300;
+    var PAD_LEFT = 16;
+
+    var pxPerMm = DEFAULT_PX_PER_MM;
+    var measureMm = 50;
+
+    var readMm = document.getElementById("readMm");
+    var readCm = document.getElementById("readCm");
+    var readIn = document.getElementById("readIn");
+    var readPpi = document.getElementById("readPpi");
+    var rulerStage = document.getElementById("rulerStage");
+    var rulerSvg = document.getElementById("rulerSvg");
+    var caliperFill = document.getElementById("caliperFill");
+    var caliperTag = document.getElementById("caliperTag");
+    var measureSlider = document.getElementById("measureSlider");
+    var cardSlider = document.getElementById("cardSlider");
+    var refCard = document.getElementById("refCard");
+    var diagInput = document.getElementById("diagInput");
+    var ppiInput = document.getElementById("ppiInput");
+    var statusEl = document.getElementById("status");
+
+    try {
+        var saved = Number(localStorage.getItem(LS_KEY));
+        if (Number.isFinite(saved) && saved >= 1.5 && saved <= 15) {
+            pxPerMm = saved;
+            statusEl.textContent = "已自动加载本机保存的 1:1 校准比例（" + (pxPerMm * 25.4).toFixed(1) + " CSS PPI）。";
+            statusEl.className = "status-box ok";
+        }
+    } catch (e) {}
+
+    function saveCalibration(msg) {
+        try { localStorage.setItem(LS_KEY, String(pxPerMm)); } catch (e) {}
+        if (msg) {
+            statusEl.textContent = msg;
+            statusEl.className = "status-box ok";
+        }
+    }
+
+    function renderRuler() {
+        var totalW = Math.ceil(PAD_LEFT * 2 + MAX_MM * pxPerMm);
+        rulerStage.style.width = totalW + "px";
+        rulerSvg.setAttribute("width", String(totalW));
+        rulerSvg.setAttribute("height", "148");
+        rulerSvg.setAttribute("viewBox", "0 0 " + totalW + " 148");
+
+        var parts = [];
+        /* 顶部公制毫米/厘米刻度 (0 ~ 300 mm) */
+        for (var mm = 0; mm <= MAX_MM; mm++) {
+            var x = (PAD_LEFT + mm * pxPerMm).toFixed(2);
+            var isCm = mm % 10 === 0;
+            var isHalf = !isCm && mm % 5 === 0;
+            var h = isCm ? 34 : (isHalf ? 23 : 14);
+            var sw = isCm ? "1.4" : "1";
+            parts.push('<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + h + '" stroke="currentColor" stroke-opacity="' + (isCm ? "0.85" : "0.48") + '" stroke-width="' + sw + '"/>');
+            if (isCm) {
+                parts.push('<text x="' + x + '" y="49" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700" font-family="ui-monospace,monospace">' + (mm / 10) + (mm === 0 ? " cm" : "") + '</text>');
+            }
+        }
+        /* 底部英制英寸刻度 (1/16 inch 步进，共 12 inches = 192 格) */
+        var maxSixteenths = Math.floor((MAX_MM / 25.4) * 16);
+        var pxPerSixteenth = (pxPerMm * 25.4) / 16;
+        for (var s = 0; s <= maxSixteenths; s++) {
+            var ix = (PAD_LEFT + s * pxPerSixteenth).toFixed(2);
+            var isIn = s % 16 === 0;
+            var isHalfIn = !isIn && s % 8 === 0;
+            var isQuarter = !isIn && !isHalfIn && s % 4 === 0;
+            var isEighth = !isIn && !isHalfIn && !isQuarter && s % 2 === 0;
+            var ih = isIn ? 34 : (isHalfIn ? 25 : (isQuarter ? 19 : (isEighth ? 14 : 9)));
+            parts.push('<line x1="' + ix + '" y1="148" x2="' + ix + '" y2="' + (148 - ih) + '" stroke="currentColor" stroke-opacity="' + (isIn ? "0.85" : "0.45") + '" stroke-width="' + (isIn ? "1.4" : "1") + '"/>');
+            if (isIn) {
+                parts.push('<text x="' + ix + '" y="103" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700" font-family="ui-monospace,monospace">' + (s / 16) + (s === 0 ? " in" : "") + '</text>');
+            }
+        }
+        rulerSvg.innerHTML = parts.join("");
+
+        /* 同步银行卡参考框与输入框 */
+        var cardPx = Math.round(CARD_W_MM * pxPerMm);
+        cardSlider.value = String(Math.min(680, Math.max(160, cardPx)));
+        refCard.style.width = (CARD_W_MM * pxPerMm).toFixed(1) + "px";
+        refCard.style.height = (CARD_H_MM * pxPerMm).toFixed(1) + "px";
+        var ppi = pxPerMm * 25.4;
+        readPpi.textContent = ppi.toFixed(1) + " PPI";
+        ppiInput.value = ppi.toFixed(1);
+        updateCaliper();
+    }
+
+    function updateCaliper() {
+        measureMm = Math.max(0, Math.min(MAX_MM, measureMm));
+        var xPx = PAD_LEFT + measureMm * pxPerMm;
+        caliperFill.style.left = PAD_LEFT + "px";
+        caliperFill.style.width = Math.max(0, xPx - PAD_LEFT).toFixed(1) + "px";
+        caliperTag.style.left = xPx.toFixed(1) + "px";
+        caliperTag.textContent = measureMm.toFixed(1) + " mm";
+        readMm.textContent = measureMm.toFixed(1) + " mm";
+        readCm.textContent = (measureMm / 10).toFixed(2) + " cm";
+        readIn.textContent = (measureMm / 25.4).toFixed(2) + " in";
+        measureSlider.value = String(measureMm);
+    }
+
+    function pointerToMm(clientX) {
+        var rect = rulerStage.getBoundingClientRect();
+        var relX = clientX - rect.left - PAD_LEFT;
+        return Math.round((relX / pxPerMm) * 10) / 10;
+    }
+
+    var dragging = false;
+    rulerStage.addEventListener("pointerdown", function (e) {
+        dragging = true;
+        if (rulerStage.setPointerCapture) {
+            try { rulerStage.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+        measureMm = pointerToMm(e.clientX);
+        updateCaliper();
+    });
+    rulerStage.addEventListener("pointermove", function (e) {
+        if (!dragging) return;
+        measureMm = pointerToMm(e.clientX);
+        updateCaliper();
+    });
+    rulerStage.addEventListener("pointerup", function () { dragging = false; });
+    rulerStage.addEventListener("pointercancel", function () { dragging = false; });
+
+    measureSlider.addEventListener("input", function () {
+        measureMm = Number(measureSlider.value) || 0;
+        updateCaliper();
+    });
+
+    document.getElementById("zeroCaliperBtn").addEventListener("click", function () {
+        measureMm = 0;
+        updateCaliper();
+    });
+
+    document.getElementById("copyMeasureBtn").addEventListener("click", function () {
+        var txt = measureMm.toFixed(1) + " mm (" + (measureMm / 10).toFixed(2) + " cm / " + (measureMm / 25.4).toFixed(2) + " in)";
+        copyText(txt).then(function () {
+            if (window.zkToast) window.zkToast("已复制测量结果：" + txt);
+        });
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll(".cal-tab"), function (tab) {
+        tab.addEventListener("click", function () {
+            var target = tab.getAttribute("data-cal");
+            Array.prototype.forEach.call(document.querySelectorAll(".cal-tab"), function (t) {
+                t.classList.toggle("active", t === tab);
+            });
+            document.getElementById("calPaneCard").hidden = target !== "card";
+            document.getElementById("calPaneDiag").hidden = target !== "diag";
+            document.getElementById("calPanePpi").hidden = target !== "ppi";
+        });
+    });
+
+    function applyCardWidthPx(px) {
+        var clamped = Math.min(680, Math.max(160, px));
+        pxPerMm = clamped / CARD_W_MM;
+        renderRuler();
+        saveCalibration("已按标准银行卡（85.60 mm）完成 1:1 校准，等效 " + (pxPerMm * 25.4).toFixed(1) + " CSS PPI。");
+    }
+
+    cardSlider.addEventListener("input", function () {
+        applyCardWidthPx(Number(cardSlider.value));
+    });
+    document.getElementById("cardMinusBtn").addEventListener("click", function () {
+        applyCardWidthPx(Number(cardSlider.value) - 2);
+    });
+    document.getElementById("cardPlusBtn").addEventListener("click", function () {
+        applyCardWidthPx(Number(cardSlider.value) + 2);
+    });
+
+    function applyDiagonal(diagInches) {
+        if (!Number.isFinite(diagInches) || diagInches < 3 || diagInches > 120) {
+            statusEl.textContent = "请输入 3 ~ 120 英寸之间的有效屏幕对角线尺寸。";
+            statusEl.className = "status-box bad";
+            return;
+        }
+        var sw = window.screen.width || 1440;
+        var sh = window.screen.height || 900;
+        var cssDiagPx = Math.hypot(sw, sh);
+        var cssPpi = cssDiagPx / diagInches;
+        pxPerMm = cssPpi / 25.4;
+        renderRuler();
+        saveCalibration("已按 " + diagInches + " 英寸屏幕（" + sw + "×" + sh + " 逻辑分辨率）校准，等效 " + cssPpi.toFixed(1) + " CSS PPI。");
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll(".preset-pill"), function (pill) {
+        pill.addEventListener("click", function () {
+            var d = Number(pill.getAttribute("data-diag"));
+            diagInput.value = String(d);
+            applyDiagonal(d);
+        });
+    });
+
+    document.getElementById("applyDiagBtn").addEventListener("click", function () {
+        applyDiagonal(Number(String(diagInput.value || "").trim()));
+    });
+
+    document.getElementById("applyPpiBtn").addEventListener("click", function () {
+        var val = Number(String(ppiInput.value || "").trim());
+        if (!Number.isFinite(val) || val < 40 || val > 400) {
+            statusEl.textContent = "请输入 40 ~ 400 之间的有效 CSS PPI 数值。";
+            statusEl.className = "status-box bad";
+            return;
+        }
+        pxPerMm = val / 25.4;
+        renderRuler();
+        saveCalibration("已按自定义 " + val.toFixed(1) + " PPI 更新刻度尺比例。");
+    });
+
+    document.getElementById("resetCalBtn").addEventListener("click", function () {
+        pxPerMm = DEFAULT_PX_PER_MM;
+        try { localStorage.removeItem(LS_KEY); } catch (e) {}
+        renderRuler();
+        statusEl.textContent = "已恢复默认 96.0 CSS PPI 标准比例。";
+        statusEl.className = "status-box";
+    });
+
+    renderRuler();
+})();
+</script>
+</body>
+</html>

@@ -42,7 +42,7 @@
 ## 🧰 工具一览
 
 <!-- TOOLS:START -->
-当前共收录 **65** 款站内工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
+当前共收录 **69** 款站内工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
 
 ### 格式化与数据 (6)
 
@@ -116,7 +116,7 @@
 | [随机数生成器与抽签转盘](https://tools.zktww.cn/tools/random-picker/) | `抽签 / 转盘` | 基于密码学真随机无偏抽取指定范围不重复随机数字，内置自定义可视化幸运决定大转盘与多人名单随机抽奖分组。 |
 | [在线条形码生成器](https://tools.zktww.cn/tools/barcode-generator/) | `条形码` | 纯本地批量生成标准 Code 128、EAN-13 商品码（自动算第 13 位校验码）、UPC-A、EAN-8、Code 39 与 ITF-14 条码，导出 SVG/PNG。 |
 
-### 图表与图像 (7)
+### 图表与图像 (8)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -127,8 +127,9 @@
 | [CSS 长度单位探索器](https://tools.zktww.cn/tools/css-length-unit/) | `CSS` | 交互对照 px、rem、vw 等 CSS 长度单位，支持基准调节、可视化示例与单位速查。 |
 | [HTML 拖拽交互测试器](https://tools.zktww.cn/tools/drag-and-drop-playground/) | `DnD` | 测试 HTML5 拖放、列表排序和文件拖入事件，附实时事件日志便于调试交互。 |
 | [图片转 ICO 图标生成](https://tools.zktww.cn/tools/ico-generator/) | `ICO` | 将 PNG、JPG、WebP 或 SVG 本地打包为含 16×16 至 256×256 多尺寸图层的标准 favicon.ico 与桌面应用图标。 |
+| [图片转 PDF 与多图合并](https://tools.zktww.cn/tools/image-to-pdf/) | `PDF` | 将多张 JPG、PNG、WebP 图片在浏览器本地直接合并生成标准多页 PDF 文档，支持 A4 或贴合原图比例、旋转调序，私密文件绝不上传。 |
 
-### 设备与移动 (12)
+### 设备与移动 (13)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -144,8 +145,9 @@
 | [在线手柄测试](https://tools.zktww.cn/tools/gamepad-tester/) | `手柄` | 连接 Xbox、PS5、Switch 或国产手柄即插即测：实时绘制左右摇杆死区漂移、平均画圆错误率、线性扳机压感与双马达震动。 |
 | [在线摄像头测试](https://tools.zktww.cn/tools/webcam-tester/) | `摄像头` | 免安装在线检测电脑或手机摄像头画面、真实输出分辨率（720p/1080p/4K）、实时帧率 FPS、防窥挡板黑屏与本地截图。 |
 | [反应速度与手速测试](https://tools.zktww.cn/tools/reaction-tester/) | `反应力` | 毫秒级实测人类视觉红变绿反应时间、880Hz 听觉声音反应力与 15 靶位鼠标瞄准点击手速，支持 5 轮均值段位评级。 |
+| [在线 1:1 屏幕尺子](https://tools.zktww.cn/tools/online-ruler/) | `测量` | 网页版 1:1 真实物理尺寸厘米/毫米与英寸双刻度直尺，支持用标准银行卡（85.60mm）或屏幕英寸一键校准 PPI，拖动游标精确测长。 |
 
-### 速查参考 (5)
+### 速查参考 (7)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -154,6 +156,8 @@
 | [身份证校验码计算器](https://tools.zktww.cn/tools/id-card-checker/) | `证件` | 输入前 17 位按 GB 11643-1999 计算第 18 位校验码（末位 X）或核对完整号码，同步拆解前 6 位省市地址码、出生日期与奇偶性别含义。 |
 | [统一社会信用代码校验与生成](https://tools.zktww.cn/tools/credit-code-checker/) | `证件` | 免费批量随机生成符合 GB 32100-2015（MOD 31）与 GB 11714 双重校验的 18 位模拟测试社会信用代码（企业税号），或输入前 17 位实时计算第 18 位校验码。 |
 | [通用单位换算器](https://tools.zktww.cn/tools/unit-converter/) | `单位换算` | 支持长度尺寸、重量斤两、面积地亩、体积容量、温度、压力胎压（bar/psi）、硬盘存储（GB/GiB）与宽带网速（Mbps↔MB/s）八大类实时互转。 |
+| [增值税与价税分离计算器](https://tools.zktww.cn/tools/vat-calculator/) | `财税` | 支持 13%/9%/6%/3%/1% 增值税含税与不含税金额双向转换及税额反推，无 1 分钱尾差并同步生成发票规范人民币大写。 |
+| [银行卡号 Luhn 校验与生成](https://tools.zktww.cn/tools/bank-card-validator/) | `校验` | 基于 ISO/IEC 7812 Luhn（模 10）公式校验 12~19 位银行卡号，识别银联/Visa/Mastercard 卡组织并展开逐位步骤，支持生成沙盒测试卡号。 |
 <!-- TOOLS:END -->
 
 > 工具表格由 `pnpm docs:tools` 从 [`src/data/registry.js`](./src/data/registry.js) 自动生成，CI 会自动校验同步状态。

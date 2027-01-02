@@ -453,6 +453,11 @@ const cases = {
     await text('ch', '237.0°');
     await text('cmeta', /5\.0°/);
     await expect(page.locator('#compassState')).toHaveClass(/ok/);
+    await expect(page.locator('#lvlTilt')).toHaveText('5.0°');
+    await click('lvlZeroBtn');
+    await expect(page.locator('#lvlTilt')).toHaveText('0.0°');
+    await expect(page.locator('#lvlPad')).toHaveClass(/is-level/);
+    await expect(page.locator('#lvlResetBtn')).toBeVisible();
   },
   'sql-formatter': async ({ run, text, el }) => {
     await run('select id from demo where id=1', 'fmt');
@@ -921,6 +926,61 @@ const cases = {
     await click('clearBtn');
     await bad('status');
     await expect(page.locator('#bcList svg')).toHaveCount(0);
+  },
+  'vat-calculator': async ({ page, el, fill, click, text, bad }) => {
+    await fill('amountInput', '11300');
+    await page.locator('[data-rate="13"]').click();
+    await expect(el('status')).toHaveClass(/\bok\b/);
+    await text('outNet', '10,000.00');
+    await text('outTax', '1,300.00');
+    await text('upper', '壹万壹仟叁佰元整');
+    await page.locator('[data-mode="net"]').click();
+    await fill('amountInput', '10000');
+    await text('outGross', '11,300.00');
+    await fill('amountInput', 'invalid');
+    await bad('status');
+  },
+  'bank-card-validator': async ({ el, fill, click, text, bad }) => {
+    await click('sampleVisaBtn');
+    await expect(el('status')).toHaveClass(/\bok\b/);
+    await text('outNetwork', 'Visa');
+    await fill('cardInput', '4111111111111112');
+    await bad('status');
+    await fill('cardInput', '411111111111111');
+    await click('calcNextBtn');
+    await expect(el('status')).toHaveClass(/\bok\b/);
+    await click('verifyFirstBtn');
+    await expect(el('status')).toHaveClass(/\bok\b/);
+  },
+  'online-ruler': async ({ page, el, fill, click, text, bad }) => {
+    await expect(page.locator('#rulerSvg')).toBeVisible();
+    expect(await page.locator('#rulerSvg line').count()).toBeGreaterThan(300);
+    await click('zeroCaliperBtn');
+    await text('readMm', '0.0 mm');
+    await page.locator('[data-cal="ppi"]').click();
+    await fill('ppiInput', '10');
+    await click('applyPpiBtn');
+    await bad('status');
+    await fill('ppiInput', '127');
+    await click('applyPpiBtn');
+    await expect(el('status')).toHaveClass(/\bok\b/);
+    await text('readPpi', '127.0 PPI');
+  },
+  'image-to-pdf': async ({ page, el, click, upload, bad }) => {
+    await upload(false);
+    await bad('status');
+    await click('sampleBtn');
+    await expect(el('status')).toHaveClass(/\bok\b/);
+    await expect(page.locator('#imgGrid .img-card')).toHaveCount(2);
+    await page.locator('#imgGrid [data-act="rot"]').first().click();
+    await expect(page.locator('#imgGrid .img-dim').first()).toContainText('90°');
+    const pdfCheck = await page.evaluate(() => {
+      const bytes = window.__zkBuildPdfBytes([{ width: 100, height: 100, bytes: new Uint8Array([0xff, 0xd8, 0xff, 0xd9]) }], { pageSize: 'a4p', marginPt: 24 });
+      return bytes.length > 200 && bytes[0] === 0x25 && bytes[1] === 0x50;
+    });
+    expect(pdfCheck).toBe(true);
+    await click('clearBtn');
+    await expect(page.locator('#imgGrid .img-card')).toHaveCount(0);
   },
 };
 

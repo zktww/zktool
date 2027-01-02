@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线分贝测试仪（网页版环境噪音检测）- 麦克风实时分贝曲线与频谱分析 | zktool</title>
+    <meta name="description" content="免费免安装在线分贝测试仪网页版（麦克风环境噪音计）：关闭自动增益控制直接读取真实声压动态范围，实时显示当前分贝（dB）、等效均值、最大峰值与最低底噪，绘制 60 秒噪音趋势曲线与频率频谱图，支持灵敏度偏移校准，音频流全程浏览器本地计算绝不上传。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线分贝测试仪（网页版环境噪音检测）- 麦克风实时分贝曲线与频谱分析 | zktool" />
+    <meta property="og:description" content="免费免安装在线分贝测试仪网页版（麦克风环境噪音计）：关闭自动增益控制直接读取真实声压动态范围，实时显示当前分贝（dB）、等效均值、最大峰值与最低底噪，绘制 60 秒噪音趋势曲线与频率频谱图，支持灵敏度偏移校准，音频流全程浏览器本地计算绝不上传。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/decibel-meter/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/decibel-meter/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .db-hero {
+            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 1rem; align-items: stretch; margin-bottom: 1rem;
+        }
+        .db-gauge-card {
+            display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+            padding: 1.25rem 1rem; border: 1px solid var(--border); border-radius: 13px; background: var(--bg-soft);
+        }
+        .db-main-num { font: 800 clamp(2.6rem, 6vw, 3.6rem)/1.05 var(--mono); color: var(--brand); letter-spacing: -0.03em; }
+        .db-unit { font-size: 1rem; font-weight: 650; color: var(--text-2); margin-left: 0.25rem; }
+        .db-dbfs { margin-top: 0.28rem; font: 600 0.8rem/1.3 var(--mono); color: var(--text-3); }
+        .db-grade {
+            display: inline-flex; align-items: center; margin-top: 0.65rem; padding: 0.26rem 0.78rem; border-radius: 999px;
+            border: 1px solid var(--border); background: var(--surface); font-size: 0.82rem; font-weight: 650; color: var(--text-2);
+        }
+        .db-grade.quiet { color: var(--ok); border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); background: color-mix(in srgb, var(--ok) 10%, var(--surface)); }
+        .db-grade.mid { color: var(--brand); border-color: var(--brand-ring-soft); background: var(--brand-soft); }
+        .db-grade.loud { color: var(--danger); border-color: var(--danger-border); background: var(--danger-soft); }
+        .db-bar-track {
+            width: 100%; height: 0.82rem; margin-top: 0.9rem; border-radius: 999px;
+            background: var(--surface); border: 1px solid var(--border); overflow: hidden;
+        }
+        .db-bar-fill {
+            height: 100%; width: 0%; border-radius: 999px;
+            background: linear-gradient(90deg, #10b981 0%, #0ea5e9 50%, #f59e0b 78%, #ef4444 100%);
+            transition: width 0.08s linear;
+        }
+        .db-stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+        .db-stat {
+            padding: 0.68rem 0.82rem; border: 1px solid var(--border); border-radius: 11px; background: var(--bg-soft); min-width: 0;
+        }
+        .db-stat .k { display: block; font-size: 0.76rem; font-weight: 600; color: var(--text-2); }
+        .db-stat .v { display: block; margin-top: 0.16rem; font: 700 1.18rem/1.25 var(--mono); color: var(--text); }
+        .db-controls {
+            display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 0.75rem; margin-bottom: 0.85rem;
+        }
+        .db-controls label { display: flex; flex-direction: column; min-width: 0; font-size: 0.82rem; font-weight: 600; color: var(--text-2); }
+        .status-box { padding: 0.72rem 0.9rem; border: 1px dashed var(--border); border-radius: 10px; font-size: 0.84rem; color: var(--text-2); line-height: 1.6; margin-bottom: 0.9rem; }
+        .status-box.ok { border-style: solid; border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+        .status-box.bad { border-style: solid; border-color: var(--danger-border); color: var(--danger); background: var(--danger-soft); }
+        .db-canvas-wrap {
+            border: 1px solid var(--border); border-radius: 12px; background: #0f172a; overflow: hidden;
+        }
+        .db-canvas-wrap canvas { display: block; width: 100%; height: 185px; }
+        .ref-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.55rem; margin-top: 0.85rem; }
+        .ref-item { padding: 0.58rem 0.72rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); font-size: 0.79rem; line-height: 1.45; }
+        .ref-item strong { display: block; font-family: var(--mono); color: var(--text); margin-bottom: 0.12rem; }
+        @media (max-width: 780px) {
+            .db-hero { grid-template-columns: minmax(0, 1fr); }
+            .db-controls { grid-template-columns: minmax(0, 1fr); }
+            .ref-list { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body data-zk-manual>
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">音频 / 噪音计</p></div>
+    <h1><span class="title">在线分贝测试仪与环境噪音检测</span></h1>
+    <p class="lead">使用手机或电脑麦克风在浏览器本地实时监测环境噪音分贝（dB SPL 估算值与原始 dBFS 电平）：显式关闭浏览器自动增益压缩以还原真实声压动态，绘制近 60 秒噪音趋势与频谱分布，音频绝不录制或上传。</p>
+
+    <section class="panel">
+        <h2>实时分贝读数与麦克风控制</h2>
+        <div class="db-controls">
+            <label>输入麦克风设备
+                <select id="micSelect" aria-label="选择输入麦克风设备">
+                    <option value="">系统默认麦克风</option>
+                </select>
+            </label>
+            <label>麦克风灵敏度补偿（<span id="offsetLabel">+0 dB</span>）
+                <input id="offsetSlider" type="range" min="-20" max="20" step="1" value="0" aria-label="调节分贝灵敏度校准偏移" />
+            </label>
+        </div>
+
+        <div class="row" style="margin-bottom:0.8rem">
+            <button type="button" class="btn primary" id="startBtn">开始测分贝</button>
+            <button type="button" class="btn" id="stopBtn" disabled>停止采集</button>
+            <button type="button" class="btn" id="resetStatsBtn" disabled>重置统计极值</button>
+            <button type="button" class="btn" id="copyReportBtn" disabled>复制测试报告</button>
+        </div>
+
+        <div class="status-box" id="status" aria-live="polite">点击「开始测分贝」并授权麦克风权限；停止采集或离开页面时立即彻底释放硬件音频流。</div>
+
+        <div class="db-hero">
+            <div class="db-gauge-card">
+                <div><span class="db-main-num" id="curDb">--</span><span class="db-unit">dB</span></div>
+                <div class="db-dbfs" id="curDbfs">-- dBFS</div>
+                <span class="db-grade" id="gradeBadge">等待采集音频信号</span>
+                <div class="db-bar-track" aria-hidden="true"><div class="db-bar-fill" id="levelFill"></div></div>
+            </div>
+            <div class="db-stats-grid">
+                <div class="db-stat"><span class="k">平均环境分贝（均值）</span><span class="v" id="avgDb">-- dB</span></div>
+                <div class="db-stat"><span class="k">最大峰值分贝（Max）</span><span class="v" id="maxDb">-- dB</span></div>
+                <div class="db-stat"><span class="k">最低环境底噪（Min）</span><span class="v" id="minDb">-- dB</span></div>
+                <div class="db-stat"><span class="k">采样时长 / 采样率</span><span class="v" id="durationTxt">0s · -- Hz</span></div>
+            </div>
+        </div>
+
+        <div class="db-canvas-wrap">
+            <canvas id="dbCanvas" width="880" height="185" aria-label="实时分贝历史趋势曲线与音频频谱图"></canvas>
+        </div>
+
+        <div class="ref-list">
+            <div class="ref-item"><strong>20 ~ 40 dB · 安静环境</strong>深夜卧室、图书馆阅览室、轻声耳语，适合专注阅读与睡眠。</div>
+            <div class="ref-item"><strong>45 ~ 65 dB · 日常办公交谈</strong>正常室内对话、安静办公室、空调运转背景音。</div>
+            <div class="ref-item"><strong>70 ~ 95+ dB · 嘈杂与高噪预警</strong>临街车流、吸尘器、机械键盘高频敲击；长期处于 85 dB 以上建议佩戴降噪耳塞。</div>
+        </div>
+    </section>
+
+    <section class="seo-notes">
+        <h2>网页在线分贝测试仪的工作原理与精度说明</h2>
+        <p>普通网页语音通话会默认开启 <code>autoGainControl（自动增益）</code> 和 <code>noiseSuppression（降噪）</code>，导致安静房间的底噪被强行放大、巨响被压缩。本工具在调用 <code>getUserMedia</code> 时显式关闭全部音频修饰滤波，基于原始 PCM 时域采样计算均方根振幅 <code>RMS</code> 与对数满度电平 <code>dBFS = 20 × log10(RMS)</code>，再映射为参考声压级（0 dBFS 基准对应 94~100 dB SPL）。</p>
+        <h2>常见问题</h2>
+        <details>
+            <summary>网页分贝仪测出来的数值能代替专业声级计做法律取证吗？</summary>
+            <p>不能。不同手机与笔记本内置驻极体/MEMS 麦克风的硬件灵敏度、频响曲线及上限削波点（通常在 95~105 dB 左右饱和）存在差异。网页分贝仪非常适合日常对比房间隔音前后变化、机箱风扇噪音对比或办公室环境自查；若您手边有专业声级计，可通过上方「灵敏度补偿滑块」对齐基准。</p>
+        </details>
+        <details>
+            <summary>点击「停止采集」后，麦克风还会继续后台录音吗？</summary>
+            <p>绝不会。点击「停止采集」或关闭标签页时，工具会立即对底层所有 <code>MediaStreamTrack</code> 执行 <code>track.stop()</code> 并销毁 <code>AudioContext</code>，同时采用单调递增会话令牌防止快速连点或异常分支残留任何采集流，浏览器标签页上的麦克风指示圆点会立刻消失。</p>
+        </details>
+        <details>
+            <summary>为什么对着麦克风吹气时分贝数瞬间飙到 95 dB 以上？</summary>
+            <p>气流直接冲击麦克风振膜会产生强烈的低频风噪湍流（并非真实环境声压），导致输入信号接近 0 dBFS 满幅削波。测环境噪音时请将手机或麦克风平放在桌面上，避免正对空调出风口或呼吸气流。</p>
+        </details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"网页分贝仪测出来的数值能代替专业声级计做法律取证吗？","acceptedAnswer":{"@type":"Answer","text":"不能。不同手机与笔记本内置驻极体/MEMS 麦克风的硬件灵敏度、频响曲线及上限削波点（通常在 95~105 dB 左右饱和）存在差异。网页分贝仪非常适合日常对比房间隔音前后变化、机箱风扇噪音对比或办公室环境自查；若您手边有专业声级计，可通过上方「灵敏度补偿滑块」对齐基准。"}},{"@type":"Question","name":"点击「停止采集」后，麦克风还会继续后台录音吗？","acceptedAnswer":{"@type":"Answer","text":"绝不会。点击「停止采集」或关闭标签页时，工具会立即对底层所有 MediaStreamTrack 执行 track.stop() 并销毁 AudioContext，同时采用单调递增会话令牌防止快速连点或异常分支残留任何采集流，浏览器标签页上的麦克风指示圆点会立刻消失。"}},{"@type":"Question","name":"为什么对着麦克风吹气时分贝数瞬间飙到 95 dB 以上？","acceptedAnswer":{"@type":"Answer","text":"气流直接冲击麦克风振膜会产生强烈的低频风噪湍流（并非真实环境声压），导致输入信号接近 0 dBFS 满幅削波。测环境噪音时请将手机或麦克风平放在桌面上，避免正对空调出风口或呼吸气流。"}}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = /^\/en(?:\/|$)/.test(location.pathname) || document.documentElement.lang === "en";
+    var micSelect = document.getElementById("micSelect");
+    var offsetSlider = document.getElementById("offsetSlider");
+    var offsetLabel = document.getElementById("offsetLabel");
+    var startBtn = document.getElementById("startBtn");
+    var stopBtn = document.getElementById("stopBtn");
+    var resetStatsBtn = document.getElementById("resetStatsBtn");
+    var copyReportBtn = document.getElementById("copyReportBtn");
+    var statusEl = document.getElementById("status");
+    var curDbEl = document.getElementById("curDb");
+    var curDbfsEl = document.getElementById("curDbfs");
+    var gradeBadge = document.getElementById("gradeBadge");
+    var levelFill = document.getElementById("levelFill");
+    var avgDbEl = document.getElementById("avgDb");
+    var maxDbEl = document.getElementById("maxDb");
+    var minDbEl = document.getElementById("minDb");
+    var durationTxt = document.getElementById("durationTxt");
+    var canvas = document.getElementById("dbCanvas");
+    var ctx2d = canvas.getContext("2d");
+
+    var micStream = null;
+    var micAudioCtx = null;
+    var analyser = null;
+    var rafId = 0;
+    var micReqSeq = 0;
+
+    var history = [];
+    var MAX_HISTORY = 240;
+    var stats = { count: 0, sum: 0, min: Infinity, max: -Infinity, startTs: 0, sampleRate: 0, lastDb: null, lastDbfs: null };
+    var frameCounter = 0;
+
+    function setStatus(msg, cls) {
+        statusEl.textContent = msg;
+        statusEl.className = "status-box" + (cls ? " " + cls : "");
+    }
+
+    function stopStreamTracks(stream) {
+        if (!stream || typeof stream.getTracks !== "function") return;
+        stream.getTracks().forEach(function (t) {
+            try { t.stop(); } catch (_e) {}
+        });
+    }
+
+    function resetStats() {
+        stats.count = 0;
+        stats.sum = 0;
+        stats.min = Infinity;
+        stats.max = -Infinity;
+        stats.startTs = performance.now();
+        history = [];
+        avgDbEl.textContent = "-- dB";
+        maxDbEl.textContent = "-- dB";
+        minDbEl.textContent = "-- dB";
+    }
+
+    function stopMic(statusMsg) {
+        micReqSeq++;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        analyser = null;
+        if (micStream) {
+            stopStreamTracks(micStream);
+            micStream = null;
+        }
+        if (micAudioCtx) {
+            try { micAudioCtx.close().catch(function () {}); } catch (_e) {}
+            micAudioCtx = null;
+        }
+        startBtn.disabled = false;
+        stopBtn.disabled = true;
+        resetStatsBtn.disabled = true;
+        levelFill.style.width = "0%";
+        if (statusMsg) setStatus(statusMsg, "");
+    }
+
+    async function refreshDevices(activeId) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+            var list = await navigator.mediaDevices.enumerateDevices();
+            var mics = list.filter(function (d) { return d.kind === "audioinput"; });
+            if (!mics.length) return;
+            micSelect.innerHTML = "";
+            mics.forEach(function (d, idx) {
+                var opt = document.createElement("option");
+                opt.value = d.deviceId;
+                opt.textContent = d.label || (EN ? ("Microphone " + (idx + 1)) : ("麦克风 " + (idx + 1)));
+                if (activeId && d.deviceId === activeId) opt.selected = true;
+                micSelect.appendChild(opt);
+            });
+            if (window.zkMountSelects) window.zkMountSelects(micSelect.parentNode);
+        } catch (_e) {}
+    }
+
+    function gradeForDb(db) {
+        if (db < 40) return { text: EN ? "Quiet (<40 dB · Library / Bedroom)" : "安静环境（<40 dB · 卧室/图书馆）", cls: "db-grade quiet" };
+        if (db < 65) return { text: EN ? "Moderate (40–65 dB · Office / Conversation)" : "正常办公交谈（40~65 dB · 舒适室内）", cls: "db-grade mid" };
+        if (db < 85) return { text: EN ? "Noisy (65–85 dB · Street / Busy Room)" : "环境较吵（65~85 dB · 街道/嘈杂室内）", cls: "db-grade loud" };
+        return { text: EN ? "High Noise (>=85 dB · Protect Hearing)" : "高噪音预警（≥85 dB · 建议护耳）", cls: "db-grade loud" };
+    }
+
+    function drawIdleCanvas() {
+        var w = canvas.width, h = canvas.height;
+        ctx2d.fillStyle = "#0f172a";
+        ctx2d.fillRect(0, 0, w, h);
+        ctx2d.strokeStyle = "rgba(148,163,184,0.16)";
+        ctx2d.lineWidth = 1;
+        [30, 60, 90].forEach(function (dbLine) {
+            var y = h - ((dbLine - 20) / 90) * (h - 24) - 12;
+            ctx2d.beginPath(); ctx2d.moveTo(0, y); ctx2d.lineTo(w, y); ctx2d.stroke();
+            ctx2d.fillStyle = "rgba(148,163,184,0.65)";
+            ctx2d.font = "11px ui-monospace, monospace";
+            ctx2d.fillText(dbLine + " dB", 8, y - 4);
+        });
+    }
+
+    function renderLoop() {
+        if (!analyser) return;
+        var len = analyser.fftSize;
+        var timeBuf = new Float32Array(len);
+        if (typeof analyser.getFloatTimeDomainData === "function") {
+            analyser.getFloatTimeDomainData(timeBuf);
+        } else {
+            var u8 = new Uint8Array(len);
+            analyser.getByteTimeDomainData(u8);
+            for (var k = 0; k < len; k++) timeBuf[k] = (u8[k] - 128) / 128;
+        }
+        var freqLen = analyser.frequencyBinCount;
+        var freqBuf = new Uint8Array(freqLen);
+        analyser.getByteFrequencyData(freqBuf);
+
+        var sumSq = 0;
+        for (var i = 0; i < len; i++) sumSq += timeBuf[i] * timeBuf[i];
+        var rms = Math.sqrt(sumSq / len);
+        var dbfs = rms > 0.000003 ? (20 * Math.log10(rms)) : -96;
+        var offset = Number(offsetSlider.value) || 0;
+        var spl = Math.min(120, Math.max(20, 96 + dbfs + offset));
+
+        frameCounter++;
+        if (frameCounter % 3 === 0) {
+            history.push(spl);
+            if (history.length > MAX_HISTORY) history.shift();
+        }
+
+        if (frameCounter > 4) {
+            stats.count++;
+            stats.sum += spl;
+            if (spl < stats.min) stats.min = spl;
+            if (spl > stats.max) stats.max = spl;
+            stats.lastDb = spl;
+            stats.lastDbfs = dbfs;
+            copyReportBtn.disabled = false;
+        }
+
+        curDbEl.textContent = spl.toFixed(1);
+        curDbfsEl.textContent = dbfs.toFixed(1) + " dBFS";
+        var g = gradeForDb(spl);
+        gradeBadge.textContent = g.text;
+        gradeBadge.className = g.cls;
+        levelFill.style.width = Math.min(100, Math.max(0, ((spl - 20) / 90) * 100)).toFixed(1) + "%";
+
+        if (stats.count > 0) {
+            avgDbEl.textContent = (stats.sum / stats.count).toFixed(1) + " dB";
+            maxDbEl.textContent = stats.max.toFixed(1) + " dB";
+            minDbEl.textContent = stats.min.toFixed(1) + " dB";
+        }
+        var sec = Math.max(0, Math.floor((performance.now() - stats.startTs) / 1000));
+        durationTxt.textContent = sec + "s · " + (stats.sampleRate || 48000) + " Hz";
+
+        drawIdleCanvas();
+        var w = canvas.width, h = canvas.height;
+        /* 底部半透明实时频谱柱 */
+        var bars = 48;
+        var step = Math.max(1, Math.floor(freqLen / (bars * 1.8)));
+        var barW = (w / bars) - 2;
+        for (var b = 0; b < bars; b++) {
+            var fv = freqBuf[b * step] / 255;
+            var bh = Math.max(2, fv * (h * 0.45));
+            ctx2d.fillStyle = "rgba(56, 189, 248, 0.24)";
+            ctx2d.fillRect(b * (barW + 2) + 1, h - bh, barW, bh);
+        }
+        /* 分贝历史折线 */
+        if (history.length > 1) {
+            ctx2d.strokeStyle = spl >= 80 ? "#f87171" : "#34d399";
+            ctx2d.lineWidth = 2.2;
+            ctx2d.beginPath();
+            for (var p = 0; p < history.length; p++) {
+                var px = (p / (MAX_HISTORY - 1)) * w;
+                var py = h - ((history[p] - 20) / 90) * (h - 24) - 12;
+                if (p === 0) ctx2d.moveTo(px, py); else ctx2d.lineTo(px, py);
+            }
+            ctx2d.stroke();
+        }
+
+        rafId = requestAnimationFrame(renderLoop);
+    }
+
+    async function startMic() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            setStatus(
+                EN ? "Microphone API unavailable (requires HTTPS and a modern browser)." : "当前浏览器不支持麦克风采集（请通过 HTTPS 安全上下文访问）。",
+                "bad"
+            );
+            return;
+        }
+        stopMic();
+        var reqId = ++micReqSeq;
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+        resetStatsBtn.disabled = false;
+        frameCounter = 0;
+        resetStats();
+
+        var devId = micSelect.value;
+        var audioConstraint = {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false
+        };
+        if (devId) audioConstraint.deviceId = { exact: devId };
+
+        var nextStream = null;
+        var nextCtx = null;
+        try {
+            nextStream = await navigator.mediaDevices.getUserMedia({ audio: audioConstraint });
+            if (reqId !== micReqSeq) {
+                stopStreamTracks(nextStream);
+                return;
+            }
+            var Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) throw new Error(EN ? "Web Audio API unavailable" : "当前浏览器不支持 Web Audio 分析");
+            nextCtx = new Ctx();
+            if (nextCtx.state === "suspended" && typeof nextCtx.resume === "function") {
+                Promise.resolve(nextCtx.resume()).catch(function () {});
+            }
+            var src = nextCtx.createMediaStreamSource(nextStream);
+            var nextAnalyser = nextCtx.createAnalyser();
+            nextAnalyser.fftSize = 1024;
+            nextAnalyser.smoothingTimeConstant = 0.8;
+            src.connect(nextAnalyser);
+
+            micStream = nextStream;
+            micAudioCtx = nextCtx;
+            analyser = nextAnalyser;
+            stats.sampleRate = nextCtx.sampleRate || 48000;
+            stats.startTs = performance.now();
+
+            var track = nextStream.getAudioTracks()[0];
+            var activeId = (track && track.getSettings && track.getSettings().deviceId) || devId;
+            await refreshDevices(activeId);
+            if (reqId !== micReqSeq) {
+                stopStreamTracks(nextStream);
+                try { nextCtx.close().catch(function () {}); } catch (_e) {}
+                return;
+            }
+
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            resetStatsBtn.disabled = false;
+            setStatus(
+                EN ? "Live sound level monitoring active (raw un-compressed microphone input, processed locally)." : "正在实时监测环境分贝（已关闭自动增益与降噪滤波，纯浏览器本地分析）。",
+                "ok"
+            );
+            renderLoop();
+        } catch (err) {
+            stopStreamTracks(nextStream);
+            if (nextCtx) {
+                try { nextCtx.close().catch(function () {}); } catch (_e) {}
+            }
+            if (reqId !== micReqSeq) return;
+            stopMic();
+            var denied = err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError");
+            setStatus(
+                denied
+                    ? (EN ? "Microphone permission denied. Allow microphone access in your browser address bar and retry." : "麦克风权限被拒绝：请在浏览器地址栏允许麦克风访问后重试。")
+                    : (EN ? ("Cannot access microphone: " + (err && err.message ? err.message : "No input device")) : ("无法开启麦克风：" + (err && err.message ? err.message : "未检测到可用麦克风设备"))),
+                "bad"
+            );
+        }
+    }
+
+    offsetSlider.addEventListener("input", function () {
+        var v = Number(offsetSlider.value) || 0;
+        offsetLabel.textContent = (v >= 0 ? "+" : "") + v + " dB";
+    });
+
+    startBtn.addEventListener("click", startMic);
+    stopBtn.addEventListener("click", function () {
+        stopMic(EN ? "Microphone stopped and audio stream released." : "已停止分贝采集并彻底释放麦克风音频流。");
+    });
+    resetStatsBtn.addEventListener("click", resetStats);
+    micSelect.addEventListener("change", function () {
+        if (micStream) startMic();
+    });
+
+    copyReportBtn.addEventListener("click", function () {
+        if (!stats.count || stats.lastDb == null) return;
+        var report = {
+            currentDb: Number(stats.lastDb.toFixed(1)),
+            currentDbfs: Number(stats.lastDbfs.toFixed(1)),
+            avgDb: Number((stats.sum / stats.count).toFixed(1)),
+            maxDb: Number(stats.max.toFixed(1)),
+            minDb: Number(stats.min.toFixed(1)),
+            calibrationOffsetDb: Number(offsetSlider.value) || 0,
+            sampleRateHz: stats.sampleRate,
+            time: new Date().toISOString()
+        };
+        copyText(JSON.stringify(report, null, 2)).then(function () {
+            if (window.zkToast) window.zkToast(EN ? "Copied decibel report JSON" : "已复制分贝测试 JSON 报告");
+        });
+    });
+
+    window.addEventListener("pagehide", function () { stopMic(); });
+    window.addEventListener("beforeunload", function () { stopMic(); });
+    drawIdleCanvas();
+})();
+</script>
+</body>
+</html>

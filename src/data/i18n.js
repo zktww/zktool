@@ -86,7 +86,10 @@
         "tools/vat-calculator/": ["VAT & Tax-Inclusive/Exclusive Calculator", "Split tax-inclusive totals into net price and VAT or add 13%, 9%, 6%, 3%, 1%, or custom tax rates with cent-exact invoice rounding and Chinese RMB uppercase.", "Tax / Finance"],
         "tools/bank-card-validator/": ["Bank Card Luhn Validator & Test Generator", "Validate 12–19 digit payment card numbers using the ISO/IEC 7812 Luhn (MOD 10) checksum, detect UnionPay/Visa/Mastercard IIN ranges, and generate QA test numbers.", "Checksum"],
         "tools/online-ruler/": ["Online 1:1 Screen Ruler", "Measure real-world lengths in millimeters, centimeters, and inches on your screen with a draggable caliper cursor and 1:1 bank-card (85.60 mm) or PPI calibration.", "Ruler"],
-        "tools/image-to-pdf/": ["Image to PDF & Multi-Image Merger", "Combine multiple JPG, PNG, or WebP images into a multi-page A4 or fit-to-image PDF document 100% locally in your browser with page reordering and zero uploads.", "PDF"]
+        "tools/image-to-pdf/": ["Image to PDF & Multi-Image Merger", "Combine multiple JPG, PNG, or WebP images into a multi-page A4 or fit-to-image PDF document 100% locally in your browser with page reordering and zero uploads.", "PDF"],
+        "tools/decibel-meter/": ["Online Decibel & Sound Level Meter", "Measure live ambient sound levels (estimated dB SPL and raw dBFS), average/peak/floor stats, and 60s noise trends locally via un-compressed Web Audio input.", "Noise / dB"],
+        "tools/ascii-table/": ["ASCII Table & KeyCode Reference", "Complete 0–127 US-ASCII control and printable character chart (DEC, HEX, BIN, OCT, escapes) with live search, text-to-ASCII converter, and keyboard KeyCode inspector.", "ASCII"],
+        "tools/list-ops/": ["List Deduplicator & Set Operations", "Compare two lists locally in O(N) time to compute intersection (A∩B), differences (A-B, B-A), symmetric difference, deduplicated union, and duplicate frequency counts.", "Lists / Sets"]
     };
 
     var strings = {

@@ -42,7 +42,7 @@ Most online utility sites are cluttered with ads or send your payloads, tokens, 
 ## 🧰 Tool Catalog
 
 <!-- TOOLS:START -->
-Currently **69** built-in tools (+ 1 companion service) across **9** categories:
+Currently **72** built-in tools (+ 1 companion service) across **9** categories:
 
 ### Formatting & Data (6)
 
@@ -80,7 +80,7 @@ Currently **69** built-in tools (+ 1 companion service) across **9** categories:
 | [User-Agent Parser & Generator](https://tools.zktww.cn/en/tools/ua-parser/) | `UA` | Parse User-Agent strings or load Chrome, WeChat WebView and Googlebot examples. Compare reduced UA tokens with Client Hints from your current browser. |
 | [DNS over HTTPS Lookup & SPF/DMARC Inspector](https://tools.zktww.cn/en/tools/dns-lookup/) | `DNS` | Query A, AAAA, CNAME, MX, TXT, NS, and CAA records directly from your browser via Cloudflare and Google DoH, and validate SPF or DMARC policies offline. |
 
-### Text Processing (6)
+### Text Processing (7)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -90,6 +90,7 @@ Currently **69** built-in tools (+ 1 companion service) across **9** categories:
 | [Markdown Preview & Publisher](https://tools.zktww.cn/en/tools/markdown-preview/) | `Markdown` | Render Markdown live, apply publishing themes, customize colors, and copy styled rich text or HTML. |
 | [Online Word & Character Counter](https://tools.zktww.cn/en/tools/word-counter/) | `Text` | Count words (Word/WPS standard), characters with or without spaces, CJK characters, punctuation, lines, UTF-8 bytes, and reading time locally in real time. |
 | [Chinese Simplified/Traditional & Pinyin](https://tools.zktww.cn/en/tools/chinese-converter/) | `Chinese / Pinyin` | Convert Simplified and Traditional Chinese offline with context disambiguation and HK/TW IT terms, or transcribe 9,600+ characters into tone-marked Pinyin. |
+| [List Deduplicator & Set Operations](https://tools.zktww.cn/en/tools/list-ops/) | `Lists / Sets` | Compare two lists locally in O(N) time to compute intersection (A∩B), differences (A-B, B-A), symmetric difference, deduplicated union, and duplicate frequency counts. |
 
 ### Time & Scheduling (5)
 
@@ -129,7 +130,7 @@ Currently **69** built-in tools (+ 1 companion service) across **9** categories:
 | [PNG/JPG to Multi-Size ICO Generator](https://tools.zktww.cn/en/tools/ico-generator/) | `Icons` | Convert PNG, JPG, WebP, or SVG images into multi-resolution favicon.ico and Windows app icons (16x16 to 256x256) locally with rounded corners and preview. |
 | [Image to PDF & Multi-Image Merger](https://tools.zktww.cn/en/tools/image-to-pdf/) | `PDF` | Combine multiple JPG, PNG, or WebP images into a multi-page A4 or fit-to-image PDF document 100% locally in your browser with page reordering and zero uploads. |
 
-### Devices & Mobile (13)
+### Devices & Mobile (14)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -146,8 +147,9 @@ Currently **69** built-in tools (+ 1 companion service) across **9** categories:
 | [Online Webcam Tester](https://tools.zktww.cn/en/tools/webcam-tester/) | `Webcam` | Test built-in or USB webcams locally in your browser: verify output resolution (720p/1080p/4K), live FPS, mirror preview, black-screen shutter, and snapshots. |
 | [Reaction Time & Aim Tester](https://tools.zktww.cn/en/tools/reaction-tester/) | `Reflex` | Measure millisecond visual color reflex, 880 Hz audio reflex, and 15-target mouse aiming speed with zero-latency pointerdown sampling and 5-round averages. |
 | [Online 1:1 Screen Ruler](https://tools.zktww.cn/en/tools/online-ruler/) | `Ruler` | Measure real-world lengths in millimeters, centimeters, and inches on your screen with a draggable caliper cursor and 1:1 bank-card (85.60 mm) or PPI calibration. |
+| [Online Decibel & Sound Level Meter](https://tools.zktww.cn/en/tools/decibel-meter/) | `Noise / dB` | Measure live ambient sound levels (estimated dB SPL and raw dBFS), average/peak/floor stats, and 60s noise trends locally via un-compressed Web Audio input. |
 
-### Quick Reference (7)
+### Quick Reference (8)
 
 | Tool | Tag | Description |
 | :--- | :--- | :--- |
@@ -158,6 +160,7 @@ Currently **69** built-in tools (+ 1 companion service) across **9** categories:
 | [Universal Unit Converter](https://tools.zktww.cn/en/tools/unit-converter/) | `Units` | Convert length, weight, area, volume, temperature, tire pressure (bar/psi), digital storage (GB vs GiB), and network bandwidth (Mbps to MB/s) live. |
 | [VAT & Tax-Inclusive/Exclusive Calculator](https://tools.zktww.cn/en/tools/vat-calculator/) | `Tax / Finance` | Split tax-inclusive totals into net price and VAT or add 13%, 9%, 6%, 3%, 1%, or custom tax rates with cent-exact invoice rounding and Chinese RMB uppercase. |
 | [Bank Card Luhn Validator & Test Generator](https://tools.zktww.cn/en/tools/bank-card-validator/) | `Checksum` | Validate 12–19 digit payment card numbers using the ISO/IEC 7812 Luhn (MOD 10) checksum, detect UnionPay/Visa/Mastercard IIN ranges, and generate QA test numbers. |
+| [ASCII Table & KeyCode Reference](https://tools.zktww.cn/en/tools/ascii-table/) | `ASCII` | Complete 0–127 US-ASCII control and printable character chart (DEC, HEX, BIN, OCT, escapes) with live search, text-to-ASCII converter, and keyboard KeyCode inspector. |
 <!-- TOOLS:END -->
 
 > This catalog is generated automatically from [`src/data/registry.js`](./src/data/registry.js) and [`src/data/i18n.js`](./src/data/i18n.js) via `pnpm docs:tools` and verified in CI.

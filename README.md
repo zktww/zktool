@@ -42,7 +42,7 @@
 ## 🧰 工具一览
 
 <!-- TOOLS:START -->
-当前共收录 **69** 款站内工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
+当前共收录 **72** 款站内工具（另附 1 个独立配套服务），按 **9** 个研发领域分组：
 
 ### 格式化与数据 (6)
 
@@ -80,7 +80,7 @@
 | [User-Agent 解析与生成](https://tools.zktww.cn/tools/ua-parser/) | `UA` | 拆解 UA 字段，生成微信、浏览器与爬虫样例，对照本机 Client Hints。 |
 | [DNS / DoH 解析与记录诊断](https://tools.zktww.cn/tools/dns-lookup/) | `DNS` | 浏览器直连 Cloudflare 与 Google DoH 多源并发查询 A/AAAA/CNAME/MX/TXT/CAA，并支持离线诊断 SPF 与 DMARC 语法。 |
 
-### 文本处理 (6)
+### 文本处理 (7)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -90,6 +90,7 @@
 | [Markdown 排版预览](https://tools.zktww.cn/tools/markdown-preview/) | `MD` | Markdown 实时渲染，多套公众号主题与自定义主色，全屏编辑，一键复制到公众号。 |
 | [在线字数统计](https://tools.zktww.cn/tools/word-counter/) | `字数` | 实时统计 Word 常用字数口径、总字符数、中文汉字、英文单词、标点、段落行数、UTF-8 字节与预计阅读时长。 |
 | [繁简转换与汉字转拼音](https://tools.zktww.cn/tools/chinese-converter/) | `繁简 / 拼音` | 离线完成中文简体转繁体（自动识别头发/发财等一简对多繁与港台术语）、繁体转简体，以及带声调拼音、首字母缩写与多音字注音。 |
+| [列表去重与集合交并差](https://tools.zktww.cn/tools/list-ops/) | `去重 / 对比` | 两列文本名单或订单号毫秒级计算交集（共有项）、差集（单边缺失）、对称差、合并去重及单列重复出现频次统计。 |
 
 ### 时间与调度 (5)
 
@@ -129,7 +130,7 @@
 | [图片转 ICO 图标生成](https://tools.zktww.cn/tools/ico-generator/) | `ICO` | 将 PNG、JPG、WebP 或 SVG 本地打包为含 16×16 至 256×256 多尺寸图层的标准 favicon.ico 与桌面应用图标。 |
 | [图片转 PDF 与多图合并](https://tools.zktww.cn/tools/image-to-pdf/) | `PDF` | 将多张 JPG、PNG、WebP 图片在浏览器本地直接合并生成标准多页 PDF 文档，支持 A4 或贴合原图比例、旋转调序，私密文件绝不上传。 |
 
-### 设备与移动 (13)
+### 设备与移动 (14)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -146,8 +147,9 @@
 | [在线摄像头测试](https://tools.zktww.cn/tools/webcam-tester/) | `摄像头` | 免安装在线检测电脑或手机摄像头画面、真实输出分辨率（720p/1080p/4K）、实时帧率 FPS、防窥挡板黑屏与本地截图。 |
 | [反应速度与手速测试](https://tools.zktww.cn/tools/reaction-tester/) | `反应力` | 毫秒级实测人类视觉红变绿反应时间、880Hz 听觉声音反应力与 15 靶位鼠标瞄准点击手速，支持 5 轮均值段位评级。 |
 | [在线 1:1 屏幕尺子](https://tools.zktww.cn/tools/online-ruler/) | `测量` | 网页版 1:1 真实物理尺寸厘米/毫米与英寸双刻度直尺，支持用标准银行卡（85.60mm）或屏幕英寸一键校准 PPI，拖动游标精确测长。 |
+| [在线分贝测试仪](https://tools.zktww.cn/tools/decibel-meter/) | `噪音计` | 关闭自动增益控制直接测量真实环境噪音分贝（dB）、等效均值与峰值，实时绘制 60 秒噪音趋势与频谱分布，音频绝不上传。 |
 
-### 速查参考 (7)
+### 速查参考 (8)
 
 | 工具 | 标签 | 功能简介 |
 | :--- | :--- | :--- |
@@ -158,6 +160,7 @@
 | [通用单位换算器](https://tools.zktww.cn/tools/unit-converter/) | `单位换算` | 支持长度尺寸、重量斤两、面积地亩、体积容量、温度、压力胎压（bar/psi）、硬盘存储（GB/GiB）与宽带网速（Mbps↔MB/s）八大类实时互转。 |
 | [增值税与价税分离计算器](https://tools.zktww.cn/tools/vat-calculator/) | `财税` | 支持 13%/9%/6%/3%/1% 增值税含税与不含税金额双向转换及税额反推，无 1 分钱尾差并同步生成发票规范人民币大写。 |
 | [银行卡号 Luhn 校验与生成](https://tools.zktww.cn/tools/bank-card-validator/) | `校验` | 基于 ISO/IEC 7812 Luhn（模 10）公式校验 12~19 位银行卡号，识别银联/Visa/Mastercard 卡组织并展开逐位步骤，支持生成沙盒测试卡号。 |
+| [ASCII 码对照表](https://tools.zktww.cn/tools/ascii-table/) | `ASCII` | 完整收录 0~127 标准 ASCII 控制字符与可打印字符十进制/十六进制/二进制对照，支持文本与 ASCII 互转及按键 KeyCode 速查。 |
 <!-- TOOLS:END -->
 
 > 工具表格由 `pnpm docs:tools` 从 [`src/data/registry.js`](./src/data/registry.js) 自动生成，CI 会自动校验同步状态。

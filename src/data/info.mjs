@@ -52,9 +52,9 @@ export const privacyUpdated = "2026-12-13";
 // Newest first. Only include shipped changes with an existing commit.
 export const releases = [
   {
-    date: "2027-01-02", commit: "c6cd01c", tools: ["vat-calculator", "bank-card-validator", "online-ruler", "image-to-pdf", "sensor-viewer"],
-    "zh-CN": ["新增增值税价税分离、银行卡 Luhn 校验、在线 1:1 尺子与纯本地多图转 PDF，传感器页补齐电子水平仪", "新增 4 款纯浏览器本地工具：支持 13%/9%/6%/3%/1% 零尾差拆分与人民币大写联动的增值税计算器、逐位展示 ISO/IEC 7812 模 10 公式与卡组织识别的银行卡校验器、支持银行卡（85.60 mm）校准的 1:1 双刻度在线直尺，以及零上传多图合并转 PDF 工具；同时为在线指南针传感器页新增带零位校准的电子水平仪气泡盘。"],
-    en: ["VAT calculator, bank card Luhn validator, 1:1 screen ruler, local Image-to-PDF & spirit bubble level", "Added four local-first tools—cent-exact VAT tax-inclusive/exclusive calculator, ISO/IEC 7812 Luhn (MOD 10) card validator & sandbox generator, bank-card-calibrated 1:1 screen ruler, and zero-upload multi-image to PDF merger—plus a tare-capable spirit bubble level inside the mobile sensor tester."]
+    date: "2027-01-02", commit: "669cb18", tools: ["vat-calculator", "bank-card-validator", "online-ruler", "image-to-pdf", "decibel-meter", "ascii-table", "list-ops", "sensor-viewer"],
+    "zh-CN": ["新增增值税价税分离、银行卡校验、1:1 尺子、本地图片转 PDF、分贝仪、ASCII 码表与列表集合运算等 7 款工具", "一口气新增 7 款纯浏览器本地工具：零尾差增值税价税分离与大写开票计算器、ISO/IEC 7812 银行卡 Luhn 模 10 校验器、银行卡校准 1:1 双刻度在线直尺、零上传多图合并转 PDF、无自动增益压缩的实时分贝噪音计、0–127 标准 ASCII 码表与按键 KeyCode 速查、O(N) 文本列表去重与交并差集合运算；同时为传感器页新增电子水平仪气泡盘，并支持 404 零宽字符粘连链接自动恢复。"],
+    en: ["VAT calculator, bank card Luhn, 1:1 ruler, local Image-to-PDF, decibel meter, ASCII chart & list set tools", "Added seven local-first tools—cent-exact VAT calculator, ISO/IEC 7812 Luhn card validator, bank-card-calibrated 1:1 screen ruler, zero-upload multi-image to PDF merger, un-compressed ambient decibel meter, 0–127 ASCII & KeyCode reference, and O(N) list set operations—plus a spirit bubble level and 404 zero-width URL auto-recovery."]
   },
   {
     date: "2026-12-31", commit: "88767eb", tools: ["reaction-tester", "random-picker", "barcode-generator", "stopwatch-timer", "chinese-converter", "unit-converter", "webcam-tester", "word-counter", "ico-generator", "audio-tester"],

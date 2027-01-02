@@ -61,6 +61,14 @@ const tasks = [
   'unit-converter online-ruler image-to-pdf ico-generator',
   'image-to-pdf image-compressor ico-generator online-ruler exif-viewer',
   'ico-generator image-to-pdf online-ruler image-compressor',
+  'decibel-meter audio-tester webcam-tester sensor-viewer',
+  'audio-tester decibel-meter webcam-tester gamepad-tester',
+  'ascii-table unicode-inspector keyboard-tester html-entities morse-code',
+  'keyboard-tester ascii-table mouse-tester reaction-tester',
+  'morse-code ascii-table unicode-inspector html-entities',
+  'list-ops text-case text-diff word-counter random-picker',
+  'text-case list-ops word-counter text-diff',
+  'word-counter list-ops text-case chinese-converter',
 ].map(row => row.split(' '));
 
 export function buildRecommendations(tools) {

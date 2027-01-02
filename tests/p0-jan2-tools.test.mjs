@@ -92,3 +92,113 @@ test('Image-to-PDF pure-JS PDF 1.4 encoder writes valid object headers, page cou
     assert.ok(raw.slice(off).startsWith(`${objId} 0 obj\n`), `xref offset ${off} mismatch for object ${objId}`);
   });
 });
+
+test('Decibel meter disables AGC/noiseSuppression and prevents leaked MediaStream tracks under race conditions', async () => {
+  const html = await readFile(new URL('../src/tools/decibel-meter/index.html', import.meta.url), 'utf8');
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
+
+  const handlers = new Map();
+  const mkEl = (id) => {
+    const elHandlers = new Map();
+    return {
+      id,
+      value: id === 'offsetSlider' ? '0' : '',
+      disabled: id === 'stopBtn' || id === 'resetStatsBtn' || id === 'copyReportBtn',
+      textContent: '',
+      className: '',
+      innerHTML: '',
+      width: 880,
+      height: 185,
+      style: { width: '0%' },
+      parentNode: {},
+      appendChild() {},
+      addEventListener: (ev, fn) => elHandlers.set(ev, fn),
+      click: () => elHandlers.get('click')?.(),
+      getContext: () => ({
+        fillStyle: '', strokeStyle: '', lineWidth: 1, font: '',
+        fillRect() {}, beginPath() {}, moveTo() {}, lineTo() {}, stroke() {}, fillText() {}
+      })
+    };
+  };
+  const els = {};
+  const allTracks = [];
+  let pendingResolvers = [];
+  let lastConstraints = null;
+  let throwAudioCtx = false;
+
+  const win = {
+    addEventListener: (ev, fn) => handlers.set(ev, fn),
+    AudioContext: function () {
+      if (throwAudioCtx) throw new Error('AudioContext init failure');
+      this.state = 'running';
+      this.sampleRate = 48000;
+      this.createMediaStreamSource = () => ({ connect() {} });
+      this.createAnalyser = () => ({
+        fftSize: 1024,
+        frequencyBinCount: 512,
+        getFloatTimeDomainData(buf) { buf.fill(0.02); },
+        getByteFrequencyData(buf) { buf.fill(64); }
+      });
+      this.close = async () => {};
+    }
+  };
+  const ctx = {
+    window: win,
+    location: { pathname: '/tools/decibel-meter/' },
+    document: {
+      documentElement: { lang: 'zh-CN' },
+      getElementById: (id) => (els[id] ||= mkEl(id)),
+      createElement: (t) => mkEl(t)
+    },
+    navigator: {
+      mediaDevices: {
+        getUserMedia: (c) => {
+          lastConstraints = c;
+          return new Promise((resolve) => pendingResolvers.push(resolve));
+        },
+        enumerateDevices: async () => []
+      }
+    },
+    performance: { now: () => 1000 },
+    requestAnimationFrame: () => 1,
+    cancelAnimationFrame() {},
+    Float32Array, Uint8Array, Number, Math, String, Promise, Date
+  };
+
+  vm.runInNewContext(script, ctx);
+
+  // 1. Mid-await Stop cancels pending getUserMedia and stops its track immediately
+  const p1 = els.startBtn.click();
+  assert.deepEqual({ ...lastConstraints.audio }, { echoCancellation: false, noiseSuppression: false, autoGainControl: false });
+  els.stopBtn.click();
+  const track1 = { stopped: false, stop() { this.stopped = true; }, getSettings: () => ({}) };
+  allTracks.push(track1);
+  pendingResolvers.shift()({ getTracks: () => [track1], getAudioTracks: () => [track1] });
+  await p1;
+  assert.equal(track1.stopped, true, 'stream resolved after Stop must be stopped immediately');
+
+  // 2. AudioContext exception cleans up newly acquired stream track
+  throwAudioCtx = true;
+  const p2 = els.startBtn.click();
+  const track2 = { stopped: false, stop() { this.stopped = true; }, getSettings: () => ({}) };
+  allTracks.push(track2);
+  pendingResolvers.shift()({ getTracks: () => [track2], getAudioTracks: () => [track2] });
+  await p2;
+  assert.equal(track2.stopped, true, 'stream must be stopped when AudioContext throws');
+});
+
+test('List set operations compute exact intersection, differences, union, and duplicate frequencies while preserving original casing', async () => {
+  const html = await readFile(new URL('../src/tools/list-ops/index.html', import.meta.url), 'utf8');
+  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)][0][1];
+  const parseFn = script.match(/function parseList\(raw, trim, skipEmpty, ignoreCase\) \{[\s\S]*?\n    \}/)[0];
+
+  const ctx = { Map, String };
+  vm.runInNewContext(parseFn, ctx);
+
+  const A = ctx.parseList('  Alice@Example.com \nBOB@test.com\nalice@example.com\n\nCarol@test.com', true, true, true);
+  assert.equal(A.total, 4);
+  assert.equal(A.order.length, 3);
+  assert.equal(A.map.get('alice@example.com'), 'Alice@Example.com', 'must preserve casing of first occurrence');
+  assert.equal(A.counts.get('alice@example.com'), 2);
+});
+

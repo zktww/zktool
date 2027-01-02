@@ -982,6 +982,76 @@ const cases = {
     await click('clearBtn');
     await expect(page.locator('#imgGrid .img-card')).toHaveCount(0);
   },
+  'decibel-meter': async ({ page, el, click, text, bad }) => {
+    await page.evaluate(() => {
+      let allow = false;
+      Object.defineProperty(navigator, 'mediaDevices', {
+        configurable: true,
+        value: {
+          enumerateDevices: async () => [{ kind: 'audioinput', deviceId: 'mic-1', label: 'Studio Test Mic' }],
+          getUserMedia: async () => {
+            if (!allow) {
+              const err = new Error('Permission denied');
+              err.name = 'NotAllowedError';
+              throw err;
+            }
+            window.__zkDbTrackStopped = false;
+            const track = {
+              stop() { window.__zkDbTrackStopped = true; },
+              getSettings: () => ({ deviceId: 'mic-1' })
+            };
+            return { getTracks: () => [track], getAudioTracks: () => [track] };
+          }
+        }
+      });
+      window.__zkAllowDbMic = () => { allow = true; };
+      window.AudioContext = function () {
+        this.state = 'running';
+        this.sampleRate = 48000;
+        this.createMediaStreamSource = () => ({ connect() {} });
+        this.createAnalyser = () => ({
+          fftSize: 1024,
+          frequencyBinCount: 512,
+          getFloatTimeDomainData(buf) { buf.fill(0.05); },
+          getByteFrequencyData(buf) { buf.fill(100); }
+        });
+        this.close = async () => {};
+      };
+    });
+    await click('startBtn');
+    await bad('status');
+    await page.evaluate(() => window.__zkAllowDbMic());
+    await click('startBtn');
+    await expect(el('status')).toHaveClass(/\bok\b/);
+    await text('curDb', /\d+\.\d/);
+    await click('stopBtn');
+    expect(await page.evaluate(() => window.__zkDbTrackStopped)).toBe(true);
+  },
+  'ascii-table': async ({ page, el, fill, click, text }) => {
+    await expect(page.locator('#asciiBody tr')).toHaveCount(128);
+    await fill('textInput', '72 105');
+    await click('decodeCodesBtn');
+    await expect(el('textInput')).toHaveValue('Hi');
+    await text('outHex', '48 69');
+    await page.locator('[data-cat="ctrl"]').click();
+    await expect(page.locator('#asciiBody tr')).toHaveCount(33);
+    await fill('searchInput', '0x1B');
+    await expect(page.locator('#asciiBody tr')).toHaveCount(1);
+    await expect(page.locator('#asciiBody')).toContainText('ESC');
+  },
+  'list-ops': async ({ page, el, click, text }) => {
+    await click('sampleBtn');
+    await text('cnt-diffAB', '2');
+    await text('cnt-inter', '2');
+    await text('cnt-union', '6');
+    await text('cnt-dupA', '1');
+    await page.locator('[data-op="inter"]').click();
+    await expect(el('output')).toHaveValue('ORD-2027002\nORD-2027005');
+    await page.locator('[data-op="dupA"]').click();
+    await expect(el('output')).toHaveValue(/ORD-2027002\t\(×2\)/);
+    await click('clearBtn');
+    await text('cnt-union', '0');
+  },
 };
 
 function controls(page) {

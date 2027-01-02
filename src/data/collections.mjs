@@ -429,6 +429,11 @@ export const collections = [
         slug: 'reaction-tester',
         'zh-CN': '第八步 · 毫秒级实测视觉变色反应力、听觉声音反射与 15 靶位鼠标瞄准手速',
         en: 'Step 8 · Benchmark millisecond visual/audio reflex speed and 15-target mouse aiming accuracy'
+      },
+      {
+        slug: 'decibel-meter',
+        'zh-CN': '第九步 · 关闭自动增益实时监测房间底噪、机箱风扇与机械键盘敲击环境分贝曲线',
+        en: 'Step 9 · Monitor room noise floor, PC fan acoustics, and keyboard typing dB trends locally'
       }
     ]
   }

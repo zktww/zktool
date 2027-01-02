@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>在线文本去重与两列数据对比工具 - 集合交集、差集、并集与重复频次统计 | zktool</title>
+    <meta name="description" content="免费无广告在线文本列表去重与两列数据集合对比工具：一键计算列表 A 与列表 B 的交集（共有项）、差集（A 独有 / B 独有）、对称差、合并并集去重及单列重复项出现频次统计，支持忽略大小写、去除首尾空格与数值字典排序，百万字符订单号与名单核对全程浏览器本地秒出结果。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="zktool" />
+    <meta property="og:title" content="在线文本去重与两列数据对比工具 - 集合交集、差集、并集与重复频次统计 | zktool" />
+    <meta property="og:description" content="免费无广告在线文本列表去重与两列数据集合对比工具：一键计算列表 A 与列表 B 的交集（共有项）、差集（A 独有 / B 独有）、对称差、合并并集去重及单列重复项出现频次统计，支持忽略大小写、去除首尾空格与数值字典排序，百万字符订单号与名单核对全程浏览器本地秒出结果。" />
+    <meta property="og:url" content="https://tools.zktww.cn/tools/list-ops/" />
+    <link rel="canonical" href="https://tools.zktww.cn/tools/list-ops/" />
+    <meta property="og:image" content="https://tools.zktww.cn/assets/og-card.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png" />
+    <meta name="theme-color" content="#f6f8fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1420" media="(prefers-color-scheme: dark)" />
+    <link rel="stylesheet" href="../../assets/tool-page.css" />
+    <script defer src="../../assets/analytics.js"></script>
+    <script src="../../assets/theme.js"></script>
+    <script defer src="../../assets/clipboard.js"></script>
+    <script defer src="../../assets/registry.js"></script><script defer src="../../assets/i18n.js"></script>
+    <script defer src="../../assets/palette.js"></script>
+    <script defer src="../../assets/toolkit.js"></script>
+    <style>
+        .lists-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem; margin-bottom: 0.85rem; }
+        .pane-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem; margin-bottom: 0.4rem; }
+        .pane-top label { font-size: 0.84rem; font-weight: 650; color: var(--text-2); }
+        .pane-stat { font: 600 0.75rem/1.2 var(--mono); color: var(--text-3); }
+        .lists-grid textarea { min-height: 10.5rem; font-family: var(--mono); font-size: 0.85rem; }
+        .opts-bar {
+            display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem 1rem;
+            padding: 0.68rem 0.85rem; border: 1px solid var(--border); border-radius: 11px; background: var(--bg-soft); margin-bottom: 0.85rem;
+        }
+        .chk-lbl { display: inline-flex; align-items: center; gap: 0.38rem; font-size: 0.82rem; font-weight: 600; color: var(--text-2); cursor: pointer; }
+        .sort-wrap { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; font-weight: 600; color: var(--text-2); min-width: 0; margin-left: auto; }
+        .op-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin-bottom: 0.85rem; }
+        .op-tab {
+            display: flex; align-items: center; justify-content: space-between; gap: 0.45rem;
+            padding: 0.56rem 0.75rem; border: 1px solid var(--border); border-radius: 10px;
+            background: var(--bg-soft); color: var(--text-2); font: 600 0.81rem/1.3 var(--font); cursor: pointer; text-align: left;
+        }
+        .op-tab:hover { border-color: var(--border-hover); color: var(--text); }
+        .op-tab.active { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+        .op-count {
+            flex: 0 0 auto; padding: 0.14rem 0.48rem; border-radius: 999px;
+            background: var(--surface); border: 1px solid var(--border); font: 700 0.74rem/1.2 var(--mono); color: var(--text);
+        }
+        .op-tab.active .op-count { background: var(--brand); border-color: var(--brand); color: var(--brand-fg); }
+        .status-box { padding: 0.65rem 0.85rem; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-soft); font-size: 0.83rem; color: var(--text-2); margin-bottom: 0.65rem; }
+        .status-box.ok { border-color: color-mix(in srgb, var(--ok) 45%, var(--border)); color: var(--ok); background: color-mix(in srgb, var(--ok) 8%, var(--surface)); }
+        #output { min-height: 11rem; font-family: var(--mono); font-size: 0.86rem; }
+        @media (max-width: 820px) {
+            .lists-grid { grid-template-columns: minmax(0, 1fr); }
+            .op-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .sort-wrap { margin-left: 0; width: 100%; }
+        }
+        @media (max-width: 500px) {
+            .op-tabs { grid-template-columns: minmax(0, 1fr); }
+        }
+    </style>
+</head>
+<body data-layout="workbench">
+<div class="bg-fx" aria-hidden="true"></div>
+<main class="wrap">
+    <div class="top"><a class="back" href="../../">← 返回主页</a><p class="meta">文本 / 集合对比</p></div>
+    <h1><span class="title">文本列表去重与集合交并差运算</span></h1>
+    <p class="lead">每行一条数据（订单号、用户 ID、邮箱、域名或商品编码），毫秒级在本地计算两列数据的交集（共有项）、差集（单边缺失项）、对称差、合并去重以及单列重复项频次统计。</p>
+
+    <section class="panel">
+        <h2>输入两列待对比或去重的列表</h2>
+        <div class="row" style="margin-bottom:0.75rem">
+            <button type="button" class="btn" id="sampleBtn">载入订单号核对示例</button>
+            <button type="button" class="btn" id="swapBtn">A ↔ B 左右互换</button>
+            <button type="button" class="btn" id="clearBtn">清空全部</button>
+        </div>
+
+        <div class="lists-grid">
+            <div>
+                <div class="pane-top">
+                    <label for="listA">列表 A（主列表，每行一项）</label>
+                    <span class="pane-stat" id="statA">0 行 · 0 唯一</span>
+                </div>
+                <textarea id="listA" data-zk-pipe placeholder="每行粘贴一条记录，如订单号、手机号、邮箱或用户 ID…" aria-label="列表 A 输入框">ORD-2027001
+ORD-2027002
+ORD-2027003
+ORD-2027002
+ORD-2027005</textarea>
+            </div>
+            <div>
+                <div class="pane-top">
+                    <label for="listB">列表 B（对照列表，单列去重可留空）</label>
+                    <span class="pane-stat" id="statB">0 行 · 0 唯一</span>
+                </div>
+                <textarea id="listB" placeholder="粘贴需要与列表 A 比对的第二列数据…" aria-label="列表 B 输入框">ORD-2027002
+ORD-2027004
+ORD-2027005
+ORD-2027006</textarea>
+            </div>
+        </div>
+
+        <div class="opts-bar">
+            <label class="chk-lbl"><input type="checkbox" id="optTrim" checked />去除每行首尾空格</label>
+            <label class="chk-lbl"><input type="checkbox" id="optSkipEmpty" checked />忽略空白行</label>
+            <label class="chk-lbl"><input type="checkbox" id="optIgnoreCase" />忽略英文大小写</label>
+            <div class="sort-wrap">
+                <label for="sortMode">结果排序</label>
+                <select id="sortMode" aria-label="选择结果输出排序方式">
+                    <option value="keep">保持首次出现顺序</option>
+                    <option value="asc">A → Z 字典升序</option>
+                    <option value="desc">Z → A 字典降序</option>
+                    <option value="num">按数值从小到大</option>
+                </select>
+            </div>
+        </div>
+
+        <h2>选择集合运算或去重模式</h2>
+        <div class="op-tabs" role="tablist" aria-label="集合运算模式">
+            <button type="button" class="op-tab active" data-op="diffAB"><span>A - B 差集（仅在 A 中有）</span><span class="op-count" id="cnt-diffAB">0</span></button>
+            <button type="button" class="op-tab" data-op="diffBA"><span>B - A 差集（仅在 B 中有）</span><span class="op-count" id="cnt-diffBA">0</span></button>
+            <button type="button" class="op-tab" data-op="inter"><span>A ∩ B 交集（两列共有项）</span><span class="op-count" id="cnt-inter">0</span></button>
+            <button type="button" class="op-tab" data-op="union"><span>A ∪ B 并集（合并去重）</span><span class="op-count" id="cnt-union">0</span></button>
+            <button type="button" class="op-tab" data-op="sym"><span>A Δ B 对称差（两边不重叠）</span><span class="op-count" id="cnt-sym">0</span></button>
+            <button type="button" class="op-tab" data-op="dupA"><span>列表 A 重复项与频次统计</span><span class="op-count" id="cnt-dupA">0</span></button>
+        </div>
+
+        <div class="status-box ok" id="status" aria-live="polite">--</div>
+        <textarea id="output" readonly aria-label="集合运算与去重输出结果"></textarea>
+        <div class="row" style="margin-top:0.65rem">
+            <button type="button" class="btn primary" id="copyBtn">复制结果列表</button>
+            <button type="button" class="btn" id="replaceABtn">将结果覆盖回列表 A</button>
+            <button type="button" class="btn" id="downloadBtn">下载 TXT 文件</button>
+        </div>
+    </section>
+
+    <section class="seo-notes">
+        <h2>日常数据核对中如何选择交集、差集与重复频次？</h2>
+        <p>在财务对账、接口与数据库 ID 核对、活动报名名单去重等场景中，无需打开 Excel 编写复杂的 <code>VLOOKUP</code> 或 <code>COUNTIF</code> 公式：若想找出<strong>「系统已发货但财务未入账」</strong>的漏单，将系统单号粘入列表 A、财务单号粘入列表 B，查看 <strong><code>A - B 差集</code></strong> 即可；若想找出两边都存在的共同用户，查看 <strong><code>A ∩ B 交集</code></strong>；若想排查单个名单里谁重复提交了多次，切换至 <strong><code>列表 A 重复项与频次统计</code></strong> 即可按出现次数从高到低列出所有重复值。</p>
+        <h2>常见问题</h2>
+        <details>
+            <summary>勾选「忽略英文大小写」时，输出结果保留大写还是小写？</summary>
+            <p>勾选忽略大小写后，比对键会统一按小写归一化判重（例如 <code>User@Example.com</code> 与 <code>user@example.com</code> 视为同一项），但输出列表会完整保留该条目<strong>第一次出现时的原始大小写格式</strong>，不会破坏原始数据外观。</p>
+        </details>
+        <details>
+            <summary>支持一次性对比几万行订单号或日志 ID 吗？</summary>
+            <p>支持。本工具底层基于原生 JavaScript 哈希表（<code>Map / Set</code>）实现 O(N) 线性时间复杂度计算，十万行文本去重与差集比对在现代浏览器本地内存中仅需几十毫秒，且全部数据均不经过网络传输。</p>
+        </details>
+        <details>
+            <summary>单列文本只想简单去重（不需要列表 B）怎么用？</summary>
+            <p>把列表 B 清空留白，将数据粘入列表 A，点击 <strong><code>A ∪ B 并集（合并去重）</code></strong> 或 <strong><code>A - B 差集</code></strong> 即可得到列表 A 去重后的唯一值列表。</p>
+        </details>
+    </section>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"勾选「忽略英文大小写」时，输出结果保留大写还是小写？","acceptedAnswer":{"@type":"Answer","text":"勾选忽略大小写后，比对键会统一按小写归一化判重（例如 User@Example.com 与 user@example.com 视为同一项），但输出列表会完整保留该条目第一次出现时的原始大小写格式。"}},{"@type":"Question","name":"支持一次性对比几万行订单号或日志 ID 吗？","acceptedAnswer":{"@type":"Answer","text":"支持。本工具底层基于原生 JavaScript Map/Set 哈希表实现 O(N) 线性时间复杂度计算，十万行文本去重与差集比对在浏览器本地内存中仅需几十毫秒，且全部数据绝不上传服务器。"}},{"@type":"Question","name":"单列文本只想简单去重（不需要列表 B）怎么用？","acceptedAnswer":{"@type":"Answer","text":"把列表 B 清空留白，将数据粘入列表 A，点击「A ∪ B 并集（合并去重）」或「A - B 差集」即可得到列表 A 去重后的唯一值列表。"}}]}</script>
+</main>
+<script>
+(function () {
+    "use strict";
+    var EN = /^\/en(?:\/|$)/.test(location.pathname) || document.documentElement.lang === "en";
+    var listAEl = document.getElementById("listA");
+    var listBEl = document.getElementById("listB");
+    var statAEl = document.getElementById("statA");
+    var statBEl = document.getElementById("statB");
+    var optTrim = document.getElementById("optTrim");
+    var optSkipEmpty = document.getElementById("optSkipEmpty");
+    var optIgnoreCase = document.getElementById("optIgnoreCase");
+    var sortMode = document.getElementById("sortMode");
+    var statusEl = document.getElementById("status");
+    var outputEl = document.getElementById("output");
+
+    var currentOp = "diffAB";
+
+    function parseList(raw, trim, skipEmpty, ignoreCase) {
+        if (!raw) return { total: 0, order: [], map: new Map(), counts: new Map() };
+        var lines = String(raw).split(/\r?\n/);
+        var total = 0;
+        var order = [];
+        var map = new Map();
+        var counts = new Map();
+        for (var i = 0; i < lines.length; i++) {
+            var val = trim ? lines[i].trim() : lines[i];
+            if (skipEmpty && val === "") continue;
+            total++;
+            var key = ignoreCase ? val.toLowerCase() : val;
+            if (!map.has(key)) {
+                map.set(key, val);
+                order.push(key);
+                counts.set(key, 1);
+            } else {
+                counts.set(key, counts.get(key) + 1);
+            }
+        }
+        return { total: total, order: order, map: map, counts: counts };
+    }
+
+    function sortValues(arr, mode) {
+        if (mode === "keep") return arr;
+        var copy = arr.slice();
+        if (mode === "asc") copy.sort(function (a, b) { return a.localeCompare(b); });
+        else if (mode === "desc") copy.sort(function (a, b) { return b.localeCompare(a); });
+        else if (mode === "num") {
+            copy.sort(function (a, b) {
+                var na = parseFloat(a.replace(/[^0-9.-]+/g, ""));
+                var nb = parseFloat(b.replace(/[^0-9.-]+/g, ""));
+                if (Number.isFinite(na) && Number.isFinite(nb) && na !== nb) return na - nb;
+                return a.localeCompare(b);
+            });
+        }
+        return copy;
+    }
+
+    function computeAll() {
+        var trim = optTrim.checked;
+        var skipEmpty = optSkipEmpty.checked;
+        var ignoreCase = optIgnoreCase.checked;
+        var sMode = sortMode.value;
+
+        var A = parseList(listAEl.value, trim, skipEmpty, ignoreCase);
+        var B = parseList(listBEl.value, trim, skipEmpty, ignoreCase);
+
+        statAEl.textContent = EN ? (A.total + " lines · " + A.order.length + " unique") : (A.total + " 行 · " + A.order.length + " 唯一");
+        statBEl.textContent = EN ? (B.total + " lines · " + B.order.length + " unique") : (B.total + " 行 · " + B.order.length + " 唯一");
+
+        var diffAB = [], diffBA = [], inter = [], union = [], sym = [], dupA = [];
+        var unionSeen = new Set();
+
+        A.order.forEach(function (k) {
+            var orig = A.map.get(k);
+            union.push(orig);
+            unionSeen.add(k);
+            if (B.map.has(k)) inter.push(orig);
+            else { diffAB.push(orig); sym.push(orig); }
+            var c = A.counts.get(k);
+            if (c > 1) dupA.push({ text: orig, count: c });
+        });
+
+        B.order.forEach(function (k) {
+            var orig = B.map.get(k);
+            if (!unionSeen.has(k)) { union.push(orig); unionSeen.add(k); }
+            if (!A.map.has(k)) { diffBA.push(orig); sym.push(orig); }
+        });
+
+        dupA.sort(function (x, y) { return y.count - x.count; });
+
+        var buckets = {
+            diffAB: sortValues(diffAB, sMode),
+            diffBA: sortValues(diffBA, sMode),
+            inter: sortValues(inter, sMode),
+            union: sortValues(union, sMode),
+            sym: sortValues(sym, sMode),
+            dupA: dupA.map(function (d) { return d.text + "\t(×" + d.count + ")"; })
+        };
+
+        Object.keys(buckets).forEach(function (op) {
+            var badge = document.getElementById("cnt-" + op);
+            if (badge) badge.textContent = String(buckets[op].length);
+        });
+
+        var activeList = buckets[currentOp] || [];
+        outputEl.value = activeList.join("\n");
+
+        var labelsZh = {
+            diffAB: "A - B 差集（仅在列表 A 中出现、列表 B 中缺失）",
+            diffBA: "B - A 差集（仅在列表 B 中出现、列表 A 中缺失）",
+            inter: "A ∩ B 交集（两列共同包含的唯一项）",
+            union: "A ∪ B 并集（合并两列并去除全部重复项）",
+            sym: "A Δ B 对称差（仅在其中一列单独出现的非重叠项）",
+            dupA: "列表 A 内部重复项（出现次数 ≥ 2 次，按频次降序）"
+        };
+        var labelsEn = {
+            diffAB: "A - B Difference (present in List A only, missing from List B)",
+            diffBA: "B - A Difference (present in List B only, missing from List A)",
+            inter: "A ∩ B Intersection (common unique items in both lists)",
+            union: "A ∪ B Union (merged and deduplicated across both lists)",
+            sym: "A Δ B Symmetric Difference (items in either A or B, but not both)",
+            dupA: "Duplicates in List A (items appearing >= 2 times, sorted by frequency)"
+        };
+        statusEl.textContent = EN
+            ? ((labelsEn[currentOp] || currentOp) + ": " + activeList.length + " result line(s).")
+            : ((labelsZh[currentOp] || currentOp) + "：共得出 " + activeList.length + " 条结果。");
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll(".op-tab"), function (btn) {
+        btn.addEventListener("click", function () {
+            currentOp = btn.getAttribute("data-op");
+            Array.prototype.forEach.call(document.querySelectorAll(".op-tab"), function (b) {
+                b.classList.toggle("active", b === btn);
+            });
+            computeAll();
+        });
+    });
+
+    [listAEl, listBEl].forEach(function (el) { el.addEventListener("input", computeAll); });
+    [optTrim, optSkipEmpty, optIgnoreCase, sortMode].forEach(function (el) { el.addEventListener("change", computeAll); });
+
+    document.getElementById("sampleBtn").addEventListener("click", function () {
+        listAEl.value = ["ORD-2027001", "ORD-2027002", "ORD-2027003", "ORD-2027002", "ORD-2027005"].join("\n");
+        listBEl.value = ["ORD-2027002", "ORD-2027004", "ORD-2027005", "ORD-2027006"].join("\n");
+        computeAll();
+    });
+
+    document.getElementById("swapBtn").addEventListener("click", function () {
+        var tmp = listAEl.value;
+        listAEl.value = listBEl.value;
+        listBEl.value = tmp;
+        computeAll();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", function () {
+        listAEl.value = "";
+        listBEl.value = "";
+        computeAll();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", function () {
+        if (!outputEl.value) return;
+        copyText(outputEl.value).then(function () {
+            if (window.zkToast) window.zkToast(EN ? "Copied result list" : "已复制结果列表");
+        });
+    });
+
+    document.getElementById("replaceABtn").addEventListener("click", function () {
+        listAEl.value = outputEl.value;
+        computeAll();
+        if (window.zkToast) window.zkToast(EN ? "Replaced List A with result" : "已将结果填入列表 A");
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", function () {
+        var blob = new Blob([outputEl.value || ""], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "zktool-list-" + currentOp + ".txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    });
+
+    computeAll();
+})();
+</script>
+</body>
+</html>

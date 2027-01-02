@@ -627,5 +627,32 @@ export const toolHelpEn = {
       ['When should I choose A4 Portrait versus Fit to Original Image?', 'Choose A4 Portrait with Medium margin when printing documents or submitting standardized forms so every photo scales proportionally onto A4 paper. Choose Fit to Original Image for long screenshots or digital reading with zero white borders.'],
       ['How can I reduce the output PDF file size below an upload portal limit?', 'Select Compact size (1600px max) under Output quality & size. High-megapixel phone photos are downscaled cleanly and JPEG-encoded inside the PDF, typically shrinking multi-photo bundles to under 1 MB.']
     ]
+  },
+  'decibel-meter': {
+    title: 'Online Decibel Meter & Ambient Noise Tester - Live dB | zktool',
+    intro: 'Measure ambient noise levels locally in your browser using raw un-compressed microphone input (autoGainControl and noiseSuppression disabled): track live estimated dB SPL, raw dBFS, average, peak, and floor readings alongside a 60-second trend chart and FFT spectrum.',
+    faqs: [
+      ['Why disable autoGainControl and noiseSuppression for an online decibel meter?', 'WebRTC voice processing normally boosts quiet room noise and compresses loud sounds to flatten speech volume. Disabling AGC, noise suppression, and echo cancellation preserves the raw PCM dynamic range so quiet bedrooms and noisy streets register distinct dB levels.'],
+      ['Can a browser decibel meter replace a calibrated Class 1 hardware sound level meter?', 'No. Built-in smartphone and laptop MEMS microphones vary in sensitivity and clip around 95–105 dB SPL. Use this tool for relative room acoustic checks, PC fan comparisons, or office noise monitoring, and adjust the calibration slider if comparing against a reference meter.'],
+      ['Does the microphone stay active after I click Stop or leave the page?', 'Never. Clicking Stop or closing the tab immediately calls track.stop() on every MediaStreamTrack, closes the AudioContext, and invalidates pending permission tokens so zero audio capture persists in the background.']
+    ]
+  },
+  'ascii-table': {
+    title: 'ASCII Table (0-127 Full Chart) - Hex, Binary & KeyCodes | zktool',
+    intro: 'Complete 0–127 US-ASCII reference chart covering all 33 control codes (NUL, LF, CR, ESC, DEL) and 95 printable characters with Decimal, Hexadecimal, 8-bit Binary, Octal, and C/JS escape sequences, plus a bidirectional Text-to-ASCII converter and live keyboard KeyCode inspector.',
+    faqs: [
+      ['What are the four easiest anchor codes to memorize the ASCII table?', 'Space is 32 (0x20), digit 0 is 48 (0x30), uppercase A is 65 (0x41), and lowercase a is 97 (0x61). Uppercase and lowercase English letters differ by exactly 32 (a single bit flip at bit 5: 0x20).'],
+      ['What is the difference between CR (13) and LF (10)?', 'Carriage Return (CR, 13, 0x0D, \\r) and Line Feed (LF, 10, 0x0A, \\n) originated on teletypes. Modern Linux and macOS systems use LF (\\n) alone for line breaks, whereas Windows text files and HTTP headers use CRLF (\\r\\n).'],
+      ['Are JavaScript keyboard keyCode values identical to ASCII codes?', 'Only partially. In legacy keydown events, letter keys always report the uppercase ASCII code (65 for both a and A), while numpad digits and punctuation use hardware virtual-key codes unrelated to ASCII. Modern web apps should prefer event.key and event.code.']
+    ]
+  },
+  'list-ops': {
+    title: 'Online List Deduplicator & Two-List Set Comparison Tool | zktool',
+    intro: 'Deduplicate lines and compare two lists (order numbers, user IDs, emails, or domains) locally in O(N) time: compute A - B difference, B - A difference, A ∩ B intersection, A ∪ B deduplicated union, symmetric difference, and duplicate item frequency counts.',
+    faqs: [
+      ['How do I find items present in List A that are missing from List B?', 'Paste your primary list into List A and your reference list into List B, then select A - B Difference. Every unique item that appears in A but nowhere in B is listed immediately with its exact count.'],
+      ['When Case-insensitive comparison is checked, which casing is kept in the output?', 'Comparison keys are normalized to lowercase for matching (treating User@Example.com and user@example.com as identical), while the output preserves the exact casing of the first occurrence.'],
+      ['Can I deduplicate a single column without using List B?', 'Yes. Leave List B empty, paste your lines into List A, and view A - B Difference or A ∪ B Union for the unique list, or click Duplicates in List A to see every repeated entry and its occurrence count.']
+    ]
   }
 };
